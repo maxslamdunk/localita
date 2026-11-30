@@ -1,8 +1,8 @@
 ## Summary
 
-Follows #187. Adds a second prediction for expert prefetch, `fitted`, next to
-`router`. Prefetch stays off by default, and Router stays the default prediction
-when it is on.
+Follows #187. Expert prefetch stays off by default. This PR makes it predict
+better and read more when it is on, and says who it is for: Macs with 8 to
+16 GB, where it measured faster.
 
 1. **The fitted guess.** `router` scores layer L+1's experts as
    `x_L · W_{L+1}ᵀ`. `fitted` uses `x_L · (W_{L+1} + B_{L+1})ᵀ`, where `B` is a
@@ -12,19 +12,23 @@ when it is on.
    runs it). A model with no fitted file falls back to `router`.
    `--early-expert-read off|router|fitted`; `[early-read …]` names the guess
    that ran.
-2. **The app.** Runtime → Expert prefetch gains a **Prediction** picker,
-   Router or Fitted. It is saved, needs a reload like the switch, and goes to
-   the decode service as `expertPrefetchGuess`. Settings and requests without
-   the field keep Router.
-3. **Training code and data.** `TURBO_FIELDFARE_ROUTING_TRACE=<dir>` writes a
+2. **Two reads per layer when prefetch is on.**
+   `RuntimeConfiguration.earlyExpertReadsPerLayer`, default 2;
+   `TURBO_FIELDFARE_EARLY_EXPERT_READS` (1–8) still overrides it.
+3. **The app.** Runtime → Expert prefetch gains **Prediction** (Fitted, the
+   default, or Router) and **Reads per layer** (2, the default, or 1). Both are
+   saved, need a reload like the switch, and go to the decode service as
+   `expertPrefetchGuess` and `expertPrefetchReadsPerLayer`. The caption under
+   the switch says the feature is for Macs with 8 to 16 GB.
+4. **Training code and data.** `TURBO_FIELDFARE_ROUTING_TRACE=<dir>` writes a
    research trace (off otherwise). `Scripts/next-layer-guess/` collects traces
    of the seven app prompts (training) and the three benchmark prompts (held
    out), fits, scores, and writes the file. On the M1 that fitted it, they
    reproduce the shipped file byte for byte from this branch (about 27 minutes
    of collection, 20 seconds of fitting). Held-out precision at 16 slots:
    router 0.705, fitted 0.848.
-4. **Docs.** Runtime controls, system design, the benchmark guide (the
-   off/router comparison gains `fitted`), the issue template, and the
+5. **Docs.** Runtime controls, system design, the README, the benchmark guide
+   (the off/router comparison gains `fitted`), the issue template, and the
    benchmark page.
 
 ## Validation
@@ -37,13 +41,15 @@ when it is on.
   which fail on this Mac's `en_NL` locale ("1 234" for "1,234").
 - New tests: the guess loader against the CPU reference through the router
   GEMV, bad headers and sizes, the shipped file found by snapshot hash with a
-  matching SHA-256; the trace writer's layout; the app setting through
-  settings, the wire format and the decode service.
+  matching SHA-256; the trace writer's layout; the read count's default and
+  override; both app settings through settings, the wire format and the
+  decode service.
 - Real model: the extended comparison and a two-read check on an 8 GB M1 MacBook Air, and October's five-Mac comparison, below.
 
 ## Memory and performance
 
-11.1 MB of read-only mapped file when `fitted` is on; nothing when it is off.
+With prefetch on at the defaults: two 3.36 MB staging buffers and 11.1 MB of
+read-only mapped file. Nothing when it is off.
 
 The fitted guess is unchanged since October (same file, loader and tests), and
 on this branch it reads exactly what it read then: on the M1 below, precision,
@@ -60,9 +66,8 @@ over the 4 adjacent pairs of each case:
 | M3 MacBook Air, 16 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/8)) | +1.3 / +1.7 / −3.3% | +12.3 / +23.8 / +65.8% | +46 / +46 / +67% |
 | M4 MacBook Air, 16 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/9)) | +0.4 / −0.3 / +0.9% | +8.7 / +9.8 / +11.2% | +23 / +21 / +23% |
 
-Two reads per layer is already in main as `TURBO_FIELDFARE_EARLY_EXPERT_READS=2`;
-this PR does not change its default. With the fitted guess it beat one read in
-all 60 pairs. The total column compares the mean of 4 runs each.
+With the fitted guess, two reads beat one in all 60 pairs. The total column
+compares the mean of 4 runs each.
 
 On this branch, the 8 GB M1 MacBook Air with upstream's comparison extended to
 three modes (two measured pairs, `c630106`, macOS 26.6.1, Swift 6.3.3):
@@ -89,8 +94,10 @@ case. A lid close interrupted the first medium pair's fitted run (3.552 tok/s,
 - At one read, the fitted guess gained little on the 16 GB Macs, and nothing on
   the M4 or in the M3's long case (−3.3%). Two reads were faster than one in
   every case on every Mac.
-- It has not run on an M5 Pro, where router was slower than off. A better
-  guess wastes fewer reads, so it may narrow that, but that is untested.
+- Not run on a Mac with more than 16 GB. On the 24 GB M5 Pro, router with one
+  read was slower than off; fitted and two reads are untested there, which is
+  why the app says 8 to 16 GB.
+- Router with two reads, now what Router gets in the app, was not measured.
 - Fitted on English prompts. In October it beat the router on Russian, Chinese
   and Spanish prompts too; other languages are untested.
 
