@@ -39,16 +39,33 @@ when it is on.
   GEMV, bad headers and sizes, the shipped file found by snapshot hash with a
   matching SHA-256; the trace writer's layout; the app setting through
   settings, the wire format and the decode service.
-- Real model: the extended comparison on an 8 GB M1 MacBook Air, below.
+- Real model: the extended comparison and a two-read check on an 8 GB M1 MacBook Air, and October's five-Mac comparison, below.
 
 ## Memory and performance
 
 11.1 MB of read-only mapped file when `fitted` is on; nothing when it is off.
 
-Upstream's [off/router comparison](docs/COMMUNITY_BENCHMARKS.md#optional-speculative-prefetch-comparison),
-extended to `fitted`: one release binary, discarded warmups, two measured pairs
-in reversed order, 16 slots, benchmark seeds and sampling. 8 GB M1 MacBook Air,
-macOS 26.6.1, Swift 6.3.3, `c630106`, on power, thermal nominal.
+The fitted guess is unchanged since October (same file, loader and tests), and
+on this branch it reads exactly what it read then: on the M1 below, precision,
+`needed/tok`, early reads per token and the generated text all match October's
+runs to the last digit. So October's five-Mac comparison, run with the same
+guess, still describes it. Decode tok/s, short / medium / long, median change
+over the 4 adjacent pairs of each case:
+
+| Mac | fitted vs router | two reads vs one (fitted) | total, off → fitted, two reads |
+| --- | --- | --- | --- |
+| M1 MacBook Air, 8 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/5)) | +4.3 / +4.7 / +4.0% | +11.5 / +13.7 / +14.8% | +37 / +42 / +40% |
+| M1 MacBook Pro, 8 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/7)) | +3.8 / +2.3 / +2.4% | +9.8 / +12.6 / +12.6% | +29 / +31 / +29% |
+| M1 MacBook Pro, 16 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/4)) | +0.9 / +1.6 / +1.9% | +4.9 / +2.4 / +3.6% | +37 / +36 / +33% |
+| M3 MacBook Air, 16 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/8)) | +1.3 / +1.7 / −3.3% | +12.3 / +23.8 / +65.8% | +46 / +46 / +67% |
+| M4 MacBook Air, 16 GB ([report](https://github.com/maxslamdunk/turbo-fieldfare/issues/9)) | +0.4 / −0.3 / +0.9% | +8.7 / +9.8 / +11.2% | +23 / +21 / +23% |
+
+Two reads per layer is already in main as `TURBO_FIELDFARE_EARLY_EXPERT_READS=2`;
+this PR does not change its default. With the fitted guess it beat one read in
+all 60 pairs. The total column compares the mean of 4 runs each.
+
+On this branch, the 8 GB M1 MacBook Air with upstream's comparison extended to
+three modes (two measured pairs, `c630106`, macOS 26.6.1, Swift 6.3.3):
 
 | Case | off | router | fitted | router vs off | fitted vs router |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -59,21 +76,23 @@ macOS 26.6.1, Swift 6.3.3, `c630106`, on power, thermal nominal.
 | Long, pair 1 | 2.971 | 3.590 | 3.798 | +20.8% | +5.8% |
 | Long, pair 2 | 2.990 | 3.422 | 3.627 | +14.4% | +6.0% |
 
-Decode tok/s. Output bytes, token counts and `endOfTurn` matched across all
-three modes in every case. Precision in `[early-read …]`: router 0.685 / 0.704 /
-0.723, fitted 0.831 / 0.843 / 0.870, with the same `needed/tok`. A lid close
-interrupted the first medium pair's fitted run (3.552 tok/s, −4.2% against
-router), so that pair was rerun the next day; the others ran in one session.
+Two reads against one with the fitted guess, same Mac and protocol, next day:
++2.9 / +12.5 / +16.8% (pair 1) and +11.2 / +11.2 / +21.6% (pair 2), with
+`loaded-early/tok` 41.51 / 42.73 / 44.91 as in October.
+
+Output bytes, token counts and `endOfTurn` matched across every mode in every
+case. A lid close interrupted the first medium pair's fitted run (3.552 tok/s,
+−4.2% against router), so that pair was rerun the next day.
 
 ## Remaining limitations
 
-- Measured on one 8 GB M1 here. In October, on five Macs with the earlier
-  version of this code, fitted gained +2 to +5% over router on 8 GB Macs and
-  little or nothing on 16 GB ones. It has not run on an M5 Pro, where router
-  was slower than off; a better guess wastes fewer reads, so it may narrow
-  that, but that is untested.
-- Fitted on English prompts. In October it beat the router on Russian,
-  Chinese and Spanish prompts too; other languages are untested.
+- At one read, the fitted guess gained little on the 16 GB Macs, and nothing on
+  the M4 or in the M3's long case (−3.3%). Two reads were faster than one in
+  every case on every Mac.
+- It has not run on an M5 Pro, where router was slower than off. A better
+  guess wastes fewer reads, so it may narrow that, but that is untested.
+- Fitted on English prompts. In October it beat the router on Russian, Chinese
+  and Spanish prompts too; other languages are untested.
 
 - [x] The change does not load a complete checkpoint, shard, or large model
       tensor into Swift heap memory.
