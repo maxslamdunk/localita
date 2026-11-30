@@ -22,9 +22,11 @@ seed_of() { case $1 in short-explanation) print 20260721;; medium-review) print 
 one() {  # stage case mode
   local stage=$1 case_id=$2 mode=$3
   [[ -s $out/$stage/$case_id-$mode.stderr ]] && grep -q '^\[stop=' $out/$stage/$case_id-$mode.stderr && return 0
+  # The first attempt lost six hours to sleep on battery: refuse to run off AC.
+  pmset -g batt | grep -q "AC Power" || { print -u2 "stopping: not on AC power"; exit 1; }
   { date +%H:%M:%S; pmset -g therm | grep -i 'level' ; memory_pressure -Q | tail -1; sysctl -n vm.swapusage; } \
     > $out/$stage/$case_id-$mode.conditions 2>&1
-  .build/release/TurboFieldfareCLI --model $model \
+  caffeinate -i -s .build/release/TurboFieldfareCLI --model $model \
     --messages-file docs/benchmark-prompts/real-generation-v1/$case_id.json \
     --max-new 1024 --max-context 4096 \
     --early-expert-read $mode --expert-cache-slots 16 \

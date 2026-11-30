@@ -1,0 +1,3 @@
+
+[stop=endOfTurn prefill=64tok new=246tok decode=90.42s tok/s=2.721]
+[request=99.287987s]

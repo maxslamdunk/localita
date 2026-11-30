@@ -1,0 +1,4 @@
+
+[stop=endOfTurn prefill=430tok new=665tok decode=169.13s tok/s=3.932]
+[request=196.103562s]
+[early-read guess=fitted needed/tok=83.93 loaded-early/tok=24.44 reads/tok=29.00 precision=0.843]

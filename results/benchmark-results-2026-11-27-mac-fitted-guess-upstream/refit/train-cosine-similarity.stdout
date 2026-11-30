@@ -1,0 +1,24 @@
+Calculation:
+u = [1, 0], v = [0, 1]
+
+1. Dot Product:
+u . v = (1 * 0) + (0 * 1) = 0 + 0 = 0
+
+2. Lengths:
+||u|| = sqrt(1^2 + 0^2) = sqrt(1) = 1
+||v|| = sqrt(0^2 + 1^2) = sqrt(1) = 1
+
+3. Cosine Similarity:
+Similarity = (u . v) / (||u|| * ||v||)
+Similarity = 0 / (1 * 1) = 0
+
+Geometric Intuition:
+Cosine similarity measures the cosine of the angle between two vectors. If two vectors are perpendicular (90 degrees), they share no direction in common. Since cos(90 degrees) = 0, the similarity is zero.
+
+General Formula:
+Cosine Similarity = (A . B) / (||A|| * ||B||)
+
+Zero-Length Vectors:
+If a vector has zero length (e.g., [0, 0]), its magnitude is 0. In the formula, this would result in division by zero:
+Similarity = (A . B) / (0 * ||B||)
+Since division by zero is mathematically undefined, cosine similarity cannot be calculated for zero-length vectors. This is why zero vectors are often handled as special cases in data science.

@@ -1,0 +1,4 @@
+
+[stop=endOfTurn prefill=61tok new=527tok decode=119.46s tok/s=4.412]
+[request=127.850093s]
+[early-read guess=router needed/tok=77.45 loaded-early/tok=19.87 reads/tok=29.00 precision=0.685]

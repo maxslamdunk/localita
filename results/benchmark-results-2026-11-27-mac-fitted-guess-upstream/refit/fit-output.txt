@@ -1,0 +1,7 @@
+train: 7 prompts, 2119 decode tokens
+quantization: worst |error| / max |weight| 0.0048
+held-out precision at 16 slots: router 0.705, fitted 0.848, fitted 8-bit 0.848
+  test-long-synthesis: router 0.722, fitted 8-bit 0.869
+  test-medium-review: router 0.704, fitted 8-bit 0.842
+  test-short-explanation: router 0.686, fitted 8-bit 0.832
+wrote scratch/next-layer-guess-refit.bin: 11106368 bytes, sha256 b18242445534d452b7efb9c7d1c358884ef56637ad6003c187e5bced50dc3dcd

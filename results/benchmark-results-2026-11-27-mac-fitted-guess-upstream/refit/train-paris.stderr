@@ -1,0 +1,3 @@
+
+[stop=maxTokens prefill=89tok new=400tok decode=122.30s tok/s=3.271]
+[request=131.231239s]

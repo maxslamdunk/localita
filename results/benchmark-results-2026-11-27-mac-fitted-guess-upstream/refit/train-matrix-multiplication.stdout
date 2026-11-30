@@ -1,0 +1,13 @@
+To multiply two matrices, you multiply the rows of the first matrix by the columns of the second matrix. We will use A = [[1, 2], [3, 4]] and B = [[5, 6], [7, 8]].
+
+To find the element in the first row and first column, multiply the first row of A by the first column of B: (1 * 5) + (2 * 7) = 5 + 14 = 19.
+To find the element in the first row and second column, multiply the first row of A by the second column of B: (1 * 6) + (2 * 8) = 6 + 16 = 22.
+To find the element in the second row and first column, multiply the second row of A by the first column of B: (3 * 5) + (4 * 7) = 15 + 28 = 43.
+To find the element in the second row and second column, multiply the second row of A by the second column of B: (3 * 6) + (4 * 8) = 18 + 32 = 50.
+
+This results in AB = [[19, 22], [43, 50]], which verifies our calculation.
+
+The inner dimensions must match because each element in a row of A must be paired with exactly one element in a column of B. If the number of columns in A does not equal the number of rows in B, the dot product cannot be completed. Therefore, an m x n matrix times an n x p matrix produces an m x p matrix.
+
+The general formula is:
+C[i,j] = sum from k=1 to n of A[i,k] * B[k,j]

@@ -1,0 +1,2 @@
+c630106cad26c033aefaa755a5d672bb1e62233e
+ -InternalBattery-0 (id=24248419)	98%; AC attached; not charging present: true

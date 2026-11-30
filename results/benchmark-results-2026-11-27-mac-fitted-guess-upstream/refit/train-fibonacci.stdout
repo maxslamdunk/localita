@@ -1,0 +1,28 @@
+```python
+def fibonacci(n: int) -> list[int]:
+    if n < 0:
+        raise ValueError("n must be a non-negative integer.")
+    if n == 0:
+        return []
+    
+    sequence = [0]
+    if n == 1:
+        return sequence
+    
+    sequence.append(1)
+    for i in range(2, n):
+        next_value = sequence[-1] + sequence[-2]
+        sequence.append(next_value)
+        
+    return sequence
+
+assert fibonacci(0) == []
+assert fibonacci(1) == [0]
+assert fibonacci(7) == [0, 1, 1, 2, 3, 5, 8]
+
+if __name__ == "__main__":
+    # Example execution
+    print(fibonacci(7))
+```
+
+The time complexity is O(n) and the extra working space is O(1) while the output space is O(n).

@@ -1,0 +1,25 @@
+```cpp
+#include <metal_stdlib>
+using namespace metal;
+
+struct Params {
+    uint M;
+    uint K;
+    uint N;
+};
+
+kernel void matmul_kernel(device float* A [[buffer(0)]],
+                          device float* B [[buffer(1)]],
+                          device float* C [[buffer(2)]],
+                          constant Params& p [[buffer(3)]],
+                          uint2 gid [[thread_position_in_grid]]) 
+{
+    if (gid.x < p.N && gid.y < p.M) {
+        float sum = 0.0f;
+        for (uint k = 0; k < p.K; k++) {
+            sum += A[gid.y * p.K + k] * B[k * p.N + gid.x];
+        }
+        C[gid.y * p.N + gid.x] = sum;
+    }
+}
+```

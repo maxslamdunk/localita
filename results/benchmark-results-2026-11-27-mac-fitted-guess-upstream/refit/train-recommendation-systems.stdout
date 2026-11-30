@@ -1,0 +1,11 @@
+### Interaction matrix
+A film service tracks user engagement through an interaction matrix, where rows represent users and columns represent films. Each cell contains a rating or engagement score. Crucially, a missing entry does not imply a zero or a negative rating; it represents an "unknown" interaction. The goal is to predict these missing values to discover what a user might enjoy before they have even seen it.
+
+### Latent factors
+Matrix factorization decomposes the large, sparse interaction matrix into two smaller, dense matrices: user-vectors and item-vectors. These vectors represent "latent factors"—hidden characteristics like genre, mood, or pacing. For example, one dimension might represent "action intensity" while another represents "nostalgia." Every user and every film is mapped into this shared mathematical space.
+
+### Training and ranking
+Learning occurs by adjusting the vectors so that the dot product of a user-vector and an item-vector approximates the observed rating. To prevent overfitting (where vectors become too specific to the training data), "regularization" is applied to keep vector values small and generalizable. Once trained, the service predicts interest by calculating the dot product of a user and a candidate film; a higher score indicates a stronger predicted match.
+
+### Limits and evaluation
+Performance is measured using held-out ranking evaluation, where a subset of known interactions is hidden to test if the model can correctly rank them. However, the system faces "cold start" problems when new users or films have no history to build vectors. Additionally, "popularity bias" can occur, where the model over-recommends blockbusters, potentially drowning out niche content.
