@@ -1,0 +1,29 @@
+<|message_model|><|content_thinking|>The user asks for a 6-week half marathon plan and warning signs to slow down. This is fitness/health advice. I can provide general educational info, not personalized medical diagnosis. Mention consult doctor/coach, especially if health issues. Need give week-by-week plan. Need be careful: 6 weeks to half marathon from 5 km comfortably is aggressive; half marathon is 21.1 km. Recommend not attempting full HM in 6 weeks unless already trained; suggest goal of 10-15 km or half with coach. Provide plan with progression, rest, cross-training, warning signs. Mention pain vs soreness, red flags. Need concise but useful. No need for tools beyond thinking already used. Ensure not claiming medical diagnosis. Include disclaimer.
+
+Need craft final. Include: assumptions, plan: Week1 base 5-6km, Week2 6-7, Week3 7-8 + strides, Week4 8-9 + long run 10-12, Week5 9-10 + long run 12-14, Week6 taper 6-8 + optional 15-18 if feeling good, not full HM. Actually 6 weeks to half marathon: maybe if goal is HM, realistic is not full HM; suggest target 10-15k or HM only if prior long runs. Provide alternative: if committed, long run 16-18 in week5, taper week6, but high injury risk. Mention 10% rule not strict. Include warning signs: sharp pain, joint pain, dizziness, chest pain, calf/shin pain, swelling, persistent fatigue, sleep/mood, menstrual? Keep general.
+
+Need answer directly.<|end_message|><|message_model|><|content_text|>I’m not a doctor or certified coach; this is general fitness guidance, not personal medical advice. If you have pain, injury, heart/lung issues, or are pregnant, check with a physician or running coach first. Also: going from “5 km comfortably” to a full half marathon (21.1 km) in 6 weeks is aggressive. A safer goal is a strong 10–15 km effort, or a half marathon only if you already have long-run experience and medical clearance.
+
+Week-by-week (general template):
+- Week 1: 3–4 runs/week. 5–6 km easy, 1 short run 3–4 km, 1 rest/cross-train. Walk/jog if needed.
+- Week 2: 3–4 runs. 6–7 km easy, 1 run 4–5 km, 1 cross-train. Add 4–6 x 20–30 sec strides after one easy run.
+- Week 3: 3–4 runs. 7–8 km easy, 1 run 5–6 km, 1 cross-train. Long run ~9–10 km.
+- Week 4: 3–4 runs. 8–9 km easy, 1 run 6–7 km, 1 cross-train. Long run ~11–12 km.
+- Week 5: 3–4 runs. 9–10 km easy, 1 run 6–8 km, 1 cross-train. Long run ~13–15 km (only if pain-free).
+- Week 6: taper. 3 runs: 5–6 km easy, 4–5 km easy, 2–3 km shakeout. If attempting a half marathon, keep it controlled and expect it to be hard; otherwise aim for 10–15 km.
+
+General rules:
+- Keep most runs conversational pace; only one “harder” run per week.
+- Increase total weekly volume gradually; avoid big jumps.
+- Include rest days, sleep, fueling, and strength work (calves, glutes, core, hips) 1–2x/week.
+- Walk breaks are fine; consistency beats speed.
+
+Warning signs to slow down or stop:
+- Sharp pain in knee, hip, shin, foot, or lower back—not just muscle soreness.
+- Pain that changes your stride, worsens during the run, or persists afterward.
+- Swelling, heat, or redness around a joint.
+- Dizziness, chest pain, unusual breathlessness, nausea, or faintness.
+- Persistent fatigue, poor sleep, irritability, or declining performance despite rest.
+- Soreness that doesn’t improve after a rest day.
+
+Red flags needing medical evaluation: chest pain, fainting, severe calf pain/swelling, sudden joint pain, or pain that wakes you

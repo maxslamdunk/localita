@@ -1,0 +1,31 @@
+<|message_model|><|content_thinking|>The user wants a review of a design. Need concrete, prioritized, under 500 words. Need identify correctness and performance risks then propose safer design.
+
+Let's reason carefully.
+
+Design: immutable objects in files. Request supplies key. Dictionary maps keys to slots. Each slot owns reusable byte buffer. Hit returns view into slot buffer. Miss chooses slot with oldest timestamp, updates dictionary immediately, starts async read into slot. Reads on global concurrent executor. Caller awaits read future then uses returned view.
+
+Issues:
+1. Slot reuse race: two misses choose same oldest slot; both write into same buffer concurrently -> corrupted reads, views alias. Also hit while replacement in flight returns stale/partial buffer. Dictionary updated before read completes means hit returns view to buffer not yet filled or being overwritten.
+2. Returned views retained briefly: reusable buffer means view can be invalidated by later reuse; need refcount/copy or immutable snapshot.
+3. No dedup: same key concurrent misses start multiple reads; dictionary updated immediately but no in-flight future per key; need single-flight.
+4. Failed reads leave key in dictionary: later request hits failed entry and returns bad/empty view; need mark failed, remove/retry, not count hit.
+5. Timestamps/in-flight/buffer unprotected: races; need per-slot state machine/lock or atomic state.
+6. Unbounded payload length: header length can be huge -> memory exhaustion; enforce max, validate checksum before publishing, don't resize before validation maybe read header then cap.
+7. Checksum after publishing completion: caller may use view before verification; verify before completion/publish.
+8. Cancellation: caller cancels but executor task continues writing into slot; later reuse can race; need cancellation propagation or slot ownership/refcount.
+9. Metrics: hit counts in-flight/failed; should count only completed valid hits; track miss/in-flight/failure/latency.
+10. Atomic replacement by another process: file can change between header and payload read; need read consistent snapshot (open file, read header+payload from same fd, maybe fstat, verify checksum; immutable objects but files replaced atomically—checksum catches mismatch but not torn read? If replaced after open, fd reads old inode; good. If read by path twice, inconsistent. Use single fd and checksum.)
+11. Global executor unbounded concurrency: many misses queue/run; need bounded pool, backpressure, per-key dedup, maybe limit in-flight.
+12. Eviction/oldest timestamp: choosing oldest slot can evict hot/in-use slot; need refcount/pinning, don't evict in-flight or referenced slots; LRU with pins.
+13. Memory pressure: reusable buffers bounded by slots but unbounded payload per slot; cap payload and total memory; evict/free.
+14. Dictionary only locked briefly: lookup/insert race; need atomic get-or-create with in-flight future.
+
+Safer design:
+- Per-key state: entry {state: Loading/Ready/Failed, future, slot, refcount, timestamp}. Dictionary guarded by mutex; get-or-create returns existing entry or creates loading entry with single-flight future.
+- Slots: fixed pool, each with state (Free/Loading/Ready/Pinned), buffer, refcount, owner key, generation. Never reuse a slot while loading/pinned/referenced. Eviction only among Free/Ready unpinned slots by LRU.
+- Read path: open file once (fd), read header, validate length <= max and checksum present, allocate/resize buffer only after validation, read payload from same fd, verify checksum, then atomically publish Ready with immutable snapshot. On failure mark Failed, remove/reset entry or allow retry, don't count hit.
+- Returned views: either copy bytes for caller or return refcounted immutable snapshot; if views retained, slot cannot be reused until refcount zero. Simpler: return owned bytes/Arc<[u8]>; avoid views into reusable buffers.
+- Cancellation: propagate cancellation to task or make task check cancellation and not publish; caller cancellation doesn't free slot until task done; use structured concurrency.
+- Metrics: count hit only when entry Ready and checksum verified; separate in-flight, miss, failure, eviction; latency from request start to ready.
+- Bounded memory: max payload, max total bytes, max in-flight reads, bounded executor, backpressure/429 or fail fast.
+-

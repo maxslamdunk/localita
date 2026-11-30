@@ -1,0 +1,9 @@
+ok test_matches_reference_sim
+ok test_identical_passes_hit
+ok test_random_reuse_is_chance
+ok test_allocate_spends_budget_on_steepest
+{"tests": "passed"}
+short: C 419.3 MiB/tok hit 0.766 | x phone 2.61 (phone hit 0.791)
+medium: C 418.1 MiB/tok hit 0.764 | x phone 2.24 (phone hit 0.757)
+long: C 484.2 MiB/tok hit 0.729 | x phone 2.37 (phone hit 0.734)
+r2 0.6043168580971 r3 0.569579362170088 repeat identical True

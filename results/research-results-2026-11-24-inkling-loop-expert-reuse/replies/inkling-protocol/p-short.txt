@@ -1,0 +1,39 @@
+<|message_model|><|content_thinking|>The user wants an explanation of how coastal wetlands reduce flood damage during storms. Need to cover:
+- Physical mechanisms
+- Two important limits
+- Distinguish risk reduction from complete protection
+- Informed reader without specialist training
+- Under 450 words
+
+Need produce final answer only. Need ensure accuracy. Let's reason content.
+
+Coastal wetlands: marshes, mangroves, salt marsh, tidal flats, estuaries. Mechanisms:
+1. Storage/attenuation: broad shallow areas hold water, increase storage volume, slow peak flow, reduce height/velocity of surge/wave runup.
+2. Friction/roughness: vegetation (stems, roots, rhizomes) creates drag, dissipates wave energy and current momentum, reduces erosion.
+3. Sediment trapping/accretion: slow water allows sediment deposition, builds elevation, maintains resilience; roots stabilize banks.
+4. Floodplain connectivity: allow water to spread laterally rather than concentrate in channels; absorb surge and rainfall; buffer freshwater/saltwater.
+5. Wave attenuation: marsh/mangrove dissipate wave energy before reaching inland; reduce erosion of shorelines.
+6. Possibly evapotranspiration minor; not main.
+
+Limits (two important):
+- Capacity is finite and threshold-dependent: large storms/surges exceed storage; once inundated, wetlands become part of floodplain and can transmit water; cannot stop extreme events.
+- Vulnerability to degradation/sea-level rise/subsidence: loss of vegetation, peat compaction, sediment starvation, salinity/nutrient changes, development, hurricanes can destroy/breach; wetlands need elevation relative to sea and sediment supply; if submerged or degraded, function declines. Also wetlands can increase local flooding in some places by storing water and releasing later, or by backing up drainage; not universal. Need two important limits. Could choose finite capacity and dependence on intact condition/elevation/sediment. Mention not complete protection.
+
+Distinguish risk reduction vs complete protection: reduce probability/severity/intensity/duration of flooding, lower damage, but not eliminate; residual risk remains; can shift flooding inland/downstream; not a substitute for levees/retreat; benefits vary by storm size, location, design.
+
+Need under 450 words. Aim ~350-420. Informed reader no specialist training. Avoid too much jargon. Use clear paragraphs.
+
+Need ensure no unsupported claims. Mention storm surge vs rainfall. Coastal wetlands reduce flood damage during storms by both surge and waves.
+
+Need final only. Ensure under 450 words. Let's draft ~380 words.
+
+Check word count roughly:
+Paragraph 1 mechanisms ~180. Limits ~120. Risk distinction ~80. Total ~380. Good.
+
+Need answer direct. No citations needed.
+
+Let's craft polished.<|end_message|><|message_model|><|content_text|>Coastal wetlands—salt marshes, mangroves, tidal flats, and estuarine fringes—act as a natural buffer between open water and developed land. During a storm, they reduce flood damage through several physical mechanisms. First, their broad, shallow surface stores water: surge, rainfall, and runoff spread across a large area instead of concentrating in a narrow channel, lowering the peak height and speed of the flood. Second, vegetation and roots create roughness and drag. Stems, leaves, rhizomes, and woody mangrove roots slow moving water and waves, dissipating energy before it reaches roads, homes, or farmland. Third, slowed water allows sediment to settle, helping the wetland build or maintain elevation and stabilize shorelines. Fourth, wetlands connect inland drainage to the coast, letting floodwater spread laterally and drain gradually rather than forcing it into a single damaging path. In short, they do not “block” a storm; they spread, slow, and absorb it.
+
+Two limits matter. First, capacity is finite. A modest storm may be largely absorbed, but a very large surge or extreme rainfall can overtop the wetland, fill it, and push water inland anyway. Once the storage is full, the wetland can even become part of the floodplain and release water later, sometimes raising local water levels temporarily. Second, the benefit depends on the wetland being intact and able to keep pace with sea-level rise. Drainage, peat loss, sediment starvation, salinity or nutrient changes, destructive storms, and subsidence can reduce elevation and vegetation cover. A degraded or submerged wetland provides much less protection, and it may not recover quickly after a major event.
+
+This is risk reduction,

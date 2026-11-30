@@ -1,0 +1,67 @@
+<|message_model|><|content_thinking|>The user wants a Swift actor that rate-limits calls to an async function to at most N per second, with a short usage example.
+
+Let me think about the design:
+
+1. An actor that enforces rate limiting — at most N calls per second.
+2. It should wrap an async function.
+
+Design considerations:
+- Actor isolation: the actor holds state (timestamps of recent calls).
+- Rate limiting approach: sliding window. Keep an array of timestamps of recent calls; when a call comes in, remove timestamps older than 1 second; if count >= N, wait until the oldest timestamp expires, then proceed.
+- Since it's an actor, we can't hold the actor across an await while waiting without blocking other callers... Actually, actors are reentrant: when an actor method awaits, other calls can enter the actor. So if we do `try await Task.sleep` inside the actor method, other callers can interleave. That's actually fine for rate limiting but we need to be careful about correctness.
+
+A cleaner approach: the actor method computes the wait time, then sleeps *outside* the actor? But the actor method itself is the entry point. Alternatively, the actor can compute the delay and then sleep inside the actor — but that would block... no, it doesn't block other actor methods because actors are reentrant. However, sleeping inside the actor means the actor's state is consistent, but other callers can enter and also compute delays. That's fine.
+
+Actually, a subtle issue: if we sleep inside the actor, the actor is reentrant so other callers can enter and also compute delays. That's fine.
+
+Better design: the actor method:
+1. Prune timestamps older than 1 second.
+2. If count < N, record timestamp and proceed.
+3. Otherwise, compute the time until the oldest timestamp expires, sleep that long (inside the actor — reentrancy means other callers can also enter; but each caller will re-check state after sleeping).
+
+Hmm, but if we sleep inside the actor and then record the timestamp after sleeping, there's a race: multiple callers could all sleep and then all record, exceeding N. Let's think.
+
+Approach A: reserve a slot before sleeping.
+- Prune old timestamps.
+- If count < N: append now, return.
+- Else: compute wait = oldest + 1s - now. Append a "future" timestamp? We could append `oldest + 1s` as a placeholder... Actually a common technique: record the timestamp of when the slot becomes available.
+
+Let me design a clean sliding-window limiter:
+
+```swift
+actor RateLimiter {
+    private let maxCalls: Int
+    private let window: TimeInterval = 1.0
+    private var timestamps: [Date] = []
+
+    init(maxCalls: Int) {
+        self.maxCalls = maxCalls
+    }
+
+    func wait() async {
+        while true {
+            let now = Date()
+            timestamps.removeAll { now.timeIntervalSince($0) >= window }
+            if timestamps.count < maxCalls {
+                timestamps.append(now)
+                return
+            }
+            // Wait until the oldest timestamp expires
+            let oldest = timestamps.first!
+            let wait = window - now.timeIntervalSince(oldest)
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+        }
+    }
+}
+```
+
+Wait — there's a subtle issue with sleeping inside the actor: while this caller sleeps, other callers can enter the actor, prune, and append timestamps. That's fine — the loop re-checks. But the sleeping caller holds no lock, so it's fine. However, there's a subtle issue: the sleeping caller's `timestamps.append(now)` after the loop — the loop re-checks count, so it's correct.
+
+But there's a subtle inefficiency: sleeping inside the actor means the actor is "busy" but reentrant, so other calls proceed. That's fine.
+
+Alternative: sleep outside the actor. The actor computes the delay, returns it, and the caller sleeps. But then the caller must sleep before calling the wrapped function. That's a cleaner separation:
+
+```swift
+actor RateLimiter {
+    private let maxCalls: Int
+    private var timestamps: [Date] = []

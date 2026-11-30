@@ -1,0 +1,42 @@
+[
+  {"name": "w01-chat-multiturn-travel", "messages": [
+    {"role": "user", "content": "I'm planning four days in Lisbon in March. What should I not miss?"},
+    {"role": "assistant", "content": "March is a good time: mild weather and fewer crowds. Don't miss Alfama and the Castelo de São Jorge, a day trip to Sintra, Belém for the monastery and the pastéis, and an evening in Bairro Alto. Would you like a day-by-day plan?"},
+    {"role": "user", "content": "Yes please, but I hate early mornings and I can't walk long distances because of my knee."}]},
+  {"name": "w02-chat-multiturn-email", "messages": [
+    {"role": "user", "content": "Write a short email to my landlord saying the heating has been broken for a week."},
+    {"role": "assistant", "content": "Subject: Heating not working\n\nDear Mr. Patel,\n\nI'm writing to let you know that the heating in my flat has not worked for a week. Could you arrange a repair as soon as possible?\n\nKind regards,\nSam"},
+    {"role": "user", "content": "Make it firmer. I already called twice and nobody came. Mention that I'm keeping a record."}]},
+  {"name": "w03-chat-advice", "messages": [
+    {"role": "user", "content": "My team lead keeps rewriting my pull requests without telling me. How do I bring this up without sounding defensive?"}]},
+  {"name": "w04-code-python-bug", "messages": [
+    {"role": "user", "content": "Why does this return the wrong answer for [3, 1, 2]?\n\n```python\ndef second_largest(xs):\n    first = second = 0\n    for x in xs:\n        if x > first:\n            first = x\n        elif x > second:\n            second = x\n    return second\n```\nFix it and explain, including what happens with negative numbers."}]},
+  {"name": "w05-code-swift", "messages": [
+    {"role": "user", "content": "Write a Swift actor that rate-limits calls to an async function to at most N per second, with a short usage example."}]},
+  {"name": "w06-code-sql", "messages": [
+    {"role": "user", "content": "Tables: orders(id, customer_id, created_at, total) and customers(id, name, country). Write a SQL query for the top 3 customers by total spend in each country in 2025, and explain how ties are handled."}]},
+  {"name": "w07-math-word", "messages": [
+    {"role": "user", "content": "A tank fills through pipe A in 6 hours and through pipe B in 9 hours. A drain empties the full tank in 12 hours. If A and B are opened together with the drain open, how long does it take to fill the empty tank? Show your reasoning."}]},
+  {"name": "w08-math-proof", "messages": [
+    {"role": "user", "content": "Prove that the sum of the first n odd numbers is n squared, once by induction and once with a picture-style argument in words."}]},
+  {"name": "w09-knowledge-mcq", "messages": [
+    {"role": "user", "content": "Which of the following best explains why the sky appears blue?\nA) Reflection from the oceans\nB) Rayleigh scattering, which is stronger at shorter wavelengths\nC) Absorption of red light by ozone\nD) Mie scattering by large dust particles\nAnswer with the letter and a two-sentence justification."}]},
+  {"name": "w10-knowledge-history", "messages": [
+    {"role": "user", "content": "What were the main causes of the collapse of the Bronze Age Mediterranean civilizations around 1200 BCE? Distinguish what is well supported from what is debated."}]},
+  {"name": "w11-russian-explain", "messages": [
+    {"role": "user", "content": "Объясни простыми словами, как работает ипотека с плавающей ставкой и чем она рискованнее фиксированной. Приведи числовой пример."}]},
+  {"name": "w12-russian-creative", "messages": [
+    {"role": "user", "content": "Напиши короткий рассказ (около 250 слов) о смотрителе маяка, который получает письмо из будущего."}]},
+  {"name": "w13-chinese-explain", "messages": [
+    {"role": "user", "content": "请用通俗的语言解释什么是通货膨胀，以及中央银行通常用哪些工具来控制它。"}]},
+  {"name": "w14-chinese-practical", "messages": [
+    {"role": "user", "content": "我下个月要第一次去东京出差三天，请帮我列一个实用的准备清单，包括交通卡、网络和礼仪方面的建议。"}]},
+  {"name": "w15-spanish", "messages": [
+    {"role": "user", "content": "Explícame la diferencia entre el pretérito perfecto y el pretérito indefinido en español, con ejemplos de España y de América Latina."}]},
+  {"name": "w16-summarize", "messages": [
+    {"role": "user", "content": "Summarize the argument below in three bullet points, then give the strongest objection to it.\n\nCities should abolish minimum parking requirements. These rules force developers to build parking whether or not residents need it, which raises the cost of every new apartment and shop. Parking spaces take up land that could hold homes or businesses, and free parking encourages driving, which increases traffic and emissions. Where cities have removed the requirements, developers still build parking when there is demand for it, but they build less, and housing construction has increased. The market, not a fixed ratio written decades ago, should decide how much parking a building needs."}]},
+  {"name": "w17-creative-poem", "messages": [
+    {"role": "user", "content": "Write a sonnet about debugging a program at 3 a.m., with a volta at line nine."}]},
+  {"name": "w18-planning", "messages": [
+    {"role": "user", "content": "I have 6 weeks to prepare for a half marathon. I can currently run 5 km comfortably. Give me a week-by-week plan and the warning signs that I should slow down."}]}
+]

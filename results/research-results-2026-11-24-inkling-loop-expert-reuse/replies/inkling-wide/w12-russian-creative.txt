@@ -1,0 +1,26 @@
+<|message_model|><|content_thinking|>The user asks in Russian to write a short story (~250 words) about a lighthouse keeper who receives a letter from the future. Need answer in Russian. Need craft creative fiction. Need ensure ~250 words. Let's compose concise literary story. Need be careful: no disallowed content. Fine.
+
+Need produce final only. Let's draft around 250 words in Russian. Count roughly. Story: keeper Ilya at remote lighthouse, receives envelope with no stamp, date future. Letter warns about storm/change, asks to keep light on or turn off? Let's make emotional: letter from himself? He receives letter dated 2087 from a stranger/future self. It says: don't save the lighthouse, save the keeper? Need coherent.
+
+Let's write ~250 words. Ensure Russian quality.
+
+Draft:
+"Смотритель маяка Андрей..." Include details: fog, brass lamp, kettle, envelope. Letter content: "Ты будешь стар..." Maybe future letter says: "Не слушай тех, кто скажет, что маяк лишний. В день, когда море станет тихим, включи свет." He follows, storm comes, saves ship. Ending: he writes reply to future, places in bottle/envelope.
+
+Need around 250 words. Let's count approximate: I'll write 250-ish. Final only.<|end_message|><|message_model|><|content_text|>Смотритель маяка Андрей жил на скале, где ветер звучал как старая пила. Его день был ровным: чистка линзы, смена масла, счёт капель дождя по стеклу. Однажды утром он нашёл конверт на пороге — без марки, без адреса, с датой, которой ещё не было.
+
+Внутри было одно письмо. Почерк был знаком, но не его: ровный, усталый, как у человека, который пишет, глядя на море.
+
+«Андрей, — начиналось оно. — Ты думаешь, что маяк нужен только кораблям. Он нужен тебе. В тот день, когда все скажут, что свет лишний, включи его. Не потому, что он спасает лодки, а потому, что ты не хочешь исчезнуть вместе с ними».
+
+Андрей перечитал письмо трижды. В кабине пахло мокрой шерстью и крепким чаем. За окном шёл туман, плотный, как вата. Он не верил, но и не мог выбросить конверт.
+
+Через неделю пришло сообщение с берега: маяк закрывают, фонарь демонтируют, персонал переводят в город. Андрей отвечал коротко: «Я не согласен». Ему сказали, что это смешно.
+
+Но в ночь перед демонтажем море вдруг стало тихим. Без ветра, без шума, как будто оно замерло. Андрей понял, что письмо не про корабли. Он поднялся на башню, снял крышку, зажег лампу и включил свет.
+
+Снизу, в тумане, мелькнул огонёк лодки. Она шла к скале, не зная, где берег. Андрей не ждал спасения — он просто держал огонь.
+
+Утром пришло второе письмо. В нём было то же почерк: «Спасибо. Теперь ты знаешь, что свет не обязан быть полезным. Иногда он нужен только тому, кто его держит».
+
+Андрей сел у окна, выпил чай и написал ответ. Он не знал, кому его отправить. Но положил конверт в ящик, где хранил старые карты, и закрыл крышку. Море шумело, маяк горел, и в этом тихом свете он почувствовал, что не одинок.<|end_message|><|content_model_end_sampling|>

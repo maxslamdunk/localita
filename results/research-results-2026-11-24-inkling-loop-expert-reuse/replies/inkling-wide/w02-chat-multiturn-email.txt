@@ -1,0 +1,10 @@
+<|message_model|><|content_thinking|>The user asks to make the email firmer, mention two calls and record-keeping. This is a legitimate landlord communication. Need produce short email. Ensure no defamation, no threats. Mention facts: heating broken for a week, called twice, no response, keeping record. Firm but polite. Need final only. Could include subject. Avoid saying legal action unless appropriate; can say I expect prompt response. Mention record of calls. Keep concise.<|end_message|><|message_model|><|content_text|>Subject: Heating still broken — need prompt response
+
+Dear Mr. Patel,
+
+The heating in my flat has been broken for a week. I have already called twice and no one has come to fix it. I am keeping a record of these calls and the dates/times.
+
+Please confirm when a repair will be carried out, or let me know what you need from me. I expect a prompt response.
+
+Kind regards,
+Sam<|end_message|><|content_model_end_sampling|>

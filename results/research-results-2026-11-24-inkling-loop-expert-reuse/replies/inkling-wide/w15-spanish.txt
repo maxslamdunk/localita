@@ -1,0 +1,34 @@
+<|message_model|><|content_thinking|>The user asks in Spanish: explain the difference between pretérito perfecto and pretérito indefinido in Spanish, with examples from Spain and Latin America. Need answer in Spanish. Need craft accurate explanation.
+
+Need think content:
+- Pretérito perfecto compuesto (he comido) vs pretérito indefinido (comí). In Spain, perfecto often used for recent past/current relevance, with hoy/esta semana/este año, and can be used for experiences (he visitado Madrid). In Latin America, indefinido is more common for past events, especially completed actions, even with hoy/esta semana; perfecto used more in formal/literary or for experiences/current relevance, but many speakers use indefinido for recent past.
+- Indefinido: completed past, specific time, sequence, interruption, no connection to present. Examples: Ayer comí, En 1990 viajé, Cuando era niño, etc.
+- Perfecto: present perfect, links past to present, recent, experiences, with time expressions: hoy, esta mañana, esta semana, este mes, este año, ya, todavía no, alguna vez, nunca. Examples: He visitado España. He comido hoy.
+- Regional variation: Spain: "¿Has visto la tele?" "He visto la tele" common; "¿Comiste?" less common for today. Latin America: "¿Comiste?" "Comí" common; "¿Has comido?" also used but more formal/literary; "He comido" may sound more formal or literary, or used for experiences. In some regions (e.g., parts of Andean/Caribbean?) perfecto less frequent. Need be careful not overgeneralize. Mention variation within Latin America and Spain.
+- Examples: Spain: "Hoy he ido al cine" vs "Ayer fui al cine". Latin America: "Hoy fui al cine" (common) vs "Hoy he ido al cine" (more formal/literary). Experiences: "He visitado México" both, but in Latin America "Visité México" also common.
+- Mention that in Spain, indefinido used for specific past time: "Ayer comí", "En 2010 viajé". In Latin America, indefinido used more broadly.
+- Mention "pretérito perfecto" vs "pretérito indefinido" not "pretérito perfecto compuesto" maybe.
+- Provide table maybe.
+- Need answer in Spanish. Ensure no claim that one is wrong. Mention both correct, variation.
+- Need maybe mention "pretérito perfecto" in Latin America used for experiences and with "alguna vez", "nunca", "ya", "todavía no".
+- Need mention "pretérito indefinido" in Spain for specific time and completed actions.
+- Need mention "pretérito perfecto" in Spain can be used for recent past with "hoy", "esta semana", "este año".
+- Need mention "pretérito indefinido" in Latin America for recent past too.
+- Need mention "pretérito perfecto" in Latin America for experiences and current relevance.
+- Need mention "pretérito indefinido" in Spain for specific time and completed actions.
+- Need mention "pretérito perfecto" in Spain for recent past and experiences.
+- Need mention "pretérito indefinido" in Latin America for completed actions, specific time, sequence.
+- Need mention "pretérito perfecto" in Latin America for experiences and current relevance.
+- Need mention "pretérito indefinido" in Spain for specific time and completed actions.
+- Need mention "pretérito perfecto" in Spain for recent past and experiences.
+- Need mention "pretérito indefinido" in Latin America for completed actions, specific time, sequence.
+- Need mention "pretérito perfecto" in Latin America for experiences and current relevance.
+- Need mention "pretérito indefinido" in Spain for specific time and completed actions.
+- Need mention "pretérito perfecto" in Spain for recent past and experiences.
+- Need mention "pretérito indefinido" in Latin America for completed actions, specific time, sequence.
+- Need mention "pretérito perfecto" in Latin America for experiences and current relevance.
+- Need mention "pretérito indefinido" in Spain for specific time and completed actions.
+- Need mention "pretérito perfecto" in Spain for recent past and experiences.
+- Need mention "pretérito indefinido" in Latin America for completed actions, specific time, sequence.
+- Need mention "pretérito perfecto" in Latin America for experiences and current relevance.
+- Need mention "pretérito indefinido" in Spain

@@ -1,0 +1,809 @@
+{
+ "n": 100,
+ "effort": "low",
+ "max_new": 3072,
+ "accuracy": 0.98,
+ "passed": true,
+ "rows": [
+  {
+   "i": 0,
+   "gold": 18.0,
+   "got": 18.0,
+   "ok": true,
+   "n_new": 142,
+   "tail": "t, bakes muffins with 4. Remainder = 16 -3 -4 =9. Sells at $2 per egg => 18. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.She uses 3 + 4 = 7 eggs, leaving 16 \u2212 7 = 9 eggs. At $2 each, she makes 9 \u00d7 2 = $18.\n\nAnswer: 18"
+  },
+  {
+   "i": 1,
+   "gold": 3.0,
+   "got": 3.0,
+   "ok": true,
+   "n_new": 112,
+   "tail": " 2 bolts of blue fiber and half that much white fiber. Half of 2 = 1 bolt of white fiber. Total = 2 + 1 = 3 bolts.\n\nNeed final line exactly 'Answer: <number>'. We can include brief explanation. Ensure final line.Blue fiber: 2 bolts. White fiber: half of 2 = 1 bolt. Total: 2 + 1 = 3 bolts.\n\nAnswer: 3"
+  },
+  {
+   "i": 2,
+   "gold": 70000.0,
+   "got": 70000.0,
+   "ok": true,
+   "n_new": 273,
+   "tail": "ure final line. Use dollar amount maybe $70,000. The form says <number>, maybe Answer: 70000. Do that.The house value increased by 150% of $80,000: $80,000 \u00d7 1.5 = $120,000, so new value = $200,000.  \nTotal cost = $80,000 + $50,000 = $130,000.  \nProfit = $200,000 \u2212 $130,000 = $70,000.\n\nAnswer: 70000"
+  },
+  {
+   "i": 3,
+   "gold": 540.0,
+   "got": 540.0,
+   "ok": true,
+   "n_new": 121,
+   "tail": "3 sprints 3 times a week. So 3 sprints per session, 3 sessions per week = 9 sprints per week. Each sprint is 60 meters. 9 * 60 = 540 meters.\n\nAnswer: 540.James runs 3 sprints per session and 3 sessions per week: 3 \u00d7 3 = 9 sprints per week.\n\nEach sprint is 60 meters: 9 \u00d7 60 = 540 meters.\n\nAnswer: 540"
+  },
+  {
+   "i": 4,
+   "gold": 20.0,
+   "got": 20.0,
+   "ok": true,
+   "n_new": 159,
+   "tail": "ng 15 cups, afternoon 25 cups. Final meal = 60 - 15 - 25 = 20 cups. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Total daily feed needed: 20 chickens \u00d7 3 cups = 60 cups.  \nAlready given: 15 + 25 = 40 cups.  \nFinal meal: 60 \u2212 40 = 20 cups.\n\nAnswer: 20"
+  },
+  {
+   "i": 5,
+   "gold": 64.0,
+   "got": 64.0,
+   "ok": true,
+   "n_new": 188,
+   "tail": "t $5 and 8 glasses at 60% of $5 = $3. Total = 8*5 + 8*3 = 40+24=64. Need final line exactly Answer: <number>. Could include brief calculation. Ensure final line form. No extra after final line.8 glasses cost $5 each and 8 glasses cost 60% of $5 = $3 each.\nTotal: 8\u00d75 + 8\u00d73 = 40 + 24 = 64.\n\nAnswer: 64"
+  },
+  {
+   "i": 6,
+   "gold": 260.0,
+   "got": 260.0,
+   "ok": true,
+   "n_new": 139,
+   "tail": " twice as many as Charleston: 2 * 80 = 160.\nTotal: 20 + 80 + 160 = 260.\n\nNeed final line exactly 'Answer: <number>'. We can include brief calculation. Ensure final line.Seattle: 20 sheep  \nCharleston: 4 \u00d7 20 = 80 sheep  \nToulouse: 2 \u00d7 80 = 160 sheep  \n\nTotal: 20 + 80 + 160 = 260 sheep  \n\nAnswer: 260"
+  },
+  {
+   "i": 7,
+   "gold": 160.0,
+   "got": 160.0,
+   "ok": true,
+   "n_new": 508,
+   "tail": "lem asks how long; number in minutes. I'll do concise explanation and final line Answer: 160 minutes.40% of 200 GB is 80 GB, which takes 80 / 2 = 40 minutes. Then 20 minutes for the restart, then the full download again: 200 / 2 = 100 minutes. Total: 40 + 20 + 100 = 160 minutes.\n\nAnswer: 160 minutes"
+  },
+  {
+   "i": 8,
+   "gold": 45.0,
+   "got": 45.0,
+   "ok": true,
+   "n_new": 353,
+   "tail": "After driving out: \\(3 \\times 60 = 180\\) miles from home.\n\nDuring the 4 hours:\n- 2 hours standstill: still 180 miles away\n- 0.5 hour at 30 mph: \\(0.5 \\times 30 = 15\\) miles closer \u2192 165 miles away\n- remaining 1.5 hours at 80 mph: \\(1.5 \\times 80 = 120\\) miles closer \u2192 45 miles away\n\nAnswer: 45 miles"
+  },
+  {
+   "i": 9,
+   "gold": 460.0,
+   "got": 460.0,
+   "ok": true,
+   "n_new": 144,
+   "tail": "e = 1.2*10 = 12. Overtime pay = 5*12=60. Total=460. Need final line exactly 'Answer: <number>'. Could include brief calculation. Ensure final line form. No extra after final line.First 40 hours: 40 \u00d7 $10 = $400  \nOvertime: 5 hours \u00d7 (1.2 \u00d7 $10) = 5 \u00d7 $12 = $60  \nTotal: $400 + $60 = $460\n\nAnswer: 460"
+  },
+  {
+   "i": 10,
+   "gold": 366.0,
+   "got": 366.0,
+   "ok": true,
+   "n_new": 175,
+   "tail": " 180*(1-0.30)=180*0.7=126. Total = 60+180+126=366. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.First month: 60  \nSecond month: 3 \u00d7 60 = 180  \nThird month: 180 \u00d7 0.70 = 126  \n\nTotal: 60 + 180 + 126 = 366  \n\nAnswer: 366"
+  },
+  {
+   "i": 11,
+   "gold": 694.0,
+   "got": 694.0,
+   "ok": true,
+   "n_new": 243,
+   "tail": "mber; final line Answer: 694. Could include $? Form says number, so no dollar sign. Need finish reply with final line. We can show concise steps then final line.Donuts: 3 \u00d7 $68 = $204  \nMini cupcakes: 2 \u00d7 $80 = $160  \nMini cheesecakes: 6 \u00d7 $55 = $330  \nTotal: $204 + $160 + $330 = $694  \n\nAnswer: 694"
+  },
+  {
+   "i": 12,
+   "gold": 13.0,
+   "got": 13.0,
+   "ok": true,
+   "n_new": 293,
+   "tail": "not earning. So 13 years.\n\nNeed final line exactly Answer: <number>. Could include brief explanation. Ensure final line form.Each year he earns \\(7 \\times 1.5 - 3 = 7.5\\) dollars.  \nTo cover the $90 cost: \\(90 / 7.5 = 12\\) years to break even, so he starts earning money in year 13.\n\nAnswer: 13 years"
+  },
+  {
+   "i": 13,
+   "gold": 18.0,
+   "got": 18.0,
+   "ok": true,
+   "n_new": 340,
+   "tail": ") be the starting number of vacuum cleaners.\n\nAfter the green house: \\(\\frac{2}{3}x\\) left.  \nAfter the red house: \\(\\frac{2}{3}x - 2\\) left.  \nAfter the orange house: \\(\\frac{1}{2}\\left(\\frac{2}{3}x - 2\\right)=5\\).\n\nSo \\(\\frac{2}{3}x - 2 = 10\\), hence \\(\\frac{2}{3}x = 12\\), so \\(x=18\\).\n\nAnswer: 18"
+  },
+  {
+   "i": 14,
+   "gold": 60.0,
+   "got": 60.0,
+   "ok": true,
+   "n_new": 225,
+   "tail": " final line. Ensure final line form. Number maybe 60% or 60? They say percentage; final line 'Answer: 60%'. Do that.Contemporary: 20% of 20 = 4 students.  \nRemaining: 16 students.  \nJazz: 25% of 16 = 4 students.  \nHip-hop: 16 \u2212 4 = 12 students.  \nPercentage of all students: 12/20 = 60%.\n\nAnswer: 60%"
+  },
+  {
+   "i": 15,
+   "gold": 125.0,
+   "got": 125.0,
+   "ok": true,
+   "n_new": 325,
+   "tail": "Could include dollar sign? They say number. final line 'Answer: 125' maybe. Ensure no extra after final line. Need concise explanation.Jewelry profit: $5,000 \u00d7 2.5% = $125  \nElectronic gadgets profit: $8,000 \u00d7 1.2% = $96  \n\nThe merchant should choose jewelry, yielding the higher profit.\n\nAnswer: 125"
+  },
+  {
+   "i": 16,
+   "gold": 230.0,
+   "got": 230.0,
+   "ok": true,
+   "n_new": 370,
+   "tail": " form 'Answer: <number>' means after colon number. Use Answer: 230 miles might violate. Use Answer: 230. But then unit omitted. Could say distance is 230 miles, final line Answer: 230. Good.Each train travels 80 miles westward and then 150 miles northward, totaling 80 + 150 = 230 miles.\n\nAnswer: 230"
+  },
+  {
+   "i": 17,
+   "gold": 57500.0,
+   "got": 57500.0,
+   "ok": true,
+   "n_new": 189,
+   "tail": "eaching: 20 * 35 * 50 = 20 * 1750 = 35,000\nCoaching: 30 * 15 * 50 = 30 * 750 = 22,500\n\nTotal: 35,000 + 22,500 = 57,500\n\nAnswer: 57500Teaching pay: $20 \u00d7 35 hours \u00d7 50 weeks = $35,000  \nCoaching pay: $30 \u00d7 15 hours \u00d7 50 weeks = $22,500  \nTotal annual salary: $35,000 + $22,500 = $57,500\n\nAnswer: 57500"
+  },
+  {
+   "i": 18,
+   "gold": 7.0,
+   "got": 7.0,
+   "ok": true,
+   "n_new": 141,
+   "tail": "eeks. Typically 7 days per week, so 4 weeks = 28 days. She eats 3 eggs per day, so 3*28 = 84 eggs. Dozens = 84/12 = 7. Need final line exactly 'Answer: <number>'. Could include brief calculation. Ensure final line form.4 weeks = 28 days.  \nEggs eaten = 3 \u00d7 28 = 84.  \nDozens = 84 \u00f7 12 = 7.\n\nAnswer: 7"
+  },
+  {
+   "i": 19,
+   "gold": 6.0,
+   "got": 6.0,
+   "ok": true,
+   "n_new": 198,
+   "tail": ". Remaining time = 3 - 2 = 1 hour. Required speed = 6 miles / 1 hour = 6 mph.\n\nNeed final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.She has 6 miles left and 1 hour left to average 4 mph over the whole 12-mile trail.\n\nAnswer: 6"
+  },
+  {
+   "i": 20,
+   "gold": 15.0,
+   "got": 15.0,
+   "ok": true,
+   "n_new": 297,
+   "tail": "5 =24 yes. Water=15. Need final line exactly Answer: <number>. Could include brief explanation. Ensure final line form.Orange drink water after spill: \\(9 \\times \\frac{2}{3} = 6\\) liters.  \nPineapple drink water: \\(15 \\times \\frac{3}{5} = 9\\) liters.  \nTotal water: \\(6 + 9 = 15\\) liters.\n\nAnswer: 15"
+  },
+  {
+   "i": 21,
+   "gold": 14.0,
+   "got": 14.0,
+   "ok": true,
+   "n_new": 223,
+   "tail": "eck: Raymond age 23 when son born; now Raymond 37; difference 14. Answer 14.\n\nNeed final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Samantha is 31 now, so Raymond is 31 + 6 = 37 now. Raymond had his son at age 23, which was 37 \u2212 23 = 14 years ago.\n\nAnswer: 14"
+  },
+  {
+   "i": 22,
+   "gold": 7.0,
+   "got": 7.0,
+   "ok": true,
+   "n_new": 210,
+   "tail": "ast 3 customers don't buy any: 3 * 0 = 0 DVDs.\nTotal: 3 + 4 + 0 = 7 DVDs.\n\nCheck customer count: 3 + 2 + 3 = 8. Good.\n\nFinal line must be 'Answer: <number>'.First 3 customers: 3 \u00d7 1 = 3 DVDs  \nNext 2 customers: 2 \u00d7 2 = 4 DVDs  \nLast 3 customers: 3 \u00d7 0 = 0 DVDs  \n\nTotal: 3 + 4 + 0 = 7 DVDs\n\nAnswer: 7"
+  },
+  {
+   "i": 23,
+   "gold": 8.0,
+   "got": 8.0,
+   "ok": true,
+   "n_new": 117,
+   "tail": "urns from 1:00 PM to 5:00 PM, which is 4 hours. It melts 2 cm per hour, so 2*4 = 8 cm shorter. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form.From 1:00 PM to 5:00 PM is 4 hours. At 2 cm per hour, the candle becomes 2 \u00d7 4 = 8 cm shorter.\n\nAnswer: 8"
+  },
+  {
+   "i": 24,
+   "gold": 26.0,
+   "got": 26.0,
+   "ok": true,
+   "n_new": 152,
+   "tail": "50 is 75% of the original price.\n\nOriginal price = 19.50 / 0.75 = 26.\n\nLet me verify: 26 * 0.75 = 19.50. Yes.\n\nFinal line: Answer: 26. Need to consider if they want $26. The form says <number>, so 26.The discounted price is 75% of the original price.\n\nOriginal price = $19.50 \u00f7 0.75 = $26\n\nAnswer: 26"
+  },
+  {
+   "i": 25,
+   "gold": 2.0,
+   "got": 2.0,
+   "ok": true,
+   "n_new": 193,
+   "tail": "5 = 2. Need final line exactly Answer: 2. Ensure no extra after final line. Could include brief calculation. Final line form.Milk: 5 \u00d7 $3 = $15  \nApples: 4 \u00d7 $1.50 = $6  \nSubtotal before pizza: $12 + $15 + $6 = $33  \nRemaining for pizza: $50 \u2212 $33 = $17  \nBoxes of pizza: $17 \u00f7 $8.50 = 2  \n\nAnswer: 2"
+  },
+  {
+   "i": 26,
+   "gold": 243.0,
+   "got": 243.0,
+   "ok": true,
+   "n_new": 187,
+   "tail": "00. Total = 3*(16.50+22.50+42.00) = 3*(81.00?) 16.5+22.5=39.0; +42=81.0; *3=243.0. Need final line exactly 'Answer: <number>'. Could include brief calculation. Ensure final line form. Dollars maybe 243. Need no extra after final line.3 \u00d7 ($16.50 + $22.50 + $42.00) = 3 \u00d7 $81.00 = $243.00\n\nAnswer: 243"
+  },
+  {
+   "i": 27,
+   "gold": 16.0,
+   "got": 16.0,
+   "ok": true,
+   "n_new": 222,
+   "tail": "ber maybe 16.00 or $16? They say <number>, likely 16. Use Answer: 16. Maybe include dollar sign? Format says number; use 16.00? Let's craft concise.She needs 60 servings. Each carton has 15 servings, so she needs 60 \u00f7 15 = 4 cartons. At $4.00 per carton, she spends 4 \u00d7 $4.00 = $16.00.\n\nAnswer: 16.00"
+  },
+  {
+   "i": 28,
+   "gold": 25.0,
+   "got": 25.0,
+   "ok": true,
+   "n_new": 127,
+   "tail": " at 60, so second stop at 60-15=45 miles. Distance between stops =45-20=25 miles. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.The second stop was at 60 \u2212 15 = 45 miles.  \nBetween stops: 45 \u2212 20 = 25 miles.\n\nAnswer: 25"
+  },
+  {
+   "i": 29,
+   "gold": 104.0,
+   "got": 104.0,
+   "ok": true,
+   "n_new": 138,
+   "tail": "than boots, so boots = 99 + 5 = 104. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.The two pairs of heels cost $33 + $66 = $99 together. Since this is $5 less than the boots, the boots cost $99 + $5 = $104.\n\nAnswer: 104"
+  },
+  {
+   "i": 30,
+   "gold": 109.0,
+   "got": 109.0,
+   "ok": true,
+   "n_new": 146,
+   "tail": "t = 9. Darrell = 63, Allen = 99. Allen 10 years from now = 109. Need final line exactly 'Answer: <number>'. We can include brief calculation. Ensure final line.Total ratio parts = 7 + 11 = 18.  \nEach part = 162 \u00f7 18 = 9.  \nAllen\u2019s current age = 11 \u00d7 9 = 99.  \nIn 10 years: 99 + 10 = 109.\n\nAnswer: 109"
+  },
+  {
+   "i": 31,
+   "gold": 80.0,
+   "got": 80.0,
+   "ok": true,
+   "n_new": 217,
+   "tail": "= 25% more than first = 80 * 1.25 = 100.\nAverage = (80+60+100)/3 = 240/3 = 80.\nNeed final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.First guess: 80  \nSecond guess: 80/2 + 20 = 60  \nThird guess: 80 \u00d7 1.25 = 100  \n\nAverage: (80 + 60 + 100) / 3 = 80\n\nAnswer: 80"
+  },
+  {
+   "i": 32,
+   "gold": 35.0,
+   "got": 35.0,
+   "ok": true,
+   "n_new": 153,
+   "tail": "e of dogs?\nPer dog per day 0.5 h. 10 dogs => 5 h/day. Week 7 days => 35 h/week. Need final line exactly 'Answer: <number>'. Could include brief calculation. Ensure final line form. No extra after final line.10 dogs \u00d7 0.5 hours/day = 5 hours/day  \n5 hours/day \u00d7 7 days/week = 35 hours/week\n\nAnswer: 35"
+  },
+  {
+   "i": 33,
+   "gold": 70.0,
+   "got": 70.0,
+   "ok": true,
+   "n_new": 152,
+   "tail": "ld = g. g = s + 30. total s+g=110. 2s+30=110 =>2s=80=>s=40, g=70. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Let silver coins be \\(s\\). Gold coins are \\(s+30\\).\n\n\\[\ns+(s+30)=110\n\\]\n\\[\n2s=80 \\Rightarrow s=40\n\\]\n\nGold coins: \\(40+30=70\\).\n\nAnswer: 70"
+  },
+  {
+   "i": 34,
+   "gold": 23.0,
+   "got": 23.0,
+   "ok": true,
+   "n_new": 171,
+   "tail": "mond has 40 jewels.\n\nHalf of Raymond = 20. Aaron = 20 + 5 = 25. Siobhan = Aaron - 2 = 23.\n\nNeed final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Half of Raymond's jewels is 40 / 2 = 20.\nAaron has 20 + 5 = 25 jewels.\nSiobhan has 25 - 2 = 23 jewels.\n\nAnswer: 23"
+  },
+  {
+   "i": 35,
+   "gold": 9.0,
+   "got": 9.0,
+   "ok": true,
+   "n_new": 157,
+   "tail": " 20 minutes: 25% more points than first 20 minutes.\n25% more than 4 = 4 + 0.25*4 = 4 + 1 = 5 points.\nTotal = 4 + 5 = 9 points.\n\nFinal line: Answer: 9In the first 20 minutes, Mike scores 4 points.\n\nIn the second 20 minutes, he scores 25% more:\n4 \u00d7 1.25 = 5 points.\n\nTotal points: 4 + 5 = 9.\n\nAnswer: 9"
+  },
+  {
+   "i": 36,
+   "gold": 75.0,
+   "got": 75.0,
+   "ok": true,
+   "n_new": 174,
+   "tail": "of 4: 60/4 = 15. Cost: 15*5 = $75.00.\nNeed final line exactly 'Answer: <number>'. Probably $75.00. Ensure final line form. Could include brief calculation then final line.Terry eats 2 \u00d7 30 = 60 yogurts.  \nAt 4 yogurts for $5.00, 60 yogurts cost (60 \u00f7 4) \u00d7 $5.00 = 15 \u00d7 $5.00 = $75.00.\n\nAnswer: $75.00"
+  },
+  {
+   "i": 37,
+   "gold": 2.0,
+   "got": 2.0,
+   "ok": true,
+   "n_new": 417,
+   "tail": "5 => x=11. Still have 13-11=2. Yes.\n\nNeed final line exactly Answer: <number>. Could include brief explanation. Ensure final line form.Let \\(x\\) be the number of lego sets sold.  \n\\(15x - 8(20) = 5\\)  \n\\(15x - 160 = 5\\)  \n\\(15x = 165\\)  \n\\(x = 11\\)\n\nHe still has \\(13 - 11 = 2\\) lego sets.\n\nAnswer: 2"
+  },
+  {
+   "i": 38,
+   "gold": 10.0,
+   "got": 10.0,
+   "ok": true,
+   "n_new": 338,
+   "tail": "'Answer: <number>' maybe no units. Use 'Answer: 10 mph'? It says number, but final line of form. I'd do explanation and final line Answer: 10 mph.He runs 3 hours on the first day and 1.5 hours each on the other two days: 3 + 1.5 + 1.5 = 6 hours.  \nSpeed = 60 miles / 6 hours = 10 mph.\n\nAnswer: 10 mph"
+  },
+  {
+   "i": 39,
+   "gold": 18.0,
+   "got": 18.0,
+   "ok": true,
+   "n_new": 325,
+   "tail": "? They said <number>, so Answer: 18. Need no extra after final line.Skip speed is 3 mph, so running speed is 6 mph. Since running is 4 times walking, walking speed is 6/4 = 1.5 mph.\n\nIn 6 hours: running time = 2 hours, walking time = 4 hours.  \nDistance = 6\u00b72 + 1.5\u00b74 = 12 + 6 = 18 miles.\n\nAnswer: 18"
+  },
+  {
+   "i": 40,
+   "gold": 8.0,
+   "got": 12.0,
+   "ok": false,
+   "n_new": 821,
+   "tail": "berate: Ben = 1 + 2*1 = 3; Brandon = 4*3 = 12. Answer 12.\n\nNeed final line exactly Answer: <number>. Could include brief calculation. Ensure final line.Suzy\u2019s iPhone is 1 year old. Ben\u2019s is two times older, so \\(1 + 2(1) = 3\\) years. Brandon\u2019s is four times Ben\u2019s, so \\(4 \\times 3 = 12\\).\n\nAnswer: 12"
+  },
+  {
+   "i": 41,
+   "gold": 200.0,
+   "got": 200.0,
+   "ok": true,
+   "n_new": 593,
+   "tail": ">, but examples often accept units. Use Answer: 200 feet. Ensure final line only.With the sapphire gemstone, Polly can throw \\(3 \\times 400 = 1200\\) feet. The dragon\u2019s flames reach 1000 feet, so Polly can stand \\(1200 - 1000 = 200\\) feet outside the flames and still hit the dragon.\n\nAnswer: 200 feet"
+  },
+  {
+   "i": 42,
+   "gold": 26.0,
+   "got": 26.0,
+   "ok": true,
+   "n_new": 109,
+   "tail": "*8 pieces =40 pieces. Remaining 14. Taken =40-14=26. Need final line exactly 'Answer: <number>'. We can include brief explanation. Ensure final line form. No extra after final line.There were 5 \u00d7 8 = 40 pieces of pie. After guests took some, 14 remained, so they took 40 \u2212 14 = 26 pieces.\n\nAnswer: 26"
+  },
+  {
+   "i": 43,
+   "gold": 48.0,
+   "got": 48.0,
+   "ok": true,
+   "n_new": 351,
+   "tail": ": 48 grams. The final line must be form; number can include unit? Safer: 'Answer: 48 g'. Hmm.\n\nNeed no extra after final line.Remaining calories: 2000 \u2212 1800 = 200.  \nEach serving is 250 calories, so you can eat 200/250 = 0.8 serving.  \nEach serving is 300/5 = 60 g, so 0.8 \u00d7 60 = 48 g.\n\nAnswer: 48 g"
+  },
+  {
+   "i": 44,
+   "gold": 20.0,
+   "got": 20.0,
+   "ok": true,
+   "n_new": 309,
+   "tail": "0? final line 'Answer: $20.00' maybe number with dollar sign. Form 'Answer: <number>'. Use Answer: $20.00. Need no extra after final line.20 candles require 2 pounds of beeswax. Supplies cost 2 \u00d7 $10.00 = $20.00. Revenue is 20 \u00d7 $2.00 = $40.00. Net profit is $40.00 \u2212 $20.00 = $20.00.\n\nAnswer: $20.00"
+  },
+  {
+   "i": 45,
+   "gold": 104.0,
+   "got": 104.0,
+   "ok": true,
+   "n_new": 344,
+   "tail": " line exactly Answer: <number>. Could include brief calculation. Ensure final line form. No extra after final line.Monday: 5 articles  \nTuesday: \\(5 + \\frac{2}{5}\\cdot5 = 7\\) articles  \nWednesday: \\(2\\cdot7 = 14\\) articles  \n\nTotal articles: \\(5+7+14=26\\)  \nTotal hours: \\(26\\cdot4=104\\)\n\nAnswer: 104"
+  },
+  {
+   "i": 46,
+   "gold": 163.0,
+   "got": 163.0,
+   "ok": true,
+   "n_new": 178,
+   "tail": "-80 = 163. Check: 80+163=243; minus 220=23. Answer 163. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form.She started with 80 notes and bought \\(x\\) more, then used 220 and had 23 left:\n\n\\(80 + x - 220 = 23\\)\n\n\\(x = 23 + 220 - 80 = 163\\)\n\nAnswer: 163"
+  },
+  {
+   "i": 47,
+   "gold": 800.0,
+   "got": 800.0,
+   "ok": true,
+   "n_new": 284,
+   "tail": ">, likely 800. Final line: Answer: 800. Maybe include dollar sign? Form 'Answer: <number>' so no dollar sign. Do concise.Blue ties: $200 \u00f7 $40 = 5 ties.  \nRed ties: 2 \u00d7 5 = 10 ties.  \nRed tie cost: $40 \u00d7 1.5 = $60 each, so red spend = 10 \u00d7 $60 = $600.  \nTotal spent = $200 + $600 = $800.\n\nAnswer: 800"
+  },
+  {
+   "i": 48,
+   "gold": 8.0,
+   "got": 8.0,
+   "ok": true,
+   "n_new": 112,
+   "tail": "The user wants me to solve a math problem. Let me think.\n\nWire is 4 feet long. Cut into pieces 6 inches long.\n\n4 feet = 4 * 12 inches = 48 inches.\n\n48 / 6 = 8 pieces.\n\nAnswer: 8.\n\nNeed to finish reply with final line 'Answer: <number>'.4 feet = 4 \u00d7 12 = 48 inches.\n\n48 \u00f7 6 = 8 pieces.\n\nAnswer: 8"
+  },
+  {
+   "i": 49,
+   "gold": 30.0,
+   "got": 30.0,
+   "ok": true,
+   "n_new": 132,
+   "tail": "8 => total units 120. 3/4 occupied => occupied 90, unoccupied 1/4 = 30. Need final line exactly 'Answer: <number>'. We can include brief calculation. Ensure final line. No extra after answer.Total units: 15 \u00d7 8 = 120  \nUnoccupied fraction: 1 \u2212 3/4 = 1/4  \nUnoccupied units: 120 \u00d7 1/4 = 30\n\nAnswer: 30"
+  },
+  {
+   "i": 50,
+   "gold": 294.0,
+   "got": 294.0,
+   "ok": true,
+   "n_new": 297,
+   "tail": "uestion asks how much; include dollar in text. Final line exactly Answer: $294 maybe accepted. They specifically: final line of form 'Answer: <number>'. Use Answer: $294? $ is not number. Use Answer: 294.252 eggs/day \u00d7 7 days = 1764 eggs/week.  \n1764 \u00f7 12 = 147 dozen.  \n147 \u00d7 $2 = $294.\n\nAnswer: 294"
+  },
+  {
+   "i": 51,
+   "gold": 5.0,
+   "got": 5.0,
+   "ok": true,
+   "n_new": 237,
+   "tail": "ber>'. Use Answer: 5 hours? <number> maybe 5. But question asks how long; answer can be 5 hours. Ensure final line form. We can briefly explain. Need no extra after final line.From 1 to 4 PM is 3 hours, so he sails 10 \u00d7 3 = 30 miles. At 6 mph, the return trip takes 30 \u00f7 6 = 5 hours.\n\nAnswer: 5 hours"
+  },
+  {
+   "i": 52,
+   "gold": 15.0,
+   "got": 15.0,
+   "ok": true,
+   "n_new": 197,
+   "tail": "each 1/2 lb, number = 7.5 / 0.5 = 15. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.30 comic books weigh \\(30 \\times \\frac14 = 7.5\\) pounds.  \nRemaining weight to remove: \\(15 - 7.5 = 7.5\\) pounds.  \nToys needed: \\(7.5 \\div \\frac12 = 15\\).\n\nAnswer: 15"
+  },
+  {
+   "i": 53,
+   "gold": 40.0,
+   "got": 40.0,
+   "ok": true,
+   "n_new": 190,
+   "tail": "nal line form. Note typo 'tries' means tires. Answer number maybe $40. They say <number>, likely 40. Final line Answer: 40. Need maybe include dollar sign? Form says number, so 40.Thursday revenue: 6\u00d760 + 4\u00d740 = 360 + 160 = 520  \nFriday revenue: 12\u00d740 = 480  \nDifference: 520 \u2212 480 = 40  \n\nAnswer: 40"
+  },
+  {
+   "i": 54,
+   "gold": 40.0,
+   "got": 40.0,
+   "ok": true,
+   "n_new": 257,
+   "tail": "ouse cats themselves? Question asks how many kittens family now have, not cats. So 40.\n\nNeed final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.Patchy has 3 \u00d7 7 = 21 kittens.  \nTotal kittens: 7 adopted + 21 + 12 = 40.\n\nAnswer: 40"
+  },
+  {
+   "i": 55,
+   "gold": 14.0,
+   "got": 14.0,
+   "ok": true,
+   "n_new": 99,
+   "tail": "Jean has 30 lollipops. Eats 2, remaining 28. Package 2 lollipops per bag: 28 / 2 = 14 bags. Need final line exactly 'Answer: <number>'. We can include brief calculation. Ensure final line.Jean has 30 - 2 = 28 lollipops left.  \n28 / 2 = 14 bags.\n\nAnswer: 14"
+  },
+  {
+   "i": 56,
+   "gold": 3.0,
+   "got": 3.0,
+   "ok": true,
+   "n_new": 100,
+   "tail": "Peter gets a ticket for $7 and popcorn for $7 each time he goes to the movies. So each movie trip costs $7 + $7 = $14.\n\nHe has $42. $42 / $14 = 3.\n\nSo he can go 3 times.Each movie trip costs $7 (ticket) + $7 (popcorn) = $14.\n\n$42 \u00f7 $14 = 3\n\nAnswer: 3"
+  },
+  {
+   "i": 57,
+   "gold": 83.0,
+   "got": 83.0,
+   "ok": true,
+   "n_new": 147,
+   "tail": "-3755=1245. Each box 15. Max boxes floor(1245/15). 15*83=1245? 15*80=1200, +45=3*15, yes 83 exactly. Answer 83. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Remaining capacity: 5000 \u2212 3755 = 1245 pounds.  \nNumber of boxes: 1245 \u00f7 15 = 83.\n\nAnswer: 83"
+  },
+  {
+   "i": 58,
+   "gold": 57.0,
+   "got": 57.0,
+   "ok": true,
+   "n_new": 241,
+   "tail": "wer: <number>'. Could include dollar sign? They say number. Use 57.00 maybe. Ensure final line form. We can briefly explain. Final line Answer: $57.00? They said <number>, maybe Answer: 57.00. Do that.25% fee on $40.00: $40.00 \u00d7 0.25 = $10.00  \n$40.00 + $10.00 + $3.00 + $4.00 = $57.00\n\nAnswer: 57.00"
+  },
+  {
+   "i": 59,
+   "gold": 187.0,
+   "got": 187.0,
+   "ok": true,
+   "n_new": 103,
+   "tail": "o solve a math problem. Let me compute: 6 clusters of 20 fruit each = 6*20 = 120. Plus 67 individual fruit = 120+67 = 187.\n\nNeed to finish reply with final line 'Answer: <number>'. I should provide brief reasoning and final line.6 clusters \u00d7 20 fruit = 120 fruit.  \n120 + 67 = 187 fruit.\n\nAnswer: 187"
+  },
+  {
+   "i": 60,
+   "gold": 17.0,
+   "got": 17.0,
+   "ok": true,
+   "n_new": 228,
+   "tail": "re good\" implies mutually exclusive categories. 20% of 25 = 5. Good = 25 - (1+5+2)=17. Need final line exactly Answer: 17. Could include brief calculation. Ensure final line form.20% of 25 = 5 unripe oranges.  \nNon-good oranges: 1 bad + 5 unripe + 2 sour = 8.  \nGood oranges: 25 \u2212 8 = 17.\n\nAnswer: 17"
+  },
+  {
+   "i": 61,
+   "gold": 1430.0,
+   "got": 1430.0,
+   "ok": true,
+   "n_new": 177,
+   "tail": "1300 = $130.\nTotal = $1300 + $130 = $1430.\n\nNeed final line exactly 'Answer: <number>'. Probably $1430. Ensure final line form. Could include brief explanation then final line.Material + construction: $500 + $800 = $1300.  \nInsurance: 10% of $1300 = $130.  \nTotal: $1300 + $130 = $1430.\n\nAnswer: 1430"
+  },
+  {
+   "i": 62,
+   "gold": 25000.0,
+   "got": 25000.0,
+   "ok": true,
+   "n_new": 496,
+   "tail": "nswer: <number>. Could include brief explanation. Ensure final line form. Use dollar amount maybe $25,000. Need no extra after final line.From 20 to 30 years, Marcy works 10 additional years. At 5% of the pension per year, she earns 10 \u00d7 5% = 50% of $50,000.\n\n50% \u00d7 $50,000 = $25,000\n\nAnswer: $25,000"
+  },
+  {
+   "i": 63,
+   "gold": 1596.0,
+   "got": 1596.0,
+   "ok": true,
+   "n_new": 256,
+   "tail": " Ensure final line form. Use dollar? number maybe 1596. They said <number>, so Answer: 1596. Maybe include $? final line form 'Answer: <number>' likely no dollar sign. Do concise.First half: 6 \u00d7 $140 = $840  \nSecond half: 6 \u00d7 ($140 \u00d7 0.9) = 6 \u00d7 $126 = $756  \nTotal: $840 + $756 = $1,596\n\nAnswer: 1596"
+  },
+  {
+   "i": 64,
+   "gold": 300.0,
+   "got": 300.0,
+   "ok": true,
+   "n_new": 149,
+   "tail": " = 300 miles. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.Sophia used 4 gallons to drive 100 miles, so her car gets 100 \u00f7 4 = 25 miles per gallon. With a 12-gallon tank, she can drive 25 \u00d7 12 = 300 miles.\n\nAnswer: 300"
+  },
+  {
+   "i": 65,
+   "gold": 36.0,
+   "got": 36.0,
+   "ok": true,
+   "n_new": 201,
+   "tail": "36 hours. Need final line exactly Answer: <number>. Could include brief explanation. Ensure final line form. No extra after final line.Each time, Jim spends 2 hours on TV and 1 hour reading, for 3 hours total.  \n3 times a week \u00d7 3 hours = 9 hours per week.  \n9 hours \u00d7 4 weeks = 36 hours.\n\nAnswer: 36"
+  },
+  {
+   "i": 66,
+   "gold": 48.0,
+   "got": 48.0,
+   "ok": true,
+   "n_new": 201,
+   "tail": " coaches per school. Total per school =12. Four schools =48. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line. No extra after answer.Each school sends 2 teams \u00d7 5 players = 10 players, plus 2 coaches = 12 people.  \nFor 4 schools: 4 \u00d7 12 = 48.\n\nAnswer: 48"
+  },
+  {
+   "i": 67,
+   "gold": 595.0,
+   "got": 595.0,
+   "ok": true,
+   "n_new": 170,
+   "tail": "175 + 140 + 280 = 595? 175+140=315, +280=595. Need final line exactly 'Answer: <number>'. We can include brief explanation and final line. Ensure final line form. No extra after final line.Diamonds: 175  \nRubies: 175 \u2212 35 = 140  \nEmeralds: 2 \u00d7 140 = 280  \n\nTotal: 175 + 140 + 280 = 595  \n\nAnswer: 595"
+  },
+  {
+   "i": 68,
+   "gold": 36.0,
+   "got": 36.0,
+   "ok": true,
+   "n_new": 131,
+   "tail": "180. 5 students per teacher => teachers = 180/5 = 36. Need final line exactly 'Answer: <number>'. We can include brief explanation. Ensure final line.There are 60 girls, so there are 2 \u00d7 60 = 120 boys. Total students = 60 + 120 = 180. With 5 students per teacher, teachers = 180 \u00f7 5 = 36.\n\nAnswer: 36"
+  },
+  {
+   "i": 69,
+   "gold": 60.0,
+   "got": 60.0,
+   "ok": true,
+   "n_new": 102,
+   "tail": "Bailey starts with x. Receives $5 weekly for 8 weeks: 5*8 = 40. End total = x + 40 = 100. x = 60. Need final line exactly 'Answer: <number>'. Could include brief calculation. Ensure final line form.Bailey receives 5 \u00d7 8 = $40 in allowance.  \nSo she started with 100 \u2212 40 = $60.\n\nAnswer: 60"
+  },
+  {
+   "i": 70,
+   "gold": 7425.0,
+   "got": 7425.0,
+   "ok": true,
+   "n_new": 277,
+   "tail": "id number; final line Answer: 7425. Could include $? Form says number, so no dollar sign. Need finish reply with final line. Keep concise.Weekdays: 5 days \u00d7 5 classes = 25 classes  \nSaturday: 8 classes  \nTotal classes: 25 + 8 = 33  \nStudents: 33 \u00d7 15 = 495  \nMoney: 495 \u00d7 $15 = $7,425  \n\nAnswer: 7425"
+  },
+  {
+   "i": 71,
+   "gold": 60.0,
+   "got": 60.0,
+   "ok": true,
+   "n_new": 124,
+   "tail": "e: 20 instructions.\nSecond recipe: twice as many as the first = 2 \u00d7 20 = 40 instructions.\nTotal instructions to read for two dishes = 20 + 40 = 60.\n\nFinal line must be 'Answer: <number>'.The first recipe has 20 instructions. The second has twice as many: 2 \u00d7 20 = 40. Total: 20 + 40 = 60.\n\nAnswer: 60"
+  },
+  {
+   "i": 72,
+   "gold": 221.0,
+   "got": 221.0,
+   "ok": true,
+   "n_new": 136,
+   "tail": "\u00d7 $3 = $129\nCheesecakes: 23 slices \u00d7 $4 = $92\nTotal: $129 + $92 = $221\n\nNeed to finish with final line 'Answer: <number>'. The number likely 221. Should I include dollar sign? Format says <number>, so 221.Brownies: 43 \u00d7 $3 = $129  \nCheesecakes: 23 \u00d7 $4 = $92  \nTotal: $129 + $92 = $221  \n\nAnswer: 221"
+  },
+  {
+   "i": 73,
+   "gold": 255.0,
+   "got": 255.0,
+   "ok": true,
+   "n_new": 333,
+   "tail": "thly = (750*1.02)/3 = 765/3 = 255.\n\nNeed final line exactly Answer: <number>. Could include brief calculation. Ensure final line form. No extra after final line.Total cost: 5 \u00d7 $150 = $750  \nInterest: 2% \u00d7 $750 = $15  \nTotal to pay: $750 + $15 = $765  \nMonthly payment: $765 \u00f7 3 = $255  \n\nAnswer: 255"
+  },
+  {
+   "i": 74,
+   "gold": 88.0,
+   "got": 88.0,
+   "ok": true,
+   "n_new": 175,
+   "tail": "2.12 -> $2. Quantities: 12*3=36; 9*2=18; 17*2=34; total 88. Need final line exactly Answer: <number>. Could include brief calculation. Ensure final line form. No extra after final line.Rounded prices: marigolds $3, petunias $2, begonias $2.  \nTotal: 12\u00d73 + 9\u00d72 + 17\u00d72 = 36 + 18 + 34 = 88.\n\nAnswer: 88"
+  },
+  {
+   "i": 75,
+   "gold": 60.0,
+   "got": 60.0,
+   "ok": true,
+   "n_new": 182,
+   "tail": "), next = 64, bottom = 128. Sum = 16+32+64+128 = 240. Average = 240/4 = 60. Need final line exactly Answer: 60. Ensure no extra after final line. Could include brief explanation. Final line form.The levels are 16, 32, 64, and 128. Their average is (16 + 32 + 64 + 128) / 4 = 240 / 4 = 60.\n\nAnswer: 60"
+  },
+  {
+   "i": 76,
+   "gold": 5.0,
+   "got": 5.0,
+   "ok": true,
+   "n_new": 195,
+   "tail": "extra after final line. Could include brief explanation. Need final line exact form.In the first year, Cecilia feeds the puppy for 180 days at 1 cup/day: 180 cups.  \nRemaining days: 365 \u2212 180 = 185 days, at 2 cups/day: 370 cups.  \nTotal: 180 + 370 = 550 cups.  \nBags needed: 550 \u00f7 110 = 5.\n\nAnswer: 5"
+  },
+  {
+   "i": 77,
+   "gold": 100.0,
+   "got": 100.0,
+   "ok": true,
+   "n_new": 189,
+   "tail": "y <number>, so Answer: 100. But problem asks difference in amount of laundry; units pounds. Format says number. Use 100. Need no extra after final line.Sarah does 400 pounds. Raymond does half: 200 pounds. David does one-fourth of Sarah\u2019s amount: 100 pounds. Difference: 200 \u2212 100 = 100.\n\nAnswer: 100"
+  },
+  {
+   "i": 78,
+   "gold": 6.0,
+   "got": 6.0,
+   "ok": true,
+   "n_new": 303,
+   "tail": "e final line 'Answer: $6'. But '<number>' maybe no dollar sign. Problem asks how much money does he save; answer can be $6. Final line exactly.Packages of 2 are cheaper: 18 flowers need 9 packages, costing 9 \u00d7 $1 = $9.  \nPackages of 3 would cost 6 \u00d7 $2.50 = $15.  \nSavings: $15 \u2212 $9 = $6.\n\nAnswer: $6"
+  },
+  {
+   "i": 79,
+   "gold": 70.0,
+   "got": 70.0,
+   "ok": true,
+   "n_new": 87,
+   "tail": "The groomer costs $100, with a 30% discount. Discount amount = 30% of 100 = $30. Cost = 100 - 30 = $70.\n\nAnswer: 70.The discount is 30% of $100, which is $30. Subtracting the discount: $100 \u2212 $30 = $70.\n\nAnswer: 70"
+  },
+  {
+   "i": 80,
+   "gold": 10.0,
+   "got": 10.0,
+   "ok": true,
+   "n_new": 184,
+   "tail": "s. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.Each girl got \\(1/6 \\times 24 = 4\\) liters, so two girls got \\(8\\) liters. The boy got \\(6\\) liters. Total used: \\(8+6=14\\) liters. Left: \\(24-14=10\\) liters.\n\nAnswer: 10"
+  },
+  {
+   "i": 81,
+   "gold": 17.0,
+   "got": 17.0,
+   "ok": true,
+   "n_new": 163,
+   "tail": " + 21 = 31.\nGot 23 for birthday: 31 + 23 = 54.\nGave 9 to sister: 54 - 9 = 45.\nUsed 28 to decorate card: 45 - 28 = 17.\nAnswer: 17.Charlie starts with 10 stickers.\n- Bought 21: 10 + 21 = 31\n- Got 23 for birthday: 31 + 23 = 54\n- Gave 9 to sister: 54 - 9 = 45\n- Used 28 for card: 45 - 28 = 17\n\nAnswer: 17"
+  },
+  {
+   "i": 82,
+   "gold": 623.0,
+   "got": 623.0,
+   "ok": true,
+   "n_new": 136,
+   "tail": "race weighs.\n\n4 times Grace = 4 * 125 = 500. 2 less = 498.\n\nCombined = 125 + 498 = 623.\n\nNeed final line exactly 'Answer: <number>'. We can include brief calculation. Ensure final line.Alex weighs \\(4 \\times 125 - 2 = 500 - 2 = 498\\) pounds.\n\nCombined weight: \\(125 + 498 = 623\\) pounds.\n\nAnswer: 623"
+  },
+  {
+   "i": 83,
+   "gold": 600.0,
+   "got": 600.0,
+   "ok": true,
+   "n_new": 107,
+   "tail": "The user wants me to solve a math problem. Let me compute: 3 rose bushes \u00d7 25 roses each = 75 roses. Each rose has 8 thorns: 75 \u00d7 8 = 600 thorns.\n\nNeed to finish reply with final line 'Answer: <number>'.3 bushes \u00d7 25 roses = 75 roses.  \n75 roses \u00d7 8 thorns = 600 thorns.\n\nAnswer: 600"
+  },
+  {
+   "i": 84,
+   "gold": 15.0,
+   "got": 15.0,
+   "ok": true,
+   "n_new": 229,
+   "tail": "erdetermined. Typical word problem assumes wins+losses=games. Answer 15. Need final line exactly Answer: 15. Could include brief explanation. Ensure final line form.Let losses be \\(x\\). Wins are \\(x+8\\).\n\n\\[\nx+(x+8)=22\n\\]\n\\[\n2x+8=22 \\Rightarrow 2x=14 \\Rightarrow x=7\n\\]\n\nWins: \\(7+8=15\\).\n\nAnswer: 15"
+  },
+  {
+   "i": 85,
+   "gold": 44.0,
+   "got": 44.0,
+   "ok": true,
+   "n_new": 390,
+   "tail": " age 23 he started, now 34, so he has been vacationing for 11 years (23->34). Yes.\n\nNeed provide concise explanation and final line. Ensure final line form. No extra after final line.From age 23 to 34 is 11 years. At 4 vacations per year, he has 11 \u00d7 4 = 44 vacations, so 44 quilt blocks.\n\nAnswer: 44"
+  },
+  {
+   "i": 86,
+   "gold": 22.0,
+   "got": 22.0,
+   "ok": true,
+   "n_new": 457,
+   "tail": "nd time rings 3*4=12 times, third half of second duration = 6 times. Total 22.\n\nNeed final line exactly Answer: <number>. Could include brief explanation. Ensure final line form.First time: 4 rings  \nSecond time: 3 \u00d7 4 = 12 rings  \nThird time: 12 \u00f7 2 = 6 rings  \n\nTotal: 4 + 12 + 6 = 22  \n\nAnswer: 22"
+  },
+  {
+   "i": 87,
+   "gold": 9360.0,
+   "got": 9360.0,
+   "ok": true,
+   "n_new": 492,
+   "tail": "aybe 9360. They said <number>, so Answer: 9360. Maybe include $? final line form 'Answer: <number>'; number can be 9360. Do that.Initial monthly salary: $600  \nIncrease per year: 10% of $600 = $60  \nAfter 3 more years: $600 + 3\u00d7$60 = $780 per month  \nAnnual salary: $780 \u00d7 12 = $9,360  \n\nAnswer: 9360"
+  },
+  {
+   "i": 88,
+   "gold": 8000.0,
+   "got": 8000.0,
+   "ok": true,
+   "n_new": 159,
+   "tail": " 10x. Combined 11x = 88000. x = 88000/11 = 8000? 11*8000=88000 yes. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Let Harald sell \\(x\\) copies. Marilyn sold \\(10x\\) copies.\n\n\\[\nx + 10x = 88{,}000\n\\]\n\\[\n11x = 88{,}000\n\\]\n\\[\nx = 8{,}000\n\\]\n\nAnswer: 8000"
+  },
+  {
+   "i": 89,
+   "gold": 24.0,
+   "got": 24.0,
+   "ok": true,
+   "n_new": 277,
+   "tail": "e means she needs 0.75 bags per invited guest (since only 75% show). 16*0.75=12 bags. Cost 12*2=24.\n\nNeed final line exactly Answer: <number>. Could include brief calculation. Ensure final line form. No extra after final line.16 invited guests \u00d7 0.75 bags = 12 bags.  \n12 bags \u00d7 $2 = $24.\n\nAnswer: 24"
+  },
+  {
+   "i": 90,
+   "gold": 225.0,
+   "got": 225.0,
+   "ok": true,
+   "n_new": 116,
+   "tail": " 10 lbs, child half =5 lbs. 20 adults*10=200. 5 children*5=25. total 225 lbs. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.Adults: 20 \u00d7 10 = 200 lbs  \nChildren: 5 \u00d7 5 = 25 lbs  \nTotal: 200 + 25 = 225 lbs  \n\nAnswer: 225"
+  },
+  {
+   "i": 91,
+   "gold": 28.0,
+   "got": 28.0,
+   "ok": true,
+   "n_new": 138,
+   "tail": "s two more than Cindy: 4 + 2 = 6. Jan has three times Marcia: 3 * 6 = 18. Total: 4 + 6 + 18 = 28.\n\nNeed final line exactly 'Answer: <number>'. We can include brief calculation. Ensure final line.Cindy has 4 pets. Marcia has 4 + 2 = 6 pets. Jan has 3 \u00d7 6 = 18 pets. Total: 4 + 6 + 18 = 28.\n\nAnswer: 28"
+  },
+  {
+   "i": 92,
+   "gold": 4.0,
+   "got": 4.0,
+   "ok": true,
+   "n_new": 269,
+   "tail": " final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line form. No extra after final line.James is 10 and 1 year younger than Corey, so Corey is 11. Amy is 2 years younger than Corey, so Amy is 9. Amy is 5 years older than Jackson, so Jackson is 9 \u2212 5 = 4.\n\nAnswer: 4"
+  },
+  {
+   "i": 93,
+   "gold": 36.0,
+   "got": 400.0,
+   "ok": false,
+   "n_new": 319,
+   "tail": " final with maybe brief explanation and final line exact. Ensure final line form. No extra after final line.Lee is 2 seconds faster than Gerald originally, so Gerald\u2019s original time was \\(38+2=40\\) seconds.\n\nA 10% speed increase means Gerald\u2019s new time is \\(40/1.1 = 400/11\\) seconds.\n\nAnswer: 400/11"
+  },
+  {
+   "i": 94,
+   "gold": 348.0,
+   "got": 348.0,
+   "ok": true,
+   "n_new": 176,
+   "tail": "180. Rabbits = 180-12=168. Total pets = dogs+cats+rabbits = 60+120+168=348. Need final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.Dogs = 60  \nCats = 2 \u00d7 60 = 120  \nDogs + cats = 180  \nRabbits = 180 \u2212 12 = 168  \nTotal pets = 60 + 120 + 168 = 348  \n\nAnswer: 348"
+  },
+  {
+   "i": 95,
+   "gold": 40.0,
+   "got": 40.0,
+   "ok": true,
+   "n_new": 151,
+   "tail": "rls = 120. 2/3 of girls in scout = 80. Not in scout = 1/3 of girls = 40. Need final line exactly Answer: 40. Could include brief explanation. Ensure final line form.Boys: \\( \\frac{2}{5} \\times 200 = 80 \\)  \nGirls: \\(200 - 80 = 120\\)  \nGirls not in scout: \\( \\frac{1}{3} \\times 120 = 40 \\)\n\nAnswer: 40"
+  },
+  {
+   "i": 96,
+   "gold": 3.0,
+   "got": 3.0,
+   "ok": true,
+   "n_new": 112,
+   "tail": "Harry slept 9 hours. James slept 2/3 of 9 = 6 hours. Difference = 9 - 6 = 3 hours.\n\nNeed final line exactly 'Answer: <number>'. Could include brief explanation. Ensure final line.James slept \\(\\frac{2}{3} \\times 9 = 6\\) hours.  \nHarry slept \\(9 - 6 = 3\\) more hours than James.\n\nAnswer: 3"
+  },
+  {
+   "i": 97,
+   "gold": 12.0,
+   "got": 12.0,
+   "ok": true,
+   "n_new": 202,
+   "tail": "actly Answer: 12. Could include brief explanation. Ensure final line form. No extra after final line.The sauce is half the volume of the tomatoes, so 32 ounces of sauce came from 64 ounces of tomatoes.  \n64 ounces \u00f7 16 ounces per can = 4 cans.  \n4 cans \u00d7 3 tomatoes per can = 12 tomatoes.\n\nAnswer: 12"
+  },
+  {
+   "i": 98,
+   "gold": 5.0,
+   "got": 5.0,
+   "ok": true,
+   "n_new": 243,
+   "tail": "inal line exactly Answer: 5. Ensure no extra? We can include brief explanation and final line. Need final line form. Done.Originally 30 cars, and 5 take an exit, so 25 cars drive through the jam.  \n20 drive through in the remaining 15 minutes, so the first 15 minutes had 25 \u2212 20 = 5 cars.\n\nAnswer: 5"
+  },
+  {
+   "i": 99,
+   "gold": 58.0,
+   "got": 58.0,
+   "ok": true,
+   "n_new": 244,
+   "tail": "tly 'Answer: <number>'. We can include brief explanation. Ensure final line form. No extra after final line.Mary starts with \\(2 \\times 40 = 80\\) plants on ledges, plus 18 new plants, for 98 total. She gives away 1 plant from each of 40 ledges: \\(40\\) plants. Remaining: \\(98 - 40 = 58\\).\n\nAnswer: 58"
+  }
+ ]
+}

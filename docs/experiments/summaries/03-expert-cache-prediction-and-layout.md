@@ -20,6 +20,7 @@ capacity and memory cost.
 | Next-layer early read from the hidden state | Production since 2026-10-03, with the fitted guess: about +17–20% tok/s on iPhone at +11–18% bytes/token |
 | LFU count aging (decay and a reset per conversation) | Production; +23% tok/s over an 11-chat session on iPhone, nothing on a fresh single prompt |
 | Cache-conditional expert skipping (drop a low-weight expert only when it misses) | **iOS default since 2026-11-08** (a quality spend; off on macOS); −39% waited-for reads at half the KL of one INT4 rounding (Mac); +18 to +33% tok/s on iPhone, 47 of 50 graded problems in both arms; simulated on 3,321 questions, −0.55 MMLU-Pro and −1.06 GSM8K points at 0.08, −0.25 and −0.45 at 0.10, [CACHE-12](#cache-12) |
+| A looped MoE (Inkling 2 Mini) through the same cache | **Dropped for the phone, 2026-11-30**: 2.2–2.6× Gemma's bytes per token at the same slot memory, despite 60% cross-pass expert reuse, [CACHE-13](#cache-13) |
 
 ## Cache policy and capacity
 
@@ -357,6 +358,39 @@ capacity and memory cost.
 - **Lesson:** A lossy change can be priced against the quantization the
   project already accepts. Measure it with a teacher-forced KL meter against
   a one-rounding yardstick, not by eye and not against "no change".
+
+<a id="cache-13"></a>
+### CACHE-13: A looped MoE through the app's cache (Inkling 2 Mini, simulated)
+
+- **Hypothesis:** Inkling 2 Mini runs layers 6–17 three times with shared
+  weights, router included, so each loop layer's later passes might reuse the
+  experts the first pass just read. A shared cache per stored layer could then
+  hold its hit rate high enough to keep the bytes per token near Gemma's,
+  making it a candidate second model for the phone.
+- **Variants tested:** router traces of 25 greedy generations (HF
+  transformers on one H100, BF16), replayed through the skip study's port of
+  the app's LFU cache. Layouts: 24 or 19 slots everywhere, the 8-bit tail
+  re-quantized to 4-bit, a greedy allocation at Gemma's 24-slot memory (C)
+  and at its 32-slot memory, and a separate cache per pass.
+- **Evidence:**
+  - **Cross-pass reuse is real:** 60% of pass 2's experts were in pass 1
+    (r₂ 0.600, about 10× chance), and r₃ was 0.570. Both are flat across loop
+    layers 7–16 and collapse at layer 17.
+  - **But the bytes are not close.** C reads **419 / 418 / 484 MiB per decode
+    token, 2.61 / 2.24 / 2.37× Gemma's phone values.** At the 32-slot memory it
+    is still 1.61–1.87× Gemma's 24-slot value.
+  - **The ceiling decides it.** 48 applications × 8 experts at 4.48 MB (8.21 MB
+    in the MXFP8 tail) is 1,839 MB per token, 2.28× Gemma's 806 MB. Reuse only
+    brings the hit rate back to Gemma's (76.6 / 76.4 / 72.9% against
+    79.1 / 75.7 / 73.4%).
+  - **A cache per pass is 2× worse than a shared one,** and the 4-bit tail
+    beats any reallocation of slots.
+- **Final disposition:** **Dropped as a phone port** under the rule fixed in
+  the predictions (> 1.75×). See
+  `results/research-results-2026-11-24-inkling-loop-expert-reuse/results.md`.
+- **Lesson:** Price a new model's zero-hit ceiling per token (applications ×
+  top-k × bytes per expert) before its routing locality. Locality moves the
+  hit rate by points; the ceiling sets the scale.
 
 [Previous: Decode, MoE, INT4, and router](02-decode-moe-int4-and-router.md) |
 [Experiment inventory](../EXPERIMENT_INVENTORY.md) |

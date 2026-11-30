@@ -91,3 +91,27 @@ Related: `PRIOR_ART.md` (what this project tried), `MEASUREMENTS.md` (run log).
 - **What adopting it would cost:** a runtime change only.
 - **Status:** `rejected` in favour of the drop policy alone. See
   `results/research-results-2026-11-04-miss-skip-variants/results.md`.
+
+## Looped MoE with shared loop weights (Inkling 2 Mini)
+
+- **Technique and source:** Thinking Machines, Inkling 2 Mini
+  (`thinkingmachines/Inkling-2-Mini`, Apache-2.0, 2026). Layers 6–17 run three
+  times with shared weights, router included, giving 48 layer applications per
+  token from 24 stored layers. Experts ship as NVFP4, with an MXFP8 tail
+  (layers 20–23).
+- **What it claims:** more depth per stored byte. For a streaming runtime the
+  hope was that each loop layer's later passes reuse the experts its first
+  pass just read, so one shared cache per stored layer serves three passes.
+- **Applicability here:** **No, for the phone.** The reuse is real: 60% of
+  pass 2's experts were already read in pass 1, about 10× chance. But the
+  per-token read ceiling is 2.28× Gemma's (1,839 against 806 MB), and reuse
+  only brings the hit rate back to Gemma's level. At Gemma's 24-slot memory
+  the best layout reads 2.24–2.61× Gemma's phone bytes per token, simulated
+  with the app's cache on 25 router traces.
+- **What adopting it would cost:** a second runtime in effect: a loop
+  scheduler, a KV per pass for the loop layers, NVFP4 and MXFP8 kernels, and a
+  new installer layout.
+- **Status:** `rejected` for the phone (2026-11-30). A smaller looped MoE, or
+  one with fewer bytes per expert, would need its own ceiling check. See
+  `results/research-results-2026-11-24-inkling-loop-expert-reuse/results.md`
+  and CACHE-13 in `docs/experiments/summaries/03-expert-cache-prediction-and-layout.md`.

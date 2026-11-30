@@ -1,0 +1,17 @@
+<|message_model|><|content_thinking|>The user asks in Russian: explain simply how a mortgage with a floating rate works and how it is riskier than a fixed one, with a numerical example. Need answer in Russian. Need craft clear explanation. Need ensure accuracy: floating rate mortgage: interest rate changes over time according to market index (e.g., key rate, prime rate, Euribor/Libor depending market), payments or term adjust. Fixed: rate locked for period/whole term, payments stable. Risk: floating can go up -> payments/debt service increase; can go down -> decrease. Example: loan 5,000,000 rubles, term 20 years, fixed 10% vs floating tied to index. Need numerical example simple. Let's compute approximate monthly payments maybe.
+
+Need be careful with numbers. Use simple example: loan 5,000,000, term 20 years (240 months). Fixed 10% annual: monthly rate 0.10/12=0.008333, payment = P*r/(1-(1+r)^-n). Compute approximate: (1+r)^240. ln(1.008333)=0.0082988? times 240=1.9917, exp=7.333? Let's calculate accurately enough. r=0.008333333. (1+r)^240: use formula. ln(1.0083333)=0.0082988 (since ln(1+x)=x-x^2/2+x^3/3 =0.0083333-0.0000347+0.00000019=0.0082988). *240=1.9917. exp(1.9917)=7.333? e^2=7.389, e^-0.0083=0.9917 ->7.328. 1-1/7.328=1-0.1365=0.8635. numerator P*r=5,000,000*0.008333=41,666.7. payment=41,666.7/0.8635=48,225. So ~48.2k/month.
+
+Floating example: start at 10%, payment same ~48.2k. If index rises to 16%, monthly rate 0.013333, n remaining maybe 240? If recalculated at start with same term: numerator 66,666.7; (1+0.013333)^240: ln=0.013245? *240=3.1788, exp=24.0? e^3.1788=24.0. 1-1/24=0.9583. payment=66,666.7/0.9583=69,600. Increase ~21.4k/month (~44%). If index falls to 6%, monthly rate 0.005, numerator 25,000; (1.005)^240: ln=0.0049875*240=1.197, exp=3.311; 1-1/3.311=0.6975; payment=25,000/0.6975=35,850. Decrease ~12.4k. Good.
+
+But in real floating mortgages, often payment recalculated periodically or rate changes with same payment and term extends; explain both possibilities. Need mention risk: uncertainty, budgeting harder, possible payment shock, refinancing risk, but potential benefit if rates fall. Fixed risk: rate may be higher than market later, but stable; if rates fall, you miss savings; fixed can be riskier in opposite direction (opportunity cost) but generally less volatile. User specifically asks how floating is riskier than fixed. Need answer concise but enough.
+
+Need maybe mention in Russia context: floating rate often tied to key rate/prime rate; fixed for a period then resets. Avoid giving financial advice? Can say not advice. But user asks explanation, okay.
+
+Need final in Russian. Include formulas maybe simple. Need ensure no hidden thinking in final. Done.<|end_message|><|message_model|><|content_text|>Простыми словами:
+
+**Ипотека с фиксированной ставкой** — банк зафиксировал процент на весь срок или на определённый период. Вы платите примерно одинаковую сумму каждый месяц, и бюджет предсказуемый.
+
+**Ипотека с плавающей ставкой** — процент привязан к рыночному показателю: ключевой ставке, ставке ЦБ, премиальной ставке банка и т.п. Если рынок растёт — ставка растёт, и платеж или срок могут увеличиться. Если рынок падает — ставка снижается, и платеж может уменьшиться.
+
+**Почему плава

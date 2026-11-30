@@ -1,0 +1,11 @@
+<|message_model|><|content_thinking|>The user asks a multiple choice question about why the sky appears blue. Need answer with letter and two-sentence justification. Need ensure correctness.
+
+Sky blue due to Rayleigh scattering: sunlight contains all wavelengths; air molecules scatter shorter wavelengths (blue/violet) more strongly than longer wavelengths (red), proportional to 1/lambda^4. Violet is scattered even more but our eyes are less sensitive and some violet absorbed, so sky appears blue. Option B.
+
+Need answer with letter and two-sentence justification. Could say: B) Rayleigh scattering, which is stronger at shorter wavelengths. Sunlight is scattered by air molecules, and scattering intensity rises sharply toward shorter wavelengths (roughly 1/λ^4), so blue light is redirected toward our eyes more than red. The sky therefore looks blue rather than red or green.
+
+Need exactly two-sentence justification? The prompt: "Answer with the letter and a two-sentence justification." So final should include letter and two sentences. Maybe format: "B) Rayleigh scattering, which is stronger at shorter wavelengths. Sunlight is scattered by air molecules, and the scattering is much stronger for short wavelengths (about 1/λ^4), so blue light is sent toward our eyes more than longer-wavelength red light. That is why the daytime sky appears blue." That's letter plus two sentences? Actually after letter, there are two sentences: sentence 1 "Sunlight is scattered..." sentence 2 "That is why..." Good. But the letter itself includes option text; okay.
+
+Need no extra. Ensure not overclaim: Rayleigh scattering stronger at shorter wavelengths; violet scattered more but perceived blue. Could mention in two sentences. Let's craft concise.
+
+Need final only.<|end_message|><|message_model|><|content_text|>B) Rayleigh scattering, which is stronger at shorter wavelengths. Sunlight is scattered by air molecules, and the scattering is much stronger for short wavelengths (roughly 1/λ⁴), so blue light is redirected toward our eyes more than red light. That is why the daytime sky appears blue.<|end_message|><|content_model_end_sampling|>

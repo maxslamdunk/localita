@@ -1,0 +1,13 @@
+#!/bin/bash
+#SBATCH --job-name=inkling-score
+#SBATCH --partition=cpu
+#SBATCH --cpus-per-task=32
+#SBATCH --time=02:00:00
+
+# Replays the traces through the cache variants (score.py), on CPU.
+# WORK and CONTAINER are passed with --export.
+set -uo pipefail
+cd "$WORK/jobs"
+apptainer exec -B "$WORK" ${EXTRA_BIND:+-B "$EXTRA_BIND"} "$CONTAINER" python3 test_replay.py || exit 1
+apptainer exec -B "$WORK" ${EXTRA_BIND:+-B "$EXTRA_BIND"} "$CONTAINER" \
+    python3 score.py "$WORK/traces" "$WORK/traces/score.json" 32

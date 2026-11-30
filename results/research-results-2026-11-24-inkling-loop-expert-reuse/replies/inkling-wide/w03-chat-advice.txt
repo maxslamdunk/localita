@@ -1,0 +1,17 @@
+<|message_model|><|content_thinking|>The user asks how to bring up a team lead rewriting their PRs without telling them, without sounding defensive. Need provide communication advice. Need be careful: not legal advice, but workplace communication. Mention assertive, non-accusatory framing, focus on process/impact, ask for clarity, propose shared norms, document. Avoid saying team lead is bad. Provide script examples. Mention if pattern persists, escalate to manager/HR. Need final only. Ensure no hidden thinking in final. Also note rewriting PRs may be legitimate code review; distinguish review feedback vs unilateral rewriting. Provide steps: observe, prepare facts, choose private setting, use 'I' statements, ask questions, propose solution, follow up. Mention tone. Keep concise but useful.<|end_message|><|message_model|><|content_text|>Focus on the process and impact, not on accusing your lead of bad behavior.
+
+A good approach:
+
+- Start with a neutral observation: “I’ve noticed a few PRs have been rewritten after I submit them, and I want to make sure we’re aligned.”
+- Use “I” statements: “I feel frustrated when changes happen without context, because it makes it harder to track what I actually wrote.”
+- Ask for clarity: “Could you walk me through how you’d like feedback and revisions to be handled?”
+- Propose a shared norm: “Would it help if we used review comments first, then a short summary of changes before merging?”
+- Keep it collaborative: “I want to keep moving fast, but I also want my work to be clear and reviewable.”
+
+Example script:
+
+“Hey, I’ve noticed some of my PRs get rewritten before merge, and I want to make sure we’re aligned. I don’t want to slow things down, but when changes happen without context, it’s hard for me to tell what was my original work versus the revision. Could we agree on a process where you leave comments first, and then we make changes together or with a clear summary?”
+
+If the pattern continues, escalate to your manager or team lead’s manager with specific examples: dates, PRs, what changed, and what you need.
+
+A useful distinction: if your lead is reviewing and suggesting changes, that’s normal. If they’re silently rewriting your work, that’s a process issue worth naming.<|end_message|><|content_model_end_sampling|>

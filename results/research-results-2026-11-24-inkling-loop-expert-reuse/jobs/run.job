@@ -1,0 +1,41 @@
+#!/bin/bash
+#SBATCH --job-name=inkling-reuse
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=04:00:00
+
+# One step of the Inkling cross-pass reuse study on one H100. Passed with
+# --export: WORK (the work dir holding models/, pyuser/, jobs/, traces/) and
+# STEP, one of:
+#   smoke   load Inkling, trace the short protocol prompt at 64 new tokens
+#   gate    GSM8K fidelity gate (gate.py)
+#   inkling traces: protocol (incl. the repeat), effort 0, wide set
+#   gemma   traces of the app's 4-bit Gemma build as BF16: protocol, wide set
+# GEMMA (the Gemma model dir) is needed for STEP=gemma.
+set -uo pipefail
+C=${CONTAINER:?}
+M=$WORK/models/Inkling-2-Mini
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export HF_HOME=$WORK/hf HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 XDG_CACHE_HOME=$WORK/cache
+export APPTAINERENV_PYTHONUSERBASE=$WORK/pyuser APPTAINERENV_PYTHONPATH=$WORK/jobs
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+py() { apptainer exec --nv -B "$WORK" ${EXTRA_BIND:+-B "$EXTRA_BIND"} "$C" python3 "$@"; }
+cd "$WORK/jobs"
+case "$STEP" in
+  smoke)
+    py - > smoke-prompts.json <<'EOF'
+import json; p = json.load(open("protocol-prompts.json"))[0]; p["name"] = "smoke-short"; print(json.dumps([p]))
+EOF
+    py trace.py inkling "$M" smoke-prompts.json "$WORK/traces/smoke" 64 ;;
+  gate)
+    py gate.py "$M" "$WORK/traces/gate.json" "${N:-100}" "${BATCH:-20}" "${EFFORT:-low}" "${MAX_NEW:-3072}" ;;
+  inkling)
+    py trace.py inkling "$M" protocol-prompts.json "$WORK/traces/inkling-protocol" 1024 &&
+    py trace.py inkling "$M" protocol-effort0-prompts.json "$WORK/traces/inkling-effort0" 1024 &&
+    py trace.py inkling "$M" wide-prompts.json "$WORK/traces/inkling-wide" 1024 ;;
+  gemma)
+    py trace.py gemma "${GEMMA:?}" protocol-prompts.json "$WORK/traces/gemma-protocol" 1024 &&
+    py trace.py gemma "$GEMMA" wide-prompts.json "$WORK/traces/gemma-wide" 1024 ;;
+esac
+nvidia-smi --query-gpu=memory.used --format=csv

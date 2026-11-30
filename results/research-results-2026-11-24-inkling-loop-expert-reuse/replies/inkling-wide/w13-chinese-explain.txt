@@ -1,0 +1,12 @@
+<|message_model|><|content_thinking|>The user asks in Chinese: "请用通俗的语言解释什么是通货膨胀，以及中央银行通常用哪些工具来控制它。" Need answer in Chinese, plain language. Need explain inflation simply and central bank tools. Need be accurate. We can mention inflation = general price level rise over time, money buys less. Central bank tools: interest rates (raise to cool demand, lower to stimulate), open market operations/reserve requirements/discount rate maybe, quantitative tightening/easing, forward guidance, exchange rate? In many countries central bank uses monetary policy: policy rate, reserve requirements, open market operations, discount window, forward guidance; in some countries also capital controls? Need通俗. Mention not all tools directly control inflation; central bank aims price stability. Avoid overclaim. Need maybe explain mechanism: higher interest -> borrowing cost up -> spending/investment down -> demand down -> price pressure down; lower interest -> opposite. Open market: sell bonds to reduce money supply, buy to increase. Reserve requirements: raise to reduce lending, lower to increase. Discount rate: raise to discourage borrowing from central bank. Forward guidance: signal future policy. Quantitative easing/tightening: large-scale asset purchases/sales. Also mention inflation targeting. Need answer concise but enough. Ensure no hidden thinking in final. Use Chinese. Could structure with bullets. Need maybe mention examples: 面包涨价, 工资涨不动. Let's craft.<|end_message|><|message_model|><|content_text|>通俗地说，**通货膨胀**就是“钱的购买力下降”：同样的钱，能买到的东西变少了。比如以前一杯咖啡 20 元，现在变成 30 元，这就是价格上涨；如果很多商品和服务都涨，就叫整体通货膨胀。它不等于某个商品涨价，而是整体物价水平持续上升。
+
+中央银行通常用**货币政策**来控制通胀，核心思路是：让经济不要过热，也不要过冷。常见工具包括：
+
+- **调整利率**：提高利率，让借钱更贵，企业投资和消费者贷款会减少，需求下降，价格压力减轻；降低利率则相反，鼓励借贷和消费。
+- **公开市场操作**：中央银行买卖政府债券。卖债券会减少市场上的货币，压低需求；买债券则增加货币供应。
+- **调整存款准备金率**：要求银行多留一些钱，银行可贷出的钱就少，信贷收紧；反之则放松。
+- **调整再贴现率/借贷利率**：影响银行向中央银行借钱的成本，进而影响整体信贷。
+- **量化宽松/紧缩**：大规模买入或卖出资产，影响市场流动性和利率。
+- **前瞻指引**：提前告诉市场未来可能怎么调整政策，帮助稳定预期。
+
+简单说：**通胀高了，中央银行通常会“收紧”——提高利率、减少货币供应；通胀低了或经济太冷，就“放松”——降低利率、增加流动性。** 但这些工具效果不会立刻显现，也会受到全球经济、能源价格、工资变化等因素影响。<|end_message|><|content_model_end_sampling|>
