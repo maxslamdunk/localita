@@ -19,7 +19,7 @@ better and read more when it is on, and says who it is for: Macs with 8 to
    default, or Router) and **Reads per layer** (2, the default, or 1). Both are
    saved, need a reload like the switch, and go to the decode service as
    `expertPrefetchGuess` and `expertPrefetchReadsPerLayer`. The caption under
-   the switch says the feature is for Macs with 8 to 16 GB.
+   the switch is unchanged.
 4. **Training code and data.** `TURBO_FIELDFARE_ROUTING_TRACE=<dir>` writes a
    research trace (off otherwise). `Scripts/next-layer-guess/` collects traces
    of the seven app prompts (training) and the three benchmark prompts (held
@@ -28,8 +28,9 @@ better and read more when it is on, and says who it is for: Macs with 8 to
    of collection, 20 seconds of fitting). Held-out precision at 16 slots:
    router 0.705, fitted 0.848.
 5. **Docs.** Runtime controls, system design, the README, the benchmark guide
-   (the off/router comparison gains `fitted`), the issue template, and the
-   benchmark page.
+   (the off/router comparison gains `fitted`), the issue template, the
+   benchmark page, CACHE-10, the optimization journey, and the implementation
+   references.
 
 ## Validation
 
@@ -43,7 +44,7 @@ better and read more when it is on, and says who it is for: Macs with 8 to
   GEMV, bad headers and sizes, the shipped file found by snapshot hash with a
   matching SHA-256; the trace writer's layout; the read count's default and
   override; both app settings through settings, the wire format and the
-  decode service.
+  decode service, and that changing either needs a reload.
 - Real model: the extended comparison and a two-read check on an 8 GB M1 MacBook Air, and October's five-Mac comparison, below.
 
 ## Memory and performance
