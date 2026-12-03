@@ -1,0 +1,13 @@
+f5eabc0cd51b5d80fd7a061357bcd9eeb5edf7d5
+ProductName:		macOS
+ProductVersion:		26.6.1
+BuildVersion:		25G76
+swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+Target: arm64-apple-macosx26.0
+1cb53c2423f05dfa673e5f0d9a3407aa355b8227b621f8f8e575830a2bb7fa91  /Users/max/ml_projects/iphone-port/turbo-fieldfare/scratch/gemma4.gturbo/manifest.json
+ -InternalBattery-0 (id=24248419)	37%; discharging; 1:11 remaining present: true
+14:29:39
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+System-wide memory free percentage: 39%
+total = 2048.00M  used = 1289.12M  free = 758.88M  (encrypted)
