@@ -91,13 +91,19 @@ case. A lid close interrupted the first medium pair's fitted run (3.552 tok/s,
 
 ## Remaining limitations
 
-- At one read, the fitted guess gained little on the 16 GB Macs, and nothing on
-  the M4 or in the M3's long case (−3.3%). Two reads were faster than one in
-  every case on every Mac.
-- Not run on a Mac with more than 16 GB. On the 24 GB M5 Pro, router with one
-  read was slower than off; fitted and two reads are untested there, which is
-  why the app says 8 to 16 GB.
-- Router with two reads, now what Router gets in the app, was not measured.
+- Prefetch hides SSD reads, so it helps only when the experts come from the
+  SSD, that is, when the 12 GiB of expert files don't fit in the OS file cache
+  beside everything else in memory. That is why the app says 8 to 16 GB. On
+  the 24 GB M5 Pro in the benchmark page, router with one read was 3.4 to
+  12.5% slower than off; the file cache there probably serves most misses,
+  but nobody has measured how many. Fitted and two reads have not run on a
+  Mac with more than 16 GB.
+- At one read, the fitted guess gained little on the 16 GB Macs, and nothing
+  on the M4 or in the M3's long case (−3.3%). Two reads were faster than one
+  in every case on every Mac.
+- Every router measurement here and in the benchmark page used one read.
+  With Router chosen, the app now reads two per layer, and that pairing has
+  not been timed.
 - Fitted on English prompts. In October it beat the router on Russian, Chinese
   and Spanish prompts too; other languages are untested.
 
