@@ -22,15 +22,16 @@ better and read more when it is on, and says who it is for: Macs with 8 to
    the switch is unchanged.
 4. **Training code and data.** `TURBO_FIELDFARE_ROUTING_TRACE=<dir>` writes a
    research trace (off otherwise). `Scripts/next-layer-guess/` collects traces
-   of the seven app prompts (training) and the three benchmark prompts (held
-   out), fits, scores, and writes the file. On the M1 that fitted it, they
-   reproduce the shipped file byte for byte from this branch (about 27 minutes
-   of collection, 20 seconds of fitting). Held-out precision at 16 slots:
-   router 0.705, fitted 0.848.
-5. **Docs.** Runtime controls, system design, the README, the benchmark guide
-   (the off/router comparison gains `fitted`), the issue template, the
-   benchmark page, CACHE-10, the optimization journey, and the implementation
-   references.
+   of the seven prompts the app suggests (`app-prompts.json`, training) and the
+   three benchmark prompts (held out), fits, scores, and writes the file. On
+   the M1 that fitted it, they reproduce the shipped file byte for byte from
+   this branch (about 27 minutes of collection, 20 seconds of fitting).
+   Held-out precision, the share of prefetched experts the next layer then
+   needed, at one read and 16 slots: router 0.705, fitted 0.848.
+5. **Docs.** `README.md`, `docs/RUNTIME_CONTROLS.md`, `docs/SYSTEM_DESIGN.md`,
+   `docs/COMMUNITY_BENCHMARKS.md` (the off/router comparison gains `fitted`),
+   `docs/BENCHMARKS.md`, the benchmark issue template, CACHE-10,
+   `docs/OPTIMIZATION_JOURNEY.md` and `docs/IMPLEMENTATION_REFERENCES.md`.
 
 ## Validation
 
@@ -45,19 +46,17 @@ better and read more when it is on, and says who it is for: Macs with 8 to
   matching SHA-256; the trace writer's layout; the read count's default and
   override; both app settings through settings, the wire format and the
   decode service, and that changing either needs a reload.
-- Real model: the extended comparison and a two-read check on an 8 GB M1 MacBook Air, and October's five-Mac comparison, below.
+- Real model: a five-Mac comparison, and a rerun on this branch on one of
+  those Macs, below.
 
 ## Memory and performance
 
 With prefetch on at the defaults: two 3.36 MB staging buffers and 11.1 MB of
 read-only mapped file. Nothing when it is off.
 
-The fitted guess is unchanged since October (same file, loader and tests), and
-on this branch it reads exactly what it read then: on the M1 below, precision,
-`needed/tok`, early reads per token and the generated text all match October's
-runs to the last digit. So October's five-Mac comparison, run with the same
-guess, still describes it. Decode tok/s, short / medium / long, median change
-over the 4 adjacent pairs of each case:
+Measured on five Macs on my fork, with the same guess file, loader and tests
+as here. Decode tok/s, short / medium / long, median change over the
+4 adjacent pairs of each case:
 
 | Mac | fitted vs router | two reads vs one (fitted) | total, off → fitted, two reads |
 | --- | --- | --- | --- |
@@ -70,42 +69,27 @@ over the 4 adjacent pairs of each case:
 With the fitted guess, two reads beat one in all 60 pairs. The total column
 compares the mean of 4 runs each.
 
-On this branch, the 8 GB M1 MacBook Air with upstream's comparison extended to
-three modes (two measured pairs, `c630106`, macOS 26.6.1, Swift 6.3.3):
-
-| Case | off | router | fitted | router vs off | fitted vs router |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Short, pair 1 | 3.624 | 4.412 | 4.634 | +21.7% | +5.0% |
-| Short, pair 2 | 3.587 | 4.269 | 4.599 | +19.0% | +7.7% |
-| Medium, pair 1 | 3.202 | 3.668 | 3.815 | +14.6% | +4.0% |
-| Medium, pair 2 | 3.315 | 3.855 | 4.119 | +16.3% | +6.8% |
-| Long, pair 1 | 2.971 | 3.590 | 3.798 | +20.8% | +5.8% |
-| Long, pair 2 | 2.990 | 3.422 | 3.627 | +14.4% | +6.0% |
-
-Two reads against one with the fitted guess, same Mac and protocol, next day:
-+2.9 / +12.5 / +16.8% (pair 1) and +11.2 / +11.2 / +21.6% (pair 2), with
-`loaded-early/tok` 41.51 / 42.73 / 44.91 as in October.
-
-Output bytes, token counts and `endOfTurn` matched across every mode in every
-case. A lid close interrupted the first medium pair's fitted run (3.552 tok/s,
-−4.2% against router), so that pair was rerun the next day.
+On this branch, the 8 GB M1 MacBook Air from the first row reads
+exactly what it read on the fork: precision, `needed/tok`, early reads per
+token and the generated text match to the last digit. Two pairs per case gave
+fitted vs router +4.0 to +7.7% and two reads vs one +2.9 to +21.6%. Output
+bytes, token counts and `endOfTurn` matched across every mode in every case.
 
 ## Remaining limitations
 
 - Prefetch hides SSD reads, so it helps only when the experts come from the
   SSD, that is, when the 12 GiB of expert files don't fit in the OS file cache
-  beside everything else in memory. That is why the app says 8 to 16 GB. On
-  the 24 GB M5 Pro in the benchmark page, router with one read was 3.4 to
-  12.5% slower than off; the file cache there probably serves most misses,
+  beside everything else in memory. On the 24 GB M5 Pro in
+  `docs/BENCHMARKS.md` (Speculative expert prefetch), router with one read was
+  3.4 to 12.5% slower than off; the file cache there probably serves most misses,
   but nobody has measured how many. Fitted and two reads have not run on a
   Mac with more than 16 GB.
 - At one read, the fitted guess gained little on the 16 GB Macs, and nothing
   on the M4 or in the M3's long case (−3.3%). Two reads were faster than one
   in every case on every Mac.
-- Every router measurement here and in the benchmark page used one read.
-  With Router chosen, the app now reads two per layer, and that pairing has
-  not been timed.
-- Fitted on English prompts. In October it beat the router on Russian, Chinese
+- Every router measurement here and in `docs/BENCHMARKS.md` used one read.
+  Router with two reads, the app's default read count, has not been timed.
+- Fitted on English prompts. On the fork it beat the router on Russian, Chinese
   and Spanish prompts too; other languages are untested.
 
 - [x] The change does not load a complete checkpoint, shard, or large model
