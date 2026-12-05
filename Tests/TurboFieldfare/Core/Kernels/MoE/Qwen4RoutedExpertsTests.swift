@@ -71,7 +71,10 @@ import TurboFieldfareValidationSupport
             for k in 0..<64 {
                 let i = g * 64 + k
                 // Half a step, plus the BF16 rounding of scale and bias.
-                #expect(abs(back[i] - row[i]) <= 0.5 * s + 1e-3 * abs(row[i]) + 1e-4)
+                // Split up: Xcode 26.3 times out type-checking it as one line.
+                let error: Float = abs(back[i] - row[i])
+                let bound: Float = 0.5 * s + 1e-3 * abs(row[i]) + 1e-4
+                #expect(error <= bound)
             }
         }
     }
