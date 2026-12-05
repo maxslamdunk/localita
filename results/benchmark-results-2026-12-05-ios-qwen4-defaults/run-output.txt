@@ -1,0 +1,44 @@
+start 2026-12-05T18:31:50Z
+== short-1 (qwen4-generate-2026-12-05T183153Z.log) text_sha=ad431fade3200e07
+[    0.32] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.32] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=119112672
+[  142.34] done prompt=74 prefill_s=7.10 generated=524 decode_s=133.45 tok_s=3.927 io_s=61.42 cb1wait_s=58.71 hit=0.6204 peak=1727269776 thermal=nominal
+[  142.34] mem end footprint=1727269776 peak=1727269776 available=4715181168 sys-free=71 sys-wired=5335 sys-compressor=279 sys-filebacked=1224 compressions=1198135 decompressions=856071
+[  142.34] prefill io_s=5.68 gpu_wait_s=1.22 experts=4616 missed=4616
+[  142.34] expert-io decode_bytes_per_token_mib=293.70 prefill_mib=8366.5 early_reads=40872 used=19614 precision=0.480
+== medium-1 (qwen4-generate-2026-12-05T183920Z.log) text_sha=e870dcf7d040dee3
+[    0.32] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.32] prompt tokens=438 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.01 footprint=119899008
+[  201.77] done prompt=438 prefill_s=13.76 generated=714 decode_s=186.21 tok_s=3.834 io_s=86.81 cb1wait_s=83.10 hit=0.5923 peak=1748323264 thermal=nominal
+[  201.77] mem end footprint=1748323264 peak=1748323264 available=4694127680 sys-free=374 sys-wired=5432 sys-compressor=410 sys-filebacked=1364 compressions=1695731 decompressions=1276726
+[  201.77] prefill io_s=8.51 gpu_wait_s=4.42 experts=6925 missed=6925
+[  201.77] expert-io decode_bytes_per_token_mib=304.35 prefill_mib=12551.6 early_reads=55692 used=28955 precision=0.520
+== short-2 (qwen4-generate-2026-12-05T184754Z.log) text_sha=ad431fade3200e07
+[    0.32] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=119866240
+[  143.98] done prompt=74 prefill_s=7.36 generated=524 decode_s=134.84 tok_s=3.886 io_s=62.70 cb1wait_s=58.98 hit=0.6204 peak=1727892368 thermal=nominal
+[  143.98] mem end footprint=1727892368 peak=1727892368 available=4714558576 sys-free=97 sys-wired=5358 sys-compressor=471 sys-filebacked=1131 compressions=1814568 decompressions=1376035
+[  143.98] prefill io_s=5.72 gpu_wait_s=1.42 experts=4616 missed=4616
+[  143.98] expert-io decode_bytes_per_token_mib=293.70 prefill_mib=8366.5 early_reads=40872 used=19614 precision=0.480
+== medium-2 (qwen4-generate-2026-12-05T185523Z.log) text_sha=e870dcf7d040dee3
+[    0.33] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.33] prompt tokens=438 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=119882624
+[  204.79] done prompt=438 prefill_s=11.98 generated=714 decode_s=191.02 tok_s=3.738 io_s=89.46 cb1wait_s=84.04 hit=0.5923 peak=1748978600 thermal=nominal
+[  204.80] mem end footprint=1748978600 peak=1748978600 available=4693472344 sys-free=67 sys-wired=5404 sys-compressor=304 sys-filebacked=1283 compressions=1912435 decompressions=1461478
+[  204.80] prefill io_s=9.05 gpu_wait_s=2.14 experts=6925 missed=6925
+[  204.80] expert-io decode_bytes_per_token_mib=304.35 prefill_mib=12551.6 early_reads=55692 used=28955 precision=0.520
+end 2026-12-05T18:58:54Z
+JetsamEvent-2026-12-05-000026.ips                                    Writable, Readable              115 KB      05-12-2026, 00:00
+JetsamEvent-2026-12-05-005902.ips                                    Writable, Readable              100 KB      05-12-2026, 00:59
+JetsamEvent-2026-12-05-013219.ips                                    Writable, Readable              298 KB      05-12-2026, 01:32
+JetsamEvent-2026-12-05-072020.ips                                    Writable, Readable              117 KB      05-12-2026, 07:20
+JetsamEvent-2026-12-05-142033.ips                                    Writable, Readable              144 KB      05-12-2026, 14:20
+JetsamEvent-2026-12-05-154103.ips                                    Writable, Readable              194 KB      05-12-2026, 15:41
+JetsamEvent-2026-12-05-161035.ips                                    Writable, Readable              78 KB       05-12-2026, 16:10
+JetsamEvent-2026-12-05-171539.ips                                    Writable, Readable              154 KB      05-12-2026, 17:15
+
+[exited with code 0]

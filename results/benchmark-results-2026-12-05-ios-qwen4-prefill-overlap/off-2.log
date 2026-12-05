@@ -1,0 +1,15 @@
+[    0.33] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.33] prompt tokens=438 thinking=false max-new=32 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=24 chunk=256 seconds=0.02 footprint=118686736
+[    0.34] one-token-gemv=true
+[    0.34] prefill-matrix-units=false
+[    0.34] prefill-overlap=false
+[    0.34] early-read per-layer=0
+[    2.09] warm mode=read bytes=3031531520 seconds=1.74
+[   41.34] text "**Cache Design Review**\n\n"
+[   43.67] text "## Critical Correctness Risks\n\n"
+[   49.32] text "**1. Data races on unprotected shared state.** Slot timestamps, in-flight flags, and"
+[   49.86] text " buffer"
+[   49.87] done prompt=438 prefill_s=36.95 generated=32 decode_s=10.83 tok_s=2.955 io_s=5.93 cb1wait_s=4.13 hit=0.6280 peak=2084622112 thermal=nominal
+[   49.87] prefill io_s=18.35 gpu_wait_s=17.15 experts=11652 missed=11652
+[   49.87] expert-io decode_bytes_per_token_mib=215.74 prefill_mib=21119.2 early_reads=0 used=0 precision=0.000

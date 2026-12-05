@@ -1,0 +1,214 @@
+# Qwen4-35B-A3B port: spec and work split
+
+Status: in progress on the local `qwen4` branch, started 2026-12-04. Scope is
+**text-only v1** on the iPhone. Vision, MTP and the sparse-attention indexer
+(needed past 2,048 tokens) come later.
+
+Source checkpoint: [`unsloth/Qwen4-35B-A3B-MLX-4bit`](https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit)
+(mlx-lm layout, 34.9 GB, 7 text shards). The official model is
+[`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (BF16).
+
+Reference implementations, read rather than run, saved outside the repo when
+the port started:
+
+- `transformers/models/qwen4_moe/modeling_qwen4_moe.py` (official math;
+  `torch_recurrent_gated_delta_rule` and `torch_chunk_gated_delta_rule` are the
+  DeltaNet references);
+- `mlx_lm/models/qwen4_exp/{layers,checkpoint}.py` (the layout of the 4-bit build);
+- `mlx/backend/metal/kernels/quantized.h` (5-bit packing).
+
+## Config (text)
+
+| Field | Value |
+| --- | --- |
+| layers | 40: `[linear, linear, linear, full] × 10`, full at 3, 7, …, 39 |
+| hidden | 2048, carried as **4 hyper-connection streams** (8192 floats) |
+| vocab | 248,320, embedding and head **untied**, both 8-bit |
+| routed experts | 256 per layer, top-8, softmax then renormalise the top 8 |
+| expert FFN | SwiGLU (`silu(gate) * up`), intermediate 512 |
+| shared expert | 1 per layer, SwiGLU, intermediate 512, scaled by `sigmoid(shared_expert_gate · h)` |
+| full attention | 16 q heads, 2 kv heads, head_dim 256, scale `1/16`, q/k RMS-norm per head, output gate |
+| RoPE | NeoX (`rotate_half`) on the **first 64 of 256** dims, theta 1e7. Text-only M-RoPE is plain RoPE because all three position rows are equal. |
+| Gated DeltaNet | 16 k heads × 128, 32 v heads × 128, conv kernel 4, state FP32 32×128×128 per layer |
+| n-gram PLE | before layer index **1** (`ple_layer_ids: [2]` means `layer_idx + 1 == 2`) |
+| rms eps | 1e-6 everywhere |
+| eos | 248044 (also bos) |
+| final logit softcap | none |
+
+## Quantization in the source (`group_size` 64, affine, BF16 scales and biases)
+
+| Tensors | Bits |
+| --- | --- |
+| `embed_tokens`, `lm_head` | 8 |
+| `linear_attn.in_proj_{qkv,z,a,b}`, `out_proj` | 8 |
+| `self_attn.{q,k,v,o}_proj`, `indexer.index_qk_proj` | 8 |
+| `mlp.shared_expert.*`, `mlp.shared_expert_gate` | 8 |
+| `*_hyper_connection.input_mix_weight_{down,up}`, `hyper_connection_mixer.*` | 8 |
+| `ple.key_proj`, `ple.value_proj` | 8 |
+| `mlp.switch_mlp.{gate,up}_proj` (routed) | **4** |
+| `mlp.switch_mlp.down_proj` (routed) | **5** |
+| `ple.ple_embedding.ngram_embedding.{0..15}` | 4 |
+| `mlp.gate.weight` (router), all norms, `conv1d.weight`, `A_log`, `dt_bias` | BF16, unquantized |
+
+Packing is MLX's: little-endian `uint32` words, low bits first. 4-bit and 8-bit
+match `Quantization.swift`. **5-bit:** eight values per five bytes, as a
+little-endian bitstream, so value `j` of a group of eight occupies bits
+`[5j, 5j + 5)` of the 40-bit little-endian integer formed by those five bytes.
+A 512-wide 5-bit row is 320 B.
+
+**Norm weights in this build are already `1 + w`.** mlx-lm folds `q_norm`,
+`k_norm`, `q_layernorm`, `k_layernorm`, `hc_norm`, `norm_key`, `norm_query` and
+`norm_conv` at conversion time. So every RMS norm here is `x * rsqrt(mean(x²) +
+eps) * weight`, with no `1 +`. `linear_attn.norm` was never a `1 + w` norm.
+
+**Merged hyper-connection rows:** each layer's `input_mix_weight_down` has 260
+rows. Rows 0–255 are the mix-down projection and rows 256–259 are the
+checkpoint's `block_inject_weight`. The final `hyper_connection_mixer` has 256
+rows and no inject.
+
+## Per-expert blob (routed, one per expert in `packed_experts/layer_XX.bin`)
+
+| Part | Offset | Size |
+| --- | --- | --- |
+| gate weight (512 × 2048, 4-bit) | 0 | 524,288 |
+| gate scales, biases (512 × 32 BF16 each) | 524,288 | 32,768 + 32,768 |
+| up weight, scales, biases | 589,824 | 589,824 |
+| down weight (2048 × 512, 5-bit; 320 B rows) | 1,179,648 | 655,360 |
+| down scales, biases (2048 × 8 BF16 each) | 1,835,008 | 32,768 + 32,768 |
+| **stride** | | **1,900,544** |
+
+All parts are 4-byte aligned. Gate/up rows are 1,024 B (2048 4-bit values) and down rows 320 B. The
+load-width rule in `Sources/TurboFieldfare/Metal/AGENTS.md` still applies:
+prove alignment before widening a load.
+
+## The forward pass (one token; prefill is the same math over many)
+
+`X` is the residual: 4 streams × 2048, kept in FP32.
+
+Embedding: `e = dequant8(embed_tokens[tok])`, then `X_s = e` for each stream s.
+
+Per layer `l`:
+
+1. **PLE (layer 1 only).** `X += PLE(X, token history)`, described below.
+2. **Attention hyper-connection.** `n_s = rms(X_s) * hc_norm[s]` (each stream
+   normalised on its own 2048 slice). `d = W_down · n` (260 outputs from 8192
+   inputs). `m = sigmoid(W_up · silu(d[0:256] / 4))` (8192). `h = mean_s(m_s *
+   n_s)` (2048). `inj = 2 * sigmoid(d[256:260] / 4)` (4).
+3. **Mixer.** Gated DeltaNet on linear layers, full attention on the others, from
+   `h` to `o` (2048).
+4. `X_s += inj_s * o` for each s. The base is **the un-normalised `X`**.
+5. **MLP hyper-connection,** same as step 2 with the MLP weights, giving `h2`, `inj2`.
+6. **MoE** on `h2`, giving `y` (2048): `logits = router · h2` (BF16, 256),
+   `p = softmax(logits)`, top 8, `w = p_top / sum(p_top)`. Routed:
+   `sum_k w_k · down_k(silu(gate_k h2) * up_k h2)`. Shared:
+   `sigmoid(sg · h2) * down_s(silu(gate_s h2) * up_s h2)`. `y` is their sum.
+7. `X_s += inj2_s * y`.
+
+After layer 39: `n = rms_grouped(X) * hc_norm`, `m = sigmoid(W_up · silu(W_down · n / 4))`,
+`h = mean_s(m_s * n_s)`, `logits = lm_head · h` (8-bit). **There is no other
+final norm.**
+
+### Gated DeltaNet (decode)
+
+From `h`: `qkv = W_qkv h` (8192 = q 2048 | k 2048 | v 4096), `z = W_z h` (4096),
+`b = W_b h` (32), `a = W_a h` (32).
+
+- Causal depthwise conv over the 8192 qkv channels, kernel 4:
+  `c[t] = silu(sum_{i=0..3} w[ch, i] * x[t - 3 + i])`. The state holds the
+  previous 3 inputs, zero at the start. The weight is stored `[8192, 4, 1]`
+  (mlx orientation: `w[ch, i]`).
+- Split `c` into q (16 × 128), k (16 × 128) and v (32 × 128). L2-normalise q and k
+  per head: `x * rsqrt(sum x² + 1e-6)`. Then `q *= 1/sqrt(128)`.
+- `beta = sigmoid(b)`, `g = -exp(A_log) * softplus(a + dt_bias)` (32 each, FP32).
+- v head `j` uses k/q head `j / 2` (`repeat_interleave`).
+- State `S[j]` (128k × 128v, FP32): `S *= exp(g_j)`; `mem = Sᵀ k` (over k);
+  `delta = (v - mem) * beta_j`; `S += k ⊗ delta`; `o_j = Sᵀ q`.
+- Gated norm per v head: `o_j = rms(o_j) * norm.weight * sigmoid(z_j)`
+  (`output_gate_type: sigmoid`). Then `out = W_out · o` (4096 → 2048).
+
+Prefill must equal running decode token by token. `torch_chunk_gated_delta_rule`
+(chunk 64) is the reference for a parallel form.
+
+### Full attention (decode, context ≤ 2,051)
+
+- `q_proj` gives 8192 = 16 heads × [q 256 | gate 256], interleaved per head.
+- `q = rms(q) * q_norm` per head, `k = rms(W_k h) * k_norm` per head (2 × 256),
+  `v = W_v h` (2 × 256).
+- RoPE on dims 0–63 of each q and k head only: NeoX pairs `(i, i + 32)`,
+  `inv_freq[i] = 1e7^(-2i / 64)` for i in 0..31. Dims 64–255 pass through.
+- Causal GQA attention, 8 q heads per kv head, scale `1/16`, softmax in FP32.
+- `o = attn * sigmoid(gate)` (per head, 256 each, 4096 total), then `W_o` (4096 → 2048).
+
+**Why dense is exact here:** the QSA indexer keeps the top `2048 / 4 = 512`
+complete 4-token groups visible to each query, plus its unfinished tail group.
+While a query sees at most 512 complete groups, which covers every position up
+to 2,051 tokens, it selects every earlier token, so the attention is exactly
+dense causal and the indexer's projection does not change the output. v1 caps
+context at 2,048 and skips the indexer.
+
+### n-gram PLE (layer 1)
+
+Token history per position `t`: `t0 = tok[t]`, `t1 = tok[t-1]`, `t2 = tok[t-2]`.
+A position before the sequence start, or one at or before an EOS (248044) inside
+the history, reads as 248044 (`_shift_right_ignore_eos`). The state carries the
+last two token ids across decode steps.
+
+- Multipliers, `seed = 1234`, `ple_layer_index = 0`: with
+  `half = ((2^63 - 1) // 248320) // 2`, `m_i = 2 * (splitmix64(seed + 0x9E3779B97F4A7C15 * (i + 1)) % half) + 1`
+  for i in 0..2, all `mod 2^64`. `splitmix64` is the one in the reference.
+- The 16 heads have sizes `size_h = the (h + 1)-th prime after 9,999,999`
+  (10,000,019, 10,000,079, …). These match the shard row counts.
+- Bigram heads 0–7: `id = ((t0 * m0) XOR (t1 * m1)) mod size_h`. Trigram heads
+  8–15: `id = ((t0 * m0) XOR (t1 * m1) XOR (t2 * m2)) mod size_h`. Products are
+  int64 and fit, because `m < 2^63 / vocab`.
+- `e = concat_h dequant4(table_h[id_h])`: 16 × 128 = 2048.
+- `key = rms_grouped(W_key e) * norm_key` (8192 = 4 × 2048), `value = W_value e` (2048).
+- `qry = rms_grouped(X) * norm_query`.
+- `gate_s = dot(key_s, qry_s) / sqrt(2048)`, then `gate_s = sign(gate_s) * sqrt(max(|gate_s|, 1e-6))`.
+- `gv_s = sigmoid(gate_s) * value` (4 × 2048), `gvn = rms_grouped(gv) * norm_conv`.
+- Depthwise causal conv over 8192 channels, kernel 4, **dilation 3**:
+  `c[t] = silu(sum_i w[ch, i] * gvn[t - 3 * (3 - i)])`, state of 9 past inputs.
+- `PLE = gv + c`.
+
+## On-disk layout (`qwen4` `.gturbo`)
+
+- `manifest.json`: format tag `qwen4`, the config above, and file sizes and SHA-256s.
+- `model_weights.bin` plus `resident_index.json`: every tensor except routed experts
+  and n-gram tables, copied byte for byte, each 16 KB aligned. Mmapped, never
+  copied into the heap.
+- `packed_experts/layer_XX.bin` × 40 plus `layout.json`: the existing
+  `GTurboPackedExpertsLayoutV1` schema, stride 1,900,544, sub-tensors as above,
+  written sequentially.
+- `ngram.bin`: the 16 tables, each row relaid as one **72 B record**
+  (64 B weights | 2 BF16 scales | 2 BF16 biases), so a lookup touches one place.
+  Byte-for-byte relayout; nothing is requantized.
+- `tokenizer/`: `tokenizer.json`, `tokenizer_config.json`, `chat_template.jinja`.
+
+## v1 limitations, to fix later
+
+As of 2026-12-05, on the iPhone 17 (8 GB). Each item says why it is so and what lifting it takes.
+
+| Limitation | Why | What lifting it takes |
+| --- | --- | --- |
+| **Context is 2,048 tokens.** A chat holds about three long answers: a message is accepted only while it leaves 256 tokens free, so under about 1,770 tokens of chat. A full chat is refused, not trimmed (`results/validation-results-2026-12-05-ios-qwen4-context-fill/`). | The runtime, not memory. Full-attention layers keep the top 512 complete 4-token groups plus the unfinished tail, picked by the QSA indexer. Up to 2,051 tokens that is every token, so dense attention is exact, and only the dense path is built. | The sparse path: the indexer's projection (`indexer.index_qk_proj`), a top-k over groups, and sparse attention over the picked groups, checked against reference dumps at long context. Then decide the cap from KV memory. |
+| **Text only.** | The vision tower was not ported. | Port it. Its memory has to fit beside the resident weights. |
+| **16 expert slots below 12 GB.** About −5.5% tok/s against 24. | iOS wires every page of an `MTLBuffer` the GPU uses. At 24 slots the app was killed at about 6.3 GB wired, phone-wide (`…-qwen4-slots16/`). | Less wired memory elsewhere; see 4-bit resident weights below. |
+| **Thin memory headroom.** Wired 5.3–5.4 GB at 16 slots, against kills near 6.3 GB. One run saw another process briefly take it to 6.20 GB. | The resident weights are 2.52 GB, all wired, even with the embedding table read by `pread` (`…-qwen4-embedding-off-gpu/`). | 4-bit resident weights, about −1.5 GB, a quality trade. The user said "not now" to measuring it (2026-12-05). The uniform 4-bit build is `mlx-community/Qwen4-35B-A3B-4bit-text`. |
+| **Speed:** about 3.9 tok/s short and 3.7–3.8 medium; prefill 7 s short and 12–14 s medium (`…-qwen4-defaults/`). | Storage reads, as for Gemma, at fewer slots. | The Gemma levers: expert skipping, which is not applied to Qwen4, and a fitted early-read guess. Each needs a prediction first. |
+| **No presence penalty.** The model card recommends 1.5 with thinking off. | The sampler has none. | Add one to the sampler, for both models. |
+| **No Mac support.** | The Mac's decode service does not load Qwen4 (`AppModelInstallDescriptor.offersQwen4`). | Load it in the decode service. |
+
+## Work split
+
+Each writer owns only new files, prefixed `qwen4`/`Qwen4`, and tests them against
+a CPU reference before handing over. Shared files (`Package.swift`, the runtime's
+model and runner, the harness) belong to the integrator.
+
+| Writer | Owns |
+| --- | --- |
+| A | Routed experts and router: 5-bit dequant (CPU reference), the decode SwiGLU over 8 slots with 4-bit gate/up and 5-bit down, the weighted sum, and the 256-way router with softmax, top 8 and renormalisation |
+| B | Gated DeltaNet: conv step, q/k L2-norm, beta and g, recurrent update, gated norm; decode and prefill |
+| C | Hyper-connections (grouped norm, mix, inject, final mixer), full-attention pieces (q/gate split, per-head norm, partial RoPE, dense GQA at head_dim 256, output gate), and PLE (hashing, row gather, gate, dilated conv) |
+| D | Format and installer: manifest, resident index, expert files, `ngram.bin`, repack from the MLX shards on the Mac and on the phone |
+| E | Tokenizer and chat format, stop tokens, the reference-dump script for the GPU cluster |
+| integrator | `Qwen4ForwardRunner`, model loading, the harness layer-check mode, app entry |

@@ -54,6 +54,13 @@ a community modification of the same checkpoint in the same MLX 4-bit format.
 Its repository is tagged `license:gemma` rather than Apache-2.0; check its terms
 before relying on it.
 
+The iPhone app can also download, from its model menu, the pinned revision
+`f8a506500fc92edbc677b9155bf561745b85d942` of
+[`unsloth/Qwen4-35B-A3B-MLX-4bit`](https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit),
+an MLX quantization of Alibaba's
+[`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). Its
+repository is tagged `license:apache-2.0`.
+
 Downloaded weights remain a separate work governed by their source terms. Do
 not redistribute weights as part of TurboFieldfare releases.
 

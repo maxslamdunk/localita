@@ -1,0 +1,21 @@
+[    0.30] prompt tokens=35 thinking=false max-new=256 thermal=nominal battery=95%/charging
+[    0.33] model-loaded slots=24 seconds=0.02 footprint=119456688
+[   13.48] text "Sunlight reaching Earth\'s atmosphere is a mixture of all visible wavelengths, but"
+[   18.37] text " it also behaves as a wave with varying lengths. Blue light travels in shorter, more"
+[   23.02] text " concentrated waves compared to longer wavelengths like red or yellow. This difference"
+[   27.16] text " in wave structure is the key to understanding how light interacts with the air around"
+[   28.22] text " us.\n\n"
+[   32.15] text "As sunlight travels through the atmosphere, it collides with gas molecules like nitrogen"
+[   36.60] text " and oxygen. Because these molecules are very small, they are particularly effective"
+[   41.32] text " at deflecting short waves. This phenomenon is known as Rayleigh scattering. When"
+[   45.28] text " light hits these gases, the blue light gets scattered in every direction much more"
+[   48.60] text " strongly than other colors, effectively spreading blue light across the entire sky"
+[   49.33] text ".\n\n"
+[   55.73] text "Consequently, when you look up on a clear day, your eyes detect this scattered blue"
+[   60.16] text " light coming from all directions, making the sky appear blue. This effect is strongest"
+[   65.02] text " when the sun is high in the sky. However, during sunrise or sunset, sunlight travels"
+[   68.93] text " through a much thicker layer of the atmosphere, scattering even the blue light away"
+[   73.12] text " and allowing the longer red and orange wavelengths to reach your eyes, creating vibrant"
+[   74.61] text " twilight colors."
+[   74.61] done prompt=35 prefill_s=8.85 generated=223 decode_s=65.43 tok_s=3.408 io_s=27.55 cb1wait_s=31.28 hit=0.7043 peak=2093911816 thermal=nominal
+[   74.61] prefill io_s=4.04 gpu_wait_s=4.69 experts=3157 missed=3157

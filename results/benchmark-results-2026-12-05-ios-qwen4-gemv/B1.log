@@ -1,0 +1,18 @@
+[    0.33] prompt tokens=35 thinking=false max-new=256 thermal=nominal battery=100%/charging
+[    0.35] model-loaded slots=24 seconds=0.02 footprint=119129008
+[    0.35] one-token-gemv=true
+[   12.90] text "Sunlight reaching Earth\'s atmosphere is a mixture of all visible wavelengths, but"
+[   16.93] text " it also behaves as a wave with varying lengths. Blue light travels in shorter, more"
+[   20.24] text " concentrated waves compared to longer wavelengths like red or yellow. This difference"
+[   24.21] text " in wave properties is the key to understanding the color of the sky.\n\n"
+[   27.77] text "As sunlight travels through the atmosphere, it collides with gas molecules like nitrogen"
+[   31.57] text " and oxygen. Because blue light is shorter, it interacts much more strongly with these"
+[   35.29] text " tiny particles than other colors do. This interaction causes the blue light to scatter"
+[   38.21] text " in every direction, effectively spreading it across the sky.\n\n"
+[   42.15] text "When you look up, your eyes catch this scattered blue light coming from all directions"
+[   46.76] text ", which your brain interprets as the sky being blue. This phenomenon is known as Ray"
+[   50.19] text "leigh scattering. Since longer wavelengths like red pass through the atmosphere more"
+[   53.67] text " directly without scattering as much, the dominant color remaining in our view is"
+[   54.70] text " blue."
+[   54.70] done prompt=35 prefill_s=8.91 generated=181 decode_s=45.44 tok_s=3.983 io_s=22.30 cb1wait_s=19.90 hit=0.6964 peak=2089881352 thermal=nominal
+[   54.70] prefill io_s=4.02 gpu_wait_s=4.76 experts=3157 missed=3157

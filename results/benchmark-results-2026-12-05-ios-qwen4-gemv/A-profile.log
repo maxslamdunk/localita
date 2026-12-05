@@ -1,0 +1,42 @@
+[    0.32] prompt tokens=35 thinking=false max-new=256 thermal=nominal battery=100%/charging
+[    0.34] model-loaded slots=24 seconds=0.01 footprint=119620528
+[    0.34] one-token-gemv=false
+[   13.05] text "Sunlight reaching Earth\'s atmosphere is a mixture of all visible wavelengths, but"
+[   17.35] text " it also behaves as a wave with varying lengths. Blue light travels in shorter, more"
+[   23.30] text " concentrated waves compared to longer wavelengths like red or yellow. This difference"
+[   30.07] text " in wave structure is the key to understanding how light interacts with the air around"
+[   31.77] text " us.\n\n"
+[   38.34] text "As sunlight travels through the atmosphere, it collides with gas molecules like nitrogen"
+[   44.34] text " and oxygen. Because these molecules are very small, they are particularly effective"
+[   51.83] text " at deflecting short waves. This phenomenon is known as Rayleigh scattering. When"
+[   58.78] text " light hits these gases, the blue light gets scattered in every direction much more"
+[   64.18] text " strongly than other colors, effectively spreading blue light across the entire sky"
+[   65.34] text ".\n\n"
+[   73.57] text "Consequently, when you look up on a clear day, your eyes detect this scattered blue"
+[   77.76] text " light coming from all directions, making the sky appear blue. This effect is strongest"
+[   82.18] text " when the sun is high in the sky. However, during sunrise or sunset, sunlight travels"
+[   85.65] text " through a much thicker layer of the atmosphere, scattering even the blue light away"
+[   89.39] text " and allowing the longer red and orange wavelengths to reach your eyes, creating vibrant"
+[   91.53] text " twilight colors."
+[   91.54] done prompt=35 prefill_s=8.75 generated=223 decode_s=82.44 tok_s=2.705 io_s=27.60 cb1wait_s=44.29 hit=0.7043 peak=2099220232 thermal=nominal
+[   91.54] prefill io_s=4.05 gpu_wait_s=4.58 experts=3157 missed=3157
+[   91.55] [gpu-time prefill profiled] total_s=1.150 per_forward_ms=1150.11
+[   91.55]   prefill routed s=0.452 ms_per_forward=451.829 buffers=451
+[   91.55]   prefill deltanet s=0.352 ms_per_forward=351.730 buffers=30
+[   91.55]   prefill hc s=0.154 ms_per_forward=153.602 buffers=80
+[   91.55]   prefill full-attn s=0.093 ms_per_forward=93.304 buffers=10
+[   91.55]   prefill shared s=0.047 ms_per_forward=46.588 buffers=40
+[   91.55]   prefill router s=0.020 ms_per_forward=19.697 buffers=40
+[   91.55]   prefill head s=0.017 ms_per_forward=16.784 buffers=1
+[   91.55]   prefill ple s=0.017 ms_per_forward=16.530 buffers=1
+[   91.55]   prefill embed s=0.000 ms_per_forward=0.048 buffers=1
+[   91.55] [gpu-time decode profiled] total_s=48.228 per_forward_ms=216.27
+[   91.55]   decode deltanet s=17.107 ms_per_forward=76.715 buffers=6690
+[   91.55]   decode head s=8.513 ms_per_forward=38.174 buffers=223
+[   91.55]   decode hc s=8.074 ms_per_forward=36.207 buffers=17840
+[   91.55]   decode routed s=6.184 ms_per_forward=27.733 buffers=8920
+[   91.55]   decode full-attn s=4.741 ms_per_forward=21.260 buffers=2230
+[   91.55]   decode shared s=2.785 ms_per_forward=12.487 buffers=8920
+[   91.55]   decode router s=0.559 ms_per_forward=2.508 buffers=8920
+[   91.55]   decode ple s=0.264 ms_per_forward=1.182 buffers=223
+[   91.55]   decode embed s=0.001 ms_per_forward=0.005 buffers=223

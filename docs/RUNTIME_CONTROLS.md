@@ -16,6 +16,17 @@ The Mac app and CLI expose these generation controls. The iOS app exposes
 temperature, Top-K, Top-P and maximum context in its Settings sheet, with the
 same ranges except where a row says otherwise.
 
+**Each model keeps its own settings** (since 2026-12-05,
+`AppModelGenerationSettings`): context, slots, the expert-read controls and
+sampling. The settings file stores them by model key in `modelSettings`; a
+Gemma model's also stay in the top-level fields, so an older file becomes
+Gemma's. A model without an entry starts on its profile's defaults
+(`AppModelSettingsProfile`), and an entry its model cannot run is dropped on
+load. The iOS Settings sheet has a model picker over the downloaded models.
+It opens on the model the app is on, and shows only what the picked model
+reads. Reset to Defaults resets the picked model, and a new iOS build resets
+every model.
+
 | Control | Mac values | CLI flag | Default | Effect |
 | --- | --- | --- | --- | --- |
 | Maximum response | Automatic | `--max-new` | App: remaining context; CLI: 1,024 tokens | The app can use the context space left after the retained conversation and new turn. The CLI uses its explicit or default `--max-new` limit. |
@@ -79,6 +90,30 @@ restore stock driver behavior. An explicit environment value is never
 overwritten. If a command buffer still fails, the error includes its prefill
 phase label, Metal status, domain, code, and IOGPU diagnostic token without
 including prompt or generated content.
+
+
+## Qwen4-35B-A3B controls (iOS, v1)
+
+The Qwen4 runtime (`Sources/TurboFieldfare/Runtime/Qwen4/`) has its own engine, `Qwen4Engine`. None of
+the Gemma controls above apply to it, except sampling and slots. The app keeps Qwen4's own sampling,
+starting from the model card's non-thinking setting (temperature 0.7, top-p 0.80, top-k 20, without its
+presence penalty 1.5, which the sampler lacks), and its own slot count. It runs every other Qwen4
+default, and the iOS harness's
+`--autorun --qwen4 --qwen4-generate` reaches each one with a flag. All were measured on the iPhone 17
+on 2026-12-05, in `results/benchmark-results-2026-12-05-ios-qwen4-*/`.
+
+| Control | Harness flag | Default | Effect |
+| --- | --- | --- | --- |
+| Expert-cache slots | `--slots N` | 24 in the engine and harness; the app takes its slot setting, capped at 16 below 12 GB (`Qwen4SessionState.slots`) | Per layer, 1,900,544 B each, wired. On the 8 GB iPhone 17 iOS killed the app at 24 slots; 16 costs 5.5% tok/s and frees 0.61 GB (`…-qwen4-slots16/`). |
+| Embedding table | `--qwen4-embed-gpu` keeps it in the GPU buffer | Read with `pread`, one 2 KB row per token (`Qwen4EmbeddingRows`) | iOS wires the whole resident `MTLBuffer`. Leaving the 508.6 MB table out of it lowered phone-wide wired memory by 519 MB, at −2.2% tok/s (within noise) and identical text and check (`…-qwen4-embedding-off-gpu/`). |
+| Context | none | 2048 | The v1 cap (`Qwen4Engine.maxContextLimit`). A turn needs its message plus 256 tokens of room, so a chat holds about three long answers; then the next message is refused and the chat kept as it was. A reply that runs into the cap stops there. Checked on the phone to 2,047 tokens, with the model recalling the chat's first message at the cap (`results/validation-results-2026-12-05-ios-qwen4-context-fill/`). |
+| One-token GEMV | `--qwen4-no-gemv` turns it off | On | Decode's 8-bit projections run a GEMV instead of the T-token matmul: about +16 to +39% tok/s (`…-qwen4-gemv/`). |
+| Weight warm-up | `--qwen4-warm none\|read\|forward` | `read` (`Qwen4Engine.defaultWarmup`) | After the load, reads `model_weights.bin` through once (1.75 s), so the first prompt's GPU work does not fault it in page by page. First prefill 8.78 → 5.97–6.25 s; `forward` reaches 5.5 s for about 4 s at load (`…-qwen4-warm/`). |
+| Early expert reads | `--qwen4-early-read N` (0 is off) | 2 per layer (`Qwen4Engine.defaultEarlyReadsPerLayer`) | Reads the next layer's N likeliest uncached experts, by that layer's router, while storage is idle. Text and hit rate are unchanged. Short case: 0 / 1 / 2 gave 4.00 / 4.27 / 4.58 tok/s at 165 / 202 / 252 MiB per token. Two pay here, unlike on Gemma, because Qwen4's reads are half the size (`…-qwen4-early-read/`). Three cost 15.2% against two (`…-qwen4-early-read-n3/`). |
+| Prefill read overlap | `--qwen4-no-overlap` turns it off | On | Prefill reads a routed tile's experts while the GPU runs the previous tile. Text is identical. Medium prefill −4.3 to −4.7 s (`…-qwen4-prefill-overlap/`). |
+| Prefill matrix units | `--qwen4-no-mpp` turns it off | On where the tensor pipelines build | Prefill's 8-bit projections run `qwen4_mpp_int8_affine_f16` (`matmul2d`, FP32 accumulation) for chunks of 16 or more tokens. Medium prefill −7.1 s (−28.5%). The layer check passes: prefill top-1 4/4, decode 92/96 (`…-qwen4-prefill-mpp/`). Output is not bit-identical. |
+| Prefill chunk | `--qwen4-chunk N` | 1024 (`Qwen4Engine.defaultMaxChunk`) | Chunks loop outside layers, so each chunk reads its own experts. 1024 against 256: medium prefill reads −40.5%. Scratch is sized from the cap: +215 MB at all times (`…-qwen4-prefill-chunk/`). |
+| GPU profile | `--qwen4-gpu-profile` | Off | Profiling only: GPU time per block, prefill and decode apart. Not a speed figure. |
 
 ## Image controls
 

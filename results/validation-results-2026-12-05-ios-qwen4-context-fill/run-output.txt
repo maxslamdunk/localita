@@ -1,0 +1,25 @@
+start 2026-12-05T20:16:42Z
+end 2026-12-05T20:25:48Z log=qwen4-fill-2026-12-05T201643Z.log
+[    0.34] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=119407488
+[    0.34] thermal=nominal battery=100%/full max-context=2048
+[    0.34] mem footprint=119407488 peak=124142392 available=6323043456 sys-free=3338 sys-wired=1690 sys-compressor=343 sys-filebacked=1802 compressions=2204200 decompressions=1670930
+[  160.00] turn 0 reason=maxTokens prompt=52 generated=600 kv=651 replay=true prefill_s=8.32 decode_s=151.33 tok_s=3.965
+[  160.00] mem turn=0 footprint=1731333008 peak=1731333008 available=4711117936 sys-free=55 sys-wired=5318 sys-compressor=485 sys-filebacked=923 compressions=2300465 decompressions=1734553
+[  303.14] turn 1 reason=maxTokens prompt=32 generated=500 kv=1182 replay=true prefill_s=4.77 decode_s=138.36 tok_s=3.614
+[  303.14] mem turn=1 footprint=1784171456 peak=1784171456 available=4658279488 sys-free=83 sys-wired=5372 sys-compressor=609 sys-filebacked=1013 compressions=2886779 decompressions=2262128
+[  532.17] turn 2 reason=maxTokens prompt=62 generated=804 kv=2047 replay=true prefill_s=5.81 decode_s=223.22 tok_s=3.602
+[  532.18] mem turn=2 footprint=1866959856 peak=1866959856 available=4575491088 sys-free=163 sys-wired=5327 sys-compressor=461 sys-filebacked=988 compressions=3353210 decompressions=2696834
+[  532.18] turn 3 refused conversation needs 2063 tokens plus 256 to answer in, over the 2048-token context kv=2047 stale=false
+[  532.18] fill refused=true turns=3 kv=2047
+[  532.18] lineage-match=true recorded=2047
+[  532.18] restore refused conversation needs 2048 tokens plus 256 to answer in, over the 2048-token context
+[  532.18] mem end footprint=1866976240 peak=1866976240 available=4575474704 sys-free=160 sys-wired=5327 sys-compressor=460 sys-filebacked=993 compressions=3353210 decompressions=2696939
+[  532.18] fill-done peak=1866992624 thermal=fair
+JetsamEvent-2026-12-05-000026.ips                                    Writable, Readable              115 KB      05-12-2026, 00:00
+JetsamEvent-2026-12-05-005902.ips                                    Writable, Readable              100 KB      05-12-2026, 00:59
+JetsamEvent-2026-12-05-013219.ips                                    Writable, Readable              298 KB      05-12-2026, 01:32
+JetsamEvent-2026-12-05-072020.ips                                    Writable, Readable              117 KB      05-12-2026, 07:20
+JetsamEvent-2026-12-05-142033.ips                                    Writable, Readable              144 KB      05-12-2026, 14:20
+JetsamEvent-2026-12-05-154103.ips                                    Writable, Readable              194 KB      05-12-2026, 15:41
+JetsamEvent-2026-12-05-161035.ips                                    Writable, Readable              78 KB       05-12-2026, 16:10
+JetsamEvent-2026-12-05-171539.ips                                    Writable, Readable              154 KB      05-12-2026, 17:15

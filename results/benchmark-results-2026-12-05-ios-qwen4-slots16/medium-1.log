@@ -1,0 +1,61 @@
+[    0.33] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.33] prompt tokens=438 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.35] model-loaded slots=16 chunk=1024 seconds=0.02 footprint=119637056
+[    0.35] one-token-gemv=true
+[    0.35] prefill-matrix-units=true
+[    0.35] prefill-overlap=true
+[    0.35] early-read per-layer=2
+[    2.17] warm mode=read bytes=3031531520 seconds=1.82
+[   16.12] text "**Cache Design Review**\n\n"
+[   18.00] text "## Critical Correctness Risks\n\n"
+[   23.12] text "**1. Data races on unprotected shared state.** Slot timestamps, in-flight flags, and"
+[   27.56] text " buffer contents are accessed without synchronization. Even on x86, the read task"
+[   30.80] text " writes buffer bytes while a concurrent hit-path reader may be constructing a view"
+[   36.44] text " into the same buffer. This is undefined behavior in C++/Rust and a torn-read risk"
+[   41.64] text " elsewhere. The \"both callers await their own reads\" argument doesn\'t help: two callers"
+[   46.14] text " awaiting the same slot\'s future will both see a partially-written buffer if the second"
+[   48.98] text " read overwrites while the first is still in use.\n\n"
+[   54.07] text "**2. Hit on in-flight or failed entry returns garbage.** A dictionary hit is treated"
+[   58.39] text " as valid the moment the key is inserted, but the buffer may contain stale data from"
+[   62.53] text " the previous occupant or be mid-write. The caller receives a view into corrupted"
+[   66.74] text " or wrong-key data. This is the most dangerous bug: silent data corruption that looks"
+[   68.41] text " like a cache hit.\n\n"
+[   74.14] text "**3. Buffer resize races.** The read task resizes the reusable buffer. If another"
+[   78.60] text " task (or a retained view from a prior request) references the old buffer, the resize"
+[   81.36] text " either invalidates the view or races with it.\n\n"
+[   85.82] text "**4. Failed reads poison the dictionary permanently.** A failed read leaves the key"
+[   90.81] text " mapped to a slot with stale/garbage data. Every subsequent request for that key gets"
+[   97.62] text " a \"hit\" on corrupt data. There is no eviction or invalidation path for failed entries"
+[   98.30] text ".\n\n"
+[  102.63] text "**5. Unbounded payload length.** A malicious or corrupted header can request a multi"
+[  105.92] text "-gigabyte resize, causing OOM under memory pressure.\n\n"
+[  107.41] text "## Performance Risks\n\n"
+[  112.37] text "- **No work deduplication.** Two concurrent misses for the same key both pick slots"
+[  117.53] text ", both issue reads, and one result is wasted. Under repeated-key load this amplifies"
+[  118.53] text " I/O.\n"
+[  123.19] text "- **Metrics are misleading.** Counting in-flight and failed entries as hits inflates"
+[  126.20] text " hit rate and hides the real miss/retry cost.\n\n"
+[  127.72] text "## Safer Design\n\n"
+[  133.55] text "**Slot state machine.** Each slot holds an enum: `Empty`, `Loading(future)`, `Ready"
+[  139.17] text "(key, view)`, `Failed`. Transitions are atomic (CAS or lock-free state word). A hit"
+[  143.85] text " is only served from `Ready` with a matching key. `Loading` entries are returned to"
+[  146.26] text " the caller only after the future completes successfully.\n\n"
+[  150.62] text "**Per-key deduplication.** Maintain a separate in-flight map (`key → shared future"
+[  155.73] text "`). On a miss, check this map first; if another read for the same key is in progress"
+[  159.95] text ", attach to its future instead of issuing a new read. This eliminates duplicate I"
+[  162.89] text "/O and simplifies slot assignment.\n\n"
+[  166.80] text "**Slot assignment under lock.** Choose the eviction slot while holding the dictionary"
+[  172.38] text " lock (or use a clock/LRU structure with its own lock). This prevents two misses from"
+[  175.78] text " selecting the same slot and keeps timestamp updates consistent.\n\n"
+[  181.97] text "**Buffer safety.** Never resize in place. Allocate a new buffer, read into it, then"
+[  186.49] text " atomically swap the pointer. Retained views reference the old buffer and remain valid"
+[  192.44] text " until GC/refcount drops. Enforce a maximum payload size from the header; reject oversized"
+[  194.29] text " reads before allocation.\n\n"
+[  201.13] text "**Failure handling.** On read failure, transition the slot to `Failed` and remove"
+[  207.25] text " the key from the dictionary (or mark it for retry with a TTL). This prevents permanent"
+[  208.38] text " poisoning.\n\n"
+[  214.47] text "**Metrics.** Count only `Ready`-state dictionary matches as hits. Track `Loading`"
+[  217.67] text " attaches and `Failed` retries separately."
+[  217.67] done prompt=438 prefill_s=12.35 generated=714 decode_s=203.15 tok_s=3.515 io_s=98.77 cb1wait_s=85.44 hit=0.5923 peak=1742146520 thermal=nominal
+[  217.68] prefill io_s=9.13 gpu_wait_s=2.26 experts=6925 missed=6925
+[  217.68] expert-io decode_bytes_per_token_mib=304.35 prefill_mib=12551.6 early_reads=55692 used=28955 precision=0.520

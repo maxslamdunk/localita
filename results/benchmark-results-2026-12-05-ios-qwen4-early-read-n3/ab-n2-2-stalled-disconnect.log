@@ -1,0 +1,25 @@
+[    0.34] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.34] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/charging
+[    0.36] model-loaded slots=24 chunk=1024 seconds=0.02 footprint=119079856
+[    0.36] one-token-gemv=true
+[    0.36] prefill-matrix-units=true
+[    0.36] prefill-overlap=true
+[    0.36] early-read per-layer=2
+[    2.13] warm mode=read bytes=3031531520 seconds=1.77
+[   14.81] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   15.97] text "**Physical mechanisms**\n\n"
+[   19.96] text "When a storm surge or high-wave event pushes water inland, coastal wetlands—marsh"
+[   24.08] text "es, mangroves, vegetated shorelines—act as a natural buffer through several interacting"
+[   26.80] text " processes. First, dense vegetation and root systems create substantial frictional"
+[   30.04] text " drag against moving water, slowing flow velocity. Slower water carries less kinetic"
+[   33.50] text " energy, which means less force against buildings, seawalls, and infrastructure. Second"
+[   37.01] text ", wetland soils and plant stems absorb water like a sponge, temporarily storing surge"
+[   40.96] text " volume and lowering peak water levels. A wide, healthy marsh can attenuate storm"
+[   45.51] text "-surge height by roughly 30 centimeters per kilometer of wetland, depending on vegetation"
+[   49.14] text " density and soil type. Third, wetlands stabilize sediments with their root networks"
+[   51.73] text ", reducing erosion that would otherwise undermine defenses built on or behind them"
+[   55.28] text ". Together, these mechanisms shave peak flood heights, delay arrival times, and spread"
+[   58.56] text " water over a broader area at shallower depths—each of which translates into lower"
+[   59.56] text " property damage.\n\n"
+[   61.15] text "**Two important limits**\n\n"
+[   65.86] text "1. **Saturation and capacity.** Wetlands store water only up to a point. During an"

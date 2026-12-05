@@ -1,0 +1,21 @@
+[    0.32] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.32] prompt tokens=438 thinking=false max-new=128 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=24 chunk=256 seconds=0.02 footprint=119243744
+[    0.34] one-token-gemv=true
+[    0.34] prefill-matrix-units=true
+[    0.34] prefill-overlap=true
+[    0.34] early-read per-layer=0
+[    2.09] warm mode=read bytes=3031531520 seconds=1.75
+[   21.35] text "**Cache Design Review**\n\n"
+[   23.24] text "## Critical Correctness Risks\n\n"
+[   28.34] text "**1. Data races on unprotected shared state.** Slot timestamps, in-flight flags, and"
+[   32.93] text " buffer contents are accessed without synchronization. Even on x86, the read task"
+[   36.26] text " writes buffer bytes while a concurrent hit-path reader may be constructing a view"
+[   41.88] text " into the same buffer. This is undefined behavior in C++/Rust and a torn-read risk"
+[   47.23] text " elsewhere. The \"both callers await their own reads\" argument doesn\'t help: two callers"
+[   50.90] text " awaiting the same slot\'s future will both see a partially-written buffer if the second"
+[   53.61] text " read overwrites while the first is still in use.\n\n"
+[   54.33] text "**"
+[   54.34] done prompt=438 prefill_s=17.54 generated=128 decode_s=34.70 tok_s=3.689 io_s=17.81 cb1wait_s=14.62 hit=0.6573 peak=2088079112 thermal=nominal
+[   54.34] prefill io_s=14.21 gpu_wait_s=2.46 experts=11648 missed=11648
+[   54.34] expert-io decode_bytes_per_token_mib=198.75 prefill_mib=21112.0 early_reads=0 used=0 precision=0.000

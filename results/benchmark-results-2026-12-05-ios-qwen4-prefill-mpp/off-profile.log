@@ -1,0 +1,35 @@
+[    0.30] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.31] prompt tokens=438 thinking=false max-new=32 thermal=nominal battery=100%/full
+[    0.32] model-loaded slots=24 chunk=256 seconds=0.01 footprint=119571448
+[    0.32] one-token-gemv=true
+[    0.32] prefill-matrix-units=false
+[    0.32] prefill-overlap=true
+[    0.32] early-read per-layer=0
+[    2.04] warm mode=read bytes=3031531520 seconds=1.71
+[   28.40] text "**Cache Design Review**\n\n"
+[   30.32] text "## Critical Correctness Risks\n\n"
+[   35.46] text "**1. Data races on unprotected shared state.** Slot timestamps, in-flight flags, and"
+[   35.96] text " buffer"
+[   35.97] done prompt=438 prefill_s=24.60 generated=32 decode_s=9.32 tok_s=3.433 io_s=5.03 cb1wait_s=3.56 hit=0.6283 peak=2087046920 thermal=nominal
+[   35.97] prefill io_s=14.36 gpu_wait_s=9.43 experts=11652 missed=11652
+[   35.97] expert-io decode_bytes_per_token_mib=215.57 prefill_mib=21119.2 early_reads=0 used=0 precision=0.000
+[   35.97] [gpu-time prefill profiled] total_s=12.579 per_forward_ms=12578.80
+[   35.97]   prefill deltanet s=4.534 ms_per_forward=4534.474 buffers=60
+[   35.97]   prefill routed s=3.403 ms_per_forward=3402.817 buffers=1574
+[   35.97]   prefill hc s=1.773 ms_per_forward=1772.681 buffers=160
+[   35.97]   prefill full-attn s=1.424 ms_per_forward=1424.138 buffers=20
+[   35.97]   prefill router s=0.771 ms_per_forward=770.809 buffers=80
+[   35.97]   prefill shared s=0.553 ms_per_forward=553.294 buffers=80
+[   35.97]   prefill ple s=0.111 ms_per_forward=110.784 buffers=2
+[   35.97]   prefill head s=0.009 ms_per_forward=9.246 buffers=2
+[   35.97]   prefill embed s=0.001 ms_per_forward=0.558 buffers=2
+[   35.97] [gpu-time decode profiled] total_s=3.208 per_forward_ms=100.26
+[   35.97]   decode deltanet s=0.945 ms_per_forward=29.534 buffers=960
+[   35.97]   decode routed s=0.929 ms_per_forward=29.021 buffers=1280
+[   35.97]   decode hc s=0.382 ms_per_forward=11.949 buffers=2560
+[   35.97]   decode full-attn s=0.378 ms_per_forward=11.805 buffers=320
+[   35.97]   decode head s=0.364 ms_per_forward=11.373 buffers=32
+[   35.97]   decode shared s=0.131 ms_per_forward=4.092 buffers=1280
+[   35.97]   decode router s=0.054 ms_per_forward=1.679 buffers=1280
+[   35.97]   decode ple s=0.026 ms_per_forward=0.803 buffers=32
+[   35.97]   decode embed s=0.000 ms_per_forward=0.006 buffers=32

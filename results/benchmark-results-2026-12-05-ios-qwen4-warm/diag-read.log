@@ -1,0 +1,9 @@
+[    0.32] prompt tokens=35 thinking=false max-new=8 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=24 seconds=0.02 footprint=118883248
+[    0.34] one-token-gemv=true
+[    0.34] early-read per-layer=0
+[    2.19] warm mode=read bytes=3031531520 seconds=1.85
+[   10.93] text "Sunlight reaching Earth\'s atmosphere is a"
+[   10.93] done prompt=35 prefill_s=6.39 generated=8 decode_s=2.34 tok_s=3.420 io_s=1.27 cb1wait_s=0.91 hit=0.6156 peak=2073874160 thermal=nominal
+[   10.93] prefill io_s=4.29 gpu_wait_s=1.94 experts=3157 missed=3157
+[   10.93] expert-io decode_bytes_per_token_mib=222.94 prefill_mib=5722.1 early_reads=0 used=0 precision=0.000

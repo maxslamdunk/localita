@@ -1,0 +1,594 @@
+◇ Test run started.
+◇ Suite SampleTests started.
+◇ Suite SharedExpertInt4Tests started.
+◇ Suite GroupedAttentionIdentityTests started.
+◇ Suite Qwen4RoutedExpertsTests started.
+◇ Suite AttentionReferenceTests started.
+◇ Suite PrefillRouterTests started.
+◇ Suite VisionResizeParityTests started.
+◇ Suite FusedQKVPipelineTests started.
+◇ Suite EmbedLookupTests started.
+◇ Suite PrefillMoEGroupingTests started.
+◇ Suite MPPPrefillInt4QMMTests started.
+◇ Suite Qwen4LinearTests started.
+◇ Suite PrefillFinalRowHeadTests started.
+◇ Suite PrefillAffineTests started.
+◇ Suite DequantInt8GEMVTests started.
+◇ Suite DequantInt8GEMVReferenceTests started.
+◇ Suite Qwen4RouterTests started.
+◇ Suite RouterTopKTests started.
+◇ Suite SampleTopK64Tests started.
+◇ Suite SharedExpertInt8Tests started.
+◇ Suite ContextAdmissionTests started.
+◇ Suite PrefillLayerTailTests started.
+◇ Suite PrefillRoPETests started.
+◇ Suite MoEReferenceTests started.
+◇ Suite EmbedLookupReferenceTests started.
+◇ Suite LogitSoftcapSoftmaxReferenceTests started.
+◇ Suite Qwen4GatedDeltaNetTests started.
+◇ Suite PrefillPerHeadNormTests started.
+◇ Suite Qwen4RoutedExpertsPrefillTests started.
+◇ Suite RuntimeConfigurationTests started.
+◇ Suite Qwen4FullAttentionTests started.
+◇ Suite PrefillPrimitiveTests started.
+◇ Suite MoEFusedFFNTests started.
+◇ Suite Qwen4HyperConnectionTests started.
+◇ Suite FusedPostAttentionSetupTests started.
+◇ Suite KVRingChunkCapTests started.
+◇ Suite NextLayerGuessWeightsTests started.
+◇ Suite RMSNormTests started.
+◇ Suite WHTReferenceTests started.
+◇ Suite VisionLinearBF16Tests started.
+◇ Suite LMHeadChainInt4Tests started.
+◇ Suite RoPETests started.
+◇ Suite PrefillSharedExpertTests started.
+◇ Suite Qwen4Int5PackingTests started.
+◇ Suite DequantInt4GEMVReferenceTests started.
+◇ Suite AttentionTests started.
+◇ Suite VisionAttentionTests started.
+◇ Suite FusedQKVGEMVTests started.
+◇ Suite FusedLayerTailTests started.
+◇ Suite FusedQKVEpilogueTests started.
+◇ Suite RoPEReferenceTests started.
+◇ Suite PrefillRoutedTileSchedulerTests started.
+◇ Suite PrefillAttentionTests started.
+◇ Suite DequantInt4GEMVTests started.
+◇ Suite LogitSoftcapSoftmaxTests started.
+◇ Suite PrefillGroupedRoutedMoETests started.
+◇ Suite Qwen4PLETests started.
+◇ Suite PrefillPostAttentionSetupTests started.
+◇ Suite RMSNormReferenceTests started.
+◇ Suite PrefillQKVEpilogueTests started.
+◇ Suite PrefillMoETests started.
+◇ Test sharedExpertInt4MatchesAffineReference() started.
+◇ Test temperature_zero_picksArgmax() started.
+◇ Test top_k_zerosOutMassOutsideTop() started.
+◇ Test exactOrder(seqLen:) started.
+◇ Test "vDSP ref matches scalar" started.
+◇ Test gumbelFastPath_staysInRangeAndConcentrates() started.
+◇ Test blockGemma4RouterMatchesRepeatedScalarRows() started.
+◇ Test theGPUFilterIsByteIdenticalToTheCPUOracle() started.
+◇ Test blockGemma4RouterNearTieMatchesScalarPath() started.
+◇ Test singleAxisReductionsMatch() started.
+◇ Test tokenExpertPairsAreTokenMajor() started.
+◇ Test decodeMatchesReference() started.
+◇ Test groupingCanOrderTilesByExpertSortKeysWhileKeepingPairRangesContiguous() started.
+◇ Test groupingIsDeterministicAcrossInputOrderAndPreservesWeightBits() started.
+◇ Test groupingToleratesRealTracePairPressureAtT32() started.
+◇ Test embedLookupInt4_unitScale_matchesRawDequant() started.
+◇ Test affineThreadgroupCandidateMatchesFP32AffineReference() started.
+◇ Test fullShapeFusedPipelineMatchesThreeGEMVChainBitwise() started.
+◇ Test anUnavailableVariantNamesItsOwnFunction() started.
+◇ Test unsupportedOrUnalignedInputsReportFallback() started.
+◇ Test selectedProductionAttentionShapesMatchCurrentPolicy() started.
+◇ Test groupingRejectsInvalidMetadataBeforeKernelUse() started.
+◇ Test apple10BF16ProjectorPreservesBF16AffineSemantics() started.
+◇ Test tokenExpertPairLayoutIsStable() started.
+◇ Test embedLookupInt4_withSqrtDScale_matchesReference() started.
+◇ Test apple10GeometryPreservesAffineReferenceAndFallsBackForShortM() started.
+◇ Test finalRowHeadLogitsMatchesScalarOffsetPath() started.
+◇ Test matmulMatchesPerTokenGEMVReference(shape:) started.
+◇ Test fullProductionShapeIsByteStableAcross32Dispatches() started.
+◇ Test int4QMMMatchesRepeatedGEMV() started.
+◇ Test int4QMMProductionShapesMatchRepeatedGEMV() started.
+◇ Test int4QMMRejectsNonGroupAlignedK_contract() started.
+◇ Test groupingSortsPairsAndBuildsOffsetsCountsAndTiles() started.
+◇ Test gemv_router_shape() started.
+◇ Test "vDSP ref matches scalar" started.
+◇ Test gemv_sweep(m:n:) started.
+◇ Test int4QMMSelectedChunkShapesMatchRepeatedGEMV() started.
+◇ Test matchesReference() started.
+◇ Test productionVocabularyMatchesCurrentSampler() started.
+◇ Test sharedExpertInt8_matchesReference_swaShape() started.
+◇ Test generationConfigRejectsAPenaltyThatCannotBeApplied() started.
+◇ Test gemv_lmHeadSubShape() started.
+◇ Test truncationDefaultsDoNotDisableGreedyEligibility() started.
+◇ Test topPUsesFullVocabularyMassBeforeTopK() started.
+◇ Test generationConfigRejectsSamplerStatesTheKernelCannotHonor() started.
+◇ Test productionRouterMatchesReference() started.
+◇ Test projectedFootprintIsKVPlusTheMeasuredNonKVRuntime() started.
+◇ Test eightGigabyteHostBacks128KButNot256K() started.
+◇ Test extraCacheSlotsAreChargedAtTheAdmissionBoundary(slots:) started.
+◇ Test tiesAndPartialTailMatchCurrentSampler() started.
+◇ Test onlyFullAttentionLayersGrowWithContext() started.
+◇ Test productionSlidingRingRowsMatchTheRunnersChunkFloor() started.
+◇ Test admissionBoundaryIsInclusive() started.
+◇ Test productionRouterResolvesNearTieLikeReference() started.
+◇ Test "INT8 affine round-trip stays within derived bound" started.
+◇ Test needDescriptionRoundsToASizeThatActuallyBacksTheContext() started.
+◇ Test blockLayerTailMatchesRepeatedFusedRows() started.
+◇ Test smallerCacheDoesNotDiscountTheMeasuredRuntimeAllowance() started.
+◇ Test sixteenGigabyteHostBacksEverySize() started.
+◇ Test contextCeilingComesFromTheCheckpoint() started.
+◇ Test needDescriptionNamesBothTheRequirementAndTheHost() started.
+◇ Test blockDefaultNeoxMatchesScalarAtNativeMaximumPosition(endPosition:) started.
+◇ Test blockProportionalNeoxMatchesScalarAtNativeMaximumPosition(endPosition:) started.
+◇ Test blockProportionalNeoxMatchesRepeatedScalarAbsolutePositions() started.
+◇ Test "Accelerate ref matches scalar" started.
+◇ Test blockDefaultNeoxMatchesRepeatedScalarAbsolutePositions() started.
+◇ Test fp16KVBytesMatchesTheRuntimeAllocationAtEverySize() started.
+◇ Test blockNoScalePerHeadNormMatchesRepeatedScalarVShapes() started.
+◇ Test "gelu_pytorch_tanh matches scalar definition" started.
+◇ Test blockBF16PerHeadNormMatchesRepeatedScalarQKShapes() started.
+◇ Test productionPrefillSupportsPublicChunkSizes(_:) started.
+◇ Test "Lookup matches direct dequant of the same row" started.
+◇ Test seededRng_isDeterministic() started.
+◇ Test retainedControlsReachTypedRuntime() started.
+◇ Test tileMatchesReference() started.
+◇ Test embedBlockMatchesPerTokenEmbed() started.
+◇ Test fusedPostAttentionSetup_matchesPrimitiveChainBitwise_realShape() started.
+◇ Test decodeStepsMatchReference() started.
+◇ Test blockRMSNormMatchesScalarRows() started.
+◇ Test productionDefaultsAreStable() started.
+◇ Test productionRoutedPipelineAndHitSplitMatchReference() started.
+◇ Test earlyReadIsOnByDefaultAndTheEnvironmentOverrides() started.
+◇ Test theShippedCapMatchesThePlatformItShipsOn() started.
+◇ Test theAllowedListAndTheCapAgree() started.
+◇ Test theArchShapeTheseFiguresRestOnIsWhatWeThinkItIs() started.
+◇ Test theQuotedRingCostsAreWhatTheCapActuallyBuys() started.
+◇ Test guessScoresMatchDequantizedReference() started.
+◇ Test rejectsFileForAnotherModel() started.
+◇ Test rmsNorm_noScale_d256() started.
+◇ Test capsUpToThePooledFloorCostNothing() started.
+◇ Test rmsNorm_noScale_perHead_offsetsCoverEachHeadInIsolation() started.
+◇ Test rmsNorm_noScalePerHead_matchesLoop() started.
+◇ Test aContextShorterThanTheRingClampsItFirst() started.
+◇ Test rmsNorm_bf16w_d2816() started.
+◇ Test rmsNorm_bf16wPerHead_matchesLoop() started.
+◇ Test shipsFittedGuessForGemma4AndSupergemma4() started.
+◇ Test "Recursive WHT matches iterative" started.
+◇ Test piecewiseKernelsMatchReference(tokens:) started.
+◇ Test rmsNorm_noScale_d2816() started.
+◇ Test "WHT is an involution" started.
+◇ Test greedyMatchesCPUReferenceAcrossVocabSizes(v:) started.
+◇ Test nativePathsProduceExpectedConstantProduct() started.
+◇ Test rawGreedyMatchesCPUReference() started.
+◇ Test allInvalidCandidatesFallBackToZero() started.
+◇ Test tiesResolveToLowestIndex() started.
+◇ Test defaultNeoxMatchesSWAReference() started.
+◇ Test registerPathHandlesNonconstantTailShape() started.
+◇ Test rmsNorm_bf16w_d256() started.
+◇ Test rmsNorm_perHead_offsetsCoverEachHeadInIsolation() started.
+◇ Test proportionalNeoxMatchesFullAttentionReference() started.
+◇ Test sharedExpertPhaseSplitMatchesCurrentPrefillBlock() started.
+◇ Test readsSelectedHiddenRow() started.
+◇ Test blockSharedExpertMatchesRepeatedScalarRows() started.
+◇ Test registerMatchesMPPReductionAtProductionK() started.
+◇ Test quantizeDequantizeWithinHalfStep() started.
+◇ Test blockSharedExpertThenPostF1NormMatchesRepeatedScalarRows() started.
+◇ Test packUnpackRoundTrips() started.
+◇ Test "INT4 affine round-trip stays within derived bound" started.
+◇ Test "vDSP ref matches scalar ref" started.
+◇ Test attentionFull_groupedVector_defaultScale() started.
+◇ Test attentionFull_groupedVector_isDeterministic() started.
+◇ Test attentionSWA_unitScale_matchesReference_andDiffersFromDefault() started.
+◇ Test matchesMLXQdotMasks() started.
+◇ Test bitPositionsAreLittleEndianStream() started.
+◇ Test blobLayoutMatchesSpec() started.
+◇ Test attentionFull_groupedVector_matchesReference(seqLen:) started.
+◇ Test attentionFull_kvShared_smallShape() started.
+◇ Test attentionFull_groupedVector_matchesExactKernelAtLongContext(seqLen:) started.
+◇ Test attentionFull_smallShape() started.
+◇ Test attentionFull_groupedVector_dispatchesPerKVHead() started.
+◇ Test attentionSWA_smallShape() started.
+◇ Test attentionFull_groupedVector_rejectsOtherShapes() started.
+◇ Test attentionFull_kvShared_realShape() started.
+◇ Test attentionFull_groupedVector_wideScoreRange(seqLen:) started.
+◇ Test attentionSplitGeometry_reportsEffectiveDispatchShape() started.
+◇ Test attentionFull_realShape() started.
+◇ Test attentionSWA_ringCapacityMatchesLinearKernelAtWrapRealShape() started.
+◇ Test attentionSWA_realShape() started.
+◇ Test attentionSWA_ringCapacityMatchesLinearReference() started.
+◇ Test parallelSoftmaxStaysWithinRoundingOfSerialPhase() started.
+◇ Test onlineAttentionMatchesFP32Reference(length:) started.
+◇ Test mppWithoutThePaddedStoreStillRunsTheMPPKernel() started.
+◇ Test rowMajorInputsAreHonouredEvenWhenTheFusedLayoutIsAvailable() started.
+◇ Test attentionSWA_shorterThanWindow() started.
+◇ Test fusedQKVGEMV_matchesThreeGEMVs_smallShape() started.
+◇ Test fusedLayerTail_matchesCpuReferenceTolerance_realShape() started.
+◇ Test fusedQKVEpilogue_matchesLegacyChainBitwise_fullShape() started.
+◇ Test fusedQKVEpilogue_matchesLegacyChainBitwise_swaShape() started.
+◇ Test halfCacheDrainsWhenAvoidingSlotPlanIsUnavailable() started.
+◇ Test schedulerConfigValidatesSlotBudget() started.
+◇ Test halfCacheDrainsWhenPendingTileHasNoAssignedSlots() started.
+◇ Test schedulerAllowsSecondLookaheadWhenDepthBudgetAllowsIt() started.
+◇ Test halfCacheIssuesFirstTileWithoutPendingWork() started.
+◇ Test "vForce ref matches scalar ref" started.
+◇ Test halfCachePreservesPendingSlotAvoidanceOrder() started.
+◇ Test fusedQKVGEMV_matchesThreeGEMVs_offsetWeights() started.
+◇ Test "Partial rotation leaves passthrough region byte-identical" started.
+◇ Test tensorOps2DFullAttentionMatchesReferenceAtTileBoundaries(_:) started.
+◇ Test prefillAttentionProductionDimsBoundedVisibility() started.
+◇ Test prefillAttentionTiledProductionBoundarySmoke() started.
+◇ Test preferredTensorOpsPathUsesSafeHardwareFallback() started.
+◇ Test prefillAttentionMasksFutureChunkTokens() started.
+◇ Test prefillAttentionParamsLayoutMatchesMSL() started.
+◇ Test preferredTensorOpsPathRejectsAWindowThatActuallyClips() started.
+◇ Test slidingAttentionMakesImageBlockBidirectionalWithinWindow() started.
+◇ Test preferredPathUsesTiledWhenTensorOpsIsUnavailable() started.
+◇ Test prefillAttentionMatchesCPUReferenceFullAndSWA() started.
+◇ Test halfCachePrefetchesWhenAvoidingSlotPlanExists() started.
+◇ Test gemv_sweep(m:n:) started.
+◇ Test schedulerDrainsAtConfiguredPendingDepth() started.
+◇ Test prefillAttentionRingCapacityMatchesLinearReference() started.
+◇ Test gemv_m1024_n2816() started.
+◇ Test gemv_d128_n128() started.
+◇ Test gemv_weightsAt2AlignedNot4AlignedOffset() started.
+◇ Test singleHugeLogit_isSoftcapped() started.
+◇ Test gemv_m64_n64() started.
+◇ Test uniformLogits_producesUniformProbs() started.
+◇ Test fullAttentionRemainsCausalForImageBlock() started.
+◇ Test tensorExpertsMatchFP32ReferenceWithTwoByteAlignedGateUp() started.
+◇ Test tensorTilesSplitLongRunsAndSkipUnboundExperts() started.
+◇ Test streamedMetadataAllocatesOnlySortedPairs() started.
+◇ Test tensorExpertsMatchFP32ReferenceWithLargeActivations() started.
+◇ Test attentionFull_groupedVector_sharedKV() started.
+◇ Test dequantRowsMatchReference() started.
+◇ Test streamedBatchedMatchesReferenceAcrossPartialMicrobatch(threadPerRow:) started.
+◇ Test "Accelerate ref matches scalar ref" started.
+◇ Test streamedParamsLayoutIsStable() started.
+◇ Test "FFN runs without divergence on small shape" started.
+◇ Test randomLogits_matchesReference() started.
+◇ Test "Reference handles zero-mean small magnitudes" started.
+◇ Test blockQKVEpiloguePreservesFullLayerSharedRawKVQuirk() started.
+◇ Test blockQKVEpilogueMatchesRepeatedScalarSWA() started.
+◇ Test "Reference rejects mismatched lengths" started.
+◇ Test case passing 1 argument seqLen → 1 to exactOrder(seqLen:) started.
+◇ Test blockPostAttentionSetupMatchesRepeatedScalarFusedRows() started.
+◇ Test qkPrepMatchesReference(start:tokens:) started.
+◇ Test case passing 6 arguments headDim → 64, numQHeads → 4, numKVHeads → 2, seqLen → 128, window → 64, seed → 353 to "vDSP ref matches scalar" started.
+◇ Test case passing 6 arguments headDim → 64, numQHeads → 4, numKVHeads → 2, seqLen → 32, window → 128, seed → 354 to "vDSP ref matches scalar" started.
+◇ Test case passing 6 arguments headDim → 64, numQHeads → 8, numKVHeads → 1, seqLen → 128, window → nil, seed → 355 to "vDSP ref matches scalar" started.
+◇ Test case passing 1 argument shape → (200, 512, 13) to matmulMatchesPerTokenGEMVReference(shape:) started.
+◇ Test case passing 3 arguments m → 4, n → 128, seed → 321 to "vDSP ref matches scalar" started.
+◇ Test case passing 2 arguments m → 128, n → 128 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 128, n → 192 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 128, n → 320 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 256, n → 128 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 1024, n → 64 to gemv_sweep(m:n:) started.
+◇ Test case passing 1 argument endPosition → 4096 to blockDefaultNeoxMatchesScalarAtNativeMaximumPosition(endPosition:) started.
+◇ Test case passing 3 arguments v → 1024, softcap → 30.0, seed → 271 to "Accelerate ref matches scalar" started.
+◇ Test case passing 1 argument tokens → 1 to piecewiseKernelsMatchReference(tokens:) started.
+◇ Test case passing 1 argument d → 128 to "Recursive WHT matches iterative" started.
+◇ Test case passing 1 argument d → 512 to "WHT is an involution" started.
+◇ Test case passing 1 argument n → 128 to "INT4 affine round-trip stays within derived bound" started.
+◇ Test case passing 3 arguments m → 4, n → 128, seed → 241 to "vDSP ref matches scalar ref" started.
+◇ Test case passing 1 argument seqLen → 1 to attentionFull_groupedVector_matchesReference(seqLen:) started.
+◇ Test case passing 1 argument seqLen → 31 to attentionFull_groupedVector_matchesReference(seqLen:) started.
+◇ Test case passing 1 argument seqLen → 32 to attentionFull_groupedVector_matchesReference(seqLen:) started.
+◇ Test case passing 1 argument seqLen → 64 to attentionFull_groupedVector_wideScoreRange(seqLen:) started.
+◇ Test case passing 1 argument length → 5 to onlineAttentionMatchesFP32Reference(length:) started.
+◇ Test case passing 1 argument length → 200 to onlineAttentionMatchesFP32Reference(length:) started.
+◇ Test case passing 7 arguments numTokens → 1, numHeads → 16, headDim → 256, rotaryDim → 256, position → 7, theta → 10000.0, seed → 209 to "vForce ref matches scalar ref" started.
+◇ Test case passing 2 arguments m → 64, n → 64 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 64, n → 128 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 64, n → 256 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 65, n → 256 to gemv_sweep(m:n:) started.
+◇ Test case passing 2 arguments m → 128, n → 64 to gemv_sweep(m:n:) started.
+◇ Test case passing 1 argument threadPerRow → false to streamedBatchedMatchesReferenceAcrossPartialMicrobatch(threadPerRow:) started.
+◇ Test case passing 1 argument threadPerRow → true to streamedBatchedMatchesReferenceAcrossPartialMicrobatch(threadPerRow:) started.
+✔ Test temperature_zero_picksArgmax() passed after 46.248 seconds.
+◇ Test case passing 2 arguments start → 0, tokens → 5 to qkPrepMatchesReference(start:tokens:) started.
+✔ Test sharedExpertInt4MatchesAffineReference() passed after 46.347 seconds.
+✔ Test "vDSP ref matches scalar" with 4 test cases passed after 46.347 seconds.
+✔ Test blockGemma4RouterNearTieMatchesScalarPath() passed after 46.347 seconds.
+✔ Test tokenExpertPairsAreTokenMajor() passed after 46.347 seconds.
+✔ Test groupingIsDeterministicAcrossInputOrderAndPreservesWeightBits() passed after 46.347 seconds.
+✔ Test groupingToleratesRealTracePairPressureAtT32() passed after 46.347 seconds.
+✔ Test groupingCanOrderTilesByExpertSortKeysWhileKeepingPairRangesContiguous() passed after 46.347 seconds.
+✔ Test embedLookupInt4_unitScale_matchesRawDequant() passed after 46.347 seconds.
+✔ Test top_k_zerosOutMassOutsideTop() passed after 46.347 seconds.
+✔ Test gumbelFastPath_staysInRangeAndConcentrates() passed after 46.347 seconds.
+✔ Test anUnavailableVariantNamesItsOwnFunction() passed after 46.347 seconds.
+✔ Test unsupportedOrUnalignedInputsReportFallback() passed after 46.347 seconds.
+✔ Test affineThreadgroupCandidateMatchesFP32AffineReference() passed after 46.347 seconds.
+✔ Test apple10BF16ProjectorPreservesBF16AffineSemantics() passed after 46.347 seconds.
+✔ Test groupingRejectsInvalidMetadataBeforeKernelUse() passed after 46.348 seconds.
+✔ Test embedLookupInt4_withSqrtDScale_matchesReference() passed after 46.348 seconds.
+✔ Test tokenExpertPairLayoutIsStable() passed after 46.348 seconds.
+✔ Test finalRowHeadLogitsMatchesScalarOffsetPath() passed after 46.348 seconds.
+✔ Test apple10GeometryPreservesAffineReferenceAndFallsBackForShortM() passed after 46.348 seconds.
+✔ Test singleAxisReductionsMatch() passed after 46.348 seconds.
+✔ Test fullShapeFusedPipelineMatchesThreeGEMVChainBitwise() passed after 46.348 seconds.
+✔ Test int4QMMMatchesRepeatedGEMV() passed after 46.348 seconds.
+✔ Test int4QMMRejectsNonGroupAlignedK_contract() passed after 46.348 seconds.
+✔ Test groupingSortsPairsAndBuildsOffsetsCountsAndTiles() passed after 46.348 seconds.
+✔ Test gemv_router_shape() passed after 46.348 seconds.
+✔ Test "vDSP ref matches scalar" with 4 test cases passed after 46.348 seconds.
+✔ Test fullProductionShapeIsByteStableAcross32Dispatches() passed after 46.348 seconds.
+✔ Test gemv_sweep(m:n:) with 18 test cases passed after 46.348 seconds.
+✔ Test matchesReference() passed after 46.348 seconds.
+✔ Test productionVocabularyMatchesCurrentSampler() passed after 46.348 seconds.
+✔ Test sharedExpertInt8_matchesReference_swaShape() passed after 46.348 seconds.
+✔ Test int4QMMProductionShapesMatchRepeatedGEMV() passed after 46.348 seconds.
+✔ Test truncationDefaultsDoNotDisableGreedyEligibility() passed after 46.348 seconds.
+✔ Test generationConfigRejectsAPenaltyThatCannotBeApplied() passed after 46.348 seconds.
+✔ Test topPUsesFullVocabularyMassBeforeTopK() passed after 46.348 seconds.
+✔ Test generationConfigRejectsSamplerStatesTheKernelCannotHonor() passed after 46.348 seconds.
+✔ Test productionRouterMatchesReference() passed after 46.348 seconds.
+✔ Test projectedFootprintIsKVPlusTheMeasuredNonKVRuntime() passed after 46.348 seconds.
+✔ Test eightGigabyteHostBacks128KButNot256K() passed after 46.348 seconds.
+✔ Test extraCacheSlotsAreChargedAtTheAdmissionBoundary(slots:) with 2 test cases passed after 46.348 seconds.
+✔ Test tiesAndPartialTailMatchCurrentSampler() passed after 46.349 seconds.
+✔ Test onlyFullAttentionLayersGrowWithContext() passed after 46.348 seconds.
+✔ Test gemv_lmHeadSubShape() passed after 46.349 seconds.
+✔ Test productionSlidingRingRowsMatchTheRunnersChunkFloor() passed after 46.349 seconds.
+✔ Test admissionBoundaryIsInclusive() passed after 46.362 seconds.
+✔ Test productionRouterResolvesNearTieLikeReference() passed after 46.362 seconds.
+✔ Test "INT8 affine round-trip stays within derived bound" with 3 test cases passed after 46.362 seconds.
+✔ Test needDescriptionRoundsToASizeThatActuallyBacksTheContext() passed after 46.362 seconds.
+✔ Test blockLayerTailMatchesRepeatedFusedRows() passed after 46.362 seconds.
+✔ Test smallerCacheDoesNotDiscountTheMeasuredRuntimeAllowance() passed after 46.362 seconds.
+✔ Test needDescriptionNamesBothTheRequirementAndTheHost() passed after 46.362 seconds.
+✔ Test sixteenGigabyteHostBacksEverySize() passed after 46.362 seconds.
+✔ Test contextCeilingComesFromTheCheckpoint() passed after 46.362 seconds.
+✔ Test blockProportionalNeoxMatchesRepeatedScalarAbsolutePositions() passed after 46.362 seconds.
+✔ Test blockDefaultNeoxMatchesScalarAtNativeMaximumPosition(endPosition:) with 4 test cases passed after 46.362 seconds.
+✔ Test blockProportionalNeoxMatchesScalarAtNativeMaximumPosition(endPosition:) with 4 test cases passed after 46.362 seconds.
+✔ Test "Accelerate ref matches scalar" with 3 test cases passed after 46.362 seconds.
+✔ Test blockDefaultNeoxMatchesRepeatedScalarAbsolutePositions() passed after 46.362 seconds.
+✔ Test fp16KVBytesMatchesTheRuntimeAllocationAtEverySize() passed after 46.362 seconds.
+✔ Test blockNoScalePerHeadNormMatchesRepeatedScalarVShapes() passed after 46.362 seconds.
+✔ Test "gelu_pytorch_tanh matches scalar definition" passed after 46.362 seconds.
+✔ Test blockBF16PerHeadNormMatchesRepeatedScalarQKShapes() passed after 46.362 seconds.
+✔ Test productionPrefillSupportsPublicChunkSizes(_:) with 3 test cases passed after 46.362 seconds.
+✔ Test seededRng_isDeterministic() passed after 46.362 seconds.
+✔ Test retainedControlsReachTypedRuntime() passed after 46.362 seconds.
+✔ Test "Lookup matches direct dequant of the same row" with 3 test cases passed after 46.362 seconds.
+✔ Test embedBlockMatchesPerTokenEmbed() passed after 46.362 seconds.
+✔ Test fusedPostAttentionSetup_matchesPrimitiveChainBitwise_realShape() passed after 46.362 seconds.
+✔ Test decodeStepsMatchReference() passed after 46.362 seconds.
+✔ Test productionDefaultsAreStable() passed after 46.362 seconds.
+✔ Test blockRMSNormMatchesScalarRows() passed after 46.362 seconds.
+✔ Test earlyReadIsOnByDefaultAndTheEnvironmentOverrides() passed after 46.362 seconds.
+✔ Test int4QMMSelectedChunkShapesMatchRepeatedGEMV() passed after 46.363 seconds.
+✔ Test theShippedCapMatchesThePlatformItShipsOn() passed after 46.362 seconds.
+✔ Test theAllowedListAndTheCapAgree() passed after 46.362 seconds.
+✔ Test theArchShapeTheseFiguresRestOnIsWhatWeThinkItIs() passed after 46.362 seconds.
+✔ Test theQuotedRingCostsAreWhatTheCapActuallyBuys() passed after 46.362 seconds.
+✔ Test productionRoutedPipelineAndHitSplitMatchReference() passed after 46.362 seconds.
+✔ Test rejectsFileForAnotherModel() passed after 46.362 seconds.
+✔ Test rmsNorm_noScale_d256() passed after 46.362 seconds.
+✔ Test capsUpToThePooledFloorCostNothing() passed after 46.362 seconds.
+✔ Test rmsNorm_noScale_perHead_offsetsCoverEachHeadInIsolation() passed after 46.362 seconds.
+✔ Test rmsNorm_noScalePerHead_matchesLoop() passed after 46.362 seconds.
+✔ Test aContextShorterThanTheRingClampsItFirst() passed after 46.362 seconds.
+✔ Test rmsNorm_bf16w_d2816() passed after 46.362 seconds.
+✔ Test rmsNorm_bf16wPerHead_matchesLoop() passed after 46.362 seconds.
+✔ Test shipsFittedGuessForGemma4AndSupergemma4() passed after 46.362 seconds.
+✔ Test rmsNorm_noScale_d2816() passed after 46.362 seconds.
+✔ Test "Recursive WHT matches iterative" with 3 test cases passed after 46.362 seconds.
+✔ Test "WHT is an involution" with 3 test cases passed after 46.362 seconds.
+✔ Test guessScoresMatchDequantizedReference() passed after 46.362 seconds.
+✔ Test greedyMatchesCPUReferenceAcrossVocabSizes(v:) with 3 test cases passed after 46.362 seconds.
+✔ Test rawGreedyMatchesCPUReference() passed after 46.362 seconds.
+✔ Test allInvalidCandidatesFallBackToZero() passed after 46.362 seconds.
+✔ Test tiesResolveToLowestIndex() passed after 46.362 seconds.
+✔ Test defaultNeoxMatchesSWAReference() passed after 46.365 seconds.
+✔ Test nativePathsProduceExpectedConstantProduct() passed after 46.365 seconds.
+✔ Test rmsNorm_bf16w_d256() passed after 46.365 seconds.
+✔ Test proportionalNeoxMatchesFullAttentionReference() passed after 46.365 seconds.
+✔ Test rmsNorm_perHead_offsetsCoverEachHeadInIsolation() passed after 46.365 seconds.
+✔ Test sharedExpertPhaseSplitMatchesCurrentPrefillBlock() passed after 46.365 seconds.
+✔ Test registerPathHandlesNonconstantTailShape() passed after 46.365 seconds.
+✔ Test readsSelectedHiddenRow() passed after 46.365 seconds.
+✔ Test blockSharedExpertMatchesRepeatedScalarRows() passed after 46.365 seconds.
+✔ Test quantizeDequantizeWithinHalfStep() passed after 46.365 seconds.
+✔ Test registerMatchesMPPReductionAtProductionK() passed after 46.365 seconds.
+✔ Test packUnpackRoundTrips() passed after 46.371 seconds.
+✔ Test "INT4 affine round-trip stays within derived bound" with 3 test cases passed after 46.371 seconds.
+✔ Test blockSharedExpertThenPostF1NormMatchesRepeatedScalarRows() passed after 46.371 seconds.
+✔ Test "vDSP ref matches scalar ref" with 4 test cases passed after 46.371 seconds.
+✔ Test decodeMatchesReference() passed after 46.373 seconds.
+✔ Test attentionFull_groupedVector_defaultScale() passed after 46.371 seconds.
+✔ Test matchesMLXQdotMasks() passed after 46.371 seconds.
+✔ Test attentionSWA_unitScale_matchesReference_andDiffersFromDefault() passed after 46.371 seconds.
+✔ Test bitPositionsAreLittleEndianStream() passed after 46.371 seconds.
+✔ Test blobLayoutMatchesSpec() passed after 46.371 seconds.
+✔ Test attentionFull_groupedVector_matchesReference(seqLen:) with 11 test cases passed after 46.371 seconds.
+✔ Test attentionFull_kvShared_smallShape() passed after 46.371 seconds.
+✔ Test attentionFull_groupedVector_isDeterministic() passed after 46.371 seconds.
+✔ Test selectedProductionAttentionShapesMatchCurrentPolicy() passed after 46.373 seconds.
+✔ Test attentionFull_smallShape() passed after 46.371 seconds.
+✔ Test attentionFull_groupedVector_dispatchesPerKVHead() passed after 46.371 seconds.
+✔ Test attentionSWA_smallShape() passed after 46.371 seconds.
+✔ Test attentionFull_kvShared_realShape() passed after 46.371 seconds.
+✔ Test attentionFull_groupedVector_wideScoreRange(seqLen:) with 3 test cases passed after 46.371 seconds.
+✔ Test attentionSplitGeometry_reportsEffectiveDispatchShape() passed after 46.371 seconds.
+✔ Test attentionFull_groupedVector_rejectsOtherShapes() passed after 46.371 seconds.
+✔ Test attentionFull_realShape() passed after 46.371 seconds.
+✔ Test attentionSWA_ringCapacityMatchesLinearKernelAtWrapRealShape() passed after 46.371 seconds.
+✔ Test attentionFull_groupedVector_matchesExactKernelAtLongContext(seqLen:) with 2 test cases passed after 46.371 seconds.
+✔ Test attentionSWA_ringCapacityMatchesLinearReference() passed after 46.371 seconds.
+✔ Test onlineAttentionMatchesFP32Reference(length:) with 2 test cases passed after 46.371 seconds.
+✔ Test attentionSWA_realShape() passed after 46.371 seconds.
+✔ Test parallelSoftmaxStaysWithinRoundingOfSerialPhase() passed after 46.371 seconds.
+✔ Test mppWithoutThePaddedStoreStillRunsTheMPPKernel() passed after 46.371 seconds.
+✔ Test rowMajorInputsAreHonouredEvenWhenTheFusedLayoutIsAvailable() passed after 46.371 seconds.
+✔ Test attentionSWA_shorterThanWindow() passed after 46.371 seconds.
+✔ Test fusedQKVGEMV_matchesThreeGEMVs_smallShape() passed after 46.371 seconds.
+✔ Test fusedLayerTail_matchesCpuReferenceTolerance_realShape() passed after 46.371 seconds.
+✔ Test fusedQKVEpilogue_matchesLegacyChainBitwise_swaShape() passed after 46.371 seconds.
+✔ Test fusedQKVEpilogue_matchesLegacyChainBitwise_fullShape() passed after 46.371 seconds.
+✔ Test halfCacheDrainsWhenAvoidingSlotPlanIsUnavailable() passed after 46.371 seconds.
+✔ Test schedulerConfigValidatesSlotBudget() passed after 46.371 seconds.
+✔ Test halfCacheDrainsWhenPendingTileHasNoAssignedSlots() passed after 46.371 seconds.
+✔ Test schedulerAllowsSecondLookaheadWhenDepthBudgetAllowsIt() passed after 46.371 seconds.
+✔ Test halfCacheIssuesFirstTileWithoutPendingWork() passed after 46.371 seconds.
+✔ Test "vForce ref matches scalar ref" with 4 test cases passed after 46.371 seconds.
+✔ Test "Partial rotation leaves passthrough region byte-identical" passed after 46.371 seconds.
+✔ Test tensorOps2DFullAttentionMatchesReferenceAtTileBoundaries(_:) with 13 test cases passed after 46.371 seconds.
+✔ Test prefillAttentionProductionDimsBoundedVisibility() passed after 46.371 seconds.
+✔ Test preferredTensorOpsPathUsesSafeHardwareFallback() passed after 46.371 seconds.
+✔ Test prefillAttentionMasksFutureChunkTokens() passed after 46.371 seconds.
+✔ Test prefillAttentionParamsLayoutMatchesMSL() passed after 46.371 seconds.
+✔ Test preferredTensorOpsPathRejectsAWindowThatActuallyClips() passed after 46.371 seconds.
+✔ Test slidingAttentionMakesImageBlockBidirectionalWithinWindow() passed after 46.371 seconds.
+✔ Test prefillAttentionMatchesCPUReferenceFullAndSWA() passed after 46.371 seconds.
+✔ Test preferredPathUsesTiledWhenTensorOpsIsUnavailable() passed after 46.371 seconds.
+✔ Test halfCachePrefetchesWhenAvoidingSlotPlanExists() passed after 46.371 seconds.
+✔ Test halfCachePreservesPendingSlotAvoidanceOrder() passed after 46.371 seconds.
+✔ Test schedulerDrainsAtConfiguredPendingDepth() passed after 46.371 seconds.
+✔ Test gemv_sweep(m:n:) with 24 test cases passed after 46.371 seconds.
+✔ Test prefillAttentionRingCapacityMatchesLinearReference() passed after 46.371 seconds.
+✔ Test gemv_d128_n128() passed after 46.371 seconds.
+✔ Test fusedQKVGEMV_matchesThreeGEMVs_offsetWeights() passed after 46.372 seconds.
+✔ Test gemv_weightsAt2AlignedNot4AlignedOffset() passed after 46.371 seconds.
+✔ Test singleHugeLogit_isSoftcapped() passed after 46.371 seconds.
+✔ Test gemv_m64_n64() passed after 46.371 seconds.
+✔ Test fullAttentionRemainsCausalForImageBlock() passed after 46.371 seconds.
+✔ Test uniformLogits_producesUniformProbs() passed after 46.371 seconds.
+✔ Test tensorTilesSplitLongRunsAndSkipUnboundExperts() passed after 46.371 seconds.
+✔ Test streamedMetadataAllocatesOnlySortedPairs() passed after 46.371 seconds.
+✔ Test tileMatchesReference() passed after 46.373 seconds.
+✔ Test attentionFull_groupedVector_sharedKV() passed after 46.371 seconds.
+✔ Test dequantRowsMatchReference() passed after 46.371 seconds.
+✔ Test gemv_m1024_n2816() passed after 46.371 seconds.
+✔ Test streamedParamsLayoutIsStable() passed after 46.371 seconds.
+✔ Test "FFN runs without divergence on small shape" passed after 46.371 seconds.
+✔ Test "Accelerate ref matches scalar ref" with 3 test cases passed after 46.371 seconds.
+✔ Test randomLogits_matchesReference() passed after 46.371 seconds.
+✔ Test "Reference handles zero-mean small magnitudes" passed after 46.371 seconds.
+✔ Test blockQKVEpiloguePreservesFullLayerSharedRawKVQuirk() passed after 46.371 seconds.
+✔ Test blockQKVEpilogueMatchesRepeatedScalarSWA() passed after 46.371 seconds.
+✔ Test "Reference rejects mismatched lengths" passed after 46.371 seconds.
+✔ Test blockPostAttentionSetupMatchesRepeatedScalarFusedRows() passed after 46.371 seconds.
+◇ Test case passing 1 argument seqLen → 3 to exactOrder(seqLen:) started.
+✔ Suite SampleTests passed after 46.686 seconds.
+◇ Test case passing 2 arguments start → 1990, tokens → 3 to qkPrepMatchesReference(start:tokens:) started.
+✔ Suite SharedExpertInt4Tests passed after 47.027 seconds.
+✔ Suite AttentionReferenceTests passed after 47.027 seconds.
+✔ Suite PrefillMoEGroupingTests passed after 47.029 seconds.
+✔ Suite EmbedLookupTests passed after 47.029 seconds.
+✔ Suite MPPPrefillInt4QMMTests passed after 47.029 seconds.
+✔ Suite PrefillFinalRowHeadTests passed after 47.029 seconds.
+✔ Test streamedBatchedMatchesReferenceAcrossPartialMicrobatch(threadPerRow:) with 2 test cases passed after 47.024 seconds.
+✔ Suite FusedQKVPipelineTests passed after 47.029 seconds.
+✔ Suite PrefillAffineTests passed after 47.029 seconds.
+✔ Suite DequantInt8GEMVTests passed after 47.029 seconds.
+✔ Suite DequantInt8GEMVReferenceTests passed after 47.030 seconds.
+✔ Suite SampleTopK64Tests passed after 47.030 seconds.
+✔ Suite SharedExpertInt8Tests passed after 47.030 seconds.
+✔ Suite RouterTopKTests passed after 47.030 seconds.
+✔ Suite ContextAdmissionTests passed after 47.030 seconds.
+✔ Suite PrefillLayerTailTests passed after 47.030 seconds.
+✔ Suite PrefillRoPETests passed after 47.030 seconds.
+✔ Suite LogitSoftcapSoftmaxReferenceTests passed after 47.030 seconds.
+✔ Suite PrefillPerHeadNormTests passed after 47.030 seconds.
+✔ Suite MoEReferenceTests passed after 47.030 seconds.
+✔ Suite RuntimeConfigurationTests passed after 47.030 seconds.
+✔ Suite EmbedLookupReferenceTests passed after 47.030 seconds.
+✔ Suite PrefillPrimitiveTests passed after 47.030 seconds.
+✔ Suite FusedPostAttentionSetupTests passed after 47.030 seconds.
+✔ Suite NextLayerGuessWeightsTests passed after 47.030 seconds.
+✔ Suite KVRingChunkCapTests passed after 47.030 seconds.
+✔ Suite MoEFusedFFNTests passed after 47.030 seconds.
+✔ Suite RMSNormTests passed after 47.030 seconds.
+✔ Test piecewiseKernelsMatchReference(tokens:) with 2 test cases passed after 47.027 seconds.
+✔ Suite WHTReferenceTests passed after 47.030 seconds.
+✔ Suite LMHeadChainInt4Tests passed after 47.030 seconds.
+✔ Suite RoPETests passed after 47.030 seconds.
+✔ Suite VisionLinearBF16Tests passed after 47.030 seconds.
+✔ Suite PrefillSharedExpertTests passed after 47.030 seconds.
+✔ Suite Qwen4Int5PackingTests passed after 47.030 seconds.
+✔ Suite DequantInt4GEMVReferenceTests passed after 47.030 seconds.
+✔ Suite AttentionTests passed after 47.030 seconds.
+✔ Suite VisionAttentionTests passed after 47.031 seconds.
+✔ Suite FusedQKVGEMVTests passed after 47.031 seconds.
+✔ Suite FusedLayerTailTests passed after 47.031 seconds.
+✔ Suite FusedQKVEpilogueTests passed after 47.031 seconds.
+✔ Suite PrefillRoutedTileSchedulerTests passed after 47.031 seconds.
+✔ Suite RoPEReferenceTests passed after 47.031 seconds.
+✔ Suite DequantInt4GEMVTests passed after 47.031 seconds.
+✔ Suite LogitSoftcapSoftmaxTests passed after 47.031 seconds.
+✔ Suite Qwen4RoutedExpertsPrefillTests passed after 47.031 seconds.
+✔ Suite RMSNormReferenceTests passed after 47.031 seconds.
+✔ Suite PrefillQKVEpilogueTests passed after 47.031 seconds.
+✔ Suite PrefillPostAttentionSetupTests passed after 47.031 seconds.
+◇ Test case passing 1 argument seqLen → 16 to exactOrder(seqLen:) started.
+◇ Test case passing 1 argument shape → (260, 8192, 3) to matmulMatchesPerTokenGEMVReference(shape:) started.
+◇ Test prefillMatchesReference() started.
+◇ Test accumulateAndZeroWeightSlot() started.
+◇ Test gateAndConvMatchReference(tokens:warmState:) started.
+✔ Test qkPrepMatchesReference(start:tokens:) with 2 test cases passed after 47.343 seconds.
+◇ Test case passing 1 argument seqLen → 17 to exactOrder(seqLen:) started.
+◇ Test case passing 2 arguments tokens → 12, warmState → false to gateAndConvMatchReference(tokens:warmState:) started.
+◇ Test broadcastCopiesEmbeddingToEveryStream() started.
+✔ Test prefillAttentionTiledProductionBoundarySmoke() passed after 57.707 seconds.
+◇ Test case passing 1 argument seqLen → 33 to exactOrder(seqLen:) started.
+✔ Test broadcastCopiesEmbeddingToEveryStream() passed after 0.378 seconds.
+✔ Suite PrefillAttentionTests passed after 58.089 seconds.
+◇ Test prefillThenDecodeMatchesReference(prefill:decodeSteps:) started.
+◇ Test case passing 1 argument seqLen → 65 to exactOrder(seqLen:) started.
+✔ Test gateAndConvMatchReference(tokens:warmState:) with 3 test cases passed after 11.153 seconds.
+◇ Test case passing 1 argument seqLen → 257 to exactOrder(seqLen:) started.
+◇ Test case passing 2 arguments prefill → 40, decodeSteps → 2 to prefillThenDecodeMatchesReference(prefill:decodeSteps:) started.
+✔ Test smallExpertCount() passed after 1.291 seconds.
+◇ Test oneTokenMatchesGEMVReference(shape:) started.
+◇ Test composedWithInt8GEMVMatchesReference(finalMixer:) started.
+✔ Suite Qwen4PLETests passed after 59.799 seconds.
+✔ Test tensorExpertsMatchFP32ReferenceWithTwoByteAlignedGateUp() passed after 59.794 seconds.
+◇ Test case passing 1 argument seqLen → 16384 to exactOrder(seqLen:) started.
+◇ Test case passing 1 argument finalMixer → false to composedWithInt8GEMVMatchesReference(finalMixer:) started.
+✔ Suite Qwen4RouterTests passed after 62.114 seconds.
+✔ Test tensorExpertsMatchFP32ReferenceWithLargeActivations() passed after 62.110 seconds.
+◇ Test case passing 1 argument shape → (260, 8192, 16, 0) to oneTokenMatchesGEMVReference(shape:) started.
+✔ Suite Qwen4FullAttentionTests passed after 62.532 seconds.
+✔ Suite PrefillGroupedRoutedMoETests passed after 62.532 seconds.
+✔ Test accumulateAndZeroWeightSlot() passed after 15.178 seconds.
+◇ Test phase1SubsetWritesOnlyListedSlots() started.
+✔ Test theGPUFilterIsByteIdenticalToTheCPUOracle() passed after 62.857 seconds.
+✔ Suite VisionResizeParityTests passed after 62.859 seconds.
+✔ Test prefillMatchesReference() passed after 17.683 seconds.
+◇ Test prefillThenDecodeMatchesReference() started.
+✔ Test phase1SubsetWritesOnlyListedSlots() passed after 3.783 seconds.
+◇ Test deterministic() started.
+✔ Suite Qwen4HyperConnectionTests passed after 68.741 seconds.
+✔ Test deterministic() passed after 2.647 seconds.
+◇ Test quantizedFloatFixtureMatchesFloatFFN() started.
+✔ Test prefillThenDecodeMatchesReference() passed after 9.210 seconds.
+◇ Test prefillEqualsRepeatedDecodeBitwise() started.
+✔ Test prefillEqualsRepeatedDecodeBitwise() passed after 0.243 seconds.
+◇ Test resetRestoresFreshState() started.
+✔ Test resetRestoresFreshState() passed after 0.309 seconds.
+✔ Suite Qwen4GatedDeltaNetTests passed after 74.801 seconds.
+✔ Test quantizedFloatFixtureMatchesFloatFFN() passed after 8.447 seconds.
+✔ Suite Qwen4RoutedExpertsTests passed after 77.412 seconds.
+◇ Test adversarial(pattern:) started.
+◇ Test case passing 1 argument pattern → "cancellation" to adversarial(pattern:) started.
+◇ Test twoKeyRecurrence() started.
+✔ Test twoKeyRecurrence() passed after 0.039 seconds.
+◇ Test variedSeeds(seed:) started.
+◇ Test case passing 1 argument seed → 0 to variedSeeds(seed:) started.
+✔ Suite GroupedAttentionIdentityTests passed after 83.711 seconds.
+◇ Test prefillChunkMatchesReference(shape:) started.
+◇ Test case passing 1 argument shape → (200, 512, 64, 0, 0, 0) to prefillChunkMatchesReference(shape:) started.
+◇ Test matmulHonoursStrides() started.
+✔ Test matmulHonoursStrides() passed after 0.017 seconds.
+◇ Test embedFillsEveryStream() started.
+✔ Test embedFillsEveryStream() passed after 0.008 seconds.
+◇ Test glueKernels() started.
+✔ Test glueKernels() passed after 0.009 seconds.
+✔ Suite Qwen4LinearTests passed after 297.421 seconds.
+✔ Test run with 218 tests in 61 suites passed after 297.421 seconds.
+** TEST SUCCEEDED **

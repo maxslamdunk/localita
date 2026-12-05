@@ -1,0 +1,2 @@
+[    0.32] prompt tokens=35 thinking=false max-new=256 thermal=nominal battery=100%/charging
+[    0.34] model-loaded slots=32 seconds=0.02 footprint=119604240

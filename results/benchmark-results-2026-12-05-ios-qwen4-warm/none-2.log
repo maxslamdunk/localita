@@ -1,0 +1,17 @@
+[    0.32] prompt tokens=35 thinking=false max-new=32 thermal=nominal battery=100%/full
+[    0.34] model-loaded slots=24 seconds=0.02 footprint=119325712
+[    0.34] one-token-gemv=true
+[    0.34] early-read per-layer=0
+[    0.34] warm mode=none bytes=0 seconds=0.00
+[    0.34] pass 1 of 2
+[   12.85] text "Sunlight reaching Earth\'s atmosphere is a mixture of all visible wavelengths, but"
+[   17.03] text " it also behaves as a wave with varying lengths. Blue light travels in shorter, more"
+[   17.22] done prompt=35 prefill_s=8.78 generated=32 decode_s=8.10 tok_s=3.950 io_s=4.07 cb1wait_s=3.44 hit=0.6889 peak=2075135776 thermal=nominal
+[   17.22] prefill io_s=4.07 gpu_wait_s=4.60 experts=3157 missed=3157
+[   17.22] expert-io decode_bytes_per_token_mib=180.46 prefill_mib=5722.1 early_reads=0 used=0 precision=0.000
+[   17.22] pass 2 of 2
+[   26.19] text "Sunlight reaching Earth\'s atmosphere is a mixture of all visible wavelengths, but"
+[   30.32] text " it also behaves as a wave with varying lengths. Blue light travels in shorter, more"
+[   30.53] done prompt=35 prefill_s=5.20 generated=32 decode_s=8.11 tok_s=3.947 io_s=4.06 cb1wait_s=3.49 hit=0.6889 peak=2077364000 thermal=nominal
+[   30.53] prefill io_s=3.73 gpu_wait_s=1.38 experts=3157 missed=3032
+[   30.53] expert-io decode_bytes_per_token_mib=180.46 prefill_mib=5495.5 early_reads=0 used=0 precision=0.000

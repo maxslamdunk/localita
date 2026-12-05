@@ -37,6 +37,10 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > later). It may also work, more slowly, on a 6 GB iPhone with fewer expert
 > slots in Settings; if you try one, please tell us how it went. It needs
 > about 16 GB of free storage for a one-time download of about 15 GB.
+>
+> It can also run Alibaba's Qwen4 35B-A3B, an optional second model of about
+> 34 GB. Qwen4 reads text only, and one chat holds about 2,000 tokens, about
+> three long answers.
 
 **Feedback Email:** maximvoronin8@gmail.com
 
@@ -64,6 +68,21 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > If the app closes by itself, please say what you were doing and which
 > iPhone you have.
 
+**What to Test** (the Qwen4 build)
+
+> This build adds a second model, Alibaba's Qwen4 35B-A3B. Please try:
+>
+> - Settings → Models → Qwen4: a one-time download of about 34 GB, about 45
+>   minutes at 100 Mbit/s. It needs about 36 GB free.
+> - Chatting with Qwen4. It reads text only, and one chat holds about three
+>   long answers; after that the app asks you to start a new chat.
+> - Settings → Generation: each model now keeps its own settings. Pick a
+>   model at the top to change its settings.
+> - Switching between Gemma 4 and Qwen4 from the chat menu.
+>
+> If the app closes by itself, please say what you were doing and which
+> iPhone you have.
+
 **Notes for the reviewer** (Beta App Review Information, and later App Review)
 
 > Localita is an offline chat app. The AI model runs on the device.
@@ -80,6 +99,9 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > No account or sign-in is needed. The only data that can leave the phone is
 > an optional benchmark result (speed and memory figures, no chat text), sent
 > only when the user taps Send after seeing it.
+>
+> An optional second model, Qwen4 35B-A3B (about 34 GB, text only), can be
+> downloaded from Settings → Models. It is not needed to review the app.
 >
 > The model weights are data read by the app's own Metal code. The app does
 > not download or run executable code.

@@ -1,0 +1,48 @@
+[    0.32] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.32] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/charging
+[    0.35] model-loaded slots=24 chunk=1024 seconds=0.02 footprint=119211024
+[    0.35] one-token-gemv=true
+[    0.35] prefill-matrix-units=true
+[    0.35] prefill-overlap=true
+[    0.35] early-read per-layer=2
+[    2.11] warm mode=read bytes=3031531520 seconds=1.77
+[   14.70] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   15.80] text "**Physical mechanisms**\n\n"
+[   19.57] text "When a storm surge or high-wave event pushes water inland, coastal wetlands—marsh"
+[   23.54] text "es, mangroves, vegetated shorelines—act as a natural buffer through several interacting"
+[   26.06] text " processes. First, dense vegetation and root systems create substantial frictional"
+[   29.00] text " drag against moving water, slowing flow velocity. Slower water carries less kinetic"
+[   32.30] text " energy, which means less force against buildings, seawalls, and infrastructure. Second"
+[   35.53] text ", wetland soils and plant stems absorb water like a sponge, temporarily storing surge"
+[   39.44] text " volume and lowering peak water levels. A wide, healthy marsh can attenuate storm"
+[   44.98] text "-surge height by roughly 30 centimeters per kilometer of wetland, depending on vegetation"
+[   48.96] text " density and soil type. Third, wetlands stabilize sediments with their root networks"
+[   52.13] text ", reducing erosion that would otherwise undermine defenses built on or behind them"
+[   56.20] text ". Together, these mechanisms shave peak flood heights, delay arrival times, and spread"
+[   59.70] text " water over a broader area at shallower depths—each of which translates into lower"
+[   60.87] text " property damage.\n\n"
+[   62.70] text "**Two important limits**\n\n"
+[   67.88] text "1. **Saturation and capacity.** Wetlands store water only up to a point. During an"
+[   72.65] text " extreme event—say, a once-in-a-century surge—marshes can become fully saturated or"
+[   76.76] text " physically overtopped, at which point their attenuating effect plateaus. They are"
+[   78.30] text " not infinitely scalable buffers.\n\n"
+[   82.51] text "2. **Width and condition matter enormously.** The flood-reduction benefit scales with"
+[   87.03] text " the width and health of the wetland. A narrow, degraded, or channelized remnant provides"
+[   90.63] text " far less protection than a broad, intact marsh. Urban development that paves over"
+[   93.63] text " or fills wetlands eliminates this function entirely, and even partially drained wet"
+[   95.01] text "lands lose significant capacity.\n\n"
+[   97.48] text "**Risk reduction, not complete protection**\n\n"
+[  100.82] text "It is important to distinguish what wetlands actually do from what they are sometimes"
+[  104.89] text " assumed to do. Wetlands reduce the *probability and severity* of flood damage—they"
+[  109.23] text " lower risk—but they do not eliminate it. A well-functioning wetland might turn a"
+[  114.77] text " damaging 2-meter surge into a manageable 1.5-meter surge, but it will not prevent"
+[  117.93] text " flooding during a catastrophic event. This distinction matters for policy and planning"
+[  122.49] text ": treating wetlands as a complete substitute for engineered defenses (levees, flood"
+[  125.71] text "walls) can lead to dangerous false confidence. The most resilient coastal strategies"
+[  128.43] text " combine wetland restoration with conventional infrastructure, using each where it"
+[  132.48] text " performs best. Wetlands also provide continuous, low-maintenance benefits—nursery"
+[  135.14] text " habitat, carbon storage, water filtration—that hard infrastructure cannot replicate"
+[  137.77] text ", making them a valuable complement rather than a replacement."
+[  137.78] done prompt=74 prefill_s=10.40 generated=524 decode_s=125.26 tok_s=4.183 io_s=51.23 cb1wait_s=59.68 hit=0.7076 peak=2335379280 thermal=nominal
+[  137.78] prefill io_s=5.90 gpu_wait_s=4.27 experts=4616 missed=4616
+[  137.78] expert-io decode_bytes_per_token_mib=255.38 prefill_mib=8366.5 early_reads=40872 used=16080 precision=0.393
