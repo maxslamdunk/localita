@@ -11,6 +11,9 @@ final class FakeHFURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var requestedRanges: [String: [String]] = [:]
     nonisolated(unsafe) static var etagOverrides: [String: String] = [:]
     nonisolated(unsafe) static var xetHashOverrides: [String: String] = [:]
+    /// Guards the request log and failure queues: installers fetch ranges
+    /// concurrently.
+    static let lock = NSLock()
 
     override class func canInit(with request: URLRequest) -> Bool {
         request.url?.host == "hf.test"
@@ -33,11 +36,13 @@ final class FakeHFURLProtocol: URLProtocol, @unchecked Sendable {
         }
         let method = request.httpMethod ?? "GET"
         let key = "\(method):\(filename)"
+        Self.lock.lock()
         Self.requestCounts[key, default: 0] += 1
         if let range = request.value(forHTTPHeaderField: "Range") {
             Self.requestedRanges[filename, default: []].append(range)
         }
         let failure = Self.nextFailure(for: key)
+        Self.lock.unlock()
         switch failure {
         case .url(let code):
             client?.urlProtocol(self, didFailWithError: URLError(code))
@@ -60,7 +65,7 @@ final class FakeHFURLProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didLoad: body)
             client?.urlProtocolDidFinishLoading(self)
             return
-        case .truncatedBody, nil:
+        case .truncatedBody, .stall, nil:
             break
         }
 
@@ -113,6 +118,10 @@ final class FakeHFURLProtocol: URLProtocol, @unchecked Sendable {
                                        httpVersion: nil,
                                        headerFields: headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        if failure == .stall {
+            client?.urlProtocol(self, didLoad: Data(body.prefix(1)))
+            return
+        }
         client?.urlProtocol(self, didLoad: Data(body))
         client?.urlProtocolDidFinishLoading(self)
     }
@@ -174,6 +183,8 @@ enum FakeFailure: Equatable {
     case http(Int)
     case response(status: Int, headers: [String: String], body: Data)
     case truncatedBody
+    /// Sends the headers and one byte, then never finishes.
+    case stall
 }
 
 let remoteTokenizerJSON = Data(#"{"model":{"type":"BPE"}}"#.utf8)
