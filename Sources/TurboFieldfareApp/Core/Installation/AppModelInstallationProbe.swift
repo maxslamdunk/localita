@@ -48,6 +48,10 @@ public enum AppModelInstallationProbe {
             return .missing
         }
 
+        if descriptor.isQwen4 {
+            return qwen4Status(at: directory, manifestURL: manifestURL, descriptor: descriptor,
+                               requiringReceiptDirectoryPath: requiringReceiptDirectoryPath)
+        }
         do {
             let manifest = try ManifestReader.load(directoryURL: directory, expecting: .gemma4_26B_A4B)
             let expectedSource = "sha256:" + descriptor.sourceIndexSHA256
@@ -57,6 +61,30 @@ public enum AppModelInstallationProbe {
             let layout = directory.appendingPathComponent("packed_experts/layout.json")
             guard FileManager.default.fileExists(atPath: layout.path) else {
                 return .partial("packed_experts/layout.json is missing")
+            }
+            let receipt = try VerifiedInstallReceiptReader.load(directoryURL: directory)
+            let manifestHash = try Sha256Verifier.hashFile(at: manifestURL, chunkBytes: 65_536)
+            try VerifiedInstallReceiptReader.validateManifestBinding(
+                receipt,
+                directoryURL: directory,
+                manifestSha256: manifestHash,
+                requiringDirectoryPath: requiringReceiptDirectoryPath)
+            return .complete
+        } catch {
+            return .partial("\(error)")
+        }
+    }
+
+    private static func qwen4Status(
+        at directory: URL,
+        manifestURL: URL,
+        descriptor: AppModelInstallDescriptor,
+        requiringReceiptDirectoryPath: Bool
+    ) -> AppModelInstallationStatus {
+        do {
+            let manifest = try Qwen4Engine.installedManifest(in: directory)
+            guard manifest.sourceSnapshotHash == "sha256:" + descriptor.sourceIndexSHA256 else {
+                return .partial("installed checkpoint does not match \(descriptor.displayName)")
             }
             let receipt = try VerifiedInstallReceiptReader.load(directoryURL: directory)
             let manifestHash = try Sha256Verifier.hashFile(at: manifestURL, chunkBytes: 65_536)

@@ -63,6 +63,15 @@ public final class AppModel {
     public var outputText: String = ""
     public var runState: RunState = .idle
     public var runtimeOptions = AppRuntimeOptions()
+    /// The model whose settings `runtimeOptions`, `maxContextTokens` and the
+    /// sampling fields hold. Each model keeps its own; the others wait in
+    /// `storedModelSettings` (`generationSettings(forModelKey:)`).
+    public private(set) var settingsModelKey: String = AppModelInstallDescriptor.default.key
+    /// Every model's own settings, as last read or saved, by model key.
+    var storedModelSettings: [String: AppModelGenerationSettings] = [:]
+    /// The settings file's top-level generation fields: where a Gemma model
+    /// without an entry starts, and what an older build reads.
+    var sharedGenerationSettings = MacAppSettings().generation
     public var maxNewTokensOverride: Int?
     /// Settable only through `setMaxContextTokens`, because changing it changes
     /// which stored conversations can be continued — and what is on screen has
@@ -263,7 +272,7 @@ public final class AppModel {
                 installer: any AppModelInstallerClient = RepackModelInstallerClient(),
                 installerFactory: @escaping @Sendable (AppModelInstallDescriptor)
                     -> any AppModelInstallerClient = {
-                        RepackModelInstallerClient(descriptor: $0)
+                        $0.makeInstaller()
                     },
                 visionInstaller: any AppVisionPackInstallerClient = RepackVisionPackInstallerClient(),
                 memorySampler: AppMemorySampler = AppMemorySampler(),
@@ -283,6 +292,12 @@ public final class AppModel {
             ? MacAppSettingsFileStore.loadOrCreate(forModelDirectory: directory)
             : MacAppSettings()
         self.modelPathText = directory.path
+        let settingsKey = installer.descriptor.key
+        let generation = settings.generation(forModelKey: settingsKey,
+                                             physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+        self.settingsModelKey = settingsKey
+        self.storedModelSettings = settings.modelSettings
+        self.sharedGenerationSettings = settings.generation
         // The app always releases the image tower after each image. Keeping it
         // resident saves a few hundred milliseconds on a run of images and
         // holds about 1 GB of page cache to do it — a trade worth exposing to
@@ -290,23 +305,24 @@ public final class AppModel {
         // one more setting whose effect no figure on screen could show.
         // `keepReady` remains available through AppRuntimeOptions for those.
         self.runtimeOptions = AppRuntimeOptions(
-            expertCacheSlots: settings.expertCacheSlots,
+            expertCacheSlots: generation.expertCacheSlots,
             prefillEnabled: settings.prefillEnabled,
             rdadvisePolicy: settings.rdadvisePolicy,
             visionResidencyPolicy: .onDemand,
-            earlyExpertReads: settings.earlyExpertReads,
-            expertReadsBypassFileCache: settings.expertReadsBypassFileCache,
-            expertSkipThreshold: settings.expertSkipThreshold)
-        let admitted = Self.admittedContext(settings.contextTokens,
+            earlyExpertReads: generation.earlyExpertReads,
+            expertReadsBypassFileCache: generation.expertReadsBypassFileCache,
+            expertSkipThreshold: generation.expertSkipThreshold)
+        let admitted = Self.admittedContext(generation.contextTokens,
+                                            modelKey: settingsKey,
                                             hostMemoryBytes: hostMemoryBytes,
-                                            expertCacheSlots: settings.expertCacheSlots)
+                                            expertCacheSlots: generation.expertCacheSlots)
         self.maxContextTokens = admitted.tokens
         self.contextClampNotice = admitted.notice
-        self.temperature = settings.temperature
-        self.topKEnabled = settings.topKEnabled
-        self.topK = settings.topK
-        self.topPEnabled = settings.topPEnabled
-        self.topP = settings.topP
+        self.temperature = generation.temperature
+        self.topKEnabled = generation.topKEnabled
+        self.topK = generation.topK
+        self.topPEnabled = generation.topPEnabled
+        self.topP = generation.topP
         self.newlineShortcut = settings.newlineShortcut
         self.showPromptExamples = settings.showPromptExamples
         self.textSize = settings.textSize
@@ -395,6 +411,19 @@ public final class AppModel {
     /// Not a cosmetic correction: `beginLoad` refuses an unbacked context
     /// before it allocates, so leaving the stored value in place would open
     /// the app on a setting whose every load fails.
+    /// A Qwen4 model's context is fixed (`AppModelSettingsProfile`), so it is
+    /// admitted as it is; the arithmetic below is Gemma's.
+    nonisolated static func admittedContext(
+        _ tokens: Int,
+        modelKey: String,
+        hostMemoryBytes: UInt64,
+        expertCacheSlots: Int = 16
+    ) -> (tokens: Int, notice: String?) {
+        guard AppModelSettingsProfile.forModelKey(modelKey) == .gemma else { return (tokens, nil) }
+        return admittedContext(tokens, hostMemoryBytes: hostMemoryBytes,
+                               expertCacheSlots: expertCacheSlots)
+    }
+
     nonisolated static func admittedContext(
         _ tokens: Int,
         hostMemoryBytes: UInt64,
@@ -599,6 +628,10 @@ public final class AppModel {
             installTask?.cancel()
             installTask = nil
             installState = .idle
+            // The outgoing model's settings are saved under its key, then the
+            // new model's become the live ones.
+            persistSettings()
+            adoptGenerationSettings(forModelKey: descriptor.key)
             recheckModelAtCurrentLocation()
             return
         }
@@ -1125,6 +1158,7 @@ public final class AppModel {
         guard runtimeOptions.expertCacheSlots != slots else { return }
         runtimeOptions.expertCacheSlots = slots
         let admitted = Self.admittedContext(maxContextTokens,
+                                            modelKey: settingsModelKey,
                                             hostMemoryBytes: hostMemoryBytes,
                                             expertCacheSlots: slots)
         if admitted.tokens != maxContextTokens {
@@ -1190,7 +1224,21 @@ public final class AppModel {
     /// slots are part of the loaded runtime, so if they change, the model needs
     /// a reload (`hasStaleLoadedRuntime`), as with any other change to them.
     public func resetSettingsToDefaults() {
-        let defaults = MacAppSettings()
+        resetSettingsToDefaults(forModelKey: settingsModelKey)
+    }
+
+    /// Puts one model's settings back to its own defaults
+    /// (`AppModelSettingsProfile.defaults`). For the model the app is on, this
+    /// is `resetSettingsToDefaults()`; another model's stored settings are
+    /// replaced and saved.
+    public func resetSettingsToDefaults(forModelKey key: String) {
+        let defaults = AppModelSettingsProfile.forModelKey(key)
+            .defaults(physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+        guard key == settingsModelKey else {
+            storeGeneration(defaults, forModelKey: key)
+            persistSettings()
+            return
+        }
         temperature = defaults.temperature
         topKEnabled = defaults.topKEnabled
         topK = defaults.topK
@@ -1205,6 +1253,102 @@ public final class AppModel {
         // context changes and not otherwise, so the save below is still needed.
         setMaxContextTokens(defaults.contextTokens)
         persistSettings()
+    }
+
+    /// The live settings, as the active model's entry.
+    var liveGenerationSettings: AppModelGenerationSettings {
+        AppModelGenerationSettings(
+            contextTokens: maxContextTokens,
+            expertCacheSlots: runtimeOptions.expertCacheSlots,
+            temperature: temperature, topKEnabled: topKEnabled, topK: topK,
+            topPEnabled: topPEnabled, topP: topP,
+            earlyExpertReads: runtimeOptions.earlyExpertReads,
+            expertReadsBypassFileCache: runtimeOptions.expertReadsBypassFileCache,
+            expertSkipThreshold: runtimeOptions.expertSkipThreshold)
+    }
+
+    /// The settings `key`'s model runs with: the live ones for the model the
+    /// app is on, its stored ones for another, or where it starts if it has
+    /// none yet.
+    public func generationSettings(forModelKey key: String) -> AppModelGenerationSettings {
+        key == settingsModelKey ? liveGenerationSettings : storedGenerationSettings(forModelKey: key)
+    }
+
+    /// `key`'s settings as stored, never the live ones: what a model runs
+    /// with when the app moves to it, or reads its settings file again.
+    private func storedGenerationSettings(forModelKey key: String) -> AppModelGenerationSettings {
+        if let own = storedModelSettings[key] { return own }
+        let profile = AppModelSettingsProfile.forModelKey(key)
+        return profile == .gemma ? sharedGenerationSettings
+            : profile.defaults(physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+    }
+
+    /// Changes one model's settings, and saves them. For the model the app is
+    /// on, the change goes through the same setters as before, so context and
+    /// slots are clamped and a stored chat on screen is redrawn. A change its
+    /// model cannot run is ignored.
+    public func updateGenerationSettings(forModelKey key: String,
+                                         _ change: (inout AppModelGenerationSettings) -> Void) {
+        let before = generationSettings(forModelKey: key)
+        var after = before
+        change(&after)
+        guard after != before,
+              AppModelSettingsProfile.forModelKey(key).isValid(after) else { return }
+        guard key == settingsModelKey else {
+            storeGeneration(after, forModelKey: key)
+            persistSettings()
+            return
+        }
+        temperature = after.temperature
+        topKEnabled = after.topKEnabled
+        topK = after.topK
+        topPEnabled = after.topPEnabled
+        topP = after.topP
+        runtimeOptions.earlyExpertReads = after.earlyExpertReads
+        runtimeOptions.expertReadsBypassFileCache = after.expertReadsBypassFileCache
+        runtimeOptions.expertSkipThreshold = after.expertSkipThreshold
+        // Slots first: they may clamp the context. The context is set only
+        // when the change asked for another one, so a clamp is not undone.
+        setExpertCacheSlots(after.expertCacheSlots)
+        if after.contextTokens != before.contextTokens {
+            setMaxContextTokens(after.contextTokens)
+        }
+        persistSettings()
+    }
+
+    /// Records `settings` as `key`'s own. A Gemma model's also become the
+    /// shared top-level fields, as `MacAppSettings.setGeneration` does.
+    private func storeGeneration(_ settings: AppModelGenerationSettings, forModelKey key: String) {
+        storedModelSettings[key] = settings
+        if AppModelSettingsProfile.forModelKey(key) == .gemma {
+            sharedGenerationSettings = settings
+        }
+    }
+
+    /// Makes `key`'s settings the live ones, without saving. The caller has
+    /// already saved the outgoing model's.
+    private func adoptGenerationSettings(forModelKey key: String) {
+        let generation = storedGenerationSettings(forModelKey: key)
+        settingsModelKey = key
+        runtimeOptions.expertCacheSlots = generation.expertCacheSlots
+        runtimeOptions.earlyExpertReads = generation.earlyExpertReads
+        runtimeOptions.expertReadsBypassFileCache = generation.expertReadsBypassFileCache
+        runtimeOptions.expertSkipThreshold = generation.expertSkipThreshold
+        // Clamped for the same reason as `init`: another model directory can
+        // carry a context this Mac cannot back, and adopting it would leave
+        // the app on a setting the loader refuses. Assigned before the notice
+        // because the assignment clears it.
+        let admitted = Self.admittedContext(generation.contextTokens,
+                                            modelKey: key,
+                                            hostMemoryBytes: hostMemoryBytes,
+                                            expertCacheSlots: generation.expertCacheSlots)
+        maxContextTokens = admitted.tokens
+        contextClampNotice = admitted.notice
+        temperature = generation.temperature
+        topKEnabled = generation.topKEnabled
+        topK = generation.topK
+        topPEnabled = generation.topPEnabled
+        topP = generation.topP
     }
 
     public func setSidebarVisible(_ visible: Bool) {
@@ -2332,35 +2476,29 @@ public final class AppModel {
     }
 
     private func applyPersistedSettings(forModelDirectory modelDirectory: URL) {
-        guard settingsPersistenceEnabled else { return }
+        guard settingsPersistenceEnabled else {
+            // No file to read, but the new model still runs with its own
+            // settings, not the last model's.
+            storeGeneration(liveGenerationSettings, forModelKey: settingsModelKey)
+            adoptGenerationSettings(forModelKey: installDescriptor.key)
+            return
+        }
         let settings = MacAppSettingsFileStore.loadOrCreate(
             forModelDirectory: modelDirectory)
         runtimeOptions = AppRuntimeOptions(
-            expertCacheSlots: settings.expertCacheSlots,
+            expertCacheSlots: runtimeOptions.expertCacheSlots,
             prefillEnabled: settings.prefillEnabled,
             rdadvisePolicy: settings.rdadvisePolicy,
             // Pinned for the same reason as `init`: the app always releases the
             // image tower. Reading the persisted value here would let a
             // `keepReady` written by an older build resurrect ~1 GB of resident
             // tower on a machine with no control that shows or clears it.
-            visionResidencyPolicy: .onDemand,
-            earlyExpertReads: settings.earlyExpertReads,
-            expertReadsBypassFileCache: settings.expertReadsBypassFileCache,
-            expertSkipThreshold: settings.expertSkipThreshold)
-        // Clamped for the same reason as `init`: another model directory can
-        // carry a context this Mac cannot back, and adopting it would leave
-        // the app on a setting the loader refuses. Assigned before the notice
-        // because the assignment clears it.
-        let admitted = Self.admittedContext(settings.contextTokens,
-                                            hostMemoryBytes: hostMemoryBytes,
-                                            expertCacheSlots: settings.expertCacheSlots)
-        maxContextTokens = admitted.tokens
-        contextClampNotice = admitted.notice
-        temperature = settings.temperature
-        topKEnabled = settings.topKEnabled
-        topK = settings.topK
-        topPEnabled = settings.topPEnabled
-        topP = settings.topP
+            visionResidencyPolicy: .onDemand)
+        storedModelSettings = settings.modelSettings
+        sharedGenerationSettings = settings.generation
+        // The installer is already the new model's (`selectModel`), so these
+        // are its settings.
+        adoptGenerationSettings(forModelKey: installDescriptor.key)
         newlineShortcut = settings.newlineShortcut
         showPromptExamples = settings.showPromptExamples
         textSize = settings.textSize
@@ -2371,8 +2509,11 @@ public final class AppModel {
     }
 
     func persistSettings() {
+        // Kept in memory even when nothing is written, so a switch away and
+        // back finds this model's settings.
+        storeGeneration(liveGenerationSettings, forModelKey: settingsModelKey)
         guard settingsPersistenceEnabled else { return }
-        let settings = MacAppSettings(
+        var settings = MacAppSettings(
             contextTokens: maxContextTokens,
             expertCacheSlots: runtimeOptions.expertCacheSlots,
             temperature: temperature,
@@ -2393,6 +2534,11 @@ public final class AppModel {
             earlyExpertReads: runtimeOptions.earlyExpertReads,
             expertReadsBypassFileCache: runtimeOptions.expertReadsBypassFileCache,
             expertSkipThreshold: runtimeOptions.expertSkipThreshold)
+        // The live generation fields are `settingsModelKey`'s. The top-level
+        // ones stay the shared Gemma settings unless that model is a Gemma.
+        settings.generation = sharedGenerationSettings
+        settings.modelSettings = storedModelSettings
+        settings.setGeneration(liveGenerationSettings, forModelKey: settingsModelKey)
         let modelDirectory = URL(fileURLWithPath: modelPathText, isDirectory: true)
         do {
             try MacAppSettingsFileStore.save(settings, forModelDirectory: modelDirectory)

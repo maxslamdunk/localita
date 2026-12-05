@@ -1,0 +1,177 @@
+import Foundation
+import Testing
+@testable import TurboFieldfareAppCore
+
+@Suite struct AppModelGenerationSettingsTests {
+    private let eightGB: UInt64 = 8 * 1_073_741_824
+    private let twelveGB: UInt64 = 12 * 1_073_741_824
+
+    // MARK: - Profiles
+
+    @Test func qwen4StartsOnItsOwnSamplingAndFixedContext() {
+        let defaults = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        #expect(defaults.contextTokens == 2_048)
+        #expect(defaults.temperature == 0.7)
+        #expect(defaults.topKEnabled && defaults.topK == 20)
+        #expect(defaults.topPEnabled && defaults.topP == 0.80)
+        #expect(defaults.expertCacheSlots == 16)
+        #expect(AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: twelveGB).expertCacheSlots == 24)
+    }
+
+    @Test func gemmaDefaultsAreTheSettingsFilesDefaults() {
+        #expect(AppModelSettingsProfile.gemma.defaults(physicalMemoryBytes: eightGB)
+                == MacAppSettings().generation)
+    }
+
+    @Test func qwen4OffersSixteenSlotsUnderTwelveGB() {
+        #expect(AppModelSettingsProfile.qwen4.slotOptions(physicalMemoryBytes: eightGB) == [16])
+        #expect(AppModelSettingsProfile.qwen4.slotOptions(physicalMemoryBytes: twelveGB) == [16, 24])
+        #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: eightGB) == [16, 24])
+        #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: twelveGB) == [16, 24, 32])
+    }
+
+    @Test func profileFollowsTheModelKey() {
+        #expect(AppModelSettingsProfile.forModelKey(AppModelInstallDescriptor.qwen4Key) == .qwen4)
+        #expect(AppModelSettingsProfile.forModelKey(AppModelInstallDescriptor.default.key) == .gemma)
+        #expect(AppModelSettingsProfile.forModelKey(AppModelInstallDescriptor.supergemma4.key) == .gemma)
+        #expect(!AppModelSettingsProfile.qwen4.offersRuntimeControls)
+        #expect(AppModelSettingsProfile.gemma.offersRuntimeControls)
+    }
+
+    @Test func eachProfileRefusesTheOthersContext() {
+        let qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        var gemmaContext = qwen4
+        gemmaContext.contextTokens = 8_192
+        #expect(AppModelSettingsProfile.qwen4.isValid(qwen4))
+        #expect(!AppModelSettingsProfile.qwen4.isValid(gemmaContext))
+        #expect(AppModelSettingsProfile.gemma.isValid(gemmaContext))
+        #expect(!AppModelSettingsProfile.gemma.isValid(qwen4))
+    }
+
+    // MARK: - The settings file
+
+    @Test func aModelWithoutAnEntryStartsWhereItsProfileSays() {
+        var file = MacAppSettings()
+        file.temperature = 0.35
+        #expect(file.generation(forModelKey: "gemma4", physicalMemoryBytes: eightGB).temperature == 0.35)
+        #expect(file.generation(forModelKey: "qwen4", physicalMemoryBytes: eightGB)
+                == AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB))
+    }
+
+    @Test func onlyAGemmaModelsSettingsBecomeTheTopLevelFields() {
+        var file = MacAppSettings()
+        var qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        qwen4.temperature = 1.1
+        file.setGeneration(qwen4, forModelKey: "qwen4")
+        #expect(file.temperature == MacAppSettings().temperature)
+        #expect(file.modelSettings["qwen4"] == qwen4)
+
+        var gemma = file.generation
+        gemma.temperature = 0.5
+        file.setGeneration(gemma, forModelKey: "gemma4")
+        #expect(file.temperature == 0.5)
+        #expect(file.modelSettings["gemma4"] == gemma)
+    }
+
+    @Test func entriesRoundTripAndAFileWithoutThemHasNone() throws {
+        var file = MacAppSettings()
+        file.setGeneration(AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB),
+                           forModelKey: "qwen4")
+        let decoded = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
+        #expect(decoded == file)
+
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(MacAppSettings())) as! [String: Any]
+        json.removeValue(forKey: "modelSettings")
+        let older = try JSONDecoder().decode(MacAppSettings.self,
+                                             from: JSONSerialization.data(withJSONObject: json))
+        #expect(older.modelSettings.isEmpty)
+    }
+
+    @Test func anEntryItsModelCannotRunIsDroppedAndTheRestKept() throws {
+        var file = MacAppSettings()
+        file.temperature = 0.45
+        var bad = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        bad.contextTokens = 8_192
+        let good = file.generation
+        file.modelSettings = ["qwen4": bad, "gemma4": good]
+        let decoded = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
+        #expect(decoded.modelSettings == ["gemma4": good])
+        #expect(decoded.temperature == 0.45)
+    }
+
+    @Test func aNewBuildPutsEveryModelBackOnItsDefaults() {
+        var file = MacAppSettings()
+        file.setGeneration(AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB),
+                           forModelKey: "qwen4")
+        file.resetSpeedAndGeneration()
+        #expect(file.modelSettings.isEmpty)
+    }
+
+    // MARK: - The app
+
+    @MainActor
+    @Test func switchingModelsSwitchesSettingsAndBack() throws {
+        let root = try makeTemporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let gemma = root.appendingPathComponent("gemma4.gturbo", isDirectory: true)
+        let qwen4 = root.appendingPathComponent("qwen4.gturbo", isDirectory: true)
+        let model = AppModel(modelDirectory: gemma, settingsPersistenceEnabled: true)
+        #expect(model.settingsModelKey == "gemma4")
+        model.updateGenerationSettings(forModelKey: "gemma4") { $0.temperature = 0.3 }
+        #expect(model.temperature == 0.3)
+
+        model.selectModel(.qwen4, at: qwen4)
+        #expect(model.settingsModelKey == "qwen4")
+        #expect(model.temperature == 0.7)
+        #expect(model.topK == 20)
+        #expect(model.maxContextTokens == 2_048)
+
+        model.updateGenerationSettings(forModelKey: "qwen4") { $0.temperature = 0.9 }
+        let saved = MacAppSettingsFileStore.loadOrCreate(forModelDirectory: qwen4, appBuild: nil)
+        #expect(saved.modelSettings["qwen4"]?.temperature == 0.9)
+        #expect(saved.modelSettings["gemma4"]?.temperature == 0.3)
+        #expect(saved.temperature == 0.3, "Qwen4's settings reached the shared Gemma fields")
+
+        model.selectModel(.default, at: gemma)
+        #expect(model.settingsModelKey == "gemma4")
+        #expect(model.temperature == 0.3)
+        #expect(model.maxContextTokens == MacAppSettings().contextTokens)
+        #expect(model.generationSettings(forModelKey: "qwen4").temperature == 0.9)
+    }
+
+    @MainActor
+    @Test func anotherModelsSettingsChangeWithoutTouchingTheLiveOnes() throws {
+        let root = try makeTemporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let gemma = root.appendingPathComponent("gemma4.gturbo", isDirectory: true)
+        let model = AppModel(modelDirectory: gemma, settingsPersistenceEnabled: true)
+        let live = model.generationSettings(forModelKey: "gemma4")
+
+        model.updateGenerationSettings(forModelKey: "qwen4") { $0.topK = 40 }
+        #expect(model.generationSettings(forModelKey: "qwen4").topK == 40)
+        #expect(model.generationSettings(forModelKey: "gemma4") == live)
+        let saved = MacAppSettingsFileStore.loadOrCreate(forModelDirectory: gemma, appBuild: nil)
+        #expect(saved.modelSettings["qwen4"]?.topK == 40)
+
+        model.resetSettingsToDefaults(forModelKey: "qwen4")
+        #expect(model.generationSettings(forModelKey: "qwen4").topK == 20)
+        #expect(model.generationSettings(forModelKey: "gemma4") == live)
+    }
+
+    @MainActor
+    @Test func aChangeTheModelCannotRunIsIgnored() throws {
+        let model = AppModel(modelDirectory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("gemma4-\(UUID().uuidString).gturbo", isDirectory: true))
+        let before = model.generationSettings(forModelKey: "qwen4")
+        model.updateGenerationSettings(forModelKey: "qwen4") { $0.contextTokens = 8_192 }
+        #expect(model.generationSettings(forModelKey: "qwen4") == before)
+    }
+
+    private func makeTemporaryRoot() throws -> URL {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("AppModelGenerationSettingsTests-\(UUID().uuidString)",
+                                    isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        return root
+    }
+}

@@ -153,6 +153,9 @@ import TurboFieldfare
     }
 
     /// The Reset to Defaults button and a new build reset the same fields.
+    /// The button resets the model the app is on, whose entry it rewrites;
+    /// a new build drops every model's entry. Either way the model runs with
+    /// the same values.
     @Test @MainActor func theResetButtonAndANewBuildAgree() throws {
         let root = try makeTemporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -168,7 +171,10 @@ import TurboFieldfare
             from: Data(contentsOf: MacAppSettingsFileStore.fileURL(forModelDirectory: model)))
         var byBuild = file
         byBuild.resetSpeedAndGeneration()
-        #expect(byButton == byBuild)
+        #expect(byButton.modelSettings == [app.settingsModelKey: byBuild.generation])
+        var byButtonFields = byButton
+        byButtonFields.modelSettings = [:]
+        #expect(byButtonFields == byBuild)
     }
 
     @Test func settingsFileLivesBesideModelDirectory() {

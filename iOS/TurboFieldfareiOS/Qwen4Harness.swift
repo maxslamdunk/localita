@@ -1,0 +1,392 @@
+import Foundation
+import UIKit
+import TurboFieldfare
+import TurboFieldfareAppCore
+
+/// The Qwen4 port's device harness, reached with `--autorun --qwen4` and one
+/// mode:
+///
+/// - `--qwen4-install [--qwen4-resume]`: stream and repack the model from
+///   Hugging Face into `<models>/qwen4.gturbo`.
+/// - `--qwen4-check <folder>`: compare every layer against the reference
+///   dumps pushed to `Documents/<folder>` (`reference_dump.py`).
+/// - `--qwen4-generate [--case <id> | --qwen4-text <message>] [--max-new N] [--qwen4-thinking]`:
+///   one chat turn, greedy, with timings. `--case` takes a frozen
+///   `real-generation-v1` prompt (short and medium fit v1's 2048-token
+///   context; long does not) and defaults to 1024 new tokens.
+///   `--qwen4-no-gemv` puts decode's projections back on the T-token matmul
+///   (A/B only). `--qwen4-repeat N` runs the prompt N times on one loaded
+///   model, each from an empty context. `--qwen4-warm none|read|forward`
+///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
+///   the default is the app's, `read`).
+///   `--qwen4-no-mpp` puts prefill's projections back on the T-token matmul
+///   (A/B only). `--qwen4-no-overlap` reads, runs and waits prefill's
+///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
+///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
+///   while storage is idle (0 is off; the default is the app's, 2).
+///   `--qwen4-embed-gpu` keeps the embedding table in the GPU's wired
+///   resident buffer instead of reading its rows from the file (A/B only).
+///   Generation logs a `mem` line (footprint and phone-wide wired, free and
+///   compressor memory) after the warm-up, every 128 tokens and at the end.
+///   `--qwen4-gpu-profile` adds GPU time per block (a profiling run: its
+///   tok/s is not a speed figure).
+/// - `--qwen4-chat`: the app's conversation path, greedy. Three turns, the
+///   first cut by its token budget so the second replays the boundary token;
+///   then the first two turns restored from their record and the third run
+///   again, which should match the continued conversation.
+/// - `--qwen4-fill`: one chat grown to the 2,048-token context with the app's
+///   Qwen4 sampling (seed 1), as a user would fill it: long answers, then a
+///   question about the first message, then short messages until one is
+///   refused. Then the whole chat restored from its record, as a reopened
+///   chat is, and one more message, which must be refused too.
+///
+/// Writes `Documents/qwen4-<mode>-<stamp>.log`, which `devicectl` pulls.
+enum Qwen4Harness {
+    static var requested: Bool { LaunchArguments.all.contains("--qwen4") }
+
+    final class Log: @unchecked Sendable {
+        let url: URL
+        private let lock = NSLock()
+        private let handle: FileHandle?
+        private let start = DispatchTime.now().uptimeNanoseconds
+        let mirror: @Sendable (String) -> Void
+
+        init(mode: String, mirror: @escaping @Sendable (String) -> Void) {
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "")
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            url = docs.appendingPathComponent("qwen4-\(mode)-\(stamp).log")
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            handle = try? FileHandle(forWritingTo: url)
+            self.mirror = mirror
+        }
+
+        func write(_ line: String) {
+            let t = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9
+            let text = String(format: "[%8.2f] ", t) + line
+            lock.lock()
+            handle?.write((text + "\n").data(using: .utf8)!)
+            try? handle?.synchronize()
+            lock.unlock()
+            mirror(text)
+        }
+    }
+
+    static func value(after flag: String) -> String? {
+        let args = LaunchArguments.all
+        guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    static var modelDirectory: URL { ModelLocation.directory(named: Qwen4DeviceInstall.folderName) }
+
+    static func run(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
+        await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true }
+        let args = LaunchArguments.all
+        if args.contains("--qwen4-install") {
+            try await install(mirror: mirror)
+        } else if let folder = value(after: "--qwen4-check") {
+            try await check(context: context, folder: folder, mirror: mirror)
+        } else if args.contains("--qwen4-chat") {
+            try await chat(context: context, mirror: mirror)
+        } else if args.contains("--qwen4-fill") {
+            try await fill(context: context, mirror: mirror)
+        } else {
+            try await generate(context: context, mirror: mirror)
+        }
+    }
+
+    static func install(mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "install", mirror: mirror)
+        let target = modelDirectory
+        log.write("install target=\(target.path) free=\(DeviceState.freeSpaceBytes())")
+        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        let resume = LaunchArguments.all.contains("--qwen4-resume")
+        let started = Date()
+        let lastLine = LastLine()
+        do {
+            try await Qwen4DeviceInstall.install(outputDirectory: target, resume: resume) { event in
+                if lastLine.changed(event) { log.write("progress \(event)") }
+            }
+        } catch {
+            log.write("install-failed \(String(describing: error))")
+            throw error
+        }
+        log.write("install-done seconds=\(Int(Date().timeIntervalSince(started))) free=\(DeviceState.freeSpaceBytes())")
+    }
+
+    /// Drops repeats of the same progress line (byte counters change often).
+    final class LastLine: @unchecked Sendable {
+        private let lock = NSLock()
+        private var last = ""
+        private var lastTime = Date.distantPast
+        func changed(_ line: String) -> Bool {
+            lock.lock(); defer { lock.unlock() }
+            let head = String(line.prefix(40))
+            let now = Date()
+            if head != last || now.timeIntervalSince(lastTime) > 10 {
+                last = head
+                lastTime = now
+                return true
+            }
+            return false
+        }
+    }
+
+    static func load(context: MetalContext, log: Log) throws -> Qwen4Engine {
+        let slots = Int(value(after: "--slots") ?? "") ?? 24
+        let t0 = Date()
+        let chunk = Int(value(after: "--qwen4-chunk") ?? "") ?? Qwen4Engine.defaultMaxChunk
+        let embeddingOnGPU = LaunchArguments.all.contains("--qwen4-embed-gpu")
+        let engine = try Qwen4Engine(modelDirectory: modelDirectory, context: context, slots: slots,
+                                     maxChunk: chunk, embeddingOnGPU: embeddingOnGPU)
+        log.write("model-loaded slots=\(slots) chunk=\(chunk) embed-gpu=\(embeddingOnGPU) seconds=\(String(format: "%.2f", Date().timeIntervalSince(t0)))"
+            + " footprint=\(Mem.footprint())")
+        return engine
+    }
+
+    static func check(context: MetalContext, folder: String, mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "check", mirror: mirror)
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dumps = docs.appendingPathComponent(folder, isDirectory: true)
+        log.write("check dumps=\(dumps.path)")
+        let engine = try load(context: context, log: log)
+        let summary = try await Task.detached(priority: .userInitiated) {
+            try engine.layerCheck(dumpDirectory: dumps) { log.write($0) }
+        }.value
+        log.write("check-done worst=\(summary.worstLayerRel) peak=\(Mem.peak())")
+    }
+
+    static func chat(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "chat", mirror: mirror)
+        let tokenizer = try await Qwen4Tokenizer.load(
+            from: Qwen4Tokenizer.tokenizerFolder(forModelDirectory: modelDirectory))
+        let engine = try load(context: context, log: log)
+        log.write("thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())")
+        try await Task.detached(priority: .userInitiated) {
+            let conversation = Qwen4Conversation(engine: engine, tokenizer: tokenizer)
+            let turns: [(String, Int)] = [
+                ("Name three rivers in Europe and one fact about each.", 24),
+                ("Now the longest of them: which countries does it flow through?", 96),
+                ("Answer in one sentence: which of those rivers is the shortest?", 64),
+            ]
+            func text(_ ids: [Int32]) -> String {
+                tokenizer.decode(ids, skipSpecialTokens: false).debugDescription
+            }
+            var records: [Qwen4Conversation.Turn] = []
+            for (i, (message, maxNew)) in turns.enumerated() {
+                let turn = try conversation.send(message, enableThinking: false, maxNewTokens: maxNew,
+                                                 sampling: .greedy)
+                records.append(turn)
+                log.write(String(format: "turn %d reason=%@ prompt=%d cached=%d computed=%d generated=%d kv=%d"
+                                 + " replay=%@ prefill_s=%.2f decode_s=%.2f tok_s=%.3f hit=%.4f",
+                                 i, "\(turn.reason)", turn.promptTokenIDs.count, turn.cachedTokens,
+                                 turn.computedPrefillTokens, turn.completionTokens, turn.kvTokens,
+                                 "\(turn.boundaryNeedsReplay)", turn.prefillSeconds, turn.decodeSeconds,
+                                 turn.decodeSeconds > 0 ? Double(turn.completionTokens) / turn.decodeSeconds : 0,
+                                 turn.expertsRequested > 0
+                                    ? 1 - Double(turn.expertsMissed) / Double(turn.expertsRequested) : 0))
+                log.write("turn \(i) text \(text(turn.generatedTokenIDs + turn.boundaryTokenIDs))")
+            }
+            // The record's invariant: every turn's prompt and generated tokens
+            // are the state's tokens, in order.
+            let recorded = records.flatMap { $0.promptTokenIDs + $0.generatedTokenIDs }
+            log.write("lineage-match=\(recorded == conversation.kvTokenIDs) recorded=\(recorded.count)"
+                + " kv=\(conversation.kvTokenCount)")
+
+            // Restore the first two turns and run the third again.
+            let firstTwo = records.prefix(2).flatMap { $0.promptTokenIDs + $0.generatedTokenIDs }
+            conversation.reset()
+            let r0 = DispatchTime.now().uptimeNanoseconds
+            try conversation.restore(tokenIDs: firstTwo, boundaryTokenIDs: records[1].boundaryTokenIDs,
+                                     boundaryNeedsReplay: records[1].boundaryNeedsReplay)
+            let restoreSeconds = Double(DispatchTime.now().uptimeNanoseconds - r0) / 1e9
+            let again = try conversation.send(turns[2].0, enableThinking: false,
+                                              maxNewTokens: turns[2].1, sampling: .greedy)
+            let a = records[2].generatedTokenIDs, b = again.generatedTokenIDs
+            let common = zip(a, b).prefix { $0 == $1 }.count
+            log.write(String(format: "restore tokens=%d seconds=%.2f prompt-match=%@ same-prefix=%d of %d/%d identical=%@",
+                             firstTwo.count, restoreSeconds,
+                             "\(again.promptTokenIDs == records[2].promptTokenIDs)", common, a.count, b.count,
+                             "\(a == b)"))
+            log.write("restored text \(text(b + again.boundaryTokenIDs))")
+        }.value
+        log.write("chat-done peak=\(Mem.peak()) thermal=\(DeviceState.thermal())")
+    }
+
+    static func fill(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "fill", mirror: mirror)
+        let tokenizer = try await Qwen4Tokenizer.load(
+            from: Qwen4Tokenizer.tokenizerFolder(forModelDirectory: modelDirectory))
+        let engine = try load(context: context, log: log)
+        log.write("thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery()) max-context=\(engine.maxContext)")
+        log.write("mem \(Mem.line())")
+        try await Task.detached(priority: .userInitiated) {
+            let conversation = Qwen4Conversation(engine: engine, tokenizer: tokenizer)
+            // The app's Qwen4 defaults (`AppModelSettingsProfile.qwen4`).
+            let sampling = Qwen4Engine.Sampling(temperature: 0.7, topP: 0.80, topK: 20, seed: 1)
+            // Run 1 (700, 700, 400) filled 1,911 tokens in three turns and
+            // the fourth was refused, so nothing decoded near the cap. The
+            // last turn here starts near 1,250 and runs into it.
+            let turns: [(String, Int)] = [
+                ("Explain in detail how a household refrigerator keeps food cold. Cover the "
+                    + "refrigerant cycle, the compressor, the condenser and the evaporator.", 600),
+                ("Now explain how a heat pump that heats a house differs from that, in as much detail.", 500),
+                ("Going back to the very start of our chat: what was the first thing I asked you, "
+                    + "and which four parts did I ask you to cover? After answering that, write "
+                    + "as long an essay as you can on the history of refrigeration.", 1024),
+            ]
+            let followUps = Array(repeating: ("Go on.", 1024), count: 8)
+            var records: [Qwen4Conversation.Turn] = []
+            func text(_ ids: [Int32]) -> String {
+                tokenizer.decode(ids, skipSpecialTokens: false).debugDescription
+            }
+            var refused: String?
+            for (i, (message, maxNew)) in (turns + followUps).enumerated() {
+                do {
+                    let turn = try conversation.send(message, enableThinking: false,
+                                                     maxNewTokens: maxNew, sampling: sampling)
+                    records.append(turn)
+                    log.write(String(format: "turn %d reason=%@ prompt=%d generated=%d kv=%d replay=%@"
+                                     + " prefill_s=%.2f decode_s=%.2f tok_s=%.3f",
+                                     i, "\(turn.reason)", turn.promptTokenIDs.count, turn.completionTokens,
+                                     turn.kvTokens, "\(turn.boundaryNeedsReplay)", turn.prefillSeconds,
+                                     turn.decodeSeconds,
+                                     turn.decodeSeconds > 0 ? Double(turn.completionTokens) / turn.decodeSeconds : 0))
+                    log.write("turn \(i) text \(text(turn.generatedTokenIDs + turn.boundaryTokenIDs))")
+                    log.write("mem turn=\(i) \(Mem.line())")
+                } catch let error as Qwen4ConversationError {
+                    refused = "\(error)"
+                    log.write("turn \(i) refused \(error) kv=\(conversation.kvTokenCount)"
+                        + " stale=\(conversation.stale)")
+                    break
+                }
+            }
+            log.write("fill refused=\(refused != nil) turns=\(records.count) kv=\(conversation.kvTokenCount)")
+            let recorded = records.flatMap { $0.promptTokenIDs + $0.generatedTokenIDs }
+            log.write("lineage-match=\(recorded == conversation.kvTokenIDs) recorded=\(recorded.count)")
+
+            // Reopened from the record, as the app replays a stored chat. The
+            // conversation refuses a lineage without room for a turn, which is
+            // what the app's history row reports before it gets here.
+            guard let last = records.last else { return }
+            conversation.reset()
+            let r0 = DispatchTime.now().uptimeNanoseconds
+            do {
+                try conversation.restore(tokenIDs: recorded, boundaryTokenIDs: last.boundaryTokenIDs,
+                                         boundaryNeedsReplay: last.boundaryNeedsReplay)
+                log.write(String(format: "restore tokens=%d seconds=%.2f kv=%d", recorded.count,
+                                 Double(DispatchTime.now().uptimeNanoseconds - r0) / 1e9,
+                                 conversation.kvTokenCount))
+                do {
+                    let turn = try conversation.send("Go on.", enableThinking: false, maxNewTokens: 64,
+                                                     sampling: sampling)
+                    log.write("restored-send accepted generated=\(turn.completionTokens) kv=\(turn.kvTokens)")
+                } catch {
+                    log.write("restored-send refused \(error)")
+                }
+            } catch {
+                log.write("restore refused \(error)")
+            }
+        }.value
+        log.write("mem end \(Mem.line())")
+        log.write("fill-done peak=\(Mem.peak()) thermal=\(DeviceState.thermal())")
+    }
+
+    static func generate(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "generate", mirror: mirror)
+        let tokenizer = try await Qwen4Tokenizer.load(
+            from: Qwen4Tokenizer.tokenizerFolder(forModelDirectory: modelDirectory))
+        let thinking = LaunchArguments.all.contains("--qwen4-thinking")
+        let messages: [Qwen4ChatMessage]
+        let caseID = value(after: "--case")
+        if let caseID {
+            // A frozen `real-generation-v1` case, logged with its SHA-256.
+            let loaded = try PromptCase.load(caseID)
+            messages = try loaded.messages.map { m in
+                guard let role = Qwen4ChatMessage.Role(rawValue: m.role.rawValue) else {
+                    throw HarnessError.badPromptCase("role \(m.role) in \(caseID).json")
+                }
+                return Qwen4ChatMessage(role: role, content: m.content)
+            }
+            log.write("case=\(caseID) sha256=\(loaded.sha256)")
+        } else {
+            messages = [.user(value(after: "--qwen4-text")
+                ?? "Explain in three short paragraphs why the sky is blue.")]
+        }
+        // The protocol's 1024 new tokens for a case; 256 for a free prompt.
+        let maxNew = Int(value(after: "--max-new") ?? "") ?? (caseID == nil ? 256 : 1024)
+        let prompt = try tokenizer.encodeChat(messages, enableThinking: thinking)
+        log.write("prompt tokens=\(prompt.count) thinking=\(thinking) max-new=\(maxNew)"
+            + " thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())")
+        let engine = try load(context: context, log: log)
+        let profiling = LaunchArguments.all.contains("--qwen4-gpu-profile")
+        engine.gpuProfiling = profiling
+        engine.oneTokenGEMV = !LaunchArguments.all.contains("--qwen4-no-gemv")
+        log.write("one-token-gemv=\(engine.oneTokenGEMV)")
+        engine.prefillMatrixUnits = !LaunchArguments.all.contains("--qwen4-no-mpp")
+        log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
+        engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
+        log.write("prefill-overlap=\(engine.overlapPrefillReads)")
+        engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
+            ?? Qwen4Engine.defaultEarlyReadsPerLayer
+        log.write("early-read per-layer=\(engine.earlyExpertReadsPerLayer)")
+        let warmArg = value(after: "--qwen4-warm") ?? Qwen4Engine.defaultWarmup.rawValue
+        guard let warm = Qwen4Engine.WeightWarmup(rawValue: warmArg) else {
+            throw HarnessError.badSetting("--qwen4-warm \(warmArg)")
+        }
+        let w0 = Date()
+        let warmed = try await Task.detached(priority: .userInitiated) {
+            try engine.warmResidentWeights(warm)
+        }.value
+        log.write("warm mode=\(warm.rawValue) bytes=\(warmed) seconds=\(String(format: "%.2f", Date().timeIntervalSince(w0)))")
+        log.write("mem \(Mem.line())")
+        let passes = max(1, Int(value(after: "--qwen4-repeat") ?? "") ?? 1)
+        for pass in 0..<passes {
+            if passes > 1 { log.write("pass \(pass + 1) of \(passes)") }
+            let stats = try await Task.detached(priority: .userInitiated) { () -> Qwen4Engine.Stats in
+                var detok = Qwen4Detokenizer(tokenizer: tokenizer, skipSpecialTokens: false)
+                var pending = ""
+                var produced = 0
+                let s = try engine.generate(prompt: prompt, maxNew: maxNew) { id in
+                    produced += 1
+                    if produced % 128 == 0 { log.write("mem tokens=\(produced) \(Mem.line())") }
+                    pending += detok.push(id)
+                    if pending.contains("\n") || pending.count > 80 {
+                        log.write("text \(pending.debugDescription)")
+                        pending = ""
+                    }
+                    return true
+                }
+                pending += detok.flush()
+                if !pending.isEmpty { log.write("text \(pending.debugDescription)") }
+                return s
+            }.value
+            log.write(String(format: "done prompt=%d prefill_s=%.2f generated=%d decode_s=%.2f tok_s=%.3f io_s=%.2f cb1wait_s=%.2f hit=%.4f",
+                             stats.promptTokens, stats.prefillSeconds, stats.generatedTokens, stats.decodeSeconds,
+                             stats.decodeTokensPerSecond, stats.ioSeconds, stats.cb1WaitSeconds, stats.hitRate)
+                + " peak=\(Mem.peak()) thermal=\(DeviceState.thermal())")
+            log.write("mem end \(Mem.line())")
+            log.write(String(format: "prefill io_s=%.2f gpu_wait_s=%.2f experts=%d missed=%d",
+                             stats.prefillIOSeconds, stats.prefillGPUWaitSeconds,
+                             stats.prefillExpertsRequested, stats.prefillExpertsMissed))
+            log.write(String(format: "expert-io decode_bytes_per_token_mib=%.2f prefill_mib=%.1f early_reads=%llu used=%llu precision=%.3f",
+                             stats.bytesPerToken / 1_048_576, Double(stats.prefillBytesRead) / 1_048_576,
+                             stats.earlyReads, stats.earlyReadsUsed,
+                             stats.earlyReads > 0 ? Double(stats.earlyReadsUsed) / Double(stats.earlyReads) : 0))
+            if profiling {
+                func lines(_ phase: String, _ entries: [Qwen4GPUProfile.Entry], per: Int) {
+                    let total = entries.reduce(0) { $0 + $1.seconds }
+                    log.write(String(format: "[gpu-time %@ profiled] total_s=%.3f per_forward_ms=%.2f",
+                                     phase, total, total * 1000 / Double(max(per, 1))))
+                    for e in entries {
+                        log.write(String(format: "  %@ %@ s=%.3f ms_per_forward=%.3f buffers=%d",
+                                         phase, e.label, e.seconds, e.seconds * 1000 / Double(max(per, 1)), e.count))
+                    }
+                }
+                lines("prefill", engine.prefillGPUProfile, per: 1)
+                lines("decode", engine.decodeGPUProfile, per: stats.generatedTokens)
+            }
+        }
+    }
+}

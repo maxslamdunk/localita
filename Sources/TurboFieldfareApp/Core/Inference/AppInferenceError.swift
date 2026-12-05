@@ -70,7 +70,7 @@ public enum AppInferenceError: Error, Equatable, Sendable, CustomStringConvertib
         case .contextOverflow(let prompt, let maxNew, let maxContext):
             return "Prompt (\(prompt) tokens) plus max response (\(maxNew)) exceeds the \(maxContext)-token context."
         case .conversationContextExhausted(let prompt, let reserve, let maxContext):
-            return "This chat holds \(prompt) tokens and keeps \(reserve) free for a reply, which is more than the \(maxContext)-token context. Raise the context length or start a new chat."
+            return "This chat is full: it holds \(prompt) tokens and keeps \(reserve) free for a reply, which is more than the \(maxContext)-token context. Start a new chat, or choose a longer context in Settings if the model offers one."
         case .generationInFlight:
             return "A generation is already running."
         case .modelNotLoaded:

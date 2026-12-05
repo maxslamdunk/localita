@@ -4,8 +4,14 @@ import TurboFieldfareAppPresentation
 
 /// Sampling, memory and model controls, as a sheet with two tabs.
 ///
-/// **Generation** holds what shapes replies: memory, then sampling, then a
-/// reset for both. **Models** holds what is on the phone: every stored model,
+/// **Generation** holds what shapes replies: a model picker, then that
+/// model's memory, expert reads and sampling, then a reset for them. Each
+/// model keeps its own settings (`AppModelGenerationSettings`), so the picker
+/// opens on the model the app is on and can switch to another downloaded one
+/// to set it up before it is used. A model shows only what it reads
+/// (`AppModelSettingsProfile`): Qwen4 has a fixed 2K context, its own slot
+/// counts and no expert-read choices. Background, the welcome and the
+/// privacy links are the app's, not a model's. **Models** holds what is on the phone: every stored model,
 /// image support and the benchmark. There is no Load or Unload here: the chat
 /// screen has both, and the steps below that need the model out of memory
 /// unload it themselves. The model's path and the app's footprint are logged
@@ -47,6 +53,9 @@ struct SettingsView: View {
     @State private var isShowingHarness = false
     /// The step waiting for the unload `start(_:)` began.
     @State private var afterUnload: UnloadedStep?
+    /// The model whose settings the Generation tab shows. Nil is the model
+    /// the app is on, so the sheet follows a switch made while it is closed.
+    @State private var pickedModelKey: String?
 
     enum Page: Hashable { case generation, models }
 
@@ -54,21 +63,93 @@ struct SettingsView: View {
     /// Context sizes this phone may offer. See the type comment.
     static let contextOptions: [AppContextLengthOption] = [.fourK, .eightK]
 
-    /// Slot counts this phone offers, with what each costs in memory against
-    /// this phone's default. No speeds: on the iPhone 17, 32 slots with the
-    /// early read was slower than 24 (unmeasured). 32 is offered only on 12 GB
-    /// phones (`DeviceMemory`), and is their default since 2026-11-12
-    /// (`AppRuntimeOptions.defaultExpertCacheSlots`).
-    static let slotOptions: [(slots: Int, label: String)] = {
-        let slots = [16, 24] + (DeviceMemory.offersLargeExpertCache ? [32] : [])
-        let standard = AppRuntimeOptions.defaultExpertCacheSlots(physicalMemoryBytes: DeviceMemory.bytes)
-        return slots.map { count in
-            let steps = (count - standard) / 8  // each 8 slots per layer is about 0.8 GB
+    /// Slot counts this phone offers a model, with what each costs in memory
+    /// against the model's default here. No speeds: on the iPhone 17, 32 slots
+    /// with the early read was slower than 24 (unmeasured). Gemma: 32 is
+    /// offered only on 12 GB phones (`DeviceMemory`), and is their default
+    /// since 2026-11-12. Qwen4: 16 below 12 GB, where 24 was killed
+    /// (`AppModelSettingsProfile.slotOptions`).
+    static func slotOptions(_ profile: AppModelSettingsProfile) -> [(slots: Int, label: String)] {
+        let standard = profile.defaults(physicalMemoryBytes: DeviceMemory.bytes).expertCacheSlots
+        // Per 8 slots in every layer: Gemma's 30 layers of 3.36 MB experts,
+        // about 0.8 GB; Qwen4's, about 0.6 GB
+        // (`results/benchmark-results-2026-12-05-ios-qwen4-slots16/`).
+        let gigabytesPerEight = profile == .qwen4 ? 0.6 : 0.8
+        return profile.slotOptions(physicalMemoryBytes: DeviceMemory.bytes).map { count in
+            let steps = (count - standard) / 8
             let label = steps == 0 ? "\(count) · default"
-                : "\(count) · \(steps > 0 ? "+" : "−")\(String(format: "%.1f", 0.8 * Double(abs(steps)))) GB"
+                : "\(count) · \(steps > 0 ? "+" : "−")\(String(format: "%.1f", gigabytesPerEight * Double(abs(steps)))) GB"
             return (count, label)
         }
-    }()
+    }
+
+    // MARK: - The picked model
+
+    /// The downloaded models, which are the ones with settings to set. The
+    /// model the app is on is always among them, downloaded or not.
+    private var settingsModels: [AppModelInstallDescriptor] {
+        model.availableModels.filter {
+            $0.key == model.settingsModelKey || stored($0) == .installed
+        }
+    }
+
+    private var pickedKey: String {
+        guard let pickedModelKey, settingsModels.contains(where: { $0.key == pickedModelKey })
+        else { return model.settingsModelKey }
+        return pickedModelKey
+    }
+
+    private var pickedProfile: AppModelSettingsProfile { .forModelKey(pickedKey) }
+
+    /// Whether the picked model is the one the app is on, whose settings are
+    /// the live ones.
+    private var pickedIsActive: Bool { pickedKey == model.settingsModelKey }
+
+    private var pickedName: String {
+        model.availableModels.first { $0.key == pickedKey }?.shortName ?? "this model"
+    }
+
+    private var picked: AppModelGenerationSettings {
+        model.generationSettings(forModelKey: pickedKey)
+    }
+
+    /// One of the picked model's settings. Saved at each change, through the
+    /// same setters as before for the model the app is on
+    /// (`AppModel.updateGenerationSettings`).
+    private func setting<Value>(
+        _ keyPath: WritableKeyPath<AppModelGenerationSettings, Value>
+    ) -> Binding<Value> {
+        let key = pickedKey
+        return Binding {
+            model.generationSettings(forModelKey: key)[keyPath: keyPath]
+        } set: { value in
+            model.updateGenerationSettings(forModelKey: key) { $0[keyPath: keyPath] = value }
+        }
+    }
+
+    /// Picks whose settings the rest of the tab shows. A row, not a picker,
+    /// when only one model is downloaded.
+    private var modelPickerSection: some View {
+        Section {
+            if settingsModels.count > 1 {
+                Picker("Model", selection: Binding {
+                    pickedKey
+                } set: { key in
+                    pickedModelKey = key == model.settingsModelKey ? nil : key
+                }) {
+                    ForEach(settingsModels, id: \.key) { descriptor in
+                        Text(descriptor.shortName).tag(descriptor.key)
+                    }
+                }
+            } else {
+                LabeledContent("Model", value: pickedName)
+            }
+        } footer: {
+            Text(pickedIsActive
+                 ? "Each model keeps its own settings. These are for the model you are chatting with."
+                 : "Each model keeps its own settings. These apply when you switch to \(pickedName).")
+        }
+    }
 
     var body: some View {
         // One stack around both tabs, not one per tab: with a bar per tab,
@@ -78,8 +159,11 @@ struct SettingsView: View {
             TabView(selection: $page) {
                 Tab("Generation", systemImage: "slider.horizontal.3", value: Page.generation) {
                     Form {
+                        modelPickerSection
                         memorySection
-                        expertReadsSection
+                        if pickedProfile.offersRuntimeControls {
+                            expertReadsSection
+                        }
                         generationSection
                         backgroundSection
                         welcomeSection
@@ -176,9 +260,9 @@ struct SettingsView: View {
                       + "word.") {
                 LabeledContent("Temperature") {
                     HStack(spacing: 8) {
-                        Slider(value: $model.temperature, in: 0...2, step: 0.05)
+                        Slider(value: setting(\.temperature), in: 0...2, step: 0.05)
                             .accessibilityIdentifier(.inspectorTemperature)
-                        Text(model.temperature, format: .number.precision(.fractionLength(2)))
+                        Text(picked.temperature, format: .number.precision(.fractionLength(2)))
                             .monospacedDigit()
                             .frame(width: 40, alignment: .trailing)
                     }
@@ -187,12 +271,12 @@ struct SettingsView: View {
             described("Only the K most likely next words are considered. A "
                       + "smaller K keeps replies safe and predictable; a larger K "
                       + "lets rarer words in. Off considers every word.") {
-                Toggle("Top-K", isOn: $model.topKEnabled)
+                Toggle("Top-K", isOn: setting(\.topKEnabled))
                     .accessibilityIdentifier(.inspectorTopK)
             }
-            if model.topKEnabled {
-                Stepper(value: $model.topK, in: 1...256) {
-                    LabeledContent("K", value: "\(model.topK)")
+            if picked.topKEnabled {
+                Stepper(value: setting(\.topK), in: 1...256) {
+                    LabeledContent("K", value: "\(picked.topK)")
                 }
                 .accessibilityIdentifier(.inspectorTopKValue)
             }
@@ -201,16 +285,16 @@ struct SettingsView: View {
             described("Keeps only the most likely words whose chances add up to "
                       + "P. Lower P drops unlikely words and tightens replies; 1 "
                       + "keeps them all. Needs Top-K on.") {
-                Toggle("Top-P", isOn: $model.topPEnabled)
-                    .disabled(!model.topKEnabled)
+                Toggle("Top-P", isOn: setting(\.topPEnabled))
+                    .disabled(!picked.topKEnabled)
                     .accessibilityIdentifier(.inspectorTopP)
             }
-            if model.topKEnabled && model.topPEnabled {
+            if picked.topKEnabled && picked.topPEnabled {
                 LabeledContent("P") {
                     HStack(spacing: 8) {
-                        Slider(value: $model.topP, in: 0.01...1, step: 0.01)
+                        Slider(value: setting(\.topP), in: 0.01...1, step: 0.01)
                             .accessibilityIdentifier(.inspectorTopPValue)
-                        Text(model.topP, format: .number.precision(.fractionLength(2)))
+                        Text(picked.topP, format: .number.precision(.fractionLength(2)))
                             .monospacedDigit()
                             .frame(width: 40, alignment: .trailing)
                     }
@@ -219,7 +303,8 @@ struct SettingsView: View {
         } header: {
             Text("Sampling")
         } footer: {
-            Text("These apply to the next message.")
+            Text(pickedIsActive ? "These apply to the next message."
+                 : "These apply to \(pickedName)'s next message.")
         }
         .disabled(model.isRunning)
     }
@@ -251,62 +336,90 @@ struct SettingsView: View {
 
     // MARK: - Memory
 
-    /// Through `setMaxContextTokens` rather than a plain binding, so a stored
-    /// conversation on screen is redrawn against the new context.
-    private var contextBinding: Binding<Int> {
-        Binding { model.maxContextTokens } set: { model.setMaxContextTokens($0) }
-    }
-
     private var memorySection: some View {
         Section {
-            described("The most one chat can hold: your messages and the replies "
-                      + "together, in tokens of about ¾ of a word. Larger lets a "
-                      + "chat run longer before its earliest turns drop out of "
-                      + "the model's view. Memory grows only as the chat does.") {
-                Picker("Context", selection: contextBinding) {
-                    ForEach(Self.contextOptions) { option in
-                        Text(option == .eightK ? "8K · default" : option.shortLabel)
-                            .tag(option.tokens)
+            switch pickedProfile {
+            case .gemma:
+                described("The most one chat can hold: your messages and the replies "
+                          + "together, in tokens of about ¾ of a word. Larger lets a "
+                          + "chat run longer before it is full and you start a new "
+                          + "one. Memory grows only as the chat does.") {
+                    // Through `setMaxContextTokens` for the model the app is
+                    // on, so a stored conversation on screen is redrawn
+                    // against the new context.
+                    Picker("Context", selection: setting(\.contextTokens)) {
+                        ForEach(Self.contextOptions) { option in
+                            Text(option == .eightK ? "8K · default" : option.shortLabel)
+                                .tag(option.tokens)
+                        }
+                        // A settings file from before this sheet, or from the
+                        // Mac, may hold a size the phone does not offer. Shown
+                        // rather than hidden, so the picker never displays a
+                        // value it cannot hold.
+                        if !Self.contextOptions.map(\.tokens).contains(picked.contextTokens) {
+                            Text("\(picked.contextTokens / 1_024)K · not offered here")
+                                .tag(picked.contextTokens)
+                        }
                     }
-                    // A settings file from before this sheet, or from the Mac,
-                    // may hold a size the phone does not offer. Shown rather
-                    // than hidden, so the picker never displays a value it
-                    // cannot hold.
-                    if !Self.contextOptions.map(\.tokens).contains(model.maxContextTokens) {
-                        Text("\(model.maxContextTokens / 1_024)K · not offered here")
-                            .tag(model.maxContextTokens)
-                    }
+                    .accessibilityIdentifier(.inspectorContext)
                 }
-                .accessibilityIdentifier(.inspectorContext)
+            case .qwen4:
+                // Fixed: past 2,051 tokens Qwen4's sparse attention keeps
+                // only some of the chat, and that path is not built yet.
+                described("The most one chat can hold: your messages and the replies "
+                          + "together, in tokens of about ¾ of a word. \(pickedName) "
+                          + "holds 2K for now, a few long answers; when a chat is "
+                          + "full, start a new one.") {
+                    LabeledContent("Context", value: "2K")
+                        .accessibilityIdentifier(.inspectorContext)
+                }
             }
 
             described("How many of the model's experts each layer keeps in "
                       + "memory. More slots mean fewer reads from storage, so "
                       + "faster replies, but more RAM, which can make the rest of "
                       + "the phone sluggish while a reply is written.") {
-                Picker("Expert slots", selection: slotsBinding) {
-                    ForEach(Self.slotOptions, id: \.slots) { option in
-                        Text(option.label).tag(option.slots)
+                let options = Self.slotOptions(pickedProfile)
+                if options.count == 1, options[0].slots == picked.expertCacheSlots {
+                    LabeledContent("Expert slots", value: "\(picked.expertCacheSlots)")
+                        .accessibilityIdentifier(.inspectorSlots)
+                } else {
+                    // Through `setExpertCacheSlots` for the model the app is
+                    // on, so the context is clamped to what the slots leave
+                    // room for.
+                    Picker("Expert slots", selection: setting(\.expertCacheSlots)) {
+                        ForEach(options, id: \.slots) { option in
+                            Text(option.label).tag(option.slots)
+                        }
+                        if !options.map(\.slots).contains(picked.expertCacheSlots) {
+                            Text("\(picked.expertCacheSlots) · not offered here")
+                                .tag(picked.expertCacheSlots)
+                        }
                     }
-                    if !Self.slotOptions.map(\.slots).contains(model.runtimeOptions.expertCacheSlots) {
-                        Text("\(model.runtimeOptions.expertCacheSlots) · not offered here")
-                            .tag(model.runtimeOptions.expertCacheSlots)
-                    }
+                    .accessibilityIdentifier(.inspectorSlots)
                 }
-                .accessibilityIdentifier(.inspectorSlots)
+            }
+
+            // Gemma's sits under Expert reads, the last section that needs it.
+            if !pickedProfile.offersRuntimeControls {
+                reloadToApplyButton
             }
         } header: {
             Text("Memory")
         } footer: {
-            Text("Both apply after the model reloads.")
+            Text(pickedProfile == .qwen4
+                 ? "Slots apply after the model reloads."
+                 : "Both apply after the model reloads.")
         }
         .disabled(model.isRunning || model.loadState.isLoading)
     }
 
-    /// Through the setter, as on the Mac, so a change is saved at once and
-    /// the context is clamped to what the new slot count leaves room for.
-    private var slotsBinding: Binding<Int> {
-        Binding { model.runtimeOptions.expertCacheSlots } set: { model.setExpertCacheSlots($0) }
+    /// Shown only for the model in memory, whose loaded runtime is stale.
+    @ViewBuilder private var reloadToApplyButton: some View {
+        if pickedIsActive, model.hasStaleLoadedRuntime {
+            Button("Reload Model to Apply") { model.perform(.reload) }
+                .disabled(!model.canReloadModel)
+        }
     }
 
     /// How experts are read from storage. The defaults are what measured
@@ -328,9 +441,7 @@ struct SettingsView: View {
                       + "the next layer will probably need. Faster on the iPhone "
                       + "17 with one; two was slower there, but may help a phone "
                       + "with faster storage.") {
-                Picker("Early reads", selection: Binding {
-                    model.runtimeOptions.earlyExpertReads
-                } set: { model.setEarlyExpertReads($0) }) {
+                Picker("Early reads", selection: setting(\.earlyExpertReads)) {
                     Text("Off").tag(0)
                     Text("1 · default").tag(1)
                     Text("2").tag(2)
@@ -340,28 +451,21 @@ struct SettingsView: View {
             described("Read experts straight from storage instead of through the "
                       + "system's file cache, which has no room to help while the "
                       + "model is loaded. On by default; faster on the iPhone 17.") {
-                Toggle("Skip file cache", isOn: Binding {
-                    model.runtimeOptions.expertReadsBypassFileCache
-                } set: { model.setExpertReadsBypassFileCache($0) })
+                Toggle("Skip file cache", isOn: setting(\.expertReadsBypassFileCache))
             }
 
             described("Leave out an expert the model barely uses when it would "
                       + "have to be read from storage. Faster, and changes the "
                       + "replies slightly: in tests, 0.08 and 0.10 both kept "
                       + "accuracy within about a point, and 0.10 is faster.") {
-                Picker("Skip unlikely experts", selection: Binding {
-                    model.runtimeOptions.expertSkipThreshold
-                } set: { model.setExpertSkipThreshold($0) }) {
+                Picker("Skip unlikely experts", selection: setting(\.expertSkipThreshold)) {
                     ForEach(AppRuntimeOptions.allowedExpertSkipThresholds, id: \.self) { threshold in
                         Text(Self.expertSkipLabel(threshold)).tag(threshold)
                     }
                 }
             }
 
-            if model.hasStaleLoadedRuntime {
-                Button("Reload Model to Apply") { model.perform(.reload) }
-                    .disabled(!model.canReloadModel)
-            }
+            reloadToApplyButton
         } header: {
             Text("Expert reads")
         } footer: {
@@ -539,30 +643,44 @@ struct SettingsView: View {
 
     // MARK: - Reset
 
-    /// Asked first, because it discards every choice above at once.
+    /// Asked first, because it discards every choice above at once. It resets
+    /// the picked model only.
     private var resetSection: some View {
         Section {
             Button("Reset to Defaults", role: .destructive) {
                 isConfirmingReset = true
             }
-            .confirmationDialog("Reset settings to defaults?",
+            .confirmationDialog("Reset \(pickedName)'s settings to defaults?",
                                 isPresented: $isConfirmingReset,
                                 titleVisibility: .visible) {
+                let key = pickedKey
                 Button("Reset", role: .destructive) {
-                    model.resetSettingsToDefaults()
+                    model.resetSettingsToDefaults(forModelKey: key)
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Temperature 0.20, Top-K 64, Top-P 0.95, 8K context and "
-                     + "\(AppRuntimeOptions.defaultExpertCacheSlots(physicalMemoryBytes: DeviceMemory.bytes)) "
-                     + "expert slots. If context or slots change, the model "
-                     + "needs a reload.")
+                Text(resetMessage)
             }
         } footer: {
-            Text("Restores generation and memory settings to what a fresh "
-                 + "install starts with. Chats are not affected.")
+            Text("Restores \(pickedName)'s generation and memory settings to "
+                 + "what a fresh install starts with. Other models and chats "
+                 + "are not affected.")
         }
         .disabled(model.isRunning || model.loadState.isLoading)
+    }
+
+    /// The picked model's defaults, from its profile, so the dialog cannot
+    /// drift from what the reset does.
+    private var resetMessage: String {
+        let defaults = pickedProfile.defaults(physicalMemoryBytes: DeviceMemory.bytes)
+        let decimals = { (value: Double) in String(format: "%.2f", value) }
+        let topK = defaults.topKEnabled ? "Top-K \(defaults.topK)" : "Top-K off"
+        let topP = defaults.topKEnabled && defaults.topPEnabled ? ", Top-P \(decimals(defaults.topP))" : ""
+        let reload = pickedIsActive
+            ? " If context or slots change, the model needs a reload." : ""
+        return "Temperature \(decimals(defaults.temperature)), \(topK)\(topP), "
+            + "\(defaults.contextTokens / 1_024)K context and \(defaults.expertCacheSlots) "
+            + "expert slots.\(reload)"
     }
 
     /// A control with what it is and what moving it does, in one row.

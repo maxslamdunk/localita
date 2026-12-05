@@ -54,8 +54,7 @@ enum ChatSession {
             modelDirectory: ModelLocation.directory,
             // The installer is bound to one checkpoint, so it has to be the one
             // the folder holds, or a finished install reads as a mismatch.
-            installer: RepackModelInstallerClient(descriptor: descriptor(
-                forFolder: ModelLocation.folderName)),
+            installer: descriptor(forFolder: ModelLocation.folderName).makeInstaller(),
             // The image tower needs Apple8; the A19 is Apple10. The pack itself
             // downloads from Settings, beside the model in the container.
             visionRuntimeSupported: AppModel.currentDeviceSupportsVisionRuntime,

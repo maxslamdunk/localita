@@ -66,6 +66,16 @@ struct MacAppSettings: Codable, Equatable, Sendable {
     /// Expert skipping: 0 (off), 0.08 or 0.10; the platform default, 0.10 on
     /// iOS. A file from before the setting starts on the default.
     var expertSkipThreshold: Double = AppRuntimeOptions.defaultExpertSkipThreshold
+    /// Each model's own settings, by `AppModelInstallDescriptor.key`.
+    ///
+    /// The top-level fields above stay what they were, the settings of a
+    /// Gemma-architecture model, so an older build and the Mac read the file
+    /// as before. They are also where a Gemma-architecture model without an
+    /// entry starts. That is how a file from before per-model settings carries
+    /// the user's choices over. A Qwen4 model without an entry starts from its
+    /// own defaults (`AppModelSettingsProfile.defaults`). Additive: an older
+    /// build ignores the key, and a file without it has no entries.
+    var modelSettings: [String: AppModelGenerationSettings] = [:]
 
     private enum CodingKeys: String, CodingKey {
         case version
@@ -95,6 +105,7 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         case earlyExpertReads
         case expertReadsBypassFileCache
         case expertSkipThreshold
+        case modelSettings
     }
 
     init(version: Int = currentVersion,
@@ -119,7 +130,8 @@ struct MacAppSettings: Codable, Equatable, Sendable {
          backgroundGeneration: Bool = true,
          earlyExpertReads: Int = 1,
          expertReadsBypassFileCache: Bool = PreadExpertStreamer.readsBypassFileCacheByDefault,
-         expertSkipThreshold: Double = AppRuntimeOptions.defaultExpertSkipThreshold) {
+         expertSkipThreshold: Double = AppRuntimeOptions.defaultExpertSkipThreshold,
+         modelSettings: [String: AppModelGenerationSettings] = [:]) {
         self.version = version
         self.lastAppBuild = lastAppBuild
         self.contextTokens = contextTokens
@@ -142,6 +154,7 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         self.earlyExpertReads = earlyExpertReads
         self.expertReadsBypassFileCache = expertReadsBypassFileCache
         self.expertSkipThreshold = expertSkipThreshold
+        self.modelSettings = modelSettings
     }
 
     init(from decoder: Decoder) throws {
@@ -206,6 +219,57 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         expertSkipThreshold = try container.decodeIfPresent(
             Double.self,
             forKey: .expertSkipThreshold) ?? AppRuntimeOptions.defaultExpertSkipThreshold
+        // Entries this build cannot read or run are dropped, and the rest of
+        // the file is kept: a bad entry costs that model its settings, not
+        // every setting in the file.
+        let entries = (try? container.decodeIfPresent(
+            [String: AppModelGenerationSettings].self,
+            forKey: .modelSettings)) ?? nil
+        modelSettings = (entries ?? [:]).filter {
+            AppModelSettingsProfile.forModelKey($0.key).isValid($0.value)
+        }
+    }
+
+    /// The top-level generation fields, as one model's settings.
+    var generation: AppModelGenerationSettings {
+        get {
+            AppModelGenerationSettings(
+                contextTokens: contextTokens, expertCacheSlots: expertCacheSlots,
+                temperature: temperature, topKEnabled: topKEnabled, topK: topK,
+                topPEnabled: topPEnabled, topP: topP,
+                earlyExpertReads: earlyExpertReads,
+                expertReadsBypassFileCache: expertReadsBypassFileCache,
+                expertSkipThreshold: expertSkipThreshold)
+        }
+        set {
+            contextTokens = newValue.contextTokens
+            expertCacheSlots = newValue.expertCacheSlots
+            temperature = newValue.temperature
+            topKEnabled = newValue.topKEnabled
+            topK = newValue.topK
+            topPEnabled = newValue.topPEnabled
+            topP = newValue.topP
+            earlyExpertReads = newValue.earlyExpertReads
+            expertReadsBypassFileCache = newValue.expertReadsBypassFileCache
+            expertSkipThreshold = newValue.expertSkipThreshold
+        }
+    }
+
+    /// The settings `key`'s model runs with: its own entry, or where a model
+    /// without one starts.
+    func generation(forModelKey key: String,
+                    physicalMemoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory)
+        -> AppModelGenerationSettings {
+        if let own = modelSettings[key] { return own }
+        let profile = AppModelSettingsProfile.forModelKey(key)
+        return profile == .gemma ? generation : profile.defaults(physicalMemoryBytes: physicalMemoryBytes)
+    }
+
+    /// Stores `key`'s settings. A Gemma-architecture model's also become the
+    /// top-level fields, which older builds and models without an entry read.
+    mutating func setGeneration(_ settings: AppModelGenerationSettings, forModelKey key: String) {
+        modelSettings[key] = settings
+        if AppModelSettingsProfile.forModelKey(key) == .gemma { generation = settings }
     }
 
     /// Puts the settings that change speed, memory or the replies back to a
@@ -226,6 +290,8 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         earlyExpertReads = defaults.earlyExpertReads
         expertReadsBypassFileCache = defaults.expertReadsBypassFileCache
         expertSkipThreshold = defaults.expertSkipThreshold
+        // Every model's own settings go too: each is back on its defaults.
+        modelSettings = [:]
     }
 
     func isValid() -> Bool {

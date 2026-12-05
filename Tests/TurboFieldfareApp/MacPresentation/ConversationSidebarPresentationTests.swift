@@ -142,6 +142,23 @@ import TurboFieldfare
         #expect(!content.offersReread)
     }
 
+    /// Past the most the model can hold, no setting helps, so the notice
+    /// offers none: a Qwen4 chat past 2,048 tokens.
+    @Test func aChatLongerThanTheModelHoldsSaysToStartANewOne() throws {
+        let content = try #require(ConversationStateNotice.content(
+            for: .needsContext(required: 2_130), currentContext: 2_048, largestContext: 2_048))
+        #expect(content.title == "This chat is full.")
+        #expect(content.message.contains("2,130"))
+        #expect(content.message.contains("new chat"))
+        #expect(!content.message.contains("Raising"))
+        #expect(content.requiredContext == nil)
+        #expect(!content.offersReread)
+
+        let raisable = try #require(ConversationStateNotice.content(
+            for: .needsContext(required: 6_376), currentContext: 4_096, largestContext: 8_192))
+        #expect(raisable.requiredContext == 6_376)
+    }
+
     /// A re-read is a different conversation and has to be named as one
     /// wherever it appears. Presenting it as "Continue" is the one thing it
     /// must never do.

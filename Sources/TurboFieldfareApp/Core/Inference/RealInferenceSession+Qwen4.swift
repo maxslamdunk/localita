@@ -1,0 +1,330 @@
+import Foundation
+import TurboFieldfare
+
+/// The loaded Qwen4 model and its one conversation. Owned by
+/// `RealInferenceSession`, which holds either this or the Gemma objects,
+/// never both.
+final class Qwen4SessionState: @unchecked Sendable {
+    let key: SessionLoadKey
+    let engine: Qwen4Engine
+    let tokenizer: Qwen4Tokenizer
+    let conversation: Qwen4Conversation
+
+    init(key: SessionLoadKey, engine: Qwen4Engine, tokenizer: Qwen4Tokenizer) {
+        self.key = key
+        self.engine = engine
+        self.tokenizer = tokenizer
+        self.conversation = Qwen4Conversation(engine: engine, tokenizer: tokenizer)
+    }
+
+    func resetConversation() { conversation.reset() }
+
+    var hasConversation: Bool { conversation.kvTokenCount > 0 }
+
+    /// Whether `other` asks for this same load. The logits-head flag is a
+    /// Gemma control; Qwen4 always computes the full head.
+    func serves(_ other: SessionLoadKey) -> Bool {
+        key.directory == other.directory
+            && Qwen4SessionState.context(for: other) == engine.maxContext
+            && key.options.expertCacheSlots == other.options.expertCacheSlots
+    }
+
+    /// The app's context setting, capped at what the v1 runtime supports.
+    static func context(for key: SessionLoadKey) -> Int {
+        min(key.maxContext, Qwen4Engine.maxContextLimit)
+    }
+
+    /// Most expert slots Qwen4 gets on a phone under 12 GB.
+    static let smallPhoneSlotCap = 16
+
+    /// The slot setting, capped at 16 below 12 GB. iOS wires Qwen4's whole
+    /// resident buffer (2.52 GB), so on the 8 GB iPhone 17 it was killed at
+    /// 24 slots and at 16 with the embedding table still in that buffer. At
+    /// 16 slots with the table read by `pread`, wired memory stayed at
+    /// 5.32–5.43 GB and seven runs finished; 16 cost 5.5% tok/s against 24
+    /// (`results/benchmark-results-2026-12-05-ios-qwen4-slots16/`,
+    /// `…-qwen4-embedding-off-gpu/`). 12 GB phones keep the setting.
+    static func slots(requested: Int, physicalMemoryBytes: UInt64) -> Int {
+        BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
+            ? requested : min(requested, smallPhoneSlotCap)
+    }
+
+    static func slots(for key: SessionLoadKey) -> Int {
+        slots(requested: key.options.expertCacheSlots,
+              physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+    }
+}
+
+extension RealInferenceSession {
+    func ensureQwen4Loaded(key: SessionLoadKey,
+                           onState: @Sendable (AppModelLoadState) -> Void) async throws {
+        if let qwen4, qwen4.serves(key) {
+            markLoaded(key)
+            return
+        }
+        // One model alive at a time: drop the old one before mapping the new.
+        qwen4 = nil
+        await releaseGemmaState()
+        let start = Date()
+        do {
+            onState(.loading(.validatingDirectory))
+            onState(.loading(.tokenizer))
+            let tokenizer: Qwen4Tokenizer
+            do {
+                tokenizer = try await Qwen4Tokenizer.load(
+                    from: Qwen4Tokenizer.tokenizerFolder(forModelDirectory: key.directory))
+            } catch {
+                throw AppInferenceError.tokenizerUnavailable("\(error)")
+            }
+            try Task.checkCancellation()
+
+            onState(.loading(.verifyingWeights))
+            let configuration = try key.options.resolvedRuntimeConfiguration(forceLogitsHead: false)
+            let context = try sharedMetalContext()
+            onState(.loading(.preparingRunner))
+            let engine = try Qwen4Engine(modelDirectory: key.directory, context: context,
+                                         slots: Qwen4SessionState.slots(for: key),
+                                         maxContext: Qwen4SessionState.context(for: key))
+            try Task.checkCancellation()
+            // Reads the resident weights into the file cache, so the first
+            // prompt's GPU work does not fault them in page by page.
+            try engine.warmResidentWeights(Qwen4Engine.defaultWarmup, isCancelled: { Task.isCancelled })
+            try Task.checkCancellation()
+
+            qwen4 = Qwen4SessionState(key: key, engine: engine, tokenizer: tokenizer)
+            markLoaded(key)
+            onState(.ready(modelDirectory: key.directory,
+                           loadSeconds: Date().timeIntervalSince(start)))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let appError as AppInferenceError {
+            onState(.failed(appError))
+            throw appError
+        } catch {
+            let appError = AppInferenceError.modelLoadFailed("\(error)")
+            onState(.failed(appError))
+            throw appError
+        }
+    }
+
+    func restoreQwen4Conversation(
+        _ lineage: MultimodalConversationLineage,
+        onProgress: @escaping @Sendable (RawDecodeProgress) -> Void
+    ) throws -> Int {
+        guard let qwen4 else { throw AppInferenceError.modelNotLoaded }
+        qwen4.resetConversation()
+        conversationTokens.withLock { $0 = 0 }
+        guard lineage.images.isEmpty else {
+            throw AppInferenceError.conversationRestoreFailed("this model reads text only")
+        }
+        do {
+            try qwen4.conversation.restore(
+                tokenIDs: lineage.tokenIDs,
+                boundaryTokenIDs: lineage.uncommittedBoundary,
+                boundaryNeedsReplay: lineage.boundaryNeedsReplay,
+                checkCancellation: { try Task.checkCancellation() },
+                onProgress: { event in
+                    if case .prefill(let done, let total) = event {
+                        onProgress(.prefill(done: done, total: total))
+                    }
+                })
+        } catch is CancellationError {
+            qwen4.resetConversation()
+            throw CancellationError()
+        } catch {
+            qwen4.resetConversation()
+            throw AppInferenceError.conversationRestoreFailed("\(error)")
+        }
+        let count = qwen4.conversation.kvTokenCount
+        conversationTokens.withLock { $0 = count }
+        return count
+    }
+
+    func runQwen4(request: AppGenerationRequest,
+                  memorySampler: AppMemorySampler,
+                  continuation: AsyncThrowingStream<AppInferenceEvent, Error>.Continuation) async {
+        let clock = Qwen4TurnClock()
+        memorySampler.resetPeak()
+        _ = memorySampler.sample()
+        do {
+            try request.validate()
+            guard request.imageAttachments.isEmpty else {
+                throw AppInferenceError.invalidRequest("This model reads text only.")
+            }
+            let requestKey = SessionLoadKey(directory: request.modelDirectory,
+                                            maxContext: request.maxContextTokens,
+                                            options: request.runtimeOptions)
+            guard let qwen4 else { throw AppInferenceError.modelNotLoaded }
+            guard qwen4.serves(requestKey) else { throw AppInferenceError.reloadRequired }
+            let conversation = qwen4.conversation
+            if !request.continuesConversation {
+                conversation.reset()
+                conversationTokens.withLock { $0 = 0 }
+            }
+
+            var router = Qwen4OutputRouter(
+                tokenizer: qwen4.tokenizer,
+                startingIn: Qwen4Conversation.firstChannel(enableThinking: request.enableThinking))
+            let sampling = Qwen4Engine.Sampling(
+                temperature: request.temperature,
+                topP: request.topP ?? 1,
+                topK: request.topK ?? 256,
+                seed: UInt64.random(in: 0...UInt64.max))
+            let gate = gpuWorkGate
+            func emit(_ deltas: [Qwen4OutputRouter.Delta], index: Int) {
+                var visible = "", thought = ""
+                for d in deltas {
+                    if d.channel == .reasoning { thought += d.text } else { visible += d.text }
+                }
+                guard !visible.isEmpty || !thought.isEmpty else { return }
+                continuation.yield(.token(AppTokenEvent(
+                    index: index,
+                    textDelta: visible,
+                    elapsedDecodeSeconds: clock.decodeSeconds,
+                    thinkingDelta: thought)))
+            }
+
+            clock.prefillStart = Date()
+            let turn = try conversation.send(
+                request.prompt,
+                enableThinking: request.enableThinking,
+                maxNewTokens: request.maxNewTokens,
+                sampling: sampling,
+                shouldStop: { self.stopRequested.withLock { $0 } },
+                checkCancellation: { try Task.checkCancellation() },
+                onProgress: { event in
+                    gate.endWaiting()
+                    switch event {
+                    case .prefill(let done, let total):
+                        if done == total {
+                            self.decodeBegan.withLock { $0 = true }
+                            clock.decodeStart = Date()
+                        }
+                        continuation.yield(.prefillProgress(done: done, total: total))
+                    case .token(let index, let id):
+                        if clock.firstToken == nil { clock.firstToken = Date() }
+                        clock.generated = index + 1
+                        if index % 8 == 0 { _ = memorySampler.sample() }
+                        emit(router.push(id), index: index)
+                    }
+                })
+            emit(router.flush(), index: max(turn.completionTokens - 1, 0))
+            conversationTokens.withLock { $0 = turn.kvTokens }
+
+            let diagnostics = qwen4Diagnostics(request: request, memorySampler: memorySampler,
+                                               clock: clock, turn: turn)
+            continuation.yield(.finished(diagnostics))
+            continuation.finish()
+        } catch {
+            let appError: AppInferenceError
+            switch error {
+            case is CancellationError:
+                continuation.yield(.cancelled(qwen4PartialDiagnostics(
+                    request: request, memorySampler: memorySampler, clock: clock, reason: .cancelled)))
+                continuation.finish(throwing: AppInferenceError.cancelled)
+                return
+            case let e as AppInferenceError:
+                appError = e
+            case let e as Qwen4ConversationError:
+                if case .contextExhausted(let prompt, let reserve, let maxContext) = e {
+                    appError = .conversationContextExhausted(prompt: prompt, reserve: reserve,
+                                                             maxContext: maxContext)
+                } else {
+                    appError = .invalidRequest(e.description)
+                }
+            default:
+                appError = .unknown("\(error)")
+            }
+            let partial = clock.generated > 0
+                ? qwen4PartialDiagnostics(request: request, memorySampler: memorySampler,
+                                          clock: clock, reason: .failed)
+                : nil
+            continuation.yield(.failed(appError, partial: partial))
+            continuation.finish(throwing: appError)
+        }
+    }
+
+    private func qwen4Diagnostics(request: AppGenerationRequest, memorySampler: AppMemorySampler,
+                                  clock: Qwen4TurnClock, turn: Qwen4Conversation.Turn) -> AppDiagnostics {
+        _ = memorySampler.sample()
+        let reason: AppStopReason
+        switch turn.reason {
+        case .endOfTurn: reason = .endOfTurn
+        case .endOfText: reason = .eos
+        case .maxTokens, .contextFull: reason = .maxTokens
+        case .stopped: reason = .cancelled
+        }
+        // The last sampled token runs no forward.
+        let forwards = Double(max(turn.completionTokens - 1, 0))
+        let runner: AppRunnerDiagnostics? = forwards > 0
+            ? AppRunnerDiagnostics(
+                cb1MillisecondsPerToken: turn.cb1WaitSeconds * 1000 / forwards,
+                ioMillisecondsPerToken: turn.ioSeconds * 1000 / forwards,
+                expertCacheHitRate: turn.expertsRequested > 0
+                    ? 1 - Double(turn.expertsMissed) / Double(turn.expertsRequested) : nil,
+                expertCacheRequestsPerToken: Double(turn.expertsRequested) / forwards,
+                expertReadsPerToken: Double(turn.expertsMissed) / forwards)
+            : nil
+        return AppDiagnostics(
+            generatedTokens: turn.completionTokens,
+            stopReason: reason,
+            promptTokenCount: turn.promptTokenIDs.count,
+            cachedPromptTokens: turn.cachedTokens,
+            computedPrefillTokens: turn.computedPrefillTokens,
+            conversationTokens: turn.kvTokens,
+            promptTokenIDs: turn.promptTokenIDs,
+            generatedTokenIDs: turn.generatedTokenIDs,
+            boundaryTokenIDs: turn.boundaryTokenIDs,
+            boundaryNeedsReplay: turn.boundaryNeedsReplay,
+            prefillSeconds: turn.prefillSeconds,
+            timeToFirstTokenSeconds: clock.timeToFirstToken,
+            decodeSeconds: turn.decodeSeconds,
+            tokensPerSecond: turn.decodeSeconds > 0
+                ? Double(turn.completionTokens) / turn.decodeSeconds : 0,
+            peakMemoryBytes: memorySampler.peakBytes,
+            visionTowerMappedBytes: nil,
+            runtimeOptions: request.runtimeOptions,
+            prefill: nil,
+            runner: runner)
+    }
+
+    private func qwen4PartialDiagnostics(request: AppGenerationRequest, memorySampler: AppMemorySampler,
+                                         clock: Qwen4TurnClock, reason: AppStopReason) -> AppDiagnostics {
+        _ = memorySampler.sample()
+        let decode = clock.decodeSeconds
+        return AppDiagnostics(
+            generatedTokens: clock.generated,
+            stopReason: reason,
+            prefillSeconds: clock.prefillSeconds,
+            timeToFirstTokenSeconds: clock.timeToFirstToken,
+            decodeSeconds: decode,
+            tokensPerSecond: decode > 0 ? Double(clock.generated) / decode : 0,
+            peakMemoryBytes: memorySampler.peakBytes,
+            visionTowerMappedBytes: nil,
+            runtimeOptions: request.runtimeOptions,
+            prefill: nil,
+            runner: nil)
+    }
+}
+
+/// Timestamps of one Qwen4 turn, written from the decode callbacks.
+final class Qwen4TurnClock: @unchecked Sendable {
+    var prefillStart: Date?
+    var decodeStart: Date?
+    var firstToken: Date?
+    var generated = 0
+
+    var prefillSeconds: Double? {
+        guard let prefillStart else { return nil }
+        return (decodeStart ?? Date()).timeIntervalSince(prefillStart)
+    }
+
+    var decodeSeconds: Double {
+        decodeStart.map { Date().timeIntervalSince($0) } ?? 0
+    }
+
+    var timeToFirstToken: Double? {
+        guard let firstToken, let decodeStart else { return nil }
+        return firstToken.timeIntervalSince(decodeStart)
+    }
+}

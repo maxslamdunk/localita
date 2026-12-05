@@ -39,8 +39,9 @@ import TurboFieldfare
         #expect(message.contains("3900") || message.contains("3,900"))
         #expect(message.contains("\(ConversationGenerationReserve.tokens)"))
         #expect(message.contains("4096") || message.contains("4,096"))
-        // The way out is a longer context or a new chat, not a shorter prompt.
-        #expect(message.contains("context length"))
+        // The way out is a new chat, or a longer context where the model has
+        // one, not a shorter prompt.
+        #expect(message.contains("longer context"))
         #expect(message.contains("new chat"))
     }
 

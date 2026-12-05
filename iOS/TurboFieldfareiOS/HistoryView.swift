@@ -510,7 +510,9 @@ struct ConversationNoticeView: View {
     var body: some View {
         if let content = ConversationStateNotice.content(
             for: model.openedConversationState,
-            currentContext: model.maxContextTokens) {
+            currentContext: model.maxContextTokens,
+            largestContext: AppModelSettingsProfile.forModelKey(model.settingsModelKey)
+                .largestContextTokens ?? SettingsView.contextOptions.map(\.tokens).max()) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(content.title).font(.subheadline.weight(.semibold))
                 Text(content.message)

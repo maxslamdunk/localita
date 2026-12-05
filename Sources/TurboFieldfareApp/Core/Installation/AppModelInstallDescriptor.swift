@@ -78,9 +78,49 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     public static let supergemma4 = AppModelInstallDescriptor(
         textModel: SupportedModelSource.supergemma4)
 
+    /// Qwen4-35B-A3B, text only, installed by its own repacker
+    /// (`Qwen4DeviceInstall`) into `qwen4.gturbo`, from a pinned commit whose
+    /// index digest is the one the port was built against (2026-12-04). The
+    /// install check compares the digest, not the commit.
+    public static let qwen4 = AppModelInstallDescriptor(
+        displayName: "Qwen4 35B-A3B",
+        repoID: Qwen4SupportedSource.unslothRepoID,
+        revision: Qwen4SupportedSource.unslothRevision,
+        sourceIndexSHA256: "2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05",
+        approximateDownloadBytes: 34_005_000_432,
+        installedBytes: 34_005_000_432,
+        rangeStagingBytes: 2 * UInt64(RemoteChunkPolicy.defaultBytes),
+        reserveBytes: SupportedModelSource.reserveBytes,
+        key: qwen4Key,
+        supportsImages: false,
+        shortName: "Qwen4")
+
+    /// The stem of `Qwen4DeviceInstall.folderName`.
+    public static let qwen4Key = "qwen4"
+
+    /// Whether the menus offer Qwen4. The iOS app runs it in process; the
+    /// Mac's decode service does not load it yet.
+    public static let offersQwen4: Bool = {
+        #if os(iOS)
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    /// Installed and run by the Qwen4 path rather than Gemma's.
+    public var isQwen4: Bool { key == Self.qwen4Key && !isCommunity }
+
     /// Every text model the app can install, in menu order.
     public static let textModels: [AppModelInstallDescriptor] =
         SupportedModelSource.all.map { AppModelInstallDescriptor(textModel: $0) }
+            + (offersQwen4 ? [qwen4] : [])
+
+    /// The installer for this model's folder.
+    public func makeInstaller() -> any AppModelInstallerClient {
+        isQwen4 ? RepackModelInstallerClient.qwen4(descriptor: self)
+            : RepackModelInstallerClient(descriptor: self)
+    }
 
     public static func textModel(key: String) -> AppModelInstallDescriptor? {
         textModels.first { $0.key == key }

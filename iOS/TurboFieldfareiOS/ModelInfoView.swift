@@ -82,6 +82,14 @@ struct ModelInfoView: View {
                 + "and layout as Gemma 4 and runs the same way. It has no image "
                 + "model of its own and uses Gemma 4's image pack. Tested on this "
                 + "iPhone, with photos too."
+        case AppModelInstallDescriptor.qwen4Key:
+            return "Alibaba's Qwen4 35B-A3B, converted to MLX 4-bit by Unsloth. "
+                + "It is a mixture of experts: 35 billion parameters in all, of "
+                + "which about 3 billion work on each word. Most of its layers "
+                + "use linear attention, so it carries a small running state "
+                + "instead of a long cache. It reads text only, and in this "
+                + "version a chat holds up to 2,048 tokens. New here and still "
+                + "being measured."
         default:
             return "Added from a Hugging Face link. Its files have Gemma 4's "
                 + "layout, which the app checked before adding it, so it runs the "
@@ -111,7 +119,7 @@ struct ModelInfoView: View {
             LabeledContent("Size installed", value: MetricFormat.storage(
                 descriptor.installedBytes))
             LabeledContent("Photos", value: descriptor.key == AppModelInstallDescriptor.default.key
-                           ? "Yes" : "With Gemma 4's image pack")
+                           ? "Yes" : descriptor.supportsImages ? "With Gemma 4's image pack" : "No")
             if let measuredSpeed {
                 LabeledContent("Speed", value: measuredSpeed)
             }
@@ -120,7 +128,7 @@ struct ModelInfoView: View {
                 Text("Speed was measured on an iPhone 17 at the default 24 expert "
                      + "slots, over short, medium and long replies. Longer chats "
                      + "run slower.")
-            } else if descriptor.key != AppModelInstallDescriptor.default.key {
+            } else if descriptor.key != AppModelInstallDescriptor.default.key, descriptor.supportsImages {
                 Text("Photos need Gemma 4 and its image pack on the iPhone.")
             }
         }

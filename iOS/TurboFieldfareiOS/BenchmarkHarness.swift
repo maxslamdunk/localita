@@ -597,6 +597,14 @@ final class Harness: ObservableObject {
         emit("shaders-compiled",
              "ms=\((DispatchTime.now().uptimeNanoseconds - shaderStart) / 1_000_000)")
 
+        if Qwen4Harness.requested {
+            // The Qwen4 port's harness writes its own log (`qwen4-*.log`).
+            try await Qwen4Harness.run(context: context) { line in
+                Task { @MainActor in self.lines.append(line) }
+            }
+            return []
+        }
+
         let modelURL = settings.modelDirectory ?? ModelLocation.directory
         guard FileManager.default.fileExists(atPath: modelURL.path) else {
             throw HarnessError.modelMissing(modelURL.path)

@@ -259,6 +259,9 @@ struct TokenizerDirectoryCache: Equatable, Sendable {
 /// here: a reload releases the loaded model, runner, and scratch before constructing
 /// replacements, so two models are never alive at once.
 actor RealInferenceSession {
+    /// The loaded Qwen4 model, when the directory holds one. It and the Gemma
+    /// fields below are never both set: each load clears the other first.
+    var qwen4: Qwen4SessionState?
     private var loadedKey: SessionLoadKey?
     private var ctx: MetalContext?
     private var tokenizer: GFTokenizer?
@@ -316,6 +319,7 @@ actor RealInferenceSession {
     }
 
     func resetConversation() async {
+        qwen4?.resetConversation()
         // Same hazard as `unload()`: `runner.reset()` under a live decode either
         // aborts that turn mid-stream or lets two turns drive one runner.
         if let conversation { await conversation.invalidate() }
@@ -336,6 +340,9 @@ actor RealInferenceSession {
         options: AppRuntimeOptions,
         onProgress: @escaping @Sendable (RawDecodeProgress) -> Void
     ) async throws -> Int {
+        if qwen4 != nil {
+            return try restoreQwen4Conversation(lineage, onProgress: onProgress)
+        }
         var prefillConfig = options.prefillConfig
         // A replay is a prefill and nothing else; with the app's prefill
         // toggle off it ran at decode speed and outlived the restore deadline.
@@ -395,10 +402,44 @@ actor RealInferenceSession {
         return created
     }
 
-    var hasConversation: Bool { conversation != nil }
+    var hasConversation: Bool { conversation != nil || qwen4?.hasConversation == true }
+
+    /// Drops every Gemma-side object before a Qwen4 load, the same release
+    /// `ensureLoaded` does before a Gemma one, so two models are never alive
+    /// at once.
+    func releaseGemmaState() async {
+        if let conversation { await conversation.invalidate() }
+        conversation = nil
+        conversationTokens.withLock { $0 = 0 }
+        runner = nil
+        scratch = nil
+        model = nil
+        loadedKey = nil
+        visionRuntime = nil
+        visionRuntimeError = nil
+        tokenizer = nil
+        tokenizerDirectoryCache.clear()
+    }
+
+    /// The process's Metal context, created on first use and kept across loads.
+    func sharedMetalContext() throws -> MetalContext {
+        if let ctx { return ctx }
+        let created = try MetalContext()
+        ctx = created
+        return created
+    }
+
+    func markLoaded(_ key: SessionLoadKey?) { loadedKey = key }
+
+    var loadedSessionKey: SessionLoadKey? { loadedKey }
 
     var currentConversationTokens: Int {
         get async {
+            if let qwen4 {
+                let count = qwen4.conversation.kvTokenCount
+                conversationTokens.withLock { $0 = count }
+                return count
+            }
             let count = await conversation?.kvTokenCount ?? 0
             conversationTokens.withLock { $0 = count }
             return count
@@ -407,7 +448,12 @@ actor RealInferenceSession {
 
     func ensureLoaded(key: SessionLoadKey,
                       onState: @Sendable (AppModelLoadState) -> Void) async throws {
-        if loadedKey == key, runner != nil { return }
+        if loadedKey == key, runner != nil || qwen4 != nil { return }
+        if Qwen4Engine.isQwen4Directory(key.directory) {
+            try await ensureQwen4Loaded(key: key, onState: onState)
+            return
+        }
+        qwen4 = nil
 
         conversation = nil
         conversationTokens.withLock { $0 = 0 }
@@ -541,6 +587,7 @@ actor RealInferenceSession {
         // one. `invalidate()` is what waits for that decode.
         if let conversation { await conversation.invalidate() }
         conversation = nil
+        qwen4 = nil
         conversationTokens.withLock { $0 = 0 }
         visionRuntime = nil
         visionRuntimeError = nil
@@ -802,6 +849,10 @@ actor RealInferenceSession {
         if !request.imageAttachments.isEmpty,
            let coerced = prefillConfig.coercedForImagePrompt() {
             prefillConfig = coerced
+        }
+        if qwen4 != nil {
+            await runQwen4(request: request, memorySampler: memorySampler, continuation: continuation)
+            return
         }
         let progress = ProgressState()
         do {

@@ -19,9 +19,12 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
         let value = Mutex<ActiveInstall?>(nil)
     }
 
+    typealias RequirementCheck = @Sendable (URL) throws -> AppModelInstallRequirement
+
     public let descriptor: AppModelInstallDescriptor
     private let runInstall: InstallRunner
     private let runDiscard: DiscardRunner
+    private let checkRequirement: RequirementCheck?
     private let taskState = InstallTaskState()
 
     public init(descriptor: AppModelInstallDescriptor = .default) {
@@ -50,14 +53,56 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
             try RemoteStreamingRepacker.discardPartial(
                 outputDirectory: outputDirectory.path)
         }
+        self.checkRequirement = nil
     }
 
     init(descriptor: AppModelInstallDescriptor = .default,
          runInstall: @escaping InstallRunner,
-         runDiscard: @escaping DiscardRunner = { _ in }) {
+         runDiscard: @escaping DiscardRunner = { _ in },
+         checkRequirement: RequirementCheck? = nil) {
         self.descriptor = descriptor
         self.runInstall = runInstall
         self.runDiscard = runDiscard
+        self.checkRequirement = checkRequirement
+    }
+
+    /// Qwen4's installer: its own repacker over the same install paths, lock
+    /// and partial folder as Gemma's, so discard is shared. A resumed install
+    /// asks for the whole size again, since its checkpoint is not Gemma's.
+    static func qwen4(descriptor: AppModelInstallDescriptor) -> RepackModelInstallerClient {
+        RepackModelInstallerClient(
+            descriptor: descriptor,
+            runInstall: { outputDirectory, allowsExpensiveNetwork, progress in
+                let paths = try RemoteInstallPaths(outputDirectory: outputDirectory.path)
+                let resume = FileManager.default.fileExists(atPath: paths.checkpointFile)
+                let options = Qwen4RepackOptions(
+                    outputDir: outputDirectory.path,
+                    modelID: descriptor.repoID,
+                    minFreeReserveBytes: descriptor.reserveBytes,
+                    overwrite: true,
+                    resume: resume)
+                let result = try await Qwen4Repack.runRemote(
+                    repoID: descriptor.repoID,
+                    revision: descriptor.revision,
+                    token: ProcessInfo.processInfo.environment["HF_TOKEN"],
+                    options: options,
+                    downloadSession: RemoteDownloadSession(policy: RemoteDownloadSessionPolicy(
+                        allowsExpensiveNetworkAccess: allowsExpensiveNetwork)),
+                    progress: progress)
+                return URL(fileURLWithPath: result.outputDir).standardizedFileURL
+            },
+            runDiscard: { outputDirectory in
+                try RemoteStreamingRepacker.discardPartial(outputDirectory: outputDirectory.path)
+            },
+            checkRequirement: { outputDirectory in
+                let requirement = try DiskSpaceChecker.assess(
+                    path: outputDirectory.path,
+                    bytes: descriptor.installedBytes + descriptor.rangeStagingBytes,
+                    reserveBytes: descriptor.reserveBytes)
+                return AppModelInstallRequirement(probePath: requirement.path,
+                                                  requiredBytes: requirement.requiredBytes,
+                                                  availableBytes: requirement.availableBytes)
+            })
     }
 
     /// For tests that do not care which networks the download may use.
@@ -73,6 +118,7 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
     }
 
     public func checkInstallRequirement(outputDirectory: URL) throws -> AppModelInstallRequirement {
+        if let checkRequirement { return try checkRequirement(outputDirectory) }
         let saved = try RemoteStreamingRepacker.inspectPersistentInstall(
             outputDirectory: outputDirectory.path,
             repoID: descriptor.repoID,

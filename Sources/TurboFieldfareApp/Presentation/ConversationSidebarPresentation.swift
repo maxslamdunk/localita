@@ -110,8 +110,13 @@ public enum ConversationStateNotice {
         public let offersReread: Bool
     }
 
+    /// `largestContext` is the most the model in use can be given, where the
+    /// caller knows it. A chat longer than that cannot be helped by a
+    /// setting, so the notice says to start a new chat instead: a Qwen4 chat
+    /// past 2,048 tokens, or on the phone, any chat past 8K.
     public static func content(for state: ConversationContinuability,
-                               currentContext: Int) -> Content? {
+                               currentContext: Int,
+                               largestContext: Int? = nil) -> Content? {
         switch state {
         case .continuable, .cannotReplay(reason: .noModelInstalled):
             // With no model installed, the app says what to do elsewhere (the
@@ -119,6 +124,16 @@ public enum ConversationStateNotice {
             // chat is as continuable as any other once there is one.
             return nil
         case .needsContext(let required):
+            if let largestContext, required > largestContext {
+                return Content(
+                    title: "This chat is full.",
+                    message: "It holds \(ConversationRowPresentation.decimal(required)) "
+                        + "tokens with room to reply, more than this model can hold "
+                        + "(\(ConversationRowPresentation.decimal(largestContext))). "
+                        + "You can read it here; start a new chat to keep going.",
+                    requiredContext: nil,
+                    offersReread: false)
+            }
             let label = ConversationRowPresentation.contextLabel(required)
             return Content(
                 title: "This chat can't continue at your current context length.",
