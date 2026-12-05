@@ -1,0 +1,505 @@
+import Foundation
+import Metal
+import TurboFieldfareFormat
+
+/// Public entry to the Qwen4 runtime for the app and the harness: load an
+/// installed Qwen4 `.gturbo`, generate, and check the layers against
+/// reference dumps (`results/benchmark-results-2026-12-04-qwen4-port/reference_dump.py`).
+public final class Qwen4Engine: @unchecked Sendable {
+    public struct Stats: Sendable {
+        public var promptTokens = 0
+        public var generatedTokens = 0
+        public var prefillSeconds = 0.0
+        public var decodeSeconds = 0.0
+        public var ioSeconds = 0.0
+        public var cb1WaitSeconds = 0.0
+        public var expertsRequested = 0
+        public var expertsMissed = 0
+        /// Prefill's own counters; the ones above are decode's.
+        public var prefillIOSeconds = 0.0
+        public var prefillGPUWaitSeconds = 0.0
+        public var prefillExpertsRequested = 0
+        public var prefillExpertsMissed = 0
+        /// Decode's routed-expert reads, from the streamers' counters: bytes
+        /// actually read, early reads issued, and early reads a plan adopted.
+        public var bytesRead: UInt64 = 0
+        public var prefillBytesRead: UInt64 = 0
+        public var earlyReads: UInt64 = 0
+        public var earlyReadsUsed: UInt64 = 0
+        public var bytesPerToken: Double {
+            generatedTokens > 0 ? Double(bytesRead) / Double(generatedTokens) : 0
+        }
+
+        public var decodeTokensPerSecond: Double {
+            decodeSeconds > 0 ? Double(generatedTokens) / decodeSeconds : 0
+        }
+        public var hitRate: Double {
+            expertsRequested > 0 ? 1 - Double(expertsMissed) / Double(expertsRequested) : 0
+        }
+    }
+
+    public struct Sampling: Sendable {
+        public var temperature: Float
+        public var topP: Float
+        /// Candidates kept before top-p, at most 256.
+        public var topK: Int
+        public var seed: UInt64
+        public static let greedy = Sampling(temperature: 0, topP: 1, seed: 0)
+        public init(temperature: Float, topP: Float, topK: Int = 256, seed: UInt64) {
+            self.temperature = temperature
+            self.topP = topP
+            self.topK = max(1, min(256, topK))
+            self.seed = seed
+        }
+    }
+
+    public static let defaultStopIDs: Set<Int32> = [248_044, 248_046]   // <|endoftext|>, <|im_end|>
+
+    let model: Qwen4Model
+    let runner: Qwen4ForwardRunner
+    let logits: MTLBuffer
+    public var vocabSize: Int { model.config.vocabSize }
+    public var maxContext: Int { runner.maxContext }
+    /// The longest context the v1 runtime runs (dense attention is exact there).
+    public static var maxContextLimit: Int { Qwen4ForwardRunner.maxContextCap }
+
+    /// The prefill chunk cap. 1024 against 256 read 40.5% fewer experts on
+    /// the 438-token medium prompt, one chunk instead of two, for +215 MB of
+    /// scratch (iPhone 17, `results/benchmark-results-2026-12-05-ios-qwen4-prefill-chunk/`).
+    public static let defaultMaxChunk = 1024
+
+    /// `embeddingOnGPU` keeps the 508.6 MB embedding table in the GPU's
+    /// (wired) resident buffer, as before 2026-12-05. Off by default: rows are
+    /// read from the file per token (`Qwen4EmbeddingRows`).
+    public init(modelDirectory: URL, context: MetalContext, slots: Int = 24,
+                maxContext: Int = 2048, maxChunk: Int = Qwen4Engine.defaultMaxChunk,
+                embeddingOnGPU: Bool = false) throws {
+        model = try Qwen4Model(directory: modelDirectory, context: context, slotCount: slots,
+                               embeddingOnGPU: embeddingOnGPU)
+        runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
+        try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
+        guard let l = context.device.makeBuffer(length: model.config.vocabSize * 2, options: .storageModeShared) else {
+            throw Qwen4ForwardRunner.RunnerError.allocation("logits")
+        }
+        logits = l
+    }
+
+    public func reset() { runner.reset() }
+
+    /// How a load brings the resident weights into memory before the first
+    /// prompt. Without it, the first prefill after a load waits ~3.3 s longer
+    /// on the GPU than later ones (iPhone 17, 2026-12-05).
+    public enum WeightWarmup: String, Sendable, CaseIterable {
+        /// Nothing: the first prompt pays.
+        case none
+        /// Read `model_weights.bin` through once, sequentially, into the file cache.
+        case read
+        /// Run one throwaway token through every layer and the head, then reset.
+        case forward
+    }
+
+    /// The warm-up a load runs: `read` took the first prefill from 8.78 to
+    /// 5.97–6.25 s for 1.73–1.76 s of reading; `forward` took it to 5.5 s for
+    /// about 4 s (iPhone 17, `results/benchmark-results-2026-12-05-ios-qwen4-warm/`).
+    public static let defaultWarmup: WeightWarmup = .read
+
+    /// Warms the resident weights as `mode` says. Returns the bytes read
+    /// (`read`) or 0. Leaves the context empty.
+    @discardableResult
+    public func warmResidentWeights(_ mode: WeightWarmup,
+                                    isCancelled: () -> Bool = { false }) throws -> Int {
+        switch mode {
+        case .none:
+            return 0
+        case .read:
+            return try model.readResidentWeightsThrough(isCancelled: isCancelled)
+        case .forward:
+            runner.reset()
+            try runner.prefill(tokens: [0], into: logits)
+            runner.reset()
+            runner.resetTimings()
+            return 0
+        }
+    }
+
+    /// Whether `directory` holds a Qwen4 install, judged by its manifest's
+    /// format tag alone. A missing or unreadable manifest is not Qwen4.
+    /// What the app needs from an installed Qwen4 manifest, read without
+    /// loading the model.
+    public struct InstalledManifest: Sendable, Equatable {
+        public let modelID: String
+        public let sourceSnapshotHash: String?
+        /// The digest the manifest records for `tokenizer/tokenizer.json`.
+        public let tokenizerSHA256: String?
+    }
+
+    /// Decodes and validates `manifest.json` in `directory`.
+    public static func installedManifest(in directory: URL) throws -> InstalledManifest {
+        let url = directory.appendingPathComponent(Qwen4FormatV1.manifestFile)
+        let data = try Qwen4Model.readSmallFile(url, maximumBytes: 16 * 1024 * 1024)
+        guard try Qwen4FormatDetection.detect(manifestData: data) == .qwen4 else {
+            throw Qwen4Model.LoadError.notQwen4("manifest has no qwen4 format tag")
+        }
+        let manifest = try Qwen4ManifestCodec.decode(data)
+        try Qwen4ManifestCodec.validate(manifest)
+        return InstalledManifest(
+            modelID: manifest.modelID,
+            sourceSnapshotHash: manifest.sourceSnapshotHash,
+            tokenizerSHA256: manifest.files[Qwen4FormatV1.tokenizerDirectory + "/tokenizer.json"]?.sha256)
+    }
+
+    public static func isQwen4Directory(_ directory: URL) -> Bool {
+        let url = directory.appendingPathComponent(Qwen4FormatV1.manifestFile)
+        guard let data = try? Qwen4Model.readSmallFile(url, maximumBytes: 16 * 1024 * 1024) else { return false }
+        return (try? Qwen4FormatDetection.detect(manifestData: data)) == .qwen4
+    }
+
+    /// Profiling only: run each block in its own command buffer and time it
+    /// on the GPU. Slows the run; never on in the app.
+    public var gpuProfiling: Bool {
+        get { runner.gpuProfile != nil }
+        set { runner.gpuProfile = newValue ? Qwen4GPUProfile() : nil }
+    }
+
+    /// Decode's 8-bit projections on the one-token GEMV (default) or the
+    /// T-token matmul, for A/B runs.
+    public var oneTokenGEMV: Bool {
+        get { runner.oneTokenGEMV }
+        set { runner.oneTokenGEMV = newValue }
+    }
+
+    /// Prefill's 8-bit projections on the matrix units (default, where the
+    /// device has them) or the T-token matmul, for A/B runs.
+    public var prefillMatrixUnits: Bool {
+        get { runner.prefillMatrixUnits }
+        set { runner.prefillMatrixUnits = newValue }
+    }
+
+    /// Prefill's routed tiles read while the previous tile runs (default),
+    /// or one after another, for A/B runs.
+    public var overlapPrefillReads: Bool {
+        get { runner.overlapPrefillReads }
+        set { runner.overlapPrefillReads = newValue }
+    }
+
+    /// Early expert reads per decode layer by default. On the iPhone 17, short
+    /// case: 0 / 1 / 2 gave 4.00 / 4.27 / 4.58 tok/s at 165 / 202 / 252 MiB
+    /// per token, with identical text
+    /// (`results/benchmark-results-2026-12-05-ios-qwen4-early-read/`).
+    public static let defaultEarlyReadsPerLayer = 2
+
+    /// Early expert reads per decode layer; 0 is off. See
+    /// `Qwen4ForwardRunner.earlyReads`.
+    public var earlyExpertReadsPerLayer: Int {
+        get { runner.earlyReads?.readsPerLayer ?? 0 }
+        set { try? runner.setEarlyReadsPerLayer(newValue) }
+    }
+
+    /// The last `generate`'s GPU time per block, prefill and decode apart.
+    public private(set) var prefillGPUProfile: [Qwen4GPUProfile.Entry] = []
+    public var decodeGPUProfile: [Qwen4GPUProfile.Entry] { runner.gpuProfile?.entries ?? [] }
+
+    /// Generates from `prompt` after a reset. `onToken` returns false to stop.
+    public func generate(prompt: [Int32], maxNew: Int, sampling: Sampling = .greedy,
+                         stopIDs: Set<Int32> = Qwen4Engine.defaultStopIDs,
+                         onToken: (Int32) -> Bool) throws -> Stats {
+        runner.reset()
+        runner.gpuProfile?.reset()
+        var stats = Stats()
+        stats.promptTokens = prompt.count
+        runner.resetTimings()
+        let io0 = model.ioCounters.snapshot()
+        let p0 = DispatchTime.now().uptimeNanoseconds
+        try runner.prefill(tokens: prompt, into: logits)
+        stats.prefillSeconds = Double(DispatchTime.now().uptimeNanoseconds - p0) / 1e9
+        let pt = runner.timings
+        stats.prefillIOSeconds = Double(pt.ioNanos) / 1e9
+        stats.prefillGPUWaitSeconds = Double(pt.cb1WaitNanos) / 1e9
+        stats.prefillExpertsRequested = pt.expertsRequested
+        stats.prefillExpertsMissed = pt.expertsMissed
+        let io1 = model.ioCounters.snapshot()
+        stats.prefillBytesRead = io1.delta(since: io0).bytesRead
+        prefillGPUProfile = runner.gpuProfile?.entries ?? []
+        runner.gpuProfile?.reset()
+        var rng = SplitMixState(seed: sampling.seed)
+        var next = sample(sampling, &rng)
+        runner.resetTimings()
+        let d0 = DispatchTime.now().uptimeNanoseconds
+        for _ in 0..<maxNew {
+            if stopIDs.contains(next) { break }
+            guard onToken(next) else { break }
+            if runner.position >= runner.maxContext { break }
+            try runner.decode(token: next, into: logits)
+            stats.generatedTokens += 1
+            next = sample(sampling, &rng)
+        }
+        stats.decodeSeconds = Double(DispatchTime.now().uptimeNanoseconds - d0) / 1e9
+        let t = runner.timings
+        stats.ioSeconds = Double(t.ioNanos) / 1e9
+        stats.cb1WaitSeconds = Double(t.cb1WaitNanos) / 1e9
+        stats.expertsRequested = t.expertsRequested
+        stats.expertsMissed = t.expertsMissed
+        // A wasted early read may still be in flight; count it once it lands.
+        try runner.earlyReads?.waitForPending()
+        let io = model.ioCounters.snapshot().delta(since: io1)
+        stats.bytesRead = io.bytesRead
+        stats.earlyReads = io.earlyReads
+        stats.earlyReadsUsed = io.earlyReadsUsed
+        return stats
+    }
+
+    // MARK: Sampling
+
+    struct SplitMixState {
+        var state: UInt64
+        init(seed: UInt64) { state = seed }
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
+        mutating func uniform() -> Double { Double(next() >> 11) / Double(1 << 53) }
+    }
+
+    func readLogits() -> UnsafeBufferPointer<Float16> {
+        UnsafeBufferPointer(start: logits.contents().bindMemory(to: Float16.self, capacity: vocabSize),
+                            count: vocabSize)
+    }
+
+    /// Samples the next token from the logits the last forward wrote.
+    ///
+    /// One pass keeps the `topK` largest logits (no 248K-entry sort, which
+    /// would cost tens of milliseconds a token on the phone's CPU), then
+    /// applies temperature and top-p over them.
+    func sample(_ s: Sampling, _ rng: inout SplitMixState) -> Int32 {
+        let l = readLogits()
+        if s.temperature <= 0 {
+            var best = 0
+            var bestV = -Float.infinity
+            for i in 0..<l.count where Float(l[i]) > bestV { bestV = Float(l[i]); best = i }
+            return Int32(best)
+        }
+        let k = min(s.topK, l.count)
+        // Ascending by value: `top[0]` is the smallest kept.
+        var top: [(id: Int, v: Float)] = []
+        top.reserveCapacity(k + 1)
+        for i in 0..<l.count {
+            let v = Float(l[i])
+            guard v.isFinite else { continue }
+            if top.count == k {
+                guard v > top[0].v else { continue }
+                top.removeFirst()
+            }
+            var lo = 0, hi = top.count
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if top[mid].v < v { lo = mid + 1 } else { hi = mid }
+            }
+            top.insert((i, v), at: lo)
+        }
+        guard !top.isEmpty else { return 0 }
+        top.reverse()
+        let m = top[0].v
+        var probs = top.map { Double(exp(($0.v - m) / s.temperature)) }
+        let total = probs.reduce(0, +)
+        probs = probs.map { $0 / total }
+        var cut = probs.count
+        var acc = 0.0
+        for (index, p) in probs.enumerated() {
+            acc += p
+            if acc >= Double(s.topP) { cut = index + 1; break }
+        }
+        let kept = probs.prefix(cut)
+        let keptTotal = kept.reduce(0, +)
+        var r = rng.uniform() * keptTotal
+        for (index, p) in kept.enumerated() {
+            r -= p
+            if r <= 0 { return Int32(top[index].id) }
+        }
+        return Int32(top[cut - 1].id)
+    }
+
+    // MARK: Layer check
+
+    public struct CheckSummary: Sendable {
+        public var prompts = 0
+        public var worstLayerRel: Float = 0
+        public var worstLayer = -1
+        public var routerAgreement: Double = 0
+        public var prefillTop1Matches = 0
+        public var decodeTop1Matches = 0
+        public var decodeSteps = 0
+    }
+
+    /// Runs each prompt folder under `dumpDirectory` (one `manifest.json`
+    /// each) and compares every tapped block against the reference.
+    /// Teacher-forced decode feeds the reference's own generated tokens.
+    public func layerCheck(dumpDirectory: URL, log: @escaping (String) -> Void) throws -> CheckSummary {
+        var summary = CheckSummary()
+        var routerSame = 0, routerTotal = 0
+        let folders = try FileManager.default.contentsOfDirectory(at: dumpDirectory, includingPropertiesForKeys: nil)
+            .filter { FileManager.default.fileExists(atPath: $0.appendingPathComponent("manifest.json").path) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        for folder in folders {
+            let ref = try Qwen4Dump(folder: folder)
+            let ids = try ref.int32("input_ids")
+            log("prompt \(folder.lastPathComponent) tokens=\(ids.count)")
+            summary.prompts += 1
+            runner.reset()
+
+            var phase = "prefill"
+            var lines: [Int: [String]] = [:]
+            runner.debugTap = { key, layer, tokens, values in
+                let name: String
+                var reference: [Float]?
+                switch key {
+                case "ple_out":
+                    name = "ple"
+                    if let before = try? ref.float("\(phase).layer_out.\(layer - 1)"),
+                       let add = try? ref.float("\(phase).ple_out.\(layer)") {
+                        reference = zip(before, add).map { $0 + $1 }
+                    }
+                case "router_idx":
+                    if let r = try? ref.float("\(phase).router_idx.\(layer)") {
+                        var same = 0
+                        for t in 0..<tokens {
+                            let a = Set(values[(t * 8)..<(t * 8 + 8)].map { Int($0) })
+                            let b = Set(r[(t * 8)..<(t * 8 + 8)].map { Int($0) })
+                            same += a.intersection(b).count
+                        }
+                        routerSame += same
+                        routerTotal += tokens * 8
+                        lines[layer, default: []].append("router \(same)/\(tokens * 8)")
+                    }
+                    return
+                case "final_hidden":
+                    name = "final"
+                    if let r = try? ref.float("\(phase).final_hidden") {
+                        reference = Array(r.suffix(values.count))
+                    }
+                default:
+                    name = key
+                    reference = try? ref.float("\(phase).\(key).\(layer)")
+                }
+                guard let reference, reference.count == values.count else {
+                    if layer >= 0 { lines[layer, default: []].append("\(name) n/a") }
+                    return
+                }
+                let rel = Qwen4Dump.relError(values, reference)
+                if key == "layer_out", rel > summary.worstLayerRel {
+                    summary.worstLayerRel = rel
+                    summary.worstLayer = layer
+                }
+                if layer >= 0 {
+                    lines[layer, default: []].append("\(name) \(String(format: "%.2e", rel))")
+                } else {
+                    log("  \(phase) \(name) rel=\(String(format: "%.2e", rel))")
+                }
+            }
+            defer { runner.debugTap = nil }
+
+            try runner.prefill(tokens: ids, into: logits)
+            for layer in lines.keys.sorted() {
+                log("  prefill layer \(layer): " + lines[layer]!.joined(separator: " "))
+            }
+            lines = [:]
+            let refLast = try ref.float("prefill.logits_last")
+            let mine = readLogits().map { Float($0) }
+            let top1 = argmax(mine), refTop1 = argmax(refLast)
+            if top1 == refTop1 { summary.prefillTop1Matches += 1 }
+            log("  prefill logits rel=\(String(format: "%.2e", Qwen4Dump.relError(mine, refLast))) top1=\(top1) ref=\(refTop1)")
+
+            guard let generated = try? ref.int32("decode.generated_ids"),
+                  let refTop = try? ref.int32("decode.top20_ids") else { continue }
+            var matches = 0
+            for (step, token) in generated.enumerated() {
+                phase = "decode\(step)"
+                if step >= 2 { runner.debugTap = nil }
+                try runner.decode(token: token, into: logits)
+                if step < 2 {
+                    for layer in lines.keys.sorted() {
+                        log("  decode\(step) layer \(layer): " + lines[layer]!.joined(separator: " "))
+                    }
+                    lines = [:]
+                }
+                let l = readLogits().map { Float($0) }
+                let got = argmax(l)
+                if Int32(got) == refTop[step * 20] { matches += 1 }
+            }
+            summary.decodeTop1Matches += matches
+            summary.decodeSteps += generated.count
+            log("  decode teacher-forced top1 \(matches)/\(generated.count)")
+        }
+        summary.routerAgreement = routerTotal > 0 ? Double(routerSame) / Double(routerTotal) : 0
+        log("summary prompts=\(summary.prompts) worst-layer-rel=\(String(format: "%.2e", summary.worstLayerRel))@\(summary.worstLayer)"
+            + " router=\(String(format: "%.4f", summary.routerAgreement))"
+            + " prefill-top1=\(summary.prefillTop1Matches)/\(summary.prompts)"
+            + " decode-top1=\(summary.decodeTop1Matches)/\(summary.decodeSteps)")
+        return summary
+    }
+
+    private func argmax(_ v: [Float]) -> Int {
+        var best = 0
+        for i in 1..<v.count where v[i] > v[best] { best = i }
+        return best
+    }
+}
+
+/// One prompt folder written by `reference_dump.py`: raw little-endian arrays
+/// named in `manifest.json`.
+struct Qwen4Dump {
+    let folder: URL
+    let arrays: [String: (file: String, dtype: String, count: Int)]
+
+    init(folder: URL) throws {
+        self.folder = folder
+        let data = try Qwen4Model.readSmallFile(folder.appendingPathComponent("manifest.json"),
+                                                maximumBytes: 8 * 1024 * 1024)
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let arrays = root["arrays"] as? [String: [String: Any]] else {
+            throw Qwen4Model.LoadError.unexpected("dump manifest malformed in \(folder.lastPathComponent)")
+        }
+        var out: [String: (String, String, Int)] = [:]
+        for (name, a) in arrays {
+            guard let file = a["file"] as? String, let dtype = a["dtype"] as? String,
+                  let shape = a["shape"] as? [Int] else { continue }
+            out[name] = (file, dtype, shape.reduce(1, *))
+        }
+        self.arrays = out
+    }
+
+    private func raw(_ name: String, dtype: String) throws -> Data {
+        guard let a = arrays[name], a.dtype == dtype else {
+            throw Qwen4Model.LoadError.missingTensor("dump array \(name)")
+        }
+        let data = try Qwen4Model.readSmallFile(folder.appendingPathComponent(a.file),
+                                                maximumBytes: 256 * 1024 * 1024)
+        guard data.count == a.count * 4 else {
+            throw Qwen4Model.LoadError.unexpected("dump array \(name) has \(data.count) bytes")
+        }
+        return data
+    }
+
+    func float(_ name: String) throws -> [Float] {
+        let d = try raw(name, dtype: "f32")
+        return d.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+    }
+
+    func int32(_ name: String) throws -> [Int32] {
+        let d = try raw(name, dtype: "i32")
+        return d.withUnsafeBytes { Array($0.bindMemory(to: Int32.self)) }
+    }
+
+    /// ‖a − b‖ / ‖b‖.
+    static func relError(_ a: [Float], _ b: [Float]) -> Float {
+        var num: Double = 0, den: Double = 0
+        for i in 0..<min(a.count, b.count) {
+            let d = Double(a[i]) - Double(b[i])
+            num += d * d
+            den += Double(b[i]) * Double(b[i])
+        }
+        return Float((num / max(den, 1e-30)).squareRoot())
+    }
+}

@@ -728,4 +728,109 @@ kernel void mpp_vision_attention_bf16_pv80(
 
 #endif
 
+// Qwen4's 8-bit affine projections (MLX, group 64, BF16 scales and
+// biases) for prefill chunks, on the matrix units. Rows are `p.m` output
+// features of `p.n` bytes; x is FP16 `[p.t, p.xStride]`, y FP16
+// `[p.t, p.yStride]`. Mirrors `struct Qwen4LinearParams`. The wrapper sends
+// only `p.n % 128 == 0` and a 4-byte aligned weight offset, which the
+// `uchar4` weight loads need (each row is `p.n` bytes, a multiple of 4).
+struct Qwen4MPPLinearParams {
+    uint m;
+    uint n;
+    uint t;
+    uint xStride;
+    uint yStride;
+};
+
+constant constexpr int kQwen4MPPTileM = 64;     // tokens
+constant constexpr int kQwen4MPPTileN = 64;     // output rows
+constant constexpr int kQwen4MPPTileK = 128;
+constant constexpr uint kQwen4MPPGroup = 64;
+
+kernel void qwen4_mpp_int8_affine_f16(
+    device const uint8_t* W                 [[buffer(0)]],
+    device const bfloat* scales             [[buffer(1)]],
+    device const bfloat* biases             [[buffer(2)]],
+    device half* x                          [[buffer(3)]],
+    device half* y                          [[buffer(4)]],
+    constant Qwen4MPPLinearParams& p        [[buffer(5)]],
+    uint3 tgid                              [[threadgroup_position_in_grid]],
+    uint3 lid3                              [[thread_position_in_threadgroup]],
+    uint3 threads3                          [[threads_per_threadgroup]]) {
+    constexpr auto descriptor = matmul2d_descriptor(
+        kQwen4MPPTileM, kQwen4MPPTileN, kQwen4MPPTileK, false, true, false);
+    matmul2d<descriptor, execution_simdgroups<4>> operation;
+
+    using device_half_tensor = tensor<device half, dextents<int32_t, 2>, tensor_inline>;
+    using threadgroup_half_tensor = tensor<threadgroup half, dextents<int32_t, 2>, tensor_inline>;
+
+    threadgroup half weightTile[kQwen4MPPTileN * kQwen4MPPTileK];
+    threadgroup_half_tensor tileB(
+        weightTile,
+        dextents<int32_t, 2>(kQwen4MPPTileK, kQwen4MPPTileN),
+        array<int32_t, 2>({1, kQwen4MPPTileK}));
+    const uint M = p.t, N = p.m, K = p.n;
+    device_half_tensor firstA(
+        x, dextents<int32_t, 2>(kQwen4MPPTileK, M), array<int32_t, 2>({1, int32_t(p.xStride)}));
+    auto firstTileA = firstA.slice(0, int32_t(tgid.y) * kQwen4MPPTileM);
+    auto accumulator = operation.get_destination_cooperative_tensor<
+        decltype(firstTileA), decltype(tileB), float>();
+    auto tileProduct = operation.get_destination_cooperative_tensor<
+        decltype(firstTileA), decltype(tileB), float>();
+    for (int e = 0; e < accumulator.get_capacity(); ++e) {
+        accumulator[e] = 0.0f;
+    }
+
+    const uint groupsPerRow = K / kQwen4MPPGroup;
+    const uint lid = lid3.x;
+    const uint threads = threads3.x;
+    constexpr uint quadsPerRow = uint(kQwen4MPPTileK) / 4u;
+    for (uint k0 = 0; k0 < K; k0 += uint(kQwen4MPPTileK)) {
+        for (int e = 0; e < tileProduct.get_capacity(); ++e) {
+            tileProduct[e] = 0.0f;
+        }
+        for (uint quad = lid; quad < uint(kQwen4MPPTileN) * quadsPerRow; quad += threads) {
+            const uint localN = quad / quadsPerRow;
+            const uint localK = (quad % quadsPerRow) * 4u;
+            const uint globalN = tgid.x * uint(kQwen4MPPTileN) + localN;
+            threadgroup half* dst = weightTile + localN * uint(kQwen4MPPTileK) + localK;
+            if (globalN < N) {
+                const uint globalK = k0 + localK;
+                const uchar4 q = *(device const uchar4*)(W + globalN * K + globalK);
+                const uint g = globalN * groupsPerRow + globalK / kQwen4MPPGroup;
+                const float scale = float(scales[g]);
+                const float bias = float(biases[g]);
+                dst[0] = half(fma(float(q.x), scale, bias));
+                dst[1] = half(fma(float(q.y), scale, bias));
+                dst[2] = half(fma(float(q.z), scale, bias));
+                dst[3] = half(fma(float(q.w), scale, bias));
+            } else {
+                dst[0] = dst[1] = dst[2] = dst[3] = half(0.0f);
+            }
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        device_half_tensor groupA(
+            x + k0, dextents<int32_t, 2>(kQwen4MPPTileK, M), array<int32_t, 2>({1, int32_t(p.xStride)}));
+        auto tileA = groupA.slice(0, int32_t(tgid.y) * kQwen4MPPTileM);
+        operation.run(tileA, tileB, tileProduct);
+        for (int e = 0; e < accumulator.get_capacity(); ++e) {
+            accumulator[e] += tileProduct[e];
+        }
+        // Keep the next tile's weights from overwriting B while another
+        // SIMD group may still be reading it.
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+
+    for (int e = 0; e < accumulator.get_capacity(); ++e) {
+        if (!accumulator.is_valid_element(e)) continue;
+        const auto position = accumulator.get_multidimensional_index(e);
+        const uint globalN = tgid.x * uint(kQwen4MPPTileN) + uint(position[0]);
+        const uint globalM = tgid.y * uint(kQwen4MPPTileM) + uint(position[1]);
+        if (globalM < M && globalN < N) {
+            y[globalM * p.yStride + globalN] = half(accumulator[e]);
+        }
+    }
+}
+
 #endif // __HAVE_TENSOR__

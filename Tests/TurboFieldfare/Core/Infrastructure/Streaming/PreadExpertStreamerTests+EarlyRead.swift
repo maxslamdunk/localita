@@ -116,4 +116,39 @@ extension PreadExpertStreamerTests {
     #expect(NextLayerExpertPrefetcher.readsPerLayer(environment: [key: "1"], byDefault: 2) == 1)
     #expect(RuntimeConfiguration().earlyExpertReadsPerLayer == 1)
   }
+
+  /// The prefetcher Qwen4 builds from a streamer alone: an issued read for a
+  /// layer is adopted only by that layer's plan, which then skips the read.
+  @Test func streamerBuiltPrefetcherAdoptsOnlyItsLayer() throws {
+    let url = try Self.writeSyntheticLayer()
+    defer { try? FileManager.default.removeItem(at: url) }
+    let device = try MetalContext().device
+    let streamer = try PreadExpertStreamer(
+      layout: Self.makeLayout(path: url.path), device: device, slotCount: 4)
+    _ = try streamer.loadExpertsCached(experts: [0, 1])
+    let early = try NextLayerExpertPrefetcher(readsPerLayer: 2, streamer: streamer)
+    #expect(early.readsPerLayer == 2)
+    #expect(early.guessWeights == nil)
+
+    try early.issue(layer: 5, experts: [3, 2], streamer: streamer)
+    #expect(early.pendingExperts(layer: 5) == [3, 2])
+    let plan = streamer.planExpertsCached(experts: [0, 3])
+    #expect(early.adopt(layer: 4, plan: plan, streamer: streamer).isEmpty)
+
+    let before = streamer.counters.snapshot()
+    let adopted = early.adopt(layer: 5, plan: plan, streamer: streamer)
+    let index = try #require(plan.experts.firstIndex(of: 3))
+    #expect(adopted == [index])
+    #expect(early.pendingExperts(layer: 5) == [2])
+    let results = try streamer.executeExpertCachePlan(
+      plan, skippingMisses: adopted, beforeAdmitting: { try early.waitForAdopted() })
+    for (offset, result) in results.enumerated() {
+      let got = Self.bytes(of: result.buffer, offset: 0, count: Self.expertStride)
+      #expect(got.allSatisfy { $0 == Self.tagByte(plan.experts[offset]) })
+    }
+    try early.beginForward()
+    #expect(early.pendingExperts(layer: 5).isEmpty)
+    let delta = streamer.counters.snapshot().delta(since: before)
+    #expect(delta.earlyReadsUsed == 1)
+  }
 }

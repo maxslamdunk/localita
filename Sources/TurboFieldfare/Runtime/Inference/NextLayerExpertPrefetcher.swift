@@ -82,6 +82,15 @@ final class NextLayerExpertPrefetcher: @unchecked Sendable {
         }
     }
 
+    /// For a runtime that scores the next layer itself (Qwen4): `readsPerLayer`
+    /// staging buffers shaped like `streamer`'s slots, and no fitted guess.
+    init(readsPerLayer: Int, streamer: PreadExpertStreamer) throws {
+        staging = try (0..<min(max(readsPerLayer, 1), Self.maxReadsPerLayer)).map { _ in
+            try streamer.makeStagingBuffer()
+        }
+        guessWeights = nil
+    }
+
     deinit {
         // A read may still be filling a staging buffer, which is freed with
         // this object.
@@ -169,12 +178,17 @@ final class NextLayerExpertPrefetcher: @unchecked Sendable {
     /// execution must skip and wait for with `waitForAdopted`. Call before the
     /// plan's buffers are bound.
     func adopt(into plan: RoutedExpertFetchPlan, streamer: PreadExpertStreamer) -> Set<Int> {
-        guard pendingLayer == plan.layer else { return [] }
+        adopt(layer: plan.layer, plan: plan.cachePlan, streamer: streamer)
+    }
+
+    /// `adopt(into:streamer:)` for a bare cache plan of `layer`.
+    func adopt(layer: Int, plan: ExpertCachePlan, streamer: PreadExpertStreamer) -> Set<Int> {
+        guard pendingLayer == layer else { return [] }
         var adopted: Set<Int> = []
         for i in pending.indices where !pending[i].adopted {
             guard let index = plan.misses.first(where: { plan.experts[$0] == pending[i].expert })
             else { continue }
-            streamer.adoptStagedExpert(staging[pending[i].staging], plan: plan.cachePlan,
+            streamer.adoptStagedExpert(staging[pending[i].staging], plan: plan,
                                        index: index)
             pending[i].adopted = true
             adopted.insert(index)

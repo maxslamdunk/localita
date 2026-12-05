@@ -181,6 +181,12 @@ public final class MetalContext: @unchecked Sendable {
         "fused",
         "prefill",
         "vision",
+        "qwen4_deltanet",
+        "qwen4_attention",
+        "qwen4_hyper",
+        "qwen4_moe",
+        "qwen4_ple",
+        "qwen4_linear",
     ]
 
     /// Bundle locations for runtime shader modules.
@@ -192,6 +198,12 @@ public final class MetalContext: @unchecked Sendable {
         "logit": "Metal/Sampling",
         "moe": "Metal/MoE",
         "prefill": "Metal/Prefill",
+        "qwen4_deltanet": "Metal/Attention",
+        "qwen4_attention": "Metal/Attention",
+        "qwen4_hyper": "Metal/Fusions",
+        "qwen4_moe": "Metal/MoE",
+        "qwen4_ple": "Metal/Primitives",
+        "qwen4_linear": "Metal/Quant",
         "rmsnorm": "Metal/Primitives",
         "rope": "Metal/Primitives",
         "tensorops": "Metal/TensorCore",

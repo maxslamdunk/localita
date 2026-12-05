@@ -78,6 +78,20 @@ public struct ConversationIdentity: Sendable, Equatable, Codable {
     /// does. Reading the manifest costs a few kilobytes and stays well inside
     /// the rule that no path holds model-derived data in the heap.
     public static func forModelDirectory(_ directoryURL: URL) throws -> ConversationIdentity {
+        if Qwen4Engine.isQwen4Directory(directoryURL) {
+            let manifest = try Qwen4Engine.installedManifest(in: directoryURL)
+            guard let snapshot = manifest.sourceSnapshotHash, !snapshot.isEmpty else {
+                throw ConversationIdentityError.snapshotHashUnavailable
+            }
+            // Text only, so no image processing version means anything; the
+            // tokenizer digest alone keeps Gemma lineages off this model.
+            return ConversationIdentity(
+                modelID: manifest.modelID,
+                sourceSnapshotHash: snapshot,
+                templateIdentity: Qwen4Tokenizer.chatTemplateIdentity,
+                imageProcessingVersion: VisionImageProcessing.version,
+                tokenizerSHA256: manifest.tokenizerSHA256)
+        }
         let manifest = try ManifestReader.load(
             directoryURL: directoryURL, expecting: .gemma4_26B_A4B)
         guard let snapshot = manifest.sourceSnapshotHash, !snapshot.isEmpty else {
