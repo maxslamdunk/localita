@@ -1,0 +1,35 @@
+Test Suite 'TurboFieldfareiOSTests.xctest' passed at 2026-12-06 16:03:02.680.
+Test Suite 'Selected tests' passed at 2026-12-06 16:03:02.680.
+[qwen4-bench] dispatch/own-encoder us=1.50 min=1.45 max=8.86
+[qwen4-bench] dispatch/one-encoder-serial us=548.25 min=464.25 max=571.75
+[qwen4-bench]   (dispatch/one-encoder-serial is for 400 dispatches; divide by 400)
+[qwen4-bench] dispatch/one-encoder-concurrent-barrier us=676.96 min=624.12 max=685.54
+[qwen4-bench]   (dispatch/one-encoder-concurrent-barrier is for 400 dispatches; divide by 400)
+[qwen4-bench] dispatch/one-encoder-concurrent-nobarrier us=200.42 min=194.87 max=228.87
+[qwen4-bench]   (dispatch/one-encoder-concurrent-nobarrier is for 400 dispatches; divide by 400)
+✔ Test dispatchOverhead() passed after 0.050 seconds.
+[qwen4-bench] handoff/wait wall_us=702.4 gpu_us=60.5 overhead_us=641.9 p90_wall_us=933.3
+[qwen4-bench] handoff/spin-status wall_us=628.4 gpu_us=56.8 overhead_us=571.6 p90_wall_us=649.2
+[qwen4-bench] handoff/handler-semaphore wall_us=669.5 gpu_us=59.7 overhead_us=609.9 p90_wall_us=736.1
+[qwen4-bench] handoff/shared-event-spin wall_us=598.2 gpu_us=56.7 overhead_us=541.5 p90_wall_us=669.7
+✔ Test handoff() passed after 3.157 seconds.
+[qwen4-bench] idle-gap/0us routed_gpu_us median=206.1 p10=150.4 p90=248.8
+[qwen4-bench] idle-gap/500us routed_gpu_us median=162.8 p10=150.6 p90=326.0
+[qwen4-bench] idle-gap/2000us routed_gpu_us median=658.8 p10=589.2 p90=832.1
+[qwen4-bench] idle-gap/5000us routed_gpu_us median=647.6 p10=587.2 p90=858.7
+✔ Test idleGapSlowdown() passed after 1.786 seconds.
+[qwen4-bench] routed/phase1 us=151.37 min=150.74 max=224.34 GB/s=62.3 MB=9.44
+[qwen4-bench] routed/phase2 us=92.08 min=91.32 max=92.49 GB/s=62.6 MB=5.77
+[qwen4-bench] routed/both us=243.19 min=241.26 max=246.69 GB/s=62.5 MB=15.20
+✔ Test routedExperts() passed after 1.319 seconds.
+[qwen4-bench] gemv/hc-down 260x8192 us=45.26 min=43.58 max=72.67 GB/s=50.0 MB=2.26
+[qwen4-bench] gemv/hc-up 8192x256 us=39.58 min=37.58 max=80.12 GB/s=56.3 MB=2.23
+[qwen4-bench] gemv/dn-qkv 8192x2048 us=315.51 min=299.42 max=399.79 GB/s=56.5 MB=17.83
+[qwen4-bench] gemv/dn-out 2048x4096 us=156.81 min=154.13 max=215.89 GB/s=56.8 MB=8.91
+[qwen4-bench] gemv/shared-gate 512x2048 us=20.66 min=20.35 max=44.45 GB/s=53.9 MB=1.11
+✔ Test gemvs() passed after 5.146 seconds.
+[qwen4-bench] hc/full (norm, down, act, up, mix) us=81.73 min=81.52 max=129.40 GB/s=55.0 MB=4.49
+[qwen4-bench] hc/norm us=2.62 min=2.53 max=2.62
+[qwen4-bench] hc/mix us=1.54 min=1.54 max=1.55
+✔ Test hyperConnection() passed after 1.371 seconds.
+✔ Test run with 6 tests in 1 suite passed after 12.834 seconds.

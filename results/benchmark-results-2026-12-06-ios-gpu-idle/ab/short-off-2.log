@@ -1,0 +1,56 @@
+[    0.35] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.35] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=90%/charging
+[    0.37] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=120030080
+[    0.37] one-token-gemv=true
+[    0.37] prefill-matrix-units=true
+[    0.37] prefill-overlap=true
+[    0.37] gpu-keepalive=false
+[    0.37] early-read per-layer=2
+[    1.85] warm mode=read bytes=2522972160 seconds=1.48
+[    1.85] mem footprint=120374144 peak=124109624 available=6322076800 sys-free=221 sys-wired=1627 sys-compressor=497 sys-filebacked=4189 compressions=25638675 decompressions=18812548
+[   14.22] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   15.63] text "**Physical mechanisms**\n\n"
+[   20.01] text "When a storm surge or high-wave event pushes water inland, coastal wetlands—marsh"
+[   24.70] text "es, mangroves, vegetated shorelines—act as a natural buffer through several interacting"
+[   27.83] text " processes. First, dense vegetation and root systems create substantial frictional"
+[   31.29] text " drag against moving water, slowing flow velocity. Slower water carries less kinetic"
+[   35.27] text " energy, which means less force against buildings, seawalls, and infrastructure. Second"
+[   38.99] text ", wetland soils and plant stems absorb water like a sponge, temporarily storing surge"
+[   42.80] text " volume and lowering peak water levels. A wide, healthy marsh can attenuate storm"
+[   43.31] mem tokens=128 footprint=1685703544 peak=1685703544 available=4756747400 sys-free=62 sys-wired=5492 sys-compressor=815 sys-filebacked=752 compressions=25772888 decompressions=18897703
+[   49.05] text "-surge height by roughly 30 centimeters per kilometer of wetland, depending on vegetation"
+[   53.26] text " density and soil type. Third, wetlands stabilize sediments with their root networks"
+[   58.25] text ", reducing erosion that would otherwise undermine defenses built on or behind them"
+[   62.39] text ". Together, these mechanisms shave peak flood heights, delay arrival times, and spread"
+[   66.11] text " water over a broader area at shallower depths—each of which translates into lower"
+[   67.22] text " property damage.\n\n"
+[   68.98] text "**Two important limits**\n\n"
+[   73.98] text "1. **Saturation and capacity.** Wetlands store water only up to a point. During an"
+[   78.58] text " extreme event—say, a once-in-a-century surge—marshes can become fully saturated or"
+[   78.83] mem tokens=256 footprint=1699908472 peak=1699990392 available=4742542472 sys-free=74 sys-wired=5439 sys-compressor=831 sys-filebacked=774 compressions=25780423 decompressions=18901855
+[   82.66] text " physically overtopped, at which point their attenuating effect plateaus. They are"
+[   84.01] text " not infinitely scalable buffers.\n\n"
+[   88.27] text "2. **Width and condition matter enormously.** The flood-reduction benefit scales with"
+[   93.04] text " the width and health of the wetland. A narrow, degraded, or channelized remnant provides"
+[   96.98] text " far less protection than a broad, intact marsh. Urban development that paves over"
+[  100.38] text " or fills wetlands eliminates this function entirely, and even partially drained wet"
+[  101.90] text "lands lose significant capacity.\n\n"
+[  104.45] text "**Risk reduction, not complete protection**\n\n"
+[  108.36] text "It is important to distinguish what wetlands actually do from what they are sometimes"
+[  110.95] mem tokens=384 footprint=1713359760 peak=1713359760 available=4729091184 sys-free=48 sys-wired=5423 sys-compressor=825 sys-filebacked=746 compressions=25784824 decompressions=18906124
+[  112.87] text " assumed to do. Wetlands reduce the *probability and severity* of flood damage—they"
+[  117.79] text " lower risk—but they do not eliminate it. A well-functioning wetland might turn a"
+[  122.97] text " damaging 2-meter surge into a manageable 1.5-meter surge, but it will not prevent"
+[  126.25] text " flooding during a catastrophic event. This distinction matters for policy and planning"
+[  130.26] text ": treating wetlands as a complete substitute for engineered defenses (levees, flood"
+[  133.65] text "walls) can lead to dangerous false confidence. The most resilient coastal strategies"
+[  136.74] text " combine wetland restoration with conventional infrastructure, using each where it"
+[  140.98] text " performs best. Wetlands also provide continuous, low-maintenance benefits—nursery"
+[  143.61] mem tokens=512 footprint=1726565264 peak=1726565264 available=4715885680 sys-free=94 sys-wired=5519 sys-compressor=909 sys-filebacked=860 compressions=25827041 decompressions=18933526
+[  143.84] text " habitat, carbon storage, water filtration—that hard infrastructure cannot replicate"
+[  146.75] text ", making them a valuable complement rather than a replacement."
+[  146.76] done prompt=74 prefill_s=9.99 generated=524 decode_s=134.90 tok_s=3.884 io_s=62.70 cb1wait_s=59.23 hit=0.6204 peak=1728023440 thermal=nominal
+[  146.76] mem end footprint=1728023440 peak=1728023440 available=4714427504 sys-free=79 sys-wired=5472 sys-compressor=902 sys-filebacked=842 compressions=25827041 decompressions=18934530
+[  146.76] prefill io_s=6.16 gpu_wait_s=3.60 experts=4616 missed=4616
+[  146.76] expert-io decode_bytes_per_token_mib=293.70 prefill_mib=8366.5 early_reads=40872 used=19614 precision=0.480
+[  146.76] gpu-keepalive windows=0 links=0 last_ran_out=0

@@ -1,0 +1,8 @@
+Test Suite 'TurboFieldfareiOSTests.xctest' passed at 2026-12-06 16:04:32.593.
+Test Suite 'Selected tests' passed at 2026-12-06 16:04:32.593.
+[qwen4-bench] keepalive/idle cpu_wait_us median=1529.8 p90=1641.8 routed_gpu_us median=829.6 p90=897.0 spin_iters median=0 max=0
+[qwen4-bench] keepalive/spin cpu_wait_us median=22506.8 p90=22913.0 routed_gpu_us median=193.9 p90=205.5 spin_iters median=200000 max=200000
+[qwen4-bench] keepalive/event cpu_wait_us median=1194.8 p90=1545.9 routed_gpu_us median=631.0 p90=837.0 spin_iters median=0 max=0
+[qwen4-bench] keepalive/spin+event cpu_wait_us median=22514.0 p90=22736.8 routed_gpu_us median=199.1 p90=213.5 spin_iters median=200000 max=200000
+✔ Test keepAlive() passed after 10.348 seconds.
+✔ Test run with 1 test in 1 suite passed after 10.348 seconds.

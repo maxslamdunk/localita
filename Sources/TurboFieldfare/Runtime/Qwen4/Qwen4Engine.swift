@@ -26,6 +26,12 @@ public final class Qwen4Engine: @unchecked Sendable {
         public var prefillBytesRead: UInt64 = 0
         public var earlyReads: UInt64 = 0
         public var earlyReadsUsed: UInt64 = 0
+        /// Decode's GPU keep-alive: windows (one per layer), spins run in
+        /// them, and windows whose last spin ran to its bound instead of
+        /// seeing the release.
+        public var keepAliveWindows = 0
+        public var keepAliveLinks = 0
+        public var keepAliveLastRanOut = 0
         public var bytesPerToken: Double {
             generatedTokens > 0 ? Double(bytesRead) / Double(generatedTokens) : 0
         }
@@ -182,6 +188,13 @@ public final class Qwen4Engine: @unchecked Sendable {
         set { runner.overlapPrefillReads = newValue }
     }
 
+    /// Decode keeps the GPU busy while each layer's experts are read
+    /// (`Qwen4ForwardRunner.gpuKeepAlive`). Off by default until measured.
+    public var gpuKeepAlive: Bool {
+        get { runner.gpuKeepAlive }
+        set { runner.gpuKeepAlive = newValue }
+    }
+
     /// Early expert reads per decode layer by default. On the iPhone 17, short
     /// case: 0 / 1 / 2 gave 4.00 / 4.27 / 4.58 tok/s at 165 / 202 / 252 MiB
     /// per token, with identical text
@@ -239,6 +252,9 @@ public final class Qwen4Engine: @unchecked Sendable {
         stats.cb1WaitSeconds = Double(t.cb1WaitNanos) / 1e9
         stats.expertsRequested = t.expertsRequested
         stats.expertsMissed = t.expertsMissed
+        stats.keepAliveWindows = t.keepAliveWindows
+        stats.keepAliveLinks = t.keepAliveLinks
+        stats.keepAliveLastRanOut = t.keepAliveLastRanOut
         // A wasted early read may still be in flight; count it once it lands.
         try runner.earlyReads?.waitForPending()
         let io = model.ioCounters.snapshot().delta(since: io1)

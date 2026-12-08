@@ -187,6 +187,7 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_moe",
         "qwen4_ple",
         "qwen4_linear",
+        "gpu_keepalive",
     ]
 
     /// Bundle locations for runtime shader modules.
@@ -195,6 +196,7 @@ public final class MetalContext: @unchecked Sendable {
         "dequant_int4": "Metal/Quant",
         "dequant_int8": "Metal/Quant",
         "fused": "Metal/Fusions",
+        "gpu_keepalive": "Metal/Primitives",
         "logit": "Metal/Sampling",
         "moe": "Metal/MoE",
         "prefill": "Metal/Prefill",

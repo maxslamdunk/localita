@@ -328,6 +328,8 @@ enum Qwen4Harness {
         log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
         log.write("prefill-overlap=\(engine.overlapPrefillReads)")
+        engine.gpuKeepAlive = LaunchArguments.all.contains("--qwen4-keepalive")
+        log.write("gpu-keepalive=\(engine.gpuKeepAlive)")
         engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
             ?? Qwen4Engine.defaultEarlyReadsPerLayer
         log.write("early-read per-layer=\(engine.earlyExpertReadsPerLayer)")
@@ -374,6 +376,7 @@ enum Qwen4Harness {
                              stats.bytesPerToken / 1_048_576, Double(stats.prefillBytesRead) / 1_048_576,
                              stats.earlyReads, stats.earlyReadsUsed,
                              stats.earlyReads > 0 ? Double(stats.earlyReadsUsed) / Double(stats.earlyReads) : 0))
+            log.write("gpu-keepalive windows=\(stats.keepAliveWindows) links=\(stats.keepAliveLinks) last_ran_out=\(stats.keepAliveLastRanOut)")
             if profiling {
                 func lines(_ phase: String, _ entries: [Qwen4GPUProfile.Entry], per: Int) {
                     let total = entries.reduce(0) { $0 + $1.seconds }

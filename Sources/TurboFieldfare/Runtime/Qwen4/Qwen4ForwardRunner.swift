@@ -63,6 +63,12 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         var tailNanos: UInt64 = 0
         var expertsRequested = 0
         var expertsMissed = 0
+        /// Keep-alive windows (one per decode layer), the spins run in them,
+        /// and the windows whose last spin ran to its bound instead of seeing
+        /// the release.
+        var keepAliveWindows = 0
+        var keepAliveLinks = 0
+        var keepAliveLastRanOut = 0
     }
     private(set) var timings = Timings()
     func resetTimings() { timings = Timings() }
@@ -90,6 +96,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// Prefill reads a routed tile while the GPU runs the previous one (on),
     /// or reads, runs and waits tile by tile.
     var overlapPrefillReads = true
+
+    /// Decode keeps the GPU busy while the CPU reads each layer's experts:
+    /// after the router's wait, a chain of short one-simdgroup spins
+    /// (`GPUKeepAliveChain`) runs until the CPU commits the next buffer. The
+    /// GPU otherwise idles through every layer's reads and starts the next
+    /// layer's work slowed down. Off during profiling and with a debug tap.
+    /// Output is unchanged: the spins touch only their own buffers.
+    var gpuKeepAlive = false
+    private let keepAlive: GPUKeepAliveChain
 
     /// Prefill's projections on the matrix units (on, where the device has
     /// them) or the T-token matmul.
@@ -199,6 +214,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         ple = try Qwen4PLE(context: context)
         router = try Qwen4Router(context: context)
         routed = try Qwen4RoutedExperts(context: context)
+        keepAlive = try GPUKeepAliveChain(context: context)
 
         guard cfg.hiddenSize == Self.hidden, cfg.hyperConnectionCount == Self.streams,
               cfg.numExperts == Self.numExperts, cfg.numExpertsPerToken == Self.topK,
@@ -454,10 +470,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             encodeShared(cb, lw, T: T)
             profile(cb, "shared")
             let tw = now()
+            releaseSpin()
             cb.commit()
             cb.waitUntilCompleted()
             try check(cb)
             timings.cb1WaitNanos += now() - tw
+            finishSpin()
+            if T == 1 && gpuKeepAlive && gpuProfile == nil && debugTap == nil {
+                try startSpin()
+            }
             if let tap = debugTap {
                 tap("mlp_mix", layer, T, readF16(h16, T * Self.hidden))
                 tap("router_idx", layer, T, readU32AsFloat(topIdx, T * Self.topK))
@@ -490,10 +511,12 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         }
         profile(cb, "head")
         let tt = now()
+        releaseSpin()
         cb.commit()
         cb.waitUntilCompleted()
         try check(cb)
         timings.tailNanos += now() - tt
+        finishSpin()
         if let tap = debugTap, logits != nil {
             tap("final_hidden", -1, 1, readF16(finalH16, Self.hidden))
         }
@@ -725,6 +748,28 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             try check(previous.cb)
             timings.cb1WaitNanos += now() - tw
         }
+    }
+
+    // MARK: Keep-alive
+
+    /// Opens a keep-alive window over this layer's expert reads.
+    private func startSpin() throws {
+        try keepAlive.open()
+    }
+
+    /// Closes the window, right before the next buffer is committed.
+    private func releaseSpin() {
+        if keepAlive.inFlight { keepAlive.close() }
+    }
+
+    /// After a buffer committed behind the window has completed, waits for
+    /// its last spin (already done in practice) and counts the window.
+    private func finishSpin() {
+        guard keepAlive.inFlight else { return }
+        let w = keepAlive.drain()
+        timings.keepAliveWindows += 1
+        timings.keepAliveLinks += w.links
+        if w.lastRanOut { timings.keepAliveLastRanOut += 1 }
     }
 
     // MARK: Helpers

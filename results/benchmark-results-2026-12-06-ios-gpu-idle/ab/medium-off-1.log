@@ -1,0 +1,70 @@
+[    0.32] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.33] prompt tokens=438 thinking=false max-new=1024 thermal=nominal battery=95%/charging
+[    0.34] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=119980928
+[    0.34] one-token-gemv=true
+[    0.34] prefill-matrix-units=true
+[    0.34] prefill-overlap=true
+[    0.34] gpu-keepalive=false
+[    0.34] early-read per-layer=2
+[    1.82] warm mode=read bytes=2522972160 seconds=1.48
+[    1.82] mem footprint=120357760 peak=123913016 available=6322093184 sys-free=491 sys-wired=1618 sys-compressor=714 sys-filebacked=4165 compressions=25827041 decompressions=18966369
+[   15.06] text "**Cache Design Review**\n\n"
+[   16.82] text "## Critical Correctness Risks\n\n"
+[   21.83] text "**1. Data races on unprotected shared state.** Slot timestamps, in-flight flags, and"
+[   26.19] text " buffer contents are accessed without synchronization. Even on x86, the read task"
+[   29.25] text " writes buffer bytes while a concurrent hit-path reader may be constructing a view"
+[   34.69] text " into the same buffer. This is undefined behavior in C++/Rust and a torn-read risk"
+[   39.72] text " elsewhere. The \"both callers await their own reads\" argument doesn\'t help: two callers"
+[   43.35] text " awaiting the same slot\'s future will both see a partially-written buffer if the second"
+[   46.19] text " read overwrites while the first is still in use.\n\n"
+[   46.50] mem tokens=128 footprint=1688161144 peak=1695665016 available=4754289800 sys-free=68 sys-wired=5454 sys-compressor=551 sys-filebacked=973 compressions=25926273 decompressions=19036137
+[   50.89] text "**2. Hit on in-flight or failed entry returns garbage.** A dictionary hit is treated"
+[   54.76] text " as valid the moment the key is inserted, but the buffer may contain stale data from"
+[   58.71] text " the previous occupant or be mid-write. The caller receives a view into corrupted"
+[   62.83] text " or wrong-key data. This is the most dangerous bug: silent data corruption that looks"
+[   64.26] text " like a cache hit.\n\n"
+[   68.93] text "**3. Buffer resize races.** The read task resizes the reusable buffer. If another"
+[   72.89] text " task (or a retained view from a prior request) references the old buffer, the resize"
+[   76.89] text " either invalidates the view or races with it.\n\n"
+[   80.16] mem tokens=256 footprint=1702071184 peak=1702071184 available=4740379760 sys-free=59 sys-wired=5429 sys-compressor=544 sys-filebacked=954 compressions=25926273 decompressions=19037155
+[   82.27] text "**4. Failed reads poison the dictionary permanently.** A failed read leaves the key"
+[   86.72] text " mapped to a slot with stale/garbage data. Every subsequent request for that key gets"
+[   91.62] text " a \"hit\" on corrupt data. There is no eviction or invalidation path for failed entries"
+[   92.29] text ".\n\n"
+[   96.75] text "**5. Unbounded payload length.** A malicious or corrupted header can request a multi"
+[  100.12] text "-gigabyte resize, causing OOM under memory pressure.\n\n"
+[  101.68] text "## Performance Risks\n\n"
+[  106.74] text "- **No work deduplication.** Two concurrent misses for the same key both pick slots"
+[  111.37] text ", both issue reads, and one result is wasted. Under repeated-key load this amplifies"
+[  112.45] text " I/O.\n"
+[  114.25] mem tokens=384 footprint=1715358608 peak=1715358608 available=4727092336 sys-free=61 sys-wired=5492 sys-compressor=533 sys-filebacked=909 compressions=25926273 decompressions=19038908
+[  117.30] text "- **Metrics are misleading.** Counting in-flight and failed entries as hits inflates"
+[  120.50] text " hit rate and hides the real miss/retry cost.\n\n"
+[  122.08] text "## Safer Design\n\n"
+[  128.40] text "**Slot state machine.** Each slot holds an enum: `Empty`, `Loading(future)`, `Ready"
+[  134.41] text "(key, view)`, `Failed`. Transitions are atomic (CAS or lock-free state word). A hit"
+[  140.62] text " is only served from `Ready` with a matching key. `Loading` entries are returned to"
+[  143.45] text " the caller only after the future completes successfully.\n\n"
+[  148.08] text "**Per-key deduplication.** Maintain a separate in-flight map (`key → shared future"
+[  150.51] mem tokens=512 footprint=1728400272 peak=1728400272 available=4714050672 sys-free=51 sys-wired=5441 sys-compressor=528 sys-filebacked=893 compressions=25926273 decompressions=19039679
+[  153.71] text "`). On a miss, check this map first; if another read for the same key is in progress"
+[  158.42] text ", attach to its future instead of issuing a new read. This eliminates duplicate I"
+[  160.75] text "/O and simplifies slot assignment.\n\n"
+[  164.56] text "**Slot assignment under lock.** Choose the eviction slot while holding the dictionary"
+[  169.59] text " lock (or use a clock/LRU structure with its own lock). This prevents two misses from"
+[  172.78] text " selecting the same slot and keeps timestamp updates consistent.\n\n"
+[  177.68] text "**Buffer safety.** Never resize in place. Allocate a new buffer, read into it, then"
+[  181.63] text " atomically swap the pointer. Retained views reference the old buffer and remain valid"
+[  185.30] mem tokens=640 footprint=1741245352 peak=1741245352 available=4701205592 sys-free=52 sys-wired=5366 sys-compressor=521 sys-filebacked=878 compressions=25926273 decompressions=19040449
+[  186.30] text " until GC/refcount drops. Enforce a maximum payload size from the header; reject oversized"
+[  187.71] text " reads before allocation.\n\n"
+[  192.16] text "**Failure handling.** On read failure, transition the slot to `Failed` and remove"
+[  196.88] text " the key from the dictionary (or mark it for retry with a TTL). This prevents permanent"
+[  197.75] text " poisoning.\n\n"
+[  203.18] text "**Metrics.** Count only `Ready`-state dictionary matches as hits. Track `Loading`"
+[  205.75] text " attaches and `Failed` retries separately."
+[  205.76] done prompt=438 prefill_s=11.75 generated=714 decode_s=192.17 tok_s=3.715 io_s=89.79 cb1wait_s=84.70 hit=0.5923 peak=1748781992 thermal=nominal
+[  205.76] mem end footprint=1748667304 peak=1748781992 available=4693783640 sys-free=54 sys-wired=5497 sys-compressor=520 sys-filebacked=866 compressions=25926273 decompressions=19040713
+[  205.76] prefill io_s=8.62 gpu_wait_s=2.27 experts=6925 missed=6925
+[  205.76] expert-io decode_bytes_per_token_mib=304.35 prefill_mib=12551.6 early_reads=55692 used=28955 precision=0.520
+[  205.76] gpu-keepalive windows=0 links=0 last_ran_out=0
