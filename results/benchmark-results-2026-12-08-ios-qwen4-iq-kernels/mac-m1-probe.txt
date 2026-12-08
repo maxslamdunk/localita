@@ -1,0 +1,48 @@
+[qwen4-iq-check] iq3s/const-p1-r8 acts max_err=0.00195 of max 1.76e+04, y max_err=0.0164 of max 8.59e+04
+[qwen4-iq-check] iq3s/tg-p1-r8-isign acts max_err=0.00195 of max 1.76e+04, y max_err=0.0164 of max 8.59e+04
+[qwen4-iq-check] iq3s/v2-const-isign acts max_err=0.00293 of max 1.76e+04, y max_err=0.0164 of max 8.59e+04
+[qwen4-iq-check] iq3s/v2-tg-isign acts max_err=0.00293 of max 1.76e+04, y max_err=0.0164 of max 8.59e+04
+[qwen4-iq-check] iq2xxs/const-p1-r8 acts max_err=0.000366 of max 2.22e+03, y max_err=0.000954 of max 4.6e+03
+[qwen4-iq-check] iq2xxs/tg-p1-r8-isign acts max_err=0.000244 of max 2.22e+03, y max_err=0.000954 of max 4.6e+03
+[qwen4-iq-check] iq2xxs/v2-const-isign acts max_err=0.000244 of max 2.22e+03, y max_err=0.000954 of max 4.6e+03
+[qwen4-iq-check] iq2xxs/v2-tg-isign acts max_err=0.000244 of max 2.22e+03, y max_err=0.000954 of max 4.6e+03
+✔ Test checkAgainstCPU() passed after 14.863 seconds.
+[qwen4-iq-bench] affine-4/4/5 first phase1 us=179.02 min=178.58 max=310.15 GB/s=52.7 MB=9.44
+[qwen4-iq-bench] affine-4/4/5 first phase2 us=150.70 min=149.75 max=151.15 GB/s=38.3 MB=5.77
+[qwen4-iq-bench] affine-4/4/5 first both us=325.66 min=324.80 max=325.91 GB/s=46.7 MB=15.20
+[qwen4-iq-bench] iq3s/const-p1-r8 phase1 us=335.25 min=334.10 max=469.93 GB/s=21.5 MB=7.21
+[qwen4-iq-bench] iq3s/const-p1-r8 phase2 us=170.07 min=169.84 max=170.13 GB/s=21.2 MB=3.60
+[qwen4-iq-bench] iq3s/const-p1-r8 both us=505.71 min=505.23 max=505.85 GB/s=21.4 MB=10.81
+[qwen4-iq-bench] iq3s/tg-p1-r8-isign phase1 us=216.08 min=215.63 max=340.96 GB/s=33.4 MB=7.21
+[qwen4-iq-bench] iq3s/tg-p1-r8-isign phase2 us=149.29 min=149.13 max=150.70 GB/s=24.1 MB=3.60
+[qwen4-iq-bench] iq3s/tg-p1-r8-isign both us=367.43 min=366.60 max=368.16 GB/s=29.4 MB=10.81
+[qwen4-iq-bench] iq3s/v2-const-isign phase1 us=236.41 min=236.06 max=363.20 GB/s=30.5 MB=7.21
+[qwen4-iq-bench] iq3s/v2-const-isign phase2 us=162.86 min=162.71 max=163.45 GB/s=22.1 MB=3.60
+[qwen4-iq-bench] iq3s/v2-const-isign both us=399.10 min=398.96 max=399.46 GB/s=27.1 MB=10.81
+[qwen4-iq-bench] iq3s/v2-tg-isign phase1 us=210.70 min=210.40 max=327.90 GB/s=34.2 MB=7.21
+[qwen4-iq-bench] iq3s/v2-tg-isign phase2 us=149.14 min=148.84 max=149.37 GB/s=24.2 MB=3.60
+[qwen4-iq-bench] iq3s/v2-tg-isign both us=361.13 min=360.78 max=361.52 GB/s=29.9 MB=10.81
+[qwen4-iq-bench] iq3s/v2-fake-isign phase1 us=191.18 min=191.14 max=282.95 GB/s=37.7 MB=7.21
+[qwen4-iq-bench] iq3s/v2-fake-isign phase2 us=141.51 min=140.66 max=141.97 GB/s=25.5 MB=3.60
+[qwen4-iq-bench] iq3s/v2-fake-isign both us=333.81 min=332.77 max=335.67 GB/s=32.4 MB=10.81
+[qwen4-iq-bench] iq2xxs/const-p1-r8 phase1 us=244.67 min=242.94 max=361.55 GB/s=17.7 MB=4.33
+[qwen4-iq-bench] iq2xxs/const-p1-r8 phase2 us=169.85 min=169.39 max=170.63 GB/s=12.7 MB=2.16
+[qwen4-iq-bench] iq2xxs/const-p1-r8 both us=415.23 min=414.75 max=415.62 GB/s=15.6 MB=6.49
+[qwen4-iq-bench] iq2xxs/tg-p1-r8-isign phase1 us=230.98 min=230.41 max=231.89 GB/s=18.7 MB=4.33
+[qwen4-iq-bench] iq2xxs/tg-p1-r8-isign phase2 us=126.25 min=126.15 max=126.32 GB/s=17.1 MB=2.16
+[qwen4-iq-bench] iq2xxs/tg-p1-r8-isign both us=367.76 min=364.49 max=370.45 GB/s=17.6 MB=6.49
+[qwen4-iq-bench] iq2xxs/v2-const-isign phase1 us=199.29 min=199.11 max=199.50 GB/s=21.7 MB=4.33
+[qwen4-iq-bench] iq2xxs/v2-const-isign phase2 us=139.52 min=139.26 max=139.85 GB/s=15.5 MB=2.16
+[qwen4-iq-bench] iq2xxs/v2-const-isign both us=341.00 min=340.54 max=341.76 GB/s=19.0 MB=6.49
+[qwen4-iq-bench] iq2xxs/v2-tg-isign phase1 us=197.60 min=196.96 max=198.08 GB/s=21.9 MB=4.33
+[qwen4-iq-bench] iq2xxs/v2-tg-isign phase2 us=126.47 min=126.29 max=127.45 GB/s=17.1 MB=2.16
+[qwen4-iq-bench] iq2xxs/v2-tg-isign both us=328.81 min=328.59 max=329.39 GB/s=19.7 MB=6.49
+[qwen4-iq-bench] iq2xxs/v2-fake-isign phase1 us=193.10 min=192.93 max=319.33 GB/s=22.4 MB=4.33
+[qwen4-iq-bench] iq2xxs/v2-fake-isign phase2 us=121.12 min=120.75 max=121.24 GB/s=17.9 MB=2.16
+[qwen4-iq-bench] iq2xxs/v2-fake-isign both us=314.38 min=313.90 max=315.78 GB/s=20.6 MB=6.49
+[qwen4-iq-bench] affine-4/4/5 last phase1 us=170.24 min=167.99 max=171.32 GB/s=55.4 MB=9.44
+[qwen4-iq-bench] affine-4/4/5 last phase2 us=140.81 min=140.61 max=141.87 GB/s=41.0 MB=5.77
+[qwen4-iq-bench] affine-4/4/5 last both us=310.79 min=309.48 max=312.98 GB/s=48.9 MB=15.20
+✔ Test routedTimings() passed after 7.500 seconds.
+✔ Suite Qwen4IQKernelBench passed after 22.364 seconds.
+✔ Test run with 2 tests in 1 suite passed after 22.364 seconds.
