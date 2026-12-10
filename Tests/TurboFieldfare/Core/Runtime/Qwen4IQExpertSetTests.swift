@@ -83,4 +83,38 @@ import Testing
         defer { try? FileManager.default.removeItem(at: dir) }
         #expect(throws: Qwen4IQExpertSet.LoadError.self) { try Self.load(dir) }
     }
+
+    /// The layout the relayout script wrote on the real GGUF, committed with
+    /// the quality run, passes the runtime's own checks: Python and Swift
+    /// agree on every layer's offsets and stride. The layer files are sparse
+    /// stand-ins of the sizes the layout names.
+    @Test func acceptsTheRelayoutScriptsRealLayout() throws {
+        let real = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("results/validation-results-2026-12-10-qwen4-iq3xxs-quality/raw/iq_layout.json")
+        let data = try Data(contentsOf: real)
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let layers = try #require(json["layers"] as? [String: [String: Any]])
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iq-real-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for entry in layers.values {
+            let file = try #require(entry["file"] as? String)
+            let bytes = try #require(entry["file_bytes"] as? UInt64)
+            let url = dir.appendingPathComponent(file)
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            let handle = try FileHandle(forWritingTo: url)
+            try handle.truncate(atOffset: bytes)
+            try handle.close()
+        }
+        try data.write(to: dir.appendingPathComponent(Qwen4IQExpertSet.layoutFile))
+        let set = try Qwen4IQExpertSet(directory: dir, numLayers: 40, expertsPerLayer: 256,
+                                       hiddenSize: 2048, intermediateSize: 512)
+        #expect(set.layers.count == 40)
+        #expect(set.strideSum == 47_628_288)
+        #expect(set.layers[0].blob.gateUp == .iq2xxs && set.layers[0].blob.down == .iq3s)
+        #expect(set.source.hasPrefix("ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7"))
+    }
 }
