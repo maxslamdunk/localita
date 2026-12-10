@@ -1,0 +1,32 @@
+#!/bin/bash
+# GPU: KLD against the BF16 reference (2048 ctx, 16 chunks) for the variants in $VARIANTS, with the
+# quant study's harness (splice + llama-perplexity --kl-divergence), results under qwen4-iq/results.
+# A copy of that harness's eval job with only the output folder changed.
+#SBATCH --job-name=iq-eval
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=02:00:00
+#SBATCH --output=/scratch/%u/qwen4-iq/logs/%x-%j.out
+set -uo pipefail
+source "/scratch/$USER/qwen4-quant/jobs/env.sh"; banner
+ME=/scratch/$USER/qwen4-iq
+: "${VARIANTS:?set VARIANTS}"; NAME=${NAME:-$(basename "$VARIANTS" .jsonl)}
+REF=${REF:-ref-2k}; CTX=${CTX:-2048}; CHUNKS=${CHUNKS:-16}
+OUT="$ME/results/$NAME"; mkdir -p "$OUT"
+LOCAL=$(pick_local); echo "local: $LOCAL"; df -h "$LOCAL" | tail -1
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+SRC=()
+for f in "$MODELS"/pure/qwen4-*.gguf; do t=$(basename "$f" .gguf); SRC+=(--src "${t#qwen4-}=$f"); done
+for kv in ${ALIAS_SRC:-}; do  # "m=PATH": recipes take these files' tensors as-is ("@m"); staged on local NVMe
+    k=${kv%%=*}; f=${kv#*=}
+    pcopy "$f" "$LOCAL/alias-$k.gguf" || exit 1
+    SRC+=(--src "@$k=$LOCAL/alias-$k.gguf")
+done
+EXTRA=(-c "$CTX" -b 2048 -ngl 999 -fa on --chunks "$CHUNKS")
+load_modules "$MODULES_RUN"
+PYTHONPATH="$LLAMA_DIR/gguf-py" "$VENV/bin/python" "$TOOLS/sweep.py" run \
+    --variants "$VARIANTS" --results "$OUT/results-0.jsonl" --shard 0/1 \
+    --base "$BF16" "${SRC[@]}" --kld-base "$RESULTS/ref/$REF.kld" \
+    --perplexity "$LLAMA_BIN/llama-perplexity" --workdir "$LOCAL/splice" --llama-commit "$LLAMA_ID" \
+    --patch -- "${EXTRA[@]}"

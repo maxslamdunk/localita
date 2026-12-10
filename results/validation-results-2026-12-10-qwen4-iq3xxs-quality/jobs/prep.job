@@ -1,0 +1,32 @@
+#!/bin/bash
+# CPU: the phone's routed experts as an exact Q4_1/Q5_1 GGUF, and ggml's dequantization of real IQ blocks.
+# Uses the quant study's environment (llama.cpp build, venv, BF16 GGUF, ISTA files) read-only.
+#SBATCH --job-name=iq-prep
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=80G
+#SBATCH --time=02:00:00
+#SBATCH --output=/scratch/%u/qwen4-iq/logs/%x-%j.out
+set -euo pipefail
+source "/scratch/$USER/qwen4-quant/jobs/env.sh"; banner
+ME=/scratch/$USER/qwen4-iq
+MLX=/scratch/$USER/qwen4-port/models/qwen4-unsloth-mlx4
+ISTA=$MODELS/baselines/ista/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+mkdir -p "$ME/models" "$ME/results" "$ME/bin"
+load_modules "$MODULES_RUN"
+export PYTHONPATH="$LLAMA_DIR/gguf-py"
+PY=("$VENV/bin/python" -u)
+
+# 1. golden blocks: ggml's own CPU dequantization
+gcc -O2 -o "$ME/bin/golden_dequant" "$ME/scripts/golden_dequant.c" -I"$LLAMA_DIR/ggml/include" \
+    -L"$LLAMA_BIN_CPU" -lggml-base -Wl,-rpath,"$LLAMA_BIN_CPU"
+"${PY[@]}" "$ME/scripts/golden_blocks.py" --gguf "$ISTA" --dequant "$ME/bin/golden_dequant" \
+    --out "$ME/results/iq-golden-blocks.json" --per-type 48 \
+    --source "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 $(basename "$ISTA")"
+
+# 2. the phone's experts; pull the MLX shards into the page cache first (small reads are slow here)
+for f in "$MLX"/model-0000*-of-00007.safetensors; do prewarm "$f" 8; done
+"${PY[@]}" "$ME/scripts/mlx_experts_to_gguf.py" --mlx "$MLX" --out "$ME/models/mlx-experts.gguf" \
+    --bf16 "$BF16" --stats "$ME/results/mlx-experts-checks.json"
+ls -l "$ME/models/mlx-experts.gguf"
