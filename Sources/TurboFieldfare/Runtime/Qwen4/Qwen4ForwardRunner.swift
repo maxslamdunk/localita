@@ -134,6 +134,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private let ple: Qwen4PLE
     private let router: Qwen4Router
     private let routed: Qwen4RoutedExperts
+    /// Set when the model reads its routed experts in i-quant form.
+    private let routedIQ: Qwen4RoutedExpertsIQ?
 
     private let layerTypes: [Bool]           // true = full attention
     private let linearOrdinal: [Int]         // layer -> DeltaNet state slot
@@ -214,6 +216,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         ple = try Qwen4PLE(context: context)
         router = try Qwen4Router(context: context)
         routed = try Qwen4RoutedExperts(context: context)
+        routedIQ = model.iqExperts == nil ? nil : try Qwen4RoutedExpertsIQ(context: context)
         keepAlive = try GPUKeepAliveChain(context: context)
 
         guard cfg.hiddenSize == Self.hidden, cfg.hyperConnectionCount == Self.streams,
@@ -357,7 +360,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         slotCount = try buf(32, "slotCount")
         assignToken = try buf(T * Self.topK * 4, "assignToken")
         assignWeight = try buf(T * Self.topK * f32, "assignWeight")
-        let argLen = routed.argumentBufferLength
+        let argLen = max(routed.argumentBufferLength, routedIQ?.argumentBufferLength ?? 0)
         layerArgBuffers = try (0..<cfg.numLayers).map { try buf(argLen, "arg \($0)") }
         prefillArgBuffer = try buf(argLen, "prefill arg")
         pleRows = try buf(T * Int(Qwen4PLE.heads) * Qwen4NGramTable.recordBytes, "pleRows")
@@ -658,6 +661,13 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             for (k, e) in plan.experts.enumerated() { rw[k] = weightOf[e] ?? 0 }
             let buffers = blobs.map(\.buffer)
             precondition(blobs.allSatisfy { $0.offset == 0 }, "slot buffers start at offset 0")
+            if let iq = routedIQ, let blob = model.iqBlob(layer: layer) {
+                iq.encodeRoutedArgumentBuffer(layerArgBuffers[layer], routedBlobs: buffers)
+                iq.encode(commandBuffer: cb, blob: blob, routedArgBuffer: layerArgBuffers[layer],
+                          routedBlobs: buffers, x: h32, acts: acts, routingWeights: routeW, y: y32,
+                          accumulate: false)
+                return
+            }
             routed.encodeRoutedArgumentBuffer(layerArgBuffers[layer], routedBlobs: buffers)
             routed.encode(commandBuffer: cb, routedArgBuffer: layerArgBuffers[layer], routedBlobs: buffers,
                           offsets: offsets, x: h32, acts: acts, routingWeights: routeW, y: y32,
@@ -720,12 +730,21 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             }
             var buffers = blobs.map(\.buffer)
             while buffers.count < Qwen4RoutedExperts.maxSlots { buffers.append(buffers[0]) }
-            routed.encodeRoutedArgumentBuffer(prefillArgBuffer, routedBlobs: buffers)
-            routed.encodePrefill(commandBuffer: cb, routedArgBuffer: prefillArgBuffer, routedBlobs: buffers,
-                                 offsets: offsets, x: h32, acts: acts,
+            if let iq = routedIQ, let blob = model.iqBlob(layer: layer) {
+                iq.encodeRoutedArgumentBuffer(prefillArgBuffer, routedBlobs: buffers)
+                iq.encodePrefill(commandBuffer: cb, blob: blob, routedArgBuffer: prefillArgBuffer,
+                                 routedBlobs: buffers, x: h32, acts: acts,
                                  slotStart: slotStart, slotCount: slotCount,
                                  assignToken: assignToken, assignWeight: assignWeight,
                                  assignmentCount: row, maxSlotCount: UInt32(maxCount), y: y32)
+            } else {
+                routed.encodeRoutedArgumentBuffer(prefillArgBuffer, routedBlobs: buffers)
+                routed.encodePrefill(commandBuffer: cb, routedArgBuffer: prefillArgBuffer, routedBlobs: buffers,
+                                     offsets: offsets, x: h32, acts: acts,
+                                     slotStart: slotStart, slotCount: slotCount,
+                                     assignToken: assignToken, assignWeight: assignWeight,
+                                     assignmentCount: row, maxSlotCount: UInt32(maxCount), y: y32)
+            }
             // The lists and the argument buffer are rewritten next tile, and
             // the tile's slots may be evicted: wait before reusing them.
             profile(cb, "routed")

@@ -70,6 +70,8 @@ final class Qwen4Model: @unchecked Sendable {
     let embeddingRows: Qwen4EmbeddingRows?
     let ngram: Qwen4NGramTable
     let slotCount: Int
+    /// Routed experts in i-quant form, read instead of `packed_experts/` when set.
+    let iqExperts: Qwen4IQExpertSet?
     private let tensors: [String: Qwen4ResidentTensorV1]
     private let device: MTLDevice
     private let streamerLock = NSLock()
@@ -81,7 +83,12 @@ final class Qwen4Model: @unchecked Sendable {
 
     /// `embeddingOnGPU` keeps the embedding table in the resident buffer, as
     /// before 2026-12-05; it is there for A/B runs.
-    init(directory: URL, context: MetalContext, slotCount: Int, embeddingOnGPU: Bool = false) throws {
+    ///
+    /// `iqExpertsDirectory` names a directory inside `directory` holding the
+    /// routed experts in i-quant form (`Qwen4IQExpertSet`); the affine
+    /// `packed_experts/` are then not read.
+    init(directory: URL, context: MetalContext, slotCount: Int, embeddingOnGPU: Bool = false,
+         iqExpertsDirectory: String? = nil) throws {
         precondition(slotCount >= Qwen4RoutedExperts.maxSlots, "need at least 8 expert slots per layer")
         self.directory = directory
         self.device = context.device
@@ -128,6 +135,17 @@ final class Qwen4Model: @unchecked Sendable {
 
         guard manifest.experts.expertStride == UInt64(Qwen4ExpertLayout.stride()) else {
             throw LoadError.unexpected("expert stride \(manifest.experts.expertStride), runtime expects \(Qwen4ExpertLayout.stride())")
+        }
+        if let name = iqExpertsDirectory {
+            guard !name.isEmpty, !name.contains("/"), !name.hasPrefix(".") else {
+                throw LoadError.unexpected("IQ experts directory \(name)")
+            }
+            self.iqExperts = try Qwen4IQExpertSet(
+                directory: directory.appendingPathComponent(name, isDirectory: true),
+                numLayers: manifest.experts.numLayers, expertsPerLayer: manifest.experts.expertsPerLayer,
+                hiddenSize: Qwen4ExpertLayout.hidden, intermediateSize: Qwen4ExpertLayout.intermediate)
+        } else {
+            self.iqExperts = nil
         }
         self.streamers = Array(repeating: nil, count: manifest.experts.numLayers)
     }
@@ -218,16 +236,25 @@ final class Qwen4Model: @unchecked Sendable {
         defer { streamerLock.unlock() }
         if let s = streamers[layer] { return s }
         let experts = manifest.experts
-        let path = directory.appendingPathComponent(Qwen4FormatV1.layerFilePath(layer)).path
-        let layout = StreamLayout(path: path, streamOffset: 0,
+        let layout: StreamLayout
+        if let iq = iqExperts?.layers[layer] {
+            layout = StreamLayout(path: iq.path, streamOffset: 0, streamSize: iq.fileBytes,
+                                  expertsPerLayer: experts.expertsPerLayer, expertStride: iq.blob.stride)
+        } else {
+            let path = directory.appendingPathComponent(Qwen4FormatV1.layerFilePath(layer)).path
+            layout = StreamLayout(path: path, streamOffset: 0,
                                   streamSize: experts.layerFileSize,
                                   expertsPerLayer: experts.expertsPerLayer,
                                   expertStride: experts.expertStride)
+        }
         let s = try PreadExpertStreamer(layout: layout, device: device, slotCount: slotCount,
                                         counters: ioCounters)
         streamers[layer] = s
         return s
     }
+
+    /// The layer's i-quant blob layout, or nil on the affine experts.
+    func iqBlob(layer: Int) -> Qwen4IQExpertBlob? { iqExperts?.layers[layer].blob }
 
     /// Clears every opened layer's cache counts (a new conversation).
     func expertContextDidReset() {

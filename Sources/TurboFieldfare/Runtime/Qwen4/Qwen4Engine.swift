@@ -77,11 +77,15 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// `embeddingOnGPU` keeps the 508.6 MB embedding table in the GPU's
     /// (wired) resident buffer, as before 2026-12-05. Off by default: rows are
     /// read from the file per token (`Qwen4EmbeddingRows`).
+    ///
+    /// `iqExpertsDirectory` (an experiment, opt-in) reads the routed experts
+    /// in GGUF i-quant form from that directory inside `modelDirectory`
+    /// (`Qwen4IQExpertSet`) instead of `packed_experts/`.
     public init(modelDirectory: URL, context: MetalContext, slots: Int = 24,
                 maxContext: Int = 2048, maxChunk: Int = Qwen4Engine.defaultMaxChunk,
-                embeddingOnGPU: Bool = false) throws {
+                embeddingOnGPU: Bool = false, iqExpertsDirectory: String? = nil) throws {
         model = try Qwen4Model(directory: modelDirectory, context: context, slotCount: slots,
-                               embeddingOnGPU: embeddingOnGPU)
+                               embeddingOnGPU: embeddingOnGPU, iqExpertsDirectory: iqExpertsDirectory)
         runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
         try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
         guard let l = context.device.makeBuffer(length: model.config.vocabSize * 2, options: .storageModeShared) else {
@@ -91,6 +95,11 @@ public final class Qwen4Engine: @unchecked Sendable {
     }
 
     public func reset() { runner.reset() }
+
+    /// The i-quant experts' source and per-slot bytes, or nil on the affine experts.
+    public var iqExpertsSummary: (source: String, strideSum: UInt64)? {
+        model.iqExperts.map { ($0.source, $0.strideSum) }
+    }
 
     /// How a load brings the resident weights into memory before the first
     /// prompt. Without it, the first prefill after a load waits ~3.3 s longer
