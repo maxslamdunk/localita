@@ -117,17 +117,19 @@ final class Qwen4RoutedExpertsIQ {
     static let downRowLength = 512
     static let downRowsPerThreadgroup = 8
 
-    private enum Kernel: String { case phase1, phase1_subset, phase2 }
+    private enum Kernel: String, CaseIterable {
+        case phase1, phase1_subset, phase2, prefill_phase1, prefill_phase2
+    }
 
     private let context: MetalContext
     private let argumentEncoder: MTLArgumentEncoder
 
-    /// Builds all 18 pipelines into the context's cache, so a later lookup
+    /// Builds all 30 pipelines into the context's cache, so a later lookup
     /// cannot fail.
     init(context: MetalContext) throws {
         self.context = context
         for type in Qwen4IQExpertType.allCases {
-            for kernel in [Kernel.phase1, .phase1_subset, .phase2] {
+            for kernel in Kernel.allCases {
                 _ = try context.pipeline(Self.name(kernel, type))
             }
         }
@@ -292,6 +294,73 @@ final class Qwen4RoutedExpertsIQ {
                      acts: acts, actsOffset: actsOffset,
                      routingWeights: routingWeights, routingWeightsOffset: routingWeightsOffset,
                      y: y, yOffset: yOffset, d: d, accumulate: accumulate)
+    }
+
+    // MARK: Prefill
+
+    /// Multi-token routed experts for one tile of up to 8 experts, with the
+    /// assignment lists of `Qwen4RoutedExperts.encodePrefill` (slot-major;
+    /// `y` is accumulated into in a fixed order). The simple version: every
+    /// row is decoded again per token, about one decode GEMV per token and
+    /// expert. `f` is 512.
+    func encodePrefill(commandBuffer: MTLCommandBuffer, blob: Qwen4IQExpertBlob,
+                       routedArgBuffer: MTLBuffer, routedArgOffset: Int = 0,
+                       routedBlobs: [MTLBuffer],
+                       x: MTLBuffer, xOffset: Int = 0,
+                       acts: MTLBuffer, actsOffset: Int = 0,
+                       slotStart: MTLBuffer, slotCount: MTLBuffer,
+                       assignToken: MTLBuffer, assignWeight: MTLBuffer,
+                       assignmentCount: Int,
+                       maxSlotCount: UInt32,
+                       y: MTLBuffer, yOffset: Int = 0,
+                       d: UInt32 = UInt32(Qwen4ExpertLayout.hidden)) {
+        guard maxSlotCount > 0 else { return }
+        let f = UInt32(Self.downRowLength)
+        let offsets = Qwen4MoEIQOffsets(blob)
+        precondition(routedBlobs.count == Self.maxSlots)
+        validatePhase1(offsets: offsets, d: d, f: f, xOffset: xOffset, actsOffset: actsOffset, acts: acts)
+        precondition(actsOffset % 16 == 0 && acts.length - actsOffset >= assignmentCount * Int(f) * 4)
+        precondition(slotStart.length >= 32 && slotCount.length >= 32)
+        precondition(assignToken.length >= assignmentCount * 4
+                     && assignWeight.length >= assignmentCount * 4)
+        precondition(yOffset % 4 == 0)
+        var o = offsets, dd = d, ff = f, maxCount = maxSlotCount
+
+        if let encoder = commandBuffer.makeComputeCommandEncoder() {
+            encoder.setComputePipelineState(pipeline(.prefill_phase1, blob.gateUp))
+            encoder.setBuffer(routedArgBuffer, offset: routedArgOffset, index: 0)
+            for b in routedBlobs { encoder.useResource(b, usage: .read) }
+            encoder.setBytes(&o, length: MemoryLayout<Qwen4MoEIQOffsets>.stride, index: 1)
+            encoder.setBuffer(x, offset: xOffset, index: 2)
+            encoder.setBuffer(acts, offset: actsOffset, index: 3)
+            encoder.setBuffer(slotStart, offset: 0, index: 4)
+            encoder.setBuffer(slotCount, offset: 0, index: 5)
+            encoder.setBuffer(assignToken, offset: 0, index: 6)
+            encoder.setBytes(&dd, length: 4, index: 7)
+            encoder.setBytes(&ff, length: 4, index: 8)
+            encoder.dispatchThreadgroups(
+                MTLSize(width: (Int(f) + 7) / 8, height: Self.maxSlots, depth: 1),
+                threadsPerThreadgroup: MTLSize(width: 256, height: 1, depth: 1))
+            encoder.endEncoding()
+        }
+        if let encoder = commandBuffer.makeComputeCommandEncoder() {
+            encoder.setComputePipelineState(pipeline(.prefill_phase2, blob.down))
+            encoder.setBuffer(routedArgBuffer, offset: routedArgOffset, index: 0)
+            for b in routedBlobs { encoder.useResource(b, usage: .read) }
+            encoder.setBytes(&o, length: MemoryLayout<Qwen4MoEIQOffsets>.stride, index: 1)
+            encoder.setBuffer(acts, offset: actsOffset, index: 2)
+            encoder.setBuffer(slotStart, offset: 0, index: 3)
+            encoder.setBuffer(slotCount, offset: 0, index: 4)
+            encoder.setBuffer(assignToken, offset: 0, index: 5)
+            encoder.setBuffer(assignWeight, offset: 0, index: 6)
+            encoder.setBuffer(y, offset: yOffset, index: 7)
+            encoder.setBytes(&dd, length: 4, index: 8)
+            encoder.setBytes(&maxCount, length: 4, index: 9)
+            encoder.dispatchThreadgroups(
+                MTLSize(width: Int(d), height: 1, depth: 1),
+                threadsPerThreadgroup: MTLSize(width: 256, height: 1, depth: 1))
+            encoder.endEncoding()
+        }
     }
 
     private func validatePhase1(offsets: Qwen4MoEIQOffsets, d: UInt32, f: UInt32,

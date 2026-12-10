@@ -190,6 +190,69 @@ import TurboFieldfareValidationSupport
                 "phase 2 \(dn.ggmlName)")
     }
 
+    /// The prefill kernels against the reference: 16 tokens, each routed to a
+    /// random subset of the tile's 8 experts, accumulated onto a base `y`.
+    @Test(arguments: pairIndices)
+    func prefillMatchesReference(pair: Int) throws {
+        let (gu, dn) = Self.pairs[pair]
+        let fx = try Self.makeFixture(gateUp: gu, down: dn, seed: 0x1A_0501 + UInt64(pair))
+        let device = fx.context.device
+        let T = 16
+        var rng = SplitMix64(seed: 0x1A_0601 + UInt64(pair))
+        let xs = (0..<(T * Self.d)).map { _ in rng.uniform(-1, 1) }
+        let base = (0..<(T * Self.d)).map { _ in rng.uniform(-0.5, 0.5) }
+        // Slot-major assignment lists; slot 6 gets no tokens.
+        var perSlot: [[(token: Int, weight: Float)]] = Array(repeating: [], count: Self.slots)
+        for t in 0..<T {
+            for s in 0..<Self.slots where s != 6 && rng.next() % 2 == 0 {
+                perSlot[s].append((t, rng.uniform(0.05, 0.5)))
+            }
+        }
+        var start: [UInt32] = [], count: [UInt32] = [], tok: [UInt32] = [], wt: [Float] = []
+        for list in perSlot {
+            start.append(UInt32(tok.count)); count.append(UInt32(list.count))
+            for e in list { tok.append(UInt32(e.token)); wt.append(e.weight) }
+        }
+        func u32(_ v: [UInt32]) throws -> MTLBuffer {
+            try #require(device.makeBuffer(bytes: v, length: max(v.count, 1) * 4, options: .storageModeShared))
+        }
+        let xBuf = try Self.makeBuffer(device, floats: xs)
+        let yBuf = try Self.makeBuffer(device, floats: base)
+        let acts = try #require(device.makeBuffer(length: tok.count * Self.f * 4, options: .storageModeShared))
+        let cb = try #require(fx.context.queue.makeCommandBuffer())
+        let arg = try #require(fx.kernel.makeRoutedArgumentBuffer(routedBlobs: fx.blobBuffers))
+        fx.kernel.encodePrefill(commandBuffer: cb, blob: fx.layout, routedArgBuffer: arg,
+                                routedBlobs: fx.blobBuffers, x: xBuf, acts: acts,
+                                slotStart: try u32(start), slotCount: try u32(count),
+                                assignToken: try u32(tok), assignWeight: try Self.makeBuffer(device, floats: wt),
+                                assignmentCount: tok.count, maxSlotCount: count.max()!,
+                                y: yBuf, d: UInt32(Self.d))
+        cb.commit()
+        cb.waitUntilCompleted()
+        #expect(cb.error == nil)
+
+        let actsGPU = Self.read(acts, count: tok.count * Self.f)
+        var actsRef: [Float] = []
+        var expected = base
+        var a = 0
+        for (s, list) in perSlot.enumerated() {
+            for e in list {
+                let xt = Array(xs[(e.token * Self.d)..<((e.token + 1) * Self.d)])
+                actsRef += Self.activations(fx.experts[s], x: xt)
+                let used = Array(actsGPU[(a * Self.f)..<((a + 1) * Self.f)])
+                let y = Self.routed([fx.experts[s]], acts: [used], weights: [e.weight])
+                for r in 0..<Self.d { expected[e.token * Self.d + r] += y[r] }
+                a += 1
+            }
+        }
+        #expect(RelError.compute(actual: actsGPU, reference: actsRef) < Self.tolerance,
+                "prefill phase 1 \(gu.ggmlName)")
+        let actual = Self.read(yBuf, count: T * Self.d)
+        #expect(actual.allSatisfy { $0.isFinite })
+        #expect(RelError.compute(actual: actual, reference: expected) < Self.tolerance,
+                "prefill phase 2 \(dn.ggmlName)")
+    }
+
     /// `accumulate` adds to `y`; a zero-weight slot adds exactly nothing even
     /// when its down rows decode to NaN (they are never read).
     @Test func accumulateAndZeroWeightSlot() throws {
