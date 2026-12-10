@@ -1,0 +1,19 @@
+#!/bin/bash
+# CPU: ISTA IQ3_XXS routed experts as per-layer expert files for the phone, byte for byte.
+#SBATCH --job-name=iq-relayout
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=01:30:00
+#SBATCH --output=/scratch/%u/qwen4-iq/logs/%x-%j.out
+set -euo pipefail
+source "/scratch/$USER/qwen4-quant/jobs/env.sh"; banner
+ME=/scratch/$USER/qwen4-iq
+load_modules "$MODULES_RUN"
+export PYTHONPATH="$LLAMA_DIR/gguf-py"
+A=$MODELS/baselines/ista/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+for f in "$A"; do prewarm "$f" 8; done
+"$VENV/bin/python" -u "$ME/scripts/gguf_experts_relayout.py" --gguf "$A" \
+    --out "$ME/models/ista-iq3xxs-experts" \
+    --source "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS"

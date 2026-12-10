@@ -1,0 +1,19 @@
+== iq-eval (30481271) on <node> at 2026-12-10T17:37:58+01:00
+== llama.cpp 845648f8+parse-special+hdmd, model Qwen/Qwen4-35B-A3B@849378c8db0d, load-mode none, lazy-mode off
+local: /local/<job>
+/dev/mapper/vg_scratch-lv_<user>.30481271  1.8T   13G  1.8T   1% /local/<job>
+NVIDIA H100, 95830 MiB
+pcopy: mlx-experts.gguf (21 GB) in 11s with 16 streams
+pcopy: Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf (15 GB) in 5s with 16 streams
+3 variants in this shard, 0 already done, 3 to run
+staged /scratch/<user>/qwen4-quant/results/ref/ref-2k.kld (16.3 GB) in 6s
+  Q8_0       554 tensors   59.860 GB
+  F32        335 tensors    0.093 GB
+  BF16        23 tensors    0.029 GB
+  total 59.982 GB, 8.512 bpw
+wrote /local/<job>/splice/patch-base.gguf: 912 tensors, 59.98 GB data in 71s (0.85 GB/s, 16 threads)
+verified header of /local/<job>/splice/patch-base.gguf (59.99 GB)
+patch base base-Q8_0 spliced in 73s
+base-Q8_0  kld=0.122059 median=0.002261  24.2s (splice 1.3s, eval 22.9s)  [ok]
+q8ctx-phone-mlx-exp  kld=0.16744 median=0.003852  27.3s (splice 6.4s, eval 19.9s)  [ok]
+q8ctx-ista-IQ3_XXS-exp  kld=0.336766 median=0.01308  24.6s (splice 4.0s, eval 20.1s)  [ok]

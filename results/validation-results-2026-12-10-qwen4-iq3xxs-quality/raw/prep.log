@@ -1,0 +1,198 @@
+== iq-prep (30481251) on <node> at 2026-12-10T17:18:33+01:00
+== llama.cpp 845648f8+parse-special+hdmd, model Qwen/Qwen4-35B-A3B@849378c8db0d, load-mode none, lazy-mode off
+iq2_xxs: 48 blocks -> 12288 floats
+IQ2_XXS: 48 blocks from 11 tensors
+iq2_xs: 48 blocks -> 12288 floats
+IQ2_XS: 48 blocks from 9 tensors
+iq3_xxs: 48 blocks -> 12288 floats
+IQ3_XXS: 48 blocks from 10 tensors
+iq3_s: 48 blocks -> 12288 floats
+IQ3_S: 48 blocks from 66 tensors
+iq2_s: 48 blocks -> 12288 floats
+IQ2_S: 48 blocks from 22 tensors
+iq1_m: 48 blocks -> 12288 floats
+IQ1_M: 48 blocks from 2 tensors
+prewarm: model-00001-of-00007.safetensors (5 GB) in 4s with 8 streams
+prewarm: model-00002-of-00007.safetensors (5 GB) in 6s with 8 streams
+prewarm: model-00003-of-00007.safetensors (5 GB) in 1s with 8 streams
+prewarm: model-00004-of-00007.safetensors (5 GB) in 0s with 8 streams
+prewarm: model-00005-of-00007.safetensors (5 GB) in 1s with 8 streams
+prewarm: model-00006-of-00007.safetensors (5 GB) in 4s with 8 streams
+prewarm: model-00007-of-00007.safetensors (2 GB) in 1s with 8 streams
+blk.0.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.0.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.0.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.1.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.1.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.1.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.2.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.2.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.2.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.3.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.3.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.3.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.4.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.4.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.4.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.5.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.5.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.5.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.6.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.6.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.6.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.7.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.7.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.7.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.8.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.8.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.8.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.9.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.9.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.9.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.10.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.10.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.10.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.11.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.11.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.11.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.12.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.12.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.12.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.13.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.13.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.13.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.14.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.14.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.14.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.15.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.15.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.15.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.16.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.16.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.16.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.17.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.17.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.17.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.18.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.18.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.18.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.19.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.19.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.19.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.20.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.20.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.20.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.21.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.21.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.21.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.22.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.22.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.22.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.23.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.23.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.23.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.24.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.24.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.24.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.25.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.25.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.25.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.26.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.26.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.26.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.27.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.27.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.27.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.28.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.28.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.28.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.29.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.29.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.29.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.30.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.30.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.30.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.31.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.31.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.31.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.32.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.32.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.32.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.33.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.33.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.33.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.34.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.34.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.34.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.35.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.35.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.35.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.36.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.36.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.36.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.37.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.37.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.37.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.38.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.38.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.38.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+blk.39.ffn_gate_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.39.ffn_up_exps.weight: 256x512x2048 4-bit -> Q4_1
+blk.39.ffn_down_exps.weight: 256x2048x512 5-bit -> Q5_1
+wrote /scratch/<user>/qwen4-iq/models/mlx-experts.gguf in 483 s
+FP16-inexact scale/bias groups: 0 of 503316480
+blk.0.ffn_gate_exps.weight e216: round-trip differing values 0, rel RMS vs BF16 0.0960
+blk.0.ffn_gate_exps.weight e163: round-trip differing values 0, rel RMS vs BF16 0.0944
+blk.0.ffn_up_exps.weight e78: round-trip differing values 0, rel RMS vs BF16 0.0949
+blk.0.ffn_up_exps.weight e68: round-trip differing values 0, rel RMS vs BF16 0.0926
+blk.0.ffn_down_exps.weight e4: round-trip differing values 0, rel RMS vs BF16 0.0437
+blk.0.ffn_down_exps.weight e19: round-trip differing values 0, rel RMS vs BF16 0.0446
+blk.5.ffn_gate_exps.weight e207: round-trip differing values 0, rel RMS vs BF16 0.0917
+blk.5.ffn_gate_exps.weight e166: round-trip differing values 0, rel RMS vs BF16 0.0912
+blk.5.ffn_up_exps.weight e128: round-trip differing values 0, rel RMS vs BF16 0.0902
+blk.5.ffn_up_exps.weight e155: round-trip differing values 0, rel RMS vs BF16 0.0899
+blk.5.ffn_down_exps.weight e186: round-trip differing values 0, rel RMS vs BF16 0.0407
+blk.5.ffn_down_exps.weight e161: round-trip differing values 0, rel RMS vs BF16 0.0440
+blk.10.ffn_gate_exps.weight e239: round-trip differing values 0, rel RMS vs BF16 0.0904
+blk.10.ffn_gate_exps.weight e142: round-trip differing values 0, rel RMS vs BF16 0.0886
+blk.10.ffn_up_exps.weight e171: round-trip differing values 0, rel RMS vs BF16 0.0908
+blk.10.ffn_up_exps.weight e208: round-trip differing values 0, rel RMS vs BF16 0.0901
+blk.10.ffn_down_exps.weight e100: round-trip differing values 0, rel RMS vs BF16 0.0413
+blk.10.ffn_down_exps.weight e219: round-trip differing values 0, rel RMS vs BF16 0.0412
+blk.15.ffn_gate_exps.weight e8: round-trip differing values 0, rel RMS vs BF16 0.0904
+blk.15.ffn_gate_exps.weight e195: round-trip differing values 0, rel RMS vs BF16 0.0892
+blk.15.ffn_up_exps.weight e44: round-trip differing values 0, rel RMS vs BF16 0.0896
+blk.15.ffn_up_exps.weight e215: round-trip differing values 0, rel RMS vs BF16 0.0909
+blk.15.ffn_down_exps.weight e220: round-trip differing values 0, rel RMS vs BF16 0.0412
+blk.15.ffn_down_exps.weight e5: round-trip differing values 0, rel RMS vs BF16 0.0421
+blk.20.ffn_gate_exps.weight e76: round-trip differing values 0, rel RMS vs BF16 0.0868
+blk.20.ffn_gate_exps.weight e20: round-trip differing values 0, rel RMS vs BF16 0.0878
+blk.20.ffn_up_exps.weight e103: round-trip differing values 0, rel RMS vs BF16 0.0893
+blk.20.ffn_up_exps.weight e107: round-trip differing values 0, rel RMS vs BF16 0.0877
+blk.20.ffn_down_exps.weight e31: round-trip differing values 0, rel RMS vs BF16 0.0418
+blk.20.ffn_down_exps.weight e1: round-trip differing values 0, rel RMS vs BF16 0.0419
+blk.25.ffn_gate_exps.weight e171: round-trip differing values 0, rel RMS vs BF16 0.0910
+blk.25.ffn_gate_exps.weight e134: round-trip differing values 0, rel RMS vs BF16 0.0876
+blk.25.ffn_up_exps.weight e65: round-trip differing values 0, rel RMS vs BF16 0.0890
+blk.25.ffn_up_exps.weight e157: round-trip differing values 0, rel RMS vs BF16 0.0883
+blk.25.ffn_down_exps.weight e97: round-trip differing values 0, rel RMS vs BF16 0.0419
+blk.25.ffn_down_exps.weight e117: round-trip differing values 0, rel RMS vs BF16 0.0413
+blk.30.ffn_gate_exps.weight e251: round-trip differing values 0, rel RMS vs BF16 0.0874
+blk.30.ffn_gate_exps.weight e205: round-trip differing values 0, rel RMS vs BF16 0.0920
+blk.30.ffn_up_exps.weight e174: round-trip differing values 0, rel RMS vs BF16 0.0886
+blk.30.ffn_up_exps.weight e243: round-trip differing values 0, rel RMS vs BF16 0.0861
+blk.30.ffn_down_exps.weight e214: round-trip differing values 0, rel RMS vs BF16 0.0404
+blk.30.ffn_down_exps.weight e176: round-trip differing values 0, rel RMS vs BF16 0.0409
+blk.35.ffn_gate_exps.weight e224: round-trip differing values 0, rel RMS vs BF16 0.0939
+blk.35.ffn_gate_exps.weight e99: round-trip differing values 0, rel RMS vs BF16 0.0997
+blk.35.ffn_up_exps.weight e147: round-trip differing values 0, rel RMS vs BF16 0.0873
+blk.35.ffn_up_exps.weight e184: round-trip differing values 0, rel RMS vs BF16 0.0886
+blk.35.ffn_down_exps.weight e96: round-trip differing values 0, rel RMS vs BF16 0.0409
+blk.35.ffn_down_exps.weight e133: round-trip differing values 0, rel RMS vs BF16 0.0413
+blk.39.ffn_gate_exps.weight e107: round-trip differing values 0, rel RMS vs BF16 0.0940
+blk.39.ffn_gate_exps.weight e124: round-trip differing values 0, rel RMS vs BF16 0.0916
+blk.39.ffn_up_exps.weight e226: round-trip differing values 0, rel RMS vs BF16 0.0939
+blk.39.ffn_up_exps.weight e18: round-trip differing values 0, rel RMS vs BF16 0.0950
+blk.39.ffn_down_exps.weight e135: round-trip differing values 0, rel RMS vs BF16 0.0427
+blk.39.ffn_down_exps.weight e91: round-trip differing values 0, rel RMS vs BF16 0.0419
+-rw-r----- 1 <user> <user> 21474845568 Dec 10 17:29 /scratch/<user>/qwen4-iq/models/mlx-experts.gguf

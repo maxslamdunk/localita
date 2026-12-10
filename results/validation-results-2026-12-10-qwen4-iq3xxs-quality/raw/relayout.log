@@ -1,0 +1,44 @@
+== iq-relayout (30481857) on <node> at 2026-12-10T17:32:33+01:00
+== llama.cpp 845648f8+parse-special+hdmd, model Qwen/Qwen4-35B-A3B@849378c8db0d, load-mode none, lazy-mode off
+prewarm: Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf (15 GB) in 8s with 8 streams
+layer  0: IQ2_XXS/IQ3_S stride 999424 file 244.0 MiB
+layer  1: IQ1_M/IQ2_XXS stride 737280 file 180.0 MiB
+layer  2: IQ2_XXS/IQ2_XS stride 851968 file 208.0 MiB
+layer  3: IQ2_S/IQ2_S stride 1015808 file 248.0 MiB
+layer  4: IQ2_XXS/IQ3_S stride 999424 file 244.0 MiB
+layer  5: IQ2_XS/IQ3_S stride 1064960 file 260.0 MiB
+layer  6: IQ2_S/IQ3_S stride 1130496 file 276.0 MiB
+layer  7: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer  8: IQ2_S/IQ3_XXS stride 1081344 file 264.0 MiB
+layer  9: IQ2_XXS/IQ3_S stride 999424 file 244.0 MiB
+layer 10: IQ2_S/IQ3_XXS stride 1081344 file 264.0 MiB
+layer 11: IQ2_S/IQ3_S stride 1130496 file 276.0 MiB
+layer 12: IQ2_XS/IQ2_S stride 950272 file 232.0 MiB
+layer 13: IQ3_XXS/IQ3_S stride 1261568 file 308.0 MiB
+layer 14: IQ2_XXS/IQ3_S stride 999424 file 244.0 MiB
+layer 15: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 16: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 17: IQ2_S/IQ3_S stride 1130496 file 276.0 MiB
+layer 18: IQ2_S/IQ3_S stride 1130496 file 276.0 MiB
+layer 19: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 20: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 21: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 22: IQ2_XS/IQ3_S stride 1064960 file 260.0 MiB
+layer 23: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 24: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 25: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 26: IQ2_XS/IQ3_XXS stride 1015808 file 248.0 MiB
+layer 27: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 28: IQ2_S/IQ2_S stride 1015808 file 248.0 MiB
+layer 29: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 30: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 31: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 32: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 33: IQ2_S/IQ3_S stride 1130496 file 276.0 MiB
+layer 34: IQ3_XXS/IQ3_S stride 1261568 file 308.0 MiB
+layer 35: IQ3_S/IQ2_S stride 1245184 file 304.0 MiB
+layer 36: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 37: IQ3_XXS/IQ3_XXS stride 1212416 file 296.0 MiB
+layer 38: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+layer 39: IQ3_S/IQ3_S stride 1359872 file 332.0 MiB
+blk.40.ffn_gate_exps: type Q4_K is not an i-quant
