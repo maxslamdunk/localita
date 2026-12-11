@@ -1,0 +1,19 @@
+Device kernel suites, iPhone 17 (iOS 26.6), Debug, commit 88670be, 2026-12-11:
+xcodebuild test -project iOS/TurboFieldfareiOS.xcodeproj -scheme TurboFieldfareiOS -destination id=<udid>
+
+✔ Suite GGUFIQReferenceTests passed .
+✔ Suite Qwen4IQExpertBlobTests passed .
+​✔ Test decodeMatchesReference() passed .
+​✔ Test prefillMatchesReference() passed .
+✔ Test accumulateAndZeroWeightSlot() passed .
+​✔ Test decodeMatchesReference(pair:) with 6 test cases passed .
+✔ Test phase1SubsetWritesOnlyListedSlots() passed .
+✔ Test deterministic() passed .
+​✔ Test prefillMatchesReference(pair:) with 6 test cases passed .
+✔ Test accumulateAndZeroWeightSlot() passed .
+✔ Test phase1SubsetWritesOnlyListedSlots() passed .
+✔ Test deterministic() passed .
+✔ Suite Qwen4RoutedExpertsIQTests passed .
+
+✔ Test run with 241 tests in 67 suites passed after 301.390 seconds.
+** TEST SUCCEEDED **
