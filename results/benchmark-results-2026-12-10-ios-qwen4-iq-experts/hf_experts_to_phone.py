@@ -36,8 +36,12 @@ def fetch(start, length, out=None, tries=6):
             with urllib.request.urlopen(req, timeout=60) as r:
                 if r.status != 206: raise IOError(f"HTTP {r.status}, wanted 206")
                 while done < length:
-                    chunk = r.read(min(8 << 20, length - done))
+                    t = time.time()
+                    chunk = r.read(min(1 << 20, length - done))
                     if not chunk: break
+                    # A connection that trickles never times out: drop one
+                    # slower than 1 MiB a minute and resume on a new one.
+                    if time.time() - t > 60: raise IOError("stalled under 1 MiB/min")
                     if out is None: got += chunk
                     else: out.write(chunk)
                     done += len(chunk)
