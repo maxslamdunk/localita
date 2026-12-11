@@ -139,10 +139,17 @@ def build(layer, tensors, entry, work):
     return out
 
 
-def send(path, name):
-    subprocess.run(["xcrun", "devicectl", "device", "copy", "to", "--device", DEVICE,
-                    "--domain-type", "appDataContainer", "--domain-identifier", BID,
-                    "--source", path, "--destination", f"{DEST}/{name}", "--quiet"], check=True)
+def send(path, name, tries=4):
+    """Sends one whole file. A locked phone refuses writes into the container,
+    so a failure waits and tries again before giving up."""
+    for attempt in range(tries):
+        r = subprocess.run(["xcrun", "devicectl", "device", "copy", "to", "--device", DEVICE,
+                            "--domain-type", "appDataContainer", "--domain-identifier", BID,
+                            "--source", path, "--destination", f"{DEST}/{name}", "--quiet"])
+        if r.returncode == 0: return
+        print(f"  send {name} failed (attempt {attempt + 1}); is the phone unlocked?", flush=True)
+        time.sleep(30)
+    sys.exit(f"FAIL: could not send {name}")
 
 
 def main():
