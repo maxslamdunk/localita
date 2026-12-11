@@ -33,5 +33,6 @@ for a in $ARMS; do
     A) run generate "gpu-keepalive windows|rror" short-A ${=G} --slots 16 ;;
     B) run generate "gpu-keepalive windows|rror" short-B ${=G} --slots 16 ${=IQ} ;;
     C) run generate "gpu-keepalive windows|rror" short-C ${=G} --slots 25 ${=IQ} ;;
+    A2) run generate "gpu-keepalive windows|rror" short-A2 ${=G} --slots 16 ;;   # A again: drift
   esac
 done
