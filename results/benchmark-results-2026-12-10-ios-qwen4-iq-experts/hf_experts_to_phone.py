@@ -135,6 +135,7 @@ def build(layer, tensors, entry, work):
         os.remove(out + ".part")
         sys.exit(f"FAIL {entry['file']}: sha256 {h.hexdigest()} is not the cluster's {entry['sha256']}")
     os.replace(out + ".part", out)
+    open(out + ".ok", "w").close()
     return out
 
 
@@ -162,12 +163,16 @@ def main():
     for layer in range(lo, hi + 1):
         entry = layout["layers"][str(layer)]
         if entry["file"] in sent: print(f"skip {entry['file']} (sent)"); continue
-        t0 = time.time()
-        path = build(layer, tensors, entry, a.work)
-        print(f"built {entry['file']}, sha256 matches, {time.time() - t0:.0f} s", flush=True)
+        path = os.path.join(a.work, entry["file"])
+        if os.path.exists(path) and os.path.exists(path + ".ok"):
+            print(f"built {entry['file']} earlier, sha256 matched", flush=True)
+        else:
+            t0 = time.time()
+            path = build(layer, tensors, entry, a.work)
+            print(f"built {entry['file']}, sha256 matches, {time.time() - t0:.0f} s", flush=True)
         if a.no_send: continue
         send(path, entry["file"])
-        os.remove(path)
+        os.remove(path); os.remove(path + ".ok")
         with open(sent_path, "a") as f: f.write(entry["file"] + "\n")
         print(f"sent {entry['file']}", flush=True)
     if not a.no_send and all(e["file"] in set(open(sent_path).read().split()) for e in layout["layers"].values()):
