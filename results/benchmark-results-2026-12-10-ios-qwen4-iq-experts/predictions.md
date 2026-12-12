@@ -65,3 +65,20 @@ Baseline for A, from the 2026-12-07 rows in `MEASUREMENTS.md` (short, 16 slots, 
 ## What this does not decide
 
 The user picks the default, with this speed figure beside the quality price. A probe is one run per arm; the noise is about 8% run to run, so only the full protocol makes a claim.
+
+## Addendum, 2026-12-12: the full protocol, after the probe
+
+Written after the probe (`results.md`) and before the protocol runs. The probe beat the time predictions above, so these are re-centred on it.
+
+Protocol: A (`--slots 16`) and C (`--slots 25 --qwen4-iq-experts packed_experts_iq`), A C C A per case, `short-explanation` then `medium-review`, greedy, max-new 1024, 5-minute cooldowns, Release at `cb8d0fb`. Long does not fit the 2K context.
+
+| | short A | short C | medium A | medium C |
+| --- | --- | --- | --- | --- |
+| tok/s | 3.7–4.1 | **+50 to +80%** over A's mean | 3.5–3.9 (the 2026-12-07 rows: 3.698) | **+45 to +80%** over A's mean |
+| Bytes/token, MiB | 293.70, exact | 153.25, exact | 304.35, exact | 150–180 |
+| Hit rate | 62.04% | 71.91% | 59.23% | 67–72% |
+| `cb1-wait`, ms/token | 105–120 | 15–35 under A | 105–125 | 15–35 under A |
+
+- **Controls:** each arm's text repeats byte for byte within a case (short A `ad431fad…`, short C `8acf334e…`, medium A `e870dcf7…`), and so do bytes/token and hit rate.
+- **Mechanism:** as above. Medium misses more at 16 slots (59.2% hit rate), so the byte saving matters slightly more, but its longer context adds attention time that the experts do not touch, so the gain should be about the same as short's.
+- **Falsified if:** C gains under +30% in either case, or an arm's text or bytes differ between its two runs.
