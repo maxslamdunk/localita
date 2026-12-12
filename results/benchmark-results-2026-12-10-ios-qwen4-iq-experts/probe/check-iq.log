@@ -1,0 +1,503 @@
+[    0.00] check dumps=/var/mobile/Containers/Data/Application/306C6A6F-6CE3-468F-8505-FF7F8CEECDA0/Documents/qwen4-dumps-v1
+[    0.04] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.03 footprint=84919120
+[    0.04] iq-experts dir=packed_experts_iq source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.04] prompt chat_multi_turn_high tokens=73
+[    7.49]   prefill layer 0: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 1: ple n/a attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 2: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 3: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 4: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 5: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 6: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 7: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 8: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 9: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 10: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 11: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 12: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 13: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 14: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 15: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 16: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 17: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 18: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 19: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 20: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 21: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 22: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 23: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 24: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 25: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 26: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 27: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 28: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 29: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 30: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 31: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 32: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 33: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 34: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 35: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 36: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 37: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 38: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill layer 39: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.50]   prefill logits rel=7.21e-01 top1=760 ref=760
+[    7.93]   decode0 layer 0: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 1: ple n/a attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 2: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 3: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 4: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 5: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 6: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 7: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 8: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 9: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 10: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 11: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 12: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 13: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 14: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 15: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 16: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 17: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 18: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 19: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 20: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 21: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 22: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 23: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 24: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 25: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 26: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 27: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 28: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 29: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 30: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 31: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 32: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 33: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 34: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 35: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 36: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 37: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 38: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    7.93]   decode0 layer 39: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 0: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 1: ple n/a attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 2: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 3: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 4: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 5: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 6: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 7: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 8: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 9: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 10: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 11: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 12: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 13: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 14: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 15: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 16: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 17: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 18: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 19: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 20: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 21: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 22: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 23: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 24: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 25: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 26: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 27: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 28: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 29: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 30: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 31: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 32: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 33: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 34: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 35: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 36: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 37: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 38: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[    8.15]   decode1 layer 39: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   12.53]   decode teacher-forced top1 23/24
+[   12.55] prompt chat_thinking_off tokens=26
+[   15.36]   prefill final rel=6.68e-01
+[   15.36]   prefill layer 0: attn_mix 2.07e-04 mixer_out 3.77e-04 mlp_mix 5.36e-04 router 208/208 router_w 1.53e-04 mlp_out 4.24e-02 layer_out 3.49e-02
+[   15.36]   prefill layer 1: ple 3.41e-02 attn_mix 4.70e-02 mixer_out 2.60e-02 mlp_mix 3.86e-02 router 205/208 router_w 1.36e-02 mlp_out 1.42e-01 layer_out 5.08e-02
+[   15.36]   prefill layer 2: attn_mix 1.52e-01 mixer_out 1.03e-01 mlp_mix 1.19e-01 router 200/208 router_w 2.78e-02 mlp_out 1.97e-01 layer_out 7.55e-02
+[   15.36]   prefill layer 3: attn_mix 1.61e-01 mixer_out 1.09e-01 mlp_mix 1.48e-01 router 193/208 router_w 4.41e-02 mlp_out 2.05e-01 layer_out 8.72e-02
+[   15.36]   prefill layer 4: attn_mix 1.73e-01 mixer_out 1.34e-01 mlp_mix 1.64e-01 router 184/208 router_w 5.20e-02 mlp_out 2.05e-01 layer_out 9.89e-02
+[   15.36]   prefill layer 5: attn_mix 1.87e-01 mixer_out 1.50e-01 mlp_mix 1.62e-01 router 194/208 router_w 4.25e-02 mlp_out 2.96e-01 layer_out 1.03e-01
+[   15.36]   prefill layer 6: attn_mix 1.79e-01 mixer_out 8.75e-02 mlp_mix 1.68e-01 router 194/208 router_w 5.86e-02 mlp_out 1.76e-01 layer_out 1.07e-01
+[   15.36]   prefill layer 7: attn_mix 1.62e-01 mixer_out 1.29e-01 mlp_mix 1.91e-01 router 188/208 router_w 6.39e-02 mlp_out 1.64e-01 layer_out 1.02e-01
+[   15.36]   prefill layer 8: attn_mix 1.83e-01 mixer_out 1.40e-01 mlp_mix 1.88e-01 router 193/208 router_w 5.61e-02 mlp_out 2.72e-01 layer_out 1.07e-01
+[   15.36]   prefill layer 9: attn_mix 1.94e-01 mixer_out 1.62e-01 mlp_mix 1.76e-01 router 191/208 router_w 4.26e-02 mlp_out 2.98e-01 layer_out 1.14e-01
+[   15.36]   prefill layer 10: attn_mix 1.92e-01 mixer_out 1.46e-01 mlp_mix 1.93e-01 router 192/208 router_w 3.82e-02 mlp_out 1.03e-01 layer_out 9.76e-02
+[   15.36]   prefill layer 11: attn_mix 8.44e-02 mixer_out 7.91e-02 mlp_mix 1.95e-01 router 193/208 router_w 5.55e-02 mlp_out 5.78e-02 layer_out 6.72e-02
+[   15.36]   prefill layer 12: attn_mix 2.18e-01 mixer_out 2.13e-01 mlp_mix 2.00e-01 router 191/208 router_w 5.35e-02 mlp_out 1.89e-01 layer_out 7.48e-02
+[   15.36]   prefill layer 13: attn_mix 2.40e-01 mixer_out 2.40e-01 mlp_mix 2.18e-01 router 190/208 router_w 5.25e-02 mlp_out 2.07e-01 layer_out 8.91e-02
+[   15.36]   prefill layer 14: attn_mix 2.21e-01 mixer_out 1.84e-01 mlp_mix 1.75e-01 router 197/208 router_w 5.61e-02 mlp_out 1.77e-01 layer_out 1.04e-01
+[   15.36]   prefill layer 15: attn_mix 1.65e-01 mixer_out 1.74e-01 mlp_mix 2.31e-01 router 186/208 router_w 6.75e-02 mlp_out 1.21e-01 layer_out 1.13e-01
+[   15.36]   prefill layer 16: attn_mix 2.73e-01 mixer_out 2.81e-01 mlp_mix 2.49e-01 router 183/208 router_w 8.03e-02 mlp_out 3.26e-01 layer_out 1.33e-01
+[   15.36]   prefill layer 17: attn_mix 2.78e-01 mixer_out 2.86e-01 mlp_mix 2.68e-01 router 194/208 router_w 7.04e-02 mlp_out 3.07e-01 layer_out 1.59e-01
+[   15.36]   prefill layer 18: attn_mix 2.97e-01 mixer_out 2.56e-01 mlp_mix 2.65e-01 router 191/208 router_w 7.62e-02 mlp_out 2.45e-01 layer_out 1.63e-01
+[   15.36]   prefill layer 19: attn_mix 2.00e-01 mixer_out 2.38e-01 mlp_mix 3.01e-01 router 180/208 router_w 8.82e-02 mlp_out 1.66e-01 layer_out 1.55e-01
+[   15.36]   prefill layer 20: attn_mix 3.16e-01 mixer_out 3.35e-01 mlp_mix 3.17e-01 router 179/208 router_w 7.91e-02 mlp_out 4.59e-01 layer_out 1.64e-01
+[   15.36]   prefill layer 21: attn_mix 3.05e-01 mixer_out 3.66e-01 mlp_mix 3.27e-01 router 179/208 router_w 7.51e-02 mlp_out 4.74e-01 layer_out 1.81e-01
+[   15.36]   prefill layer 22: attn_mix 3.27e-01 mixer_out 3.13e-01 mlp_mix 3.22e-01 router 193/208 router_w 6.61e-02 mlp_out 2.24e-01 layer_out 1.85e-01
+[   15.36]   prefill layer 23: attn_mix 2.73e-01 mixer_out 2.98e-01 mlp_mix 3.43e-01 router 179/208 router_w 7.82e-02 mlp_out 3.36e-01 layer_out 2.09e-01
+[   15.36]   prefill layer 24: attn_mix 3.57e-01 mixer_out 3.75e-01 mlp_mix 3.29e-01 router 188/208 router_w 1.05e-01 mlp_out 3.32e-01 layer_out 2.14e-01
+[   15.36]   prefill layer 25: attn_mix 3.49e-01 mixer_out 2.83e-01 mlp_mix 3.37e-01 router 182/208 router_w 8.78e-02 mlp_out 2.76e-01 layer_out 2.15e-01
+[   15.36]   prefill layer 26: attn_mix 3.63e-01 mixer_out 3.64e-01 mlp_mix 3.48e-01 router 187/208 router_w 9.36e-02 mlp_out 2.93e-01 layer_out 2.23e-01
+[   15.36]   prefill layer 27: attn_mix 2.49e-01 mixer_out 2.31e-01 mlp_mix 3.54e-01 router 177/208 router_w 1.22e-01 mlp_out 4.59e-01 layer_out 2.27e-01
+[   15.36]   prefill layer 28: attn_mix 3.58e-01 mixer_out 3.05e-01 mlp_mix 3.62e-01 router 176/208 router_w 1.25e-01 mlp_out 5.59e-01 layer_out 2.31e-01
+[   15.36]   prefill layer 29: attn_mix 3.76e-01 mixer_out 3.45e-01 mlp_mix 3.78e-01 router 163/208 router_w 1.42e-01 mlp_out 5.68e-01 layer_out 2.41e-01
+[   15.36]   prefill layer 30: attn_mix 3.41e-01 mixer_out 3.42e-01 mlp_mix 3.74e-01 router 167/208 router_w 1.31e-01 mlp_out 4.73e-01 layer_out 2.43e-01
+[   15.36]   prefill layer 31: attn_mix 3.82e-01 mixer_out 3.95e-01 mlp_mix 3.86e-01 router 164/208 router_w 1.52e-01 mlp_out 2.41e-01 layer_out 2.43e-01
+[   15.36]   prefill layer 32: attn_mix 4.11e-01 mixer_out 3.93e-01 mlp_mix 4.09e-01 router 174/208 router_w 1.04e-01 mlp_out 6.02e-01 layer_out 2.49e-01
+[   15.36]   prefill layer 33: attn_mix 3.71e-01 mixer_out 2.81e-01 mlp_mix 4.30e-01 router 172/208 router_w 8.83e-02 mlp_out 4.12e-01 layer_out 2.42e-01
+[   15.36]   prefill layer 34: attn_mix 4.29e-01 mixer_out 5.34e-01 mlp_mix 4.29e-01 router 171/208 router_w 1.05e-01 mlp_out 6.32e-01 layer_out 2.52e-01
+[   15.36]   prefill layer 35: attn_mix 3.91e-01 mixer_out 4.15e-01 mlp_mix 4.01e-01 router 166/208 router_w 1.26e-01 mlp_out 3.80e-01 layer_out 2.56e-01
+[   15.36]   prefill layer 36: attn_mix 4.25e-01 mixer_out 3.26e-01 mlp_mix 3.84e-01 router 171/208 router_w 1.37e-01 mlp_out 4.55e-01 layer_out 2.70e-01
+[   15.36]   prefill layer 37: attn_mix 4.10e-01 mixer_out 3.28e-01 mlp_mix 3.74e-01 router 176/208 router_w 1.24e-01 mlp_out 2.81e-01 layer_out 2.69e-01
+[   15.36]   prefill layer 38: attn_mix 3.94e-01 mixer_out 5.98e-01 mlp_mix 3.97e-01 router 165/208 router_w 1.54e-01 mlp_out 2.11e-01 layer_out 2.37e-01
+[   15.36]   prefill layer 39: attn_mix 4.01e-01 mixer_out 3.75e-01 mlp_mix 3.43e-01 router 173/208 router_w 1.80e-01 mlp_out 4.13e-01 layer_out 3.33e-01
+[   15.37]   prefill logits rel=7.31e-01 top1=12675 ref=12675
+[   15.87]   decode0 final rel=4.60e-01
+[   15.87]   decode0 layer 0: attn_mix 2.20e-04 mixer_out 3.03e-04 mlp_mix 4.57e-04 router 8/8 router_w 1.56e-04 mlp_out 1.46e-01 layer_out 1.08e-01
+[   15.87]   decode0 layer 1: ple 1.07e-01 attn_mix 1.34e-01 mixer_out 6.10e-02 mlp_mix 1.06e-01 router 7/8 router_w 5.26e-02 mlp_out 4.24e-01 layer_out 1.22e-01
+[   15.87]   decode0 layer 2: attn_mix 2.62e-01 mixer_out 1.89e-01 mlp_mix 2.24e-01 router 8/8 router_w 1.13e-01 mlp_out 4.27e-01 layer_out 1.33e-01
+[   15.87]   decode0 layer 3: attn_mix 2.34e-01 mixer_out 1.46e-01 mlp_mix 2.09e-01 router 7/8 router_w 5.40e-02 mlp_out 4.35e-01 layer_out 1.47e-01
+[   15.87]   decode0 layer 4: attn_mix 2.68e-01 mixer_out 1.40e-01 mlp_mix 2.12e-01 router 8/8 router_w 6.01e-02 mlp_out 2.75e-01 layer_out 1.45e-01
+[   15.87]   decode0 layer 5: attn_mix 2.13e-01 mixer_out 1.72e-01 mlp_mix 2.24e-01 router 7/8 router_w 3.03e-02 mlp_out 3.81e-01 layer_out 1.46e-01
+[   15.87]   decode0 layer 6: attn_mix 2.11e-01 mixer_out 1.11e-01 mlp_mix 1.92e-01 router 7/8 router_w 7.58e-02 mlp_out 3.50e-01 layer_out 1.47e-01
+[   15.87]   decode0 layer 7: attn_mix 1.80e-01 mixer_out 1.42e-01 mlp_mix 1.91e-01 router 7/8 router_w 4.67e-02 mlp_out 3.51e-01 layer_out 1.45e-01
+[   15.87]   decode0 layer 8: attn_mix 1.98e-01 mixer_out 1.74e-01 mlp_mix 1.86e-01 router 7/8 router_w 1.88e-02 mlp_out 2.58e-01 layer_out 1.49e-01
+[   15.87]   decode0 layer 9: attn_mix 1.91e-01 mixer_out 2.01e-01 mlp_mix 1.69e-01 router 8/8 router_w 4.53e-02 mlp_out 3.08e-01 layer_out 1.53e-01
+[   15.87]   decode0 layer 10: attn_mix 1.92e-01 mixer_out 1.55e-01 mlp_mix 1.82e-01 router 7/8 router_w 9.16e-02 mlp_out 3.30e-01 layer_out 1.53e-01
+[   15.87]   decode0 layer 11: attn_mix 1.78e-01 mixer_out 1.81e-01 mlp_mix 1.81e-01 router 8/8 router_w 4.18e-02 mlp_out 2.48e-01 layer_out 1.64e-01
+[   15.87]   decode0 layer 12: attn_mix 1.94e-01 mixer_out 2.08e-01 mlp_mix 1.83e-01 router 8/8 router_w 3.09e-02 mlp_out 3.59e-01 layer_out 1.87e-01
+[   15.87]   decode0 layer 13: attn_mix 2.24e-01 mixer_out 2.47e-01 mlp_mix 2.16e-01 router 7/8 router_w 4.30e-02 mlp_out 5.38e-01 layer_out 2.17e-01
+[   15.87]   decode0 layer 14: attn_mix 2.57e-01 mixer_out 2.40e-01 mlp_mix 1.74e-01 router 8/8 router_w 3.73e-02 mlp_out 1.65e-01 layer_out 1.68e-01
+[   15.87]   decode0 layer 15: attn_mix 2.16e-01 mixer_out 2.26e-01 mlp_mix 2.15e-01 router 7/8 router_w 1.12e-02 mlp_out 3.19e-01 layer_out 1.68e-01
+[   15.87]   decode0 layer 16: attn_mix 2.43e-01 mixer_out 3.44e-01 mlp_mix 2.36e-01 router 6/8 router_w 2.18e-02 mlp_out 5.53e-01 layer_out 1.93e-01
+[   15.87]   decode0 layer 17: attn_mix 2.88e-01 mixer_out 4.04e-01 mlp_mix 2.97e-01 router 8/8 router_w 7.16e-02 mlp_out 4.62e-01 layer_out 2.25e-01
+[   15.87]   decode0 layer 18: attn_mix 3.00e-01 mixer_out 2.59e-01 mlp_mix 2.25e-01 router 7/8 router_w 7.48e-02 mlp_out 3.15e-01 layer_out 2.13e-01
+[   15.87]   decode0 layer 19: attn_mix 2.63e-01 mixer_out 2.74e-01 mlp_mix 2.61e-01 router 7/8 router_w 5.27e-02 mlp_out 4.26e-01 layer_out 2.16e-01
+[   15.87]   decode0 layer 20: attn_mix 2.55e-01 mixer_out 3.90e-01 mlp_mix 2.88e-01 router 8/8 router_w 3.48e-02 mlp_out 3.88e-01 layer_out 2.22e-01
+[   15.87]   decode0 layer 21: attn_mix 2.60e-01 mixer_out 4.03e-01 mlp_mix 2.83e-01 router 7/8 router_w 2.58e-02 mlp_out 4.23e-01 layer_out 2.37e-01
+[   15.87]   decode0 layer 22: attn_mix 2.51e-01 mixer_out 3.90e-01 mlp_mix 2.83e-01 router 6/8 router_w 4.96e-02 mlp_out 3.98e-01 layer_out 2.99e-01
+[   15.87]   decode0 layer 23: attn_mix 2.83e-01 mixer_out 3.21e-01 mlp_mix 3.03e-01 router 7/8 router_w 9.05e-02 mlp_out 4.22e-01 layer_out 3.03e-01
+[   15.87]   decode0 layer 24: attn_mix 2.96e-01 mixer_out 4.20e-01 mlp_mix 3.11e-01 router 7/8 router_w 9.38e-02 mlp_out 3.55e-01 layer_out 3.05e-01
+[   15.87]   decode0 layer 25: attn_mix 3.01e-01 mixer_out 3.04e-01 mlp_mix 2.86e-01 router 6/8 router_w 2.16e-02 mlp_out 4.79e-01 layer_out 2.80e-01
+[   15.87]   decode0 layer 26: attn_mix 2.79e-01 mixer_out 3.19e-01 mlp_mix 2.61e-01 router 7/8 router_w 2.97e-02 mlp_out 4.38e-01 layer_out 2.85e-01
+[   15.87]   decode0 layer 27: attn_mix 2.32e-01 mixer_out 2.43e-01 mlp_mix 2.99e-01 router 6/8 router_w 2.25e-02 mlp_out 4.12e-01 layer_out 2.93e-01
+[   15.87]   decode0 layer 28: attn_mix 3.05e-01 mixer_out 4.30e-01 mlp_mix 3.14e-01 router 7/8 router_w 6.25e-02 mlp_out 4.58e-01 layer_out 2.93e-01
+[   15.87]   decode0 layer 29: attn_mix 3.01e-01 mixer_out 3.98e-01 mlp_mix 3.08e-01 router 7/8 router_w 1.47e-01 mlp_out 5.05e-01 layer_out 2.96e-01
+[   15.87]   decode0 layer 30: attn_mix 2.45e-01 mixer_out 2.93e-01 mlp_mix 3.17e-01 router 7/8 router_w 4.75e-02 mlp_out 5.61e-01 layer_out 2.97e-01
+[   15.87]   decode0 layer 31: attn_mix 2.53e-01 mixer_out 7.33e-01 mlp_mix 3.43e-01 router 7/8 router_w 5.51e-02 mlp_out 6.76e-01 layer_out 3.06e-01
+[   15.87]   decode0 layer 32: attn_mix 3.36e-01 mixer_out 5.02e-01 mlp_mix 3.63e-01 router 8/8 router_w 8.83e-02 mlp_out 5.30e-01 layer_out 3.15e-01
+[   15.87]   decode0 layer 33: attn_mix 3.11e-01 mixer_out 3.20e-01 mlp_mix 3.80e-01 router 7/8 router_w 1.06e-01 mlp_out 6.34e-01 layer_out 2.93e-01
+[   15.87]   decode0 layer 34: attn_mix 4.15e-01 mixer_out 6.45e-01 mlp_mix 3.86e-01 router 7/8 router_w 1.43e-01 mlp_out 5.09e-01 layer_out 3.04e-01
+[   15.87]   decode0 layer 35: attn_mix 2.54e-01 mixer_out 3.08e-01 mlp_mix 3.61e-01 router 7/8 router_w 8.15e-02 mlp_out 5.68e-01 layer_out 3.04e-01
+[   15.87]   decode0 layer 36: attn_mix 4.03e-01 mixer_out 5.06e-01 mlp_mix 3.74e-01 router 7/8 router_w 6.78e-02 mlp_out 4.91e-01 layer_out 3.52e-01
+[   15.87]   decode0 layer 37: attn_mix 3.17e-01 mixer_out 3.11e-01 mlp_mix 3.49e-01 router 6/8 router_w 7.42e-02 mlp_out 6.59e-01 layer_out 3.50e-01
+[   15.87]   decode0 layer 38: attn_mix 3.78e-01 mixer_out 5.64e-01 mlp_mix 3.70e-01 router 6/8 router_w 6.17e-02 mlp_out 5.17e-01 layer_out 3.60e-01
+[   15.87]   decode0 layer 39: attn_mix 3.77e-01 mixer_out 3.22e-01 mlp_mix 3.70e-01 router 6/8 router_w 7.63e-02 mlp_out 4.35e-01 layer_out 3.70e-01
+[   16.18]   decode1 final rel=4.93e-01
+[   16.18]   decode1 layer 0: attn_mix 2.14e-04 mixer_out 3.40e-04 mlp_mix 4.78e-04 router 8/8 router_w 1.18e-04 mlp_out 7.72e-02 layer_out 6.02e-02
+[   16.18]   decode1 layer 1: ple 5.89e-02 attn_mix 6.43e-02 mixer_out 6.29e-02 mlp_mix 6.07e-02 router 7/8 router_w 2.05e-02 mlp_out 4.06e-01 layer_out 9.00e-02
+[   16.18]   decode1 layer 2: attn_mix 2.92e-01 mixer_out 1.54e-01 mlp_mix 1.92e-01 router 7/8 router_w 1.67e-01 mlp_out 4.64e-01 layer_out 1.11e-01
+[   16.18]   decode1 layer 3: attn_mix 2.67e-01 mixer_out 1.54e-01 mlp_mix 2.17e-01 router 7/8 router_w 3.92e-02 mlp_out 4.49e-01 layer_out 1.25e-01
+[   16.18]   decode1 layer 4: attn_mix 2.43e-01 mixer_out 1.47e-01 mlp_mix 2.24e-01 router 7/8 router_w 4.42e-02 mlp_out 4.23e-01 layer_out 1.51e-01
+[   16.18]   decode1 layer 5: attn_mix 3.00e-01 mixer_out 1.94e-01 mlp_mix 2.50e-01 router 6/8 router_w 7.92e-02 mlp_out 4.11e-01 layer_out 1.53e-01
+[   16.18]   decode1 layer 6: attn_mix 2.96e-01 mixer_out 1.10e-01 mlp_mix 2.57e-01 router 5/8 router_w 7.27e-02 mlp_out 4.21e-01 layer_out 1.60e-01
+[   16.18]   decode1 layer 7: attn_mix 2.36e-01 mixer_out 1.69e-01 mlp_mix 2.92e-01 router 7/8 router_w 2.07e-01 mlp_out 4.78e-01 layer_out 1.61e-01
+[   16.18]   decode1 layer 8: attn_mix 2.91e-01 mixer_out 2.24e-01 mlp_mix 2.88e-01 router 8/8 router_w 3.32e-02 mlp_out 3.62e-01 layer_out 1.66e-01
+[   16.18]   decode1 layer 9: attn_mix 2.83e-01 mixer_out 2.39e-01 mlp_mix 2.44e-01 router 6/8 router_w 3.30e-02 mlp_out 4.68e-01 layer_out 1.73e-01
+[   16.18]   decode1 layer 10: attn_mix 2.88e-01 mixer_out 1.98e-01 mlp_mix 2.81e-01 router 7/8 router_w 5.50e-02 mlp_out 4.65e-01 layer_out 1.73e-01
+[   16.18]   decode1 layer 11: attn_mix 2.55e-01 mixer_out 2.03e-01 mlp_mix 2.67e-01 router 7/8 router_w 4.49e-02 mlp_out 4.99e-01 layer_out 1.85e-01
+[   16.18]   decode1 layer 12: attn_mix 2.91e-01 mixer_out 2.66e-01 mlp_mix 2.62e-01 router 8/8 router_w 9.59e-02 mlp_out 4.41e-01 layer_out 2.01e-01
+[   16.18]   decode1 layer 13: attn_mix 2.89e-01 mixer_out 3.13e-01 mlp_mix 2.73e-01 router 7/8 router_w 5.33e-02 mlp_out 4.83e-01 layer_out 2.34e-01
+[   16.18]   decode1 layer 14: attn_mix 3.33e-01 mixer_out 2.70e-01 mlp_mix 2.55e-01 router 8/8 router_w 4.11e-02 mlp_out 2.79e-01 layer_out 2.07e-01
+[   16.18]   decode1 layer 15: attn_mix 2.71e-01 mixer_out 2.55e-01 mlp_mix 2.94e-01 router 8/8 router_w 3.56e-02 mlp_out 3.75e-01 layer_out 2.11e-01
+[   16.18]   decode1 layer 16: attn_mix 3.10e-01 mixer_out 3.95e-01 mlp_mix 3.02e-01 router 8/8 router_w 1.25e-01 mlp_out 4.34e-01 layer_out 2.27e-01
+[   16.18]   decode1 layer 17: attn_mix 3.26e-01 mixer_out 4.17e-01 mlp_mix 3.31e-01 router 7/8 router_w 1.12e-01 mlp_out 5.99e-01 layer_out 2.85e-01
+[   16.18]   decode1 layer 18: attn_mix 3.89e-01 mixer_out 3.81e-01 mlp_mix 3.04e-01 router 6/8 router_w 6.94e-02 mlp_out 5.18e-01 layer_out 2.91e-01
+[   16.18]   decode1 layer 19: attn_mix 3.47e-01 mixer_out 3.86e-01 mlp_mix 3.56e-01 router 8/8 router_w 6.45e-02 mlp_out 5.27e-01 layer_out 2.94e-01
+[   16.18]   decode1 layer 20: attn_mix 3.82e-01 mixer_out 4.15e-01 mlp_mix 3.66e-01 router 8/8 router_w 4.42e-02 mlp_out 4.31e-01 layer_out 2.98e-01
+[   16.18]   decode1 layer 21: attn_mix 3.54e-01 mixer_out 4.81e-01 mlp_mix 3.56e-01 router 6/8 router_w 5.32e-02 mlp_out 7.18e-01 layer_out 3.27e-01
+[   16.18]   decode1 layer 22: attn_mix 3.77e-01 mixer_out 3.84e-01 mlp_mix 3.45e-01 router 7/8 router_w 8.70e-02 mlp_out 4.54e-01 layer_out 3.59e-01
+[   16.18]   decode1 layer 23: attn_mix 3.50e-01 mixer_out 4.18e-01 mlp_mix 3.75e-01 router 8/8 router_w 7.46e-02 mlp_out 4.52e-01 layer_out 3.58e-01
+[   16.18]   decode1 layer 24: attn_mix 4.02e-01 mixer_out 3.78e-01 mlp_mix 3.39e-01 router 7/8 router_w 5.73e-02 mlp_out 4.27e-01 layer_out 3.57e-01
+[   16.18]   decode1 layer 25: attn_mix 3.53e-01 mixer_out 3.07e-01 mlp_mix 3.36e-01 router 6/8 router_w 9.65e-02 mlp_out 5.35e-01 layer_out 3.01e-01
+[   16.18]   decode1 layer 26: attn_mix 3.64e-01 mixer_out 3.46e-01 mlp_mix 3.28e-01 router 6/8 router_w 4.83e-02 mlp_out 5.53e-01 layer_out 3.19e-01
+[   16.18]   decode1 layer 27: attn_mix 2.51e-01 mixer_out 2.76e-01 mlp_mix 3.51e-01 router 8/8 router_w 1.90e-01 mlp_out 5.05e-01 layer_out 3.20e-01
+[   16.18]   decode1 layer 28: attn_mix 3.43e-01 mixer_out 4.17e-01 mlp_mix 3.49e-01 router 7/8 router_w 1.06e-01 mlp_out 4.71e-01 layer_out 3.19e-01
+[   16.18]   decode1 layer 29: attn_mix 3.43e-01 mixer_out 3.60e-01 mlp_mix 3.38e-01 router 7/8 router_w 7.90e-02 mlp_out 5.47e-01 layer_out 2.99e-01
+[   16.18]   decode1 layer 30: attn_mix 2.62e-01 mixer_out 2.87e-01 mlp_mix 3.36e-01 router 6/8 router_w 7.49e-02 mlp_out 7.10e-01 layer_out 3.01e-01
+[   16.18]   decode1 layer 31: attn_mix 2.68e-01 mixer_out 3.75e-01 mlp_mix 3.55e-01 router 7/8 router_w 7.04e-02 mlp_out 4.64e-01 layer_out 3.03e-01
+[   16.18]   decode1 layer 32: attn_mix 3.52e-01 mixer_out 4.73e-01 mlp_mix 3.63e-01 router 7/8 router_w 9.69e-02 mlp_out 5.42e-01 layer_out 3.10e-01
+[   16.18]   decode1 layer 33: attn_mix 3.16e-01 mixer_out 3.09e-01 mlp_mix 3.82e-01 router 7/8 router_w 1.12e-01 mlp_out 5.54e-01 layer_out 2.86e-01
+[   16.18]   decode1 layer 34: attn_mix 4.08e-01 mixer_out 6.24e-01 mlp_mix 3.80e-01 router 7/8 router_w 9.39e-02 mlp_out 3.82e-01 layer_out 2.90e-01
+[   16.18]   decode1 layer 35: attn_mix 2.50e-01 mixer_out 2.29e-01 mlp_mix 3.16e-01 router 7/8 router_w 1.84e-01 mlp_out 5.41e-01 layer_out 2.93e-01
+[   16.18]   decode1 layer 36: attn_mix 3.61e-01 mixer_out 4.86e-01 mlp_mix 3.56e-01 router 6/8 router_w 5.47e-02 mlp_out 6.53e-01 layer_out 3.54e-01
+[   16.18]   decode1 layer 37: attn_mix 3.31e-01 mixer_out 3.18e-01 mlp_mix 3.54e-01 router 7/8 router_w 8.34e-02 mlp_out 5.98e-01 layer_out 3.52e-01
+[   16.18]   decode1 layer 38: attn_mix 3.68e-01 mixer_out 5.52e-01 mlp_mix 3.72e-01 router 6/8 router_w 9.35e-02 mlp_out 6.44e-01 layer_out 3.57e-01
+[   16.18]   decode1 layer 39: attn_mix 3.70e-01 mixer_out 3.07e-01 mlp_mix 3.76e-01 router 5/8 router_w 1.89e-01 mlp_out 5.18e-01 layer_out 3.68e-01
+[   20.42]   decode teacher-forced top1 20/24
+[   20.43] prompt text_ascii tokens=14
+[   22.65]   prefill final rel=2.21e-01
+[   22.65]   prefill layer 0: attn_mix 2.21e-04 mixer_out 3.30e-04 mlp_mix 4.38e-04 router 112/112 router_w 1.06e-04 mlp_out 7.06e-02 layer_out 5.79e-02
+[   22.65]   prefill layer 1: ple 5.51e-02 attn_mix 4.68e-02 mixer_out 2.36e-02 mlp_mix 3.62e-02 router 110/112 router_w 9.40e-03 mlp_out 3.06e-01 layer_out 6.97e-02
+[   22.65]   prefill layer 2: attn_mix 1.89e-01 mixer_out 1.11e-01 mlp_mix 1.23e-01 router 103/112 router_w 3.72e-02 mlp_out 2.97e-01 layer_out 9.56e-02
+[   22.65]   prefill layer 3: attn_mix 1.79e-01 mixer_out 1.12e-01 mlp_mix 1.66e-01 router 99/112 router_w 4.10e-02 mlp_out 3.34e-01 layer_out 1.11e-01
+[   22.65]   prefill layer 4: attn_mix 1.54e-01 mixer_out 7.49e-02 mlp_mix 1.54e-01 router 102/112 router_w 5.27e-02 mlp_out 3.23e-01 layer_out 9.53e-02
+[   22.65]   prefill layer 5: attn_mix 2.01e-01 mixer_out 1.56e-01 mlp_mix 1.57e-01 router 102/112 router_w 4.69e-02 mlp_out 2.44e-01 layer_out 9.78e-02
+[   22.65]   prefill layer 6: attn_mix 1.71e-01 mixer_out 8.68e-02 mlp_mix 1.85e-01 router 100/112 router_w 5.24e-02 mlp_out 3.42e-01 layer_out 9.56e-02
+[   22.65]   prefill layer 7: attn_mix 1.54e-01 mixer_out 1.19e-01 mlp_mix 2.06e-01 router 100/112 router_w 6.58e-02 mlp_out 3.23e-01 layer_out 9.60e-02
+[   22.65]   prefill layer 8: attn_mix 1.83e-01 mixer_out 1.57e-01 mlp_mix 2.09e-01 router 98/112 router_w 4.31e-02 mlp_out 3.21e-01 layer_out 9.95e-02
+[   22.65]   prefill layer 9: attn_mix 2.01e-01 mixer_out 1.70e-01 mlp_mix 1.81e-01 router 103/112 router_w 4.43e-02 mlp_out 3.31e-01 layer_out 1.09e-01
+[   22.65]   prefill layer 10: attn_mix 2.02e-01 mixer_out 1.39e-01 mlp_mix 2.17e-01 router 98/112 router_w 7.28e-02 mlp_out 2.52e-01 layer_out 1.12e-01
+[   22.65]   prefill layer 11: attn_mix 9.04e-02 mixer_out 6.56e-02 mlp_mix 2.14e-01 router 98/112 router_w 4.76e-02 mlp_out 8.83e-02 layer_out 8.91e-02
+[   22.65]   prefill layer 12: attn_mix 2.45e-01 mixer_out 2.32e-01 mlp_mix 2.25e-01 router 101/112 router_w 3.71e-02 mlp_out 2.28e-01 layer_out 9.68e-02
+[   22.65]   prefill layer 13: attn_mix 2.63e-01 mixer_out 2.60e-01 mlp_mix 2.46e-01 router 96/112 router_w 5.18e-02 mlp_out 3.57e-01 layer_out 1.13e-01
+[   22.65]   prefill layer 14: attn_mix 2.57e-01 mixer_out 2.12e-01 mlp_mix 1.72e-01 router 106/112 router_w 4.64e-02 mlp_out 1.95e-01 layer_out 1.16e-01
+[   22.65]   prefill layer 15: attn_mix 1.95e-01 mixer_out 1.71e-01 mlp_mix 2.39e-01 router 97/112 router_w 5.90e-02 mlp_out 2.72e-01 layer_out 1.16e-01
+[   22.65]   prefill layer 16: attn_mix 2.61e-01 mixer_out 2.33e-01 mlp_mix 2.80e-01 router 89/112 router_w 5.71e-02 mlp_out 5.70e-01 layer_out 1.22e-01
+[   22.65]   prefill layer 17: attn_mix 2.49e-01 mixer_out 2.62e-01 mlp_mix 2.85e-01 router 98/112 router_w 6.10e-02 mlp_out 4.60e-01 layer_out 1.48e-01
+[   22.65]   prefill layer 18: attn_mix 2.98e-01 mixer_out 2.43e-01 mlp_mix 2.12e-01 router 101/112 router_w 6.49e-02 mlp_out 3.35e-01 layer_out 1.52e-01
+[   22.65]   prefill layer 19: attn_mix 2.78e-01 mixer_out 3.02e-01 mlp_mix 3.19e-01 router 93/112 router_w 1.17e-01 mlp_out 4.01e-01 layer_out 1.54e-01
+[   22.65]   prefill layer 20: attn_mix 2.97e-01 mixer_out 3.02e-01 mlp_mix 3.16e-01 router 97/112 router_w 7.03e-02 mlp_out 4.04e-01 layer_out 1.58e-01
+[   22.65]   prefill layer 21: attn_mix 2.87e-01 mixer_out 3.67e-01 mlp_mix 3.07e-01 router 96/112 router_w 8.13e-02 mlp_out 5.16e-01 layer_out 1.79e-01
+[   22.65]   prefill layer 22: attn_mix 2.81e-01 mixer_out 2.59e-01 mlp_mix 2.77e-01 router 96/112 router_w 6.09e-02 mlp_out 2.86e-01 layer_out 2.03e-01
+[   22.65]   prefill layer 23: attn_mix 2.92e-01 mixer_out 2.81e-01 mlp_mix 3.21e-01 router 92/112 router_w 7.54e-02 mlp_out 4.34e-01 layer_out 2.27e-01
+[   22.65]   prefill layer 24: attn_mix 3.22e-01 mixer_out 3.38e-01 mlp_mix 2.93e-01 router 95/112 router_w 6.44e-02 mlp_out 4.26e-01 layer_out 2.33e-01
+[   22.65]   prefill layer 25: attn_mix 2.95e-01 mixer_out 2.37e-01 mlp_mix 3.05e-01 router 94/112 router_w 7.75e-02 mlp_out 5.20e-01 layer_out 2.16e-01
+[   22.65]   prefill layer 26: attn_mix 2.53e-01 mixer_out 2.17e-01 mlp_mix 2.56e-01 router 99/112 router_w 5.10e-02 mlp_out 4.59e-01 layer_out 2.30e-01
+[   22.65]   prefill layer 27: attn_mix 2.14e-01 mixer_out 1.93e-01 mlp_mix 3.21e-01 router 90/112 router_w 6.50e-02 mlp_out 3.80e-01 layer_out 2.32e-01
+[   22.65]   prefill layer 28: attn_mix 2.71e-01 mixer_out 2.98e-01 mlp_mix 2.82e-01 router 101/112 router_w 8.96e-02 mlp_out 4.24e-01 layer_out 2.35e-01
+[   22.65]   prefill layer 29: attn_mix 2.51e-01 mixer_out 2.19e-01 mlp_mix 2.67e-01 router 94/112 router_w 8.43e-02 mlp_out 4.30e-01 layer_out 2.19e-01
+[   22.65]   prefill layer 30: attn_mix 1.97e-01 mixer_out 2.14e-01 mlp_mix 2.71e-01 router 93/112 router_w 7.12e-02 mlp_out 4.44e-01 layer_out 2.23e-01
+[   22.65]   prefill layer 31: attn_mix 2.34e-01 mixer_out 2.43e-01 mlp_mix 3.03e-01 router 92/112 router_w 7.74e-02 mlp_out 3.19e-01 layer_out 2.25e-01
+[   22.65]   prefill layer 32: attn_mix 2.40e-01 mixer_out 2.48e-01 mlp_mix 3.00e-01 router 93/112 router_w 7.19e-02 mlp_out 3.58e-01 layer_out 2.27e-01
+[   22.65]   prefill layer 33: attn_mix 2.23e-01 mixer_out 1.65e-01 mlp_mix 3.01e-01 router 89/112 router_w 7.28e-02 mlp_out 4.94e-01 layer_out 1.93e-01
+[   22.65]   prefill layer 34: attn_mix 2.87e-01 mixer_out 3.43e-01 mlp_mix 2.85e-01 router 97/112 router_w 7.15e-02 mlp_out 4.01e-01 layer_out 1.94e-01
+[   22.65]   prefill layer 35: attn_mix 1.95e-01 mixer_out 2.39e-01 mlp_mix 2.44e-01 router 97/112 router_w 7.91e-02 mlp_out 4.00e-01 layer_out 1.97e-01
+[   22.65]   prefill layer 36: attn_mix 2.92e-01 mixer_out 2.32e-01 mlp_mix 2.55e-01 router 95/112 router_w 4.50e-02 mlp_out 3.55e-01 layer_out 2.11e-01
+[   22.65]   prefill layer 37: attn_mix 2.05e-01 mixer_out 1.34e-01 mlp_mix 2.34e-01 router 94/112 router_w 7.44e-02 mlp_out 3.58e-01 layer_out 2.12e-01
+[   22.65]   prefill layer 38: attn_mix 2.32e-01 mixer_out 2.70e-01 mlp_mix 2.37e-01 router 94/112 router_w 7.31e-02 mlp_out 3.24e-01 layer_out 2.12e-01
+[   22.65]   prefill layer 39: attn_mix 1.94e-01 mixer_out 1.28e-01 mlp_mix 2.32e-01 router 101/112 router_w 6.08e-02 mlp_out 1.57e-01 layer_out 2.06e-01
+[   22.65]   prefill logits rel=2.07e-01 top1=198 ref=271
+[   23.16]   decode0 final rel=1.54e-01
+[   23.16]   decode0 layer 0: attn_mix 2.27e-04 mixer_out 4.22e-04 mlp_mix 5.79e-04 router 8/8 router_w 2.10e-04 mlp_out 5.68e-02 layer_out 5.10e-02
+[   23.16]   decode0 layer 1: ple 4.95e-02 attn_mix 7.90e-02 mixer_out 2.93e-02 mlp_mix 5.78e-02 router 8/8 router_w 8.18e-03 mlp_out 2.70e-01 layer_out 5.94e-02
+[   23.16]   decode0 layer 2: attn_mix 1.78e-01 mixer_out 1.36e-01 mlp_mix 1.39e-01 router 7/8 router_w 3.80e-02 mlp_out 3.80e-01 layer_out 1.07e-01
+[   23.16]   decode0 layer 3: attn_mix 2.16e-01 mixer_out 1.92e-01 mlp_mix 2.18e-01 router 7/8 router_w 3.82e-02 mlp_out 4.71e-01 layer_out 1.69e-01
+[   23.16]   decode0 layer 4: attn_mix 3.01e-01 mixer_out 1.55e-01 mlp_mix 2.86e-01 router 6/8 router_w 1.27e-01 mlp_out 5.19e-01 layer_out 1.86e-01
+[   23.16]   decode0 layer 5: attn_mix 3.37e-01 mixer_out 2.19e-01 mlp_mix 2.80e-01 router 8/8 router_w 3.96e-02 mlp_out 3.68e-01 layer_out 1.79e-01
+[   23.16]   decode0 layer 6: attn_mix 2.82e-01 mixer_out 1.30e-01 mlp_mix 2.81e-01 router 6/8 router_w 8.32e-02 mlp_out 6.13e-01 layer_out 1.91e-01
+[   23.16]   decode0 layer 7: attn_mix 2.69e-01 mixer_out 2.00e-01 mlp_mix 3.52e-01 router 7/8 router_w 1.22e-01 mlp_out 5.97e-01 layer_out 2.03e-01
+[   23.16]   decode0 layer 8: attn_mix 3.33e-01 mixer_out 2.23e-01 mlp_mix 3.36e-01 router 5/8 router_w 1.29e-01 mlp_out 4.09e-01 layer_out 2.08e-01
+[   23.16]   decode0 layer 9: attn_mix 3.37e-01 mixer_out 2.23e-01 mlp_mix 2.86e-01 router 7/8 router_w 6.63e-02 mlp_out 4.63e-01 layer_out 2.15e-01
+[   23.16]   decode0 layer 10: attn_mix 3.20e-01 mixer_out 2.21e-01 mlp_mix 3.19e-01 router 6/8 router_w 1.47e-01 mlp_out 4.60e-01 layer_out 2.23e-01
+[   23.16]   decode0 layer 11: attn_mix 2.90e-01 mixer_out 2.43e-01 mlp_mix 3.24e-01 router 7/8 router_w 4.86e-02 mlp_out 5.58e-01 layer_out 2.54e-01
+[   23.16]   decode0 layer 12: attn_mix 3.37e-01 mixer_out 2.99e-01 mlp_mix 3.19e-01 router 8/8 router_w 2.21e-02 mlp_out 4.32e-01 layer_out 2.70e-01
+[   23.16]   decode0 layer 13: attn_mix 3.33e-01 mixer_out 3.27e-01 mlp_mix 3.21e-01 router 6/8 router_w 1.01e-01 mlp_out 5.43e-01 layer_out 3.46e-01
+[   23.16]   decode0 layer 14: attn_mix 3.63e-01 mixer_out 2.82e-01 mlp_mix 2.69e-01 router 7/8 router_w 6.74e-02 mlp_out 3.88e-01 layer_out 2.99e-01
+[   23.16]   decode0 layer 15: attn_mix 3.05e-01 mixer_out 2.64e-01 mlp_mix 3.52e-01 router 6/8 router_w 6.98e-02 mlp_out 6.33e-01 layer_out 3.25e-01
+[   23.16]   decode0 layer 16: attn_mix 4.30e-01 mixer_out 4.14e-01 mlp_mix 4.33e-01 router 7/8 router_w 2.20e-01 mlp_out 6.89e-01 layer_out 3.52e-01
+[   23.16]   decode0 layer 17: attn_mix 4.28e-01 mixer_out 4.16e-01 mlp_mix 4.42e-01 router 6/8 router_w 1.00e-01 mlp_out 5.70e-01 layer_out 4.01e-01
+[   23.16]   decode0 layer 18: attn_mix 4.52e-01 mixer_out 3.67e-01 mlp_mix 3.60e-01 router 7/8 router_w 1.30e-01 mlp_out 5.19e-01 layer_out 3.49e-01
+[   23.16]   decode0 layer 19: attn_mix 4.65e-01 mixer_out 4.57e-01 mlp_mix 4.89e-01 router 5/8 router_w 2.45e-01 mlp_out 8.71e-01 layer_out 3.61e-01
+[   23.16]   decode0 layer 20: attn_mix 5.14e-01 mixer_out 4.27e-01 mlp_mix 5.35e-01 router 5/8 router_w 1.85e-01 mlp_out 7.90e-01 layer_out 3.70e-01
+[   23.16]   decode0 layer 21: attn_mix 4.64e-01 mixer_out 5.52e-01 mlp_mix 5.02e-01 router 7/8 router_w 4.61e-02 mlp_out 7.16e-01 layer_out 4.02e-01
+[   23.16]   decode0 layer 22: attn_mix 4.05e-01 mixer_out 3.05e-01 mlp_mix 3.70e-01 router 7/8 router_w 8.32e-02 mlp_out 4.72e-01 layer_out 3.73e-01
+[   23.16]   decode0 layer 23: attn_mix 3.59e-01 mixer_out 3.84e-01 mlp_mix 3.88e-01 router 6/8 router_w 1.22e-01 mlp_out 7.24e-01 layer_out 3.93e-01
+[   23.16]   decode0 layer 24: attn_mix 4.50e-01 mixer_out 3.71e-01 mlp_mix 4.11e-01 router 7/8 router_w 1.21e-01 mlp_out 5.25e-01 layer_out 3.82e-01
+[   23.16]   decode0 layer 25: attn_mix 3.64e-01 mixer_out 2.83e-01 mlp_mix 3.85e-01 router 5/8 router_w 1.43e-01 mlp_out 6.95e-01 layer_out 3.00e-01
+[   23.16]   decode0 layer 26: attn_mix 3.91e-01 mixer_out 2.59e-01 mlp_mix 3.64e-01 router 8/8 router_w 5.14e-02 mlp_out 3.39e-01 layer_out 2.75e-01
+[   23.16]   decode0 layer 27: attn_mix 1.31e-01 mixer_out 1.70e-01 mlp_mix 3.99e-01 router 5/8 router_w 1.67e-01 mlp_out 7.04e-01 layer_out 2.78e-01
+[   23.16]   decode0 layer 28: attn_mix 3.42e-01 mixer_out 3.21e-01 mlp_mix 3.66e-01 router 7/8 router_w 1.77e-01 mlp_out 7.02e-01 layer_out 2.80e-01
+[   23.16]   decode0 layer 29: attn_mix 2.97e-01 mixer_out 2.47e-01 mlp_mix 3.68e-01 router 7/8 router_w 1.98e-01 mlp_out 4.53e-01 layer_out 2.52e-01
+[   23.16]   decode0 layer 30: attn_mix 2.45e-01 mixer_out 2.12e-01 mlp_mix 3.59e-01 router 7/8 router_w 6.99e-02 mlp_out 5.59e-01 layer_out 2.52e-01
+[   23.16]   decode0 layer 31: attn_mix 2.50e-01 mixer_out 2.81e-01 mlp_mix 3.80e-01 router 7/8 router_w 9.33e-02 mlp_out 6.13e-01 layer_out 2.55e-01
+[   23.16]   decode0 layer 32: attn_mix 2.96e-01 mixer_out 3.20e-01 mlp_mix 3.80e-01 router 7/8 router_w 1.32e-01 mlp_out 4.75e-01 layer_out 2.57e-01
+[   23.16]   decode0 layer 33: attn_mix 2.72e-01 mixer_out 1.72e-01 mlp_mix 3.72e-01 router 7/8 router_w 1.53e-01 mlp_out 5.69e-01 layer_out 2.02e-01
+[   23.16]   decode0 layer 34: attn_mix 3.37e-01 mixer_out 4.00e-01 mlp_mix 3.48e-01 router 7/8 router_w 1.86e-01 mlp_out 5.77e-01 layer_out 2.04e-01
+[   23.16]   decode0 layer 35: attn_mix 2.07e-01 mixer_out 2.58e-01 mlp_mix 2.67e-01 router 6/8 router_w 7.60e-02 mlp_out 4.20e-01 layer_out 2.08e-01
+[   23.16]   decode0 layer 36: attn_mix 3.39e-01 mixer_out 2.75e-01 mlp_mix 2.67e-01 router 7/8 router_w 3.14e-02 mlp_out 2.84e-01 layer_out 2.30e-01
+[   23.16]   decode0 layer 37: attn_mix 2.74e-01 mixer_out 1.59e-01 mlp_mix 2.44e-01 router 7/8 router_w 9.58e-02 mlp_out 3.25e-01 layer_out 2.26e-01
+[   23.16]   decode0 layer 38: attn_mix 2.30e-01 mixer_out 2.20e-01 mlp_mix 2.37e-01 router 7/8 router_w 4.70e-02 mlp_out 2.68e-01 layer_out 2.26e-01
+[   23.16]   decode0 layer 39: attn_mix 1.97e-01 mixer_out 1.24e-01 mlp_mix 2.12e-01 router 8/8 router_w 5.77e-02 mlp_out 1.14e-01 layer_out 2.00e-01
+[   23.56]   decode1 final rel=2.20e-01
+[   23.56]   decode1 layer 0: attn_mix 2.38e-04 mixer_out 3.41e-04 mlp_mix 5.04e-04 router 8/8 router_w 1.17e-04 mlp_out 5.48e-02 layer_out 4.37e-02
+[   23.56]   decode1 layer 1: ple 4.29e-02 attn_mix 6.45e-02 mixer_out 3.24e-02 mlp_mix 4.26e-02 router 8/8 router_w 1.40e-02 mlp_out 3.49e-01 layer_out 5.05e-02
+[   23.56]   decode1 layer 2: attn_mix 1.90e-01 mixer_out 1.35e-01 mlp_mix 1.52e-01 router 8/8 router_w 4.19e-02 mlp_out 3.41e-01 layer_out 8.17e-02
+[   23.56]   decode1 layer 3: attn_mix 2.21e-01 mixer_out 1.42e-01 mlp_mix 2.10e-01 router 7/8 router_w 2.78e-02 mlp_out 5.40e-01 layer_out 1.19e-01
+[   23.56]   decode1 layer 4: attn_mix 3.25e-01 mixer_out 2.06e-01 mlp_mix 2.78e-01 router 7/8 router_w 3.98e-02 mlp_out 4.15e-01 layer_out 1.44e-01
+[   23.56]   decode1 layer 5: attn_mix 3.11e-01 mixer_out 2.79e-01 mlp_mix 2.89e-01 router 7/8 router_w 1.10e-01 mlp_out 5.11e-01 layer_out 1.57e-01
+[   23.56]   decode1 layer 6: attn_mix 3.02e-01 mixer_out 1.51e-01 mlp_mix 3.11e-01 router 7/8 router_w 1.16e-01 mlp_out 4.31e-01 layer_out 1.80e-01
+[   23.56]   decode1 layer 7: attn_mix 2.97e-01 mixer_out 2.24e-01 mlp_mix 3.37e-01 router 8/8 router_w 2.41e-01 mlp_out 5.41e-01 layer_out 1.90e-01
+[   23.56]   decode1 layer 8: attn_mix 3.39e-01 mixer_out 2.71e-01 mlp_mix 3.58e-01 router 7/8 router_w 4.95e-02 mlp_out 4.73e-01 layer_out 2.07e-01
+[   23.56]   decode1 layer 9: attn_mix 3.56e-01 mixer_out 3.26e-01 mlp_mix 3.33e-01 router 6/8 router_w 6.99e-02 mlp_out 6.44e-01 layer_out 2.32e-01
+[   23.56]   decode1 layer 10: attn_mix 4.31e-01 mixer_out 3.53e-01 mlp_mix 4.01e-01 router 6/8 router_w 3.49e-02 mlp_out 6.42e-01 layer_out 2.43e-01
+[   23.56]   decode1 layer 11: attn_mix 3.84e-01 mixer_out 3.27e-01 mlp_mix 3.90e-01 router 6/8 router_w 6.23e-02 mlp_out 6.91e-01 layer_out 2.81e-01
+[   23.56]   decode1 layer 12: attn_mix 4.64e-01 mixer_out 4.06e-01 mlp_mix 4.27e-01 router 8/8 router_w 8.53e-02 mlp_out 6.35e-01 layer_out 3.21e-01
+[   23.56]   decode1 layer 13: attn_mix 4.87e-01 mixer_out 5.20e-01 mlp_mix 4.50e-01 router 7/8 router_w 5.34e-02 mlp_out 6.50e-01 layer_out 4.12e-01
+[   23.56]   decode1 layer 14: attn_mix 5.12e-01 mixer_out 4.40e-01 mlp_mix 3.55e-01 router 7/8 router_w 1.31e-01 mlp_out 4.61e-01 layer_out 3.73e-01
+[   23.56]   decode1 layer 15: attn_mix 4.73e-01 mixer_out 4.75e-01 mlp_mix 4.95e-01 router 4/8 router_w 3.98e-02 mlp_out 9.14e-01 layer_out 3.96e-01
+[   23.56]   decode1 layer 16: attn_mix 5.95e-01 mixer_out 5.39e-01 mlp_mix 5.84e-01 router 6/8 router_w 2.60e-01 mlp_out 8.65e-01 layer_out 4.43e-01
+[   23.56]   decode1 layer 17: attn_mix 6.03e-01 mixer_out 7.03e-01 mlp_mix 6.50e-01 router 5/8 router_w 7.90e-02 mlp_out 9.77e-01 layer_out 5.98e-01
+[   23.56]   decode1 layer 18: attn_mix 7.14e-01 mixer_out 7.06e-01 mlp_mix 5.30e-01 router 5/8 router_w 1.84e-01 mlp_out 8.28e-01 layer_out 6.06e-01
+[   23.56]   decode1 layer 19: attn_mix 7.75e-01 mixer_out 7.60e-01 mlp_mix 7.87e-01 router 4/8 router_w 4.08e-02 mlp_out 1.25e+00 layer_out 6.42e-01
+[   23.56]   decode1 layer 20: attn_mix 8.26e-01 mixer_out 7.35e-01 mlp_mix 8.19e-01 router 4/8 router_w 1.11e-01 mlp_out 1.33e+00 layer_out 6.82e-01
+[   23.56]   decode1 layer 21: attn_mix 8.18e-01 mixer_out 9.26e-01 mlp_mix 8.27e-01 router 3/8 router_w 1.11e-01 mlp_out 1.22e+00 layer_out 7.41e-01
+[   23.56]   decode1 layer 22: attn_mix 7.20e-01 mixer_out 5.90e-01 mlp_mix 6.70e-01 router 6/8 router_w 9.93e-02 mlp_out 8.70e-01 layer_out 7.30e-01
+[   23.56]   decode1 layer 23: attn_mix 7.35e-01 mixer_out 6.07e-01 mlp_mix 6.95e-01 router 4/8 router_w 1.03e-01 mlp_out 1.19e+00 layer_out 7.79e-01
+[   23.56]   decode1 layer 24: attn_mix 8.02e-01 mixer_out 5.53e-01 mlp_mix 6.46e-01 router 6/8 router_w 1.65e-01 mlp_out 1.02e+00 layer_out 7.76e-01
+[   23.56]   decode1 layer 25: attn_mix 7.05e-01 mixer_out 5.85e-01 mlp_mix 6.63e-01 router 6/8 router_w 7.09e-02 mlp_out 1.08e+00 layer_out 6.27e-01
+[   23.56]   decode1 layer 26: attn_mix 6.71e-01 mixer_out 5.21e-01 mlp_mix 5.96e-01 router 6/8 router_w 2.51e-01 mlp_out 7.67e-01 layer_out 6.26e-01
+[   23.56]   decode1 layer 27: attn_mix 5.18e-01 mixer_out 3.19e-01 mlp_mix 6.57e-01 router 5/8 router_w 2.37e-01 mlp_out 1.03e+00 layer_out 6.27e-01
+[   23.56]   decode1 layer 28: attn_mix 6.12e-01 mixer_out 5.47e-01 mlp_mix 5.83e-01 router 7/8 router_w 1.81e-01 mlp_out 7.78e-01 layer_out 6.12e-01
+[   23.56]   decode1 layer 29: attn_mix 5.87e-01 mixer_out 5.27e-01 mlp_mix 5.76e-01 router 5/8 router_w 7.98e-02 mlp_out 8.90e-01 layer_out 5.47e-01
+[   23.56]   decode1 layer 30: attn_mix 4.98e-01 mixer_out 5.11e-01 mlp_mix 5.55e-01 router 6/8 router_w 8.96e-02 mlp_out 7.01e-01 layer_out 5.43e-01
+[   23.56]   decode1 layer 31: attn_mix 4.83e-01 mixer_out 4.36e-01 mlp_mix 5.51e-01 router 6/8 router_w 7.36e-02 mlp_out 7.33e-01 layer_out 5.43e-01
+[   23.56]   decode1 layer 32: attn_mix 4.82e-01 mixer_out 4.15e-01 mlp_mix 5.43e-01 router 7/8 router_w 5.74e-02 mlp_out 8.96e-01 layer_out 5.40e-01
+[   23.56]   decode1 layer 33: attn_mix 5.04e-01 mixer_out 3.24e-01 mlp_mix 5.23e-01 router 7/8 router_w 6.63e-02 mlp_out 7.43e-01 layer_out 4.21e-01
+[   23.56]   decode1 layer 34: attn_mix 5.04e-01 mixer_out 5.74e-01 mlp_mix 4.89e-01 router 5/8 router_w 1.31e-01 mlp_out 8.33e-01 layer_out 4.17e-01
+[   23.56]   decode1 layer 35: attn_mix 4.45e-01 mixer_out 2.60e-01 mlp_mix 4.47e-01 router 7/8 router_w 9.20e-02 mlp_out 6.63e-01 layer_out 4.17e-01
+[   23.56]   decode1 layer 36: attn_mix 4.42e-01 mixer_out 2.86e-01 mlp_mix 4.10e-01 router 7/8 router_w 4.60e-02 mlp_out 5.04e-01 layer_out 3.90e-01
+[   23.56]   decode1 layer 37: attn_mix 4.11e-01 mixer_out 2.72e-01 mlp_mix 3.66e-01 router 8/8 router_w 5.16e-02 mlp_out 5.00e-01 layer_out 3.81e-01
+[   23.56]   decode1 layer 38: attn_mix 3.83e-01 mixer_out 3.68e-01 mlp_mix 3.41e-01 router 8/8 router_w 1.38e-01 mlp_out 4.88e-01 layer_out 3.79e-01
+[   23.56]   decode1 layer 39: attn_mix 3.26e-01 mixer_out 1.86e-01 mlp_mix 3.17e-01 router 7/8 router_w 3.78e-02 mlp_out 2.21e-01 layer_out 3.48e-01
+[   27.90]   decode teacher-forced top1 21/24
+[   27.90] prompt text_russian tokens=24
+[   29.94]   prefill layer 0: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 1: ple n/a attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 2: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 3: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 4: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 5: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 6: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 7: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 8: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 9: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 10: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.94]   prefill layer 11: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 12: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 13: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 14: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 15: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 16: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 17: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 18: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 19: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 20: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 21: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 22: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 23: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 24: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 25: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 26: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 27: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 28: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 29: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 30: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 31: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 32: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 33: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 34: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 35: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 36: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 37: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 38: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill layer 39: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   29.95]   prefill logits rel=3.98e-01 top1=198 ref=271
+[   30.27]   decode0 layer 0: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 1: ple n/a attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 2: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 3: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 4: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 5: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 6: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 7: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 8: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 9: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 10: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 11: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 12: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 13: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 14: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 15: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 16: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 17: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 18: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 19: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 20: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 21: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 22: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 23: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 24: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 25: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 26: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 27: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 28: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 29: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 30: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 31: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 32: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 33: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 34: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 35: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 36: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 37: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 38: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.27]   decode0 layer 39: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 0: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 1: ple n/a attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 2: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 3: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 4: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 5: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 6: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 7: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 8: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 9: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 10: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 11: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 12: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 13: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 14: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 15: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 16: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 17: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 18: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 19: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 20: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 21: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 22: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 23: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 24: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 25: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 26: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 27: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 28: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 29: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 30: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 31: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 32: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 33: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 34: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 35: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 36: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 37: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 38: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   30.50]   decode1 layer 39: attn_mix n/a mixer_out n/a mlp_mix n/a router_w n/a mlp_out n/a layer_out n/a
+[   33.89]   decode teacher-forced top1 21/24
+[   33.89] summary prompts=4 worst-layer-rel=7.79e-01@23 router=0.8759 prefill-top1=2/4 decode-top1=85/96
+[   33.89] check-done worst=0.7792414 peak=1379339200

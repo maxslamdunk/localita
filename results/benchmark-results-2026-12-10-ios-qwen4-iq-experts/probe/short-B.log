@@ -1,0 +1,59 @@
+[    0.33] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=35%/charging
+[    0.36] model-loaded slots=16 chunk=1024 embed-gpu=false seconds=0.02 footprint=121389976
+[    0.36] iq-experts dir=packed_experts_iq source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.36] one-token-gemv=true
+[    0.36] prefill-matrix-units=true
+[    0.36] prefill-overlap=true
+[    0.36] gpu-keepalive=false
+[    0.36] early-read per-layer=2
+[    1.82] warm mode=read bytes=2522972160 seconds=1.46
+[    1.82] mem footprint=121914264 peak=126321488 available=6320536680 sys-free=70 sys-wired=1768 sys-compressor=645 sys-filebacked=3758 compressions=58793294 decompressions=41027416
+[   11.16] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   14.56] text "When a storm surge pushes toward shore, coastal wetlands—salt marshes, mangrove forests"
+[   17.48] text ", and seagrass beds—act as a natural buffer between open water and developed land"
+[   19.89] text ". The damage reduction comes from several interacting physical mechanisms.\n\n"
+[   22.63] text "**Energy dissipation through friction.** As surge water moves across a vegetated wet"
+[   25.57] text "land, plant stems, trunks, and root systems create drag that slows the flow. This"
+[   27.99] text " friction converts the kinetic energy of the water into turbulence and heat, reducing"
+[   30.15] text " the height and force of water that ultimately reaches inland communities. Dense mang"
+[   31.47] mem tokens=128 footprint=1231768464 peak=1231768464 available=5210682480 sys-free=68 sys-wired=5223 sys-compressor=1026 sys-filebacked=972 compressions=58888322 decompressions=41072024
+[   34.67] text "rove forests, for instance, can reduce wave height by 13–66% over distances of 70"
+[   37.53] text " meters, depending on conditions. Marsh vegetation performs a similar function, though"
+[   38.62] text " typically over shorter distances.\n\n"
+[   41.11] text "**Wave attenuation and erosion control.** Wetland plants absorb wave energy rather"
+[   43.88] text " than reflecting it off a hard surface like a seawall. This matters because reflected"
+[   45.90] text " wave energy from rigid barriers can actually increase scour and flooding nearby."
+[   48.52] text " Wetland soils, bound by dense root networks, also resist erosion, maintaining the"
+[   50.20] text " landscape\'s structural integrity during repeated storm events.\n\n"
+[   52.69] text "**Water storage.** Wetlands temporarily hold surge water in shallow pools and saturated"
+[   53.80] mem tokens=256 footprint=1246317456 peak=1246317456 available=5196133488 sys-free=52 sys-wired=5299 sys-compressor=1009 sys-filebacked=924 compressions=58888322 decompressions=41074735
+[   54.91] text " soil, delaying its arrival downstream and lowering peak discharge. A marsh functions"
+[   57.55] text " somewhat like a sponge, buying time for floodwaters to drain or infiltrate rather"
+[   58.77] text " than arriving all at once.\n\n"
+[   61.98] text "**Two important limits.** First, effectiveness depends on wetland width and condition"
+[   64.79] text ". A narrow or degraded marsh provides far less protection than a broad, healthy one"
+[   67.96] text ". Friction-based energy reduction scales with distance, so a strip of wetland only"
+[   70.94] text " a few meters wide offers minimal surge attenuation. Second, wetlands have hydraulic"
+[   73.83] text " capacity limits. During extreme events—surges far exceeding what the wetland can"
+[   76.64] text " absorb or slow—the system saturates and its protective function drops sharply. A"
+[   77.40] mem tokens=384 footprint=1259752336 peak=1259752336 available=5182698608 sys-free=51 sys-wired=5213 sys-compressor=1003 sys-filebacked=916 compressions=58888322 decompressions=41075711
+[   79.43] text " wetland that handles a Category 1 surge may offer little additional benefit during"
+[   81.14] text " a Category 4 event.\n\n"
+[   83.82] text "**Risk reduction versus complete protection.** This distinction matters for policy"
+[   87.46] text " and planning. A seawall aims to exclude water entirely; if it holds, flooding doesn"
+[   90.53] text "\'t occur behind it, and if it fails, failure can be catastrophic. Wetlands instead"
+[   92.70] text " reduce the probability and severity of flooding—they lower expected damages without"
+[   95.47] text " guaranteeing that no water reaches shore. A community behind a healthy wetland may"
+[   98.06] text " still experience flooding during a major storm, but the peak water level, property"
+[  101.09] text " damage, and loss of life are typically lower than they would be without the wetland"
+[  101.57] mem tokens=512 footprint=1272777640 peak=1272777640 available=5169673304 sys-free=55 sys-wired=5191 sys-compressor=995 sys-filebacked=884 compressions=58888322 decompressions=41076542
+[  103.85] text ". Framing wetlands as complete protection sets unrealistic expectations and can justify"
+[  106.66] text " their removal when flooding still occurs. Framing them as risk-reduction infrastructure"
+[  108.86] text " supports smarter land-use planning: accepting some residual flood risk while significantly"
+[  110.34] text " lowering the expected cost of storms."
+[  110.34] done prompt=74 prefill_s=7.44 generated=559 decode_s=101.07 tok_s=5.531 io_s=39.73 cb1wait_s=51.24 hit=0.6202 peak=1277627304 thermal=nominal
+[  110.34] mem end footprint=1277627304 peak=1277627304 available=5164823640 sys-free=55 sys-wired=5236 sys-compressor=995 sys-filebacked=893 compressions=58888322 decompressions=41076586
+[  110.34] prefill io_s=3.82 gpu_wait_s=3.41 experts=4602 missed=4602
+[  110.34] expert-io decode_bytes_per_token_mib=179.84 prefill_mib=5200.8 early_reads=43602 used=20972 precision=0.481
+[  110.34] gpu-keepalive windows=0 links=0 last_ran_out=0
