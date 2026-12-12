@@ -253,6 +253,13 @@ final class Qwen4Model: @unchecked Sendable {
         return s
     }
 
+    /// The largest expert stride of any layer: what one early-read staging
+    /// buffer must hold, since it serves every layer in turn. One stride on
+    /// the affine experts; on the i-quant experts layers differ.
+    var maxExpertStride: UInt64 {
+        iqExperts.map { $0.layers.map(\.blob.stride).max() ?? 0 } ?? manifest.experts.expertStride
+    }
+
     /// The layer's i-quant blob layout, or nil on the affine experts.
     func iqBlob(layer: Int) -> Qwen4IQExpertBlob? { iqExperts?.layers[layer].blob }
 

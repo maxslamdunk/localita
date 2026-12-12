@@ -238,14 +238,23 @@ public final class PreadExpertStreamer: @unchecked Sendable {
             deallocator: { _, _ in free(capturedPointer) })
     }
 
-    /// A buffer allocated exactly like one of this streamer's slots.
-    public func makeStagingBuffer() throws -> ExpertStagingBuffer {
+    /// The page-rounded bytes of one slot: what a staging buffer must hold
+    /// at least to stage this streamer's experts.
+    public var slotBytes: Int { slotAllocationSize }
+
+    /// A buffer allocated like one of this streamer's slots, or larger when
+    /// `minimumBytes` asks for more: staging shared by layers whose strides
+    /// differ (Qwen4's i-quant experts) is sized for the largest.
+    public func makeStagingBuffer(minimumBytes: Int = 0) throws -> ExpertStagingBuffer {
+        let pageSize = Int(getpagesize())
+        let length = max(slotAllocationSize,
+                         ((minimumBytes + pageSize - 1) / pageSize) * pageSize)
         var raw: UnsafeMutableRawPointer?
-        let result = posix_memalign(&raw, Self.scratchAlignment, slotAllocationSize)
+        let result = posix_memalign(&raw, Self.scratchAlignment, length)
         guard result == 0, let pointer = raw else {
             throw StreamerError.allocFailed(errno: result)
         }
-        guard let buffer = Self.wrapSlot(pointer, length: slotAllocationSize,
+        guard let buffer = Self.wrapSlot(pointer, length: length,
                                          device: slotBuffers[0].device) else {
             free(pointer)
             throw StreamerError.bufferWrapFailed
@@ -307,18 +316,38 @@ public final class PreadExpertStreamer: @unchecked Sendable {
     /// before the plan's buffers are bound, and execute the plan skipping
     /// `index`. The previous buffer was last used for an expert the plan
     /// evicted, the same condition under which a miss is read into it.
+    ///
+    /// A staging buffer larger than this streamer's slots (shared by layers
+    /// whose strides differ) cannot be swapped in: it stays staging, this
+    /// returns false, and the caller copies it in with `copyStagedExpert`
+    /// once the staged read has finished, before the plan admits.
+    @discardableResult
     public func adoptStagedExpert(_ staging: ExpertStagingBuffer,
                                   plan: ExpertCachePlan,
-                                  index: Int) {
+                                  index: Int) -> Bool {
         precondition(plan.misses.contains(index), "only a planned miss can adopt a staged read")
-        precondition(staging.buffer.length == slotAllocationSize,
-                     "staging buffer size differs from this streamer's slots")
+        precondition(staging.buffer.length >= slotAllocationSize,
+                     "staging buffer is smaller than this streamer's slots")
         let slot = plan.assignedSlots[index]
+        counters.recordEarlyReadUsed()
+        guard staging.buffer.length == slotAllocationSize else { return false }
         cacheLock.lock()
         swap(&slotPointers[slot], &staging.pointer)
         swap(&slotBuffers[slot], &staging.buffer)
         cacheLock.unlock()
-        counters.recordEarlyReadUsed()
+        return true
+    }
+
+    /// Copies a finished staged read into the slot `plan` assigned to its
+    /// miss at `index`: the second half of an adoption that could not swap.
+    public func copyStagedExpert(_ staging: ExpertStagingBuffer,
+                                 plan: ExpertCachePlan,
+                                 index: Int) {
+        let slot = plan.assignedSlots[index]
+        cacheLock.lock()
+        let destination = slotPointers[slot]
+        cacheLock.unlock()
+        memcpy(destination, staging.pointer, Int(layout.expertStride))
     }
 
     public func loadExpert(layer: Int, expert: Int) throws

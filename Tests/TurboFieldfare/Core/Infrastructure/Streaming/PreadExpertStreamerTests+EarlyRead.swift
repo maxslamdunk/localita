@@ -151,4 +151,50 @@ extension PreadExpertStreamerTests {
     let delta = streamer.counters.snapshot().delta(since: before)
     #expect(delta.earlyReadsUsed == 1)
   }
+
+  /// Qwen4's i-quant layers differ in stride, so one staging buffer, sized
+  /// for the largest, serves slots smaller than itself. Adoption then copies
+  /// the finished read in instead of swapping: every slot keeps its size, the
+  /// staging buffer stays staging, and the miss is still skipped.
+  @Test func largerStagingIsCopiedInNotSwapped() throws {
+    let url = try Self.writeSyntheticLayer()
+    defer { try? FileManager.default.removeItem(at: url) }
+    let device = try MetalContext().device
+    let streamer = try PreadExpertStreamer(
+      layout: Self.makeLayout(path: url.path), device: device, slotCount: 4)
+    _ = try streamer.loadExpertsCached(experts: [0, 1])
+    let larger = streamer.slotBytes + Int(getpagesize())
+    let early = try NextLayerExpertPrefetcher(
+      readsPerLayer: 1, streamer: streamer, minimumBytes: larger)
+
+    try early.issue(layer: 2, experts: [3], streamer: streamer)
+    let plan = streamer.planExpertsCached(experts: [0, 3])
+    let index = try #require(plan.experts.firstIndex(of: 3))
+    let slotBuffer = streamer.expertCachePlanBuffers(plan)[index].buffer
+    let before = streamer.counters.snapshot()
+    let adopted = early.adopt(layer: 2, plan: plan, streamer: streamer)
+    #expect(adopted == [index])
+    let results = try streamer.executeExpertCachePlan(
+      plan, skippingMisses: adopted, beforeAdmitting: { try early.waitForAdopted() })
+
+    #expect(results[index].buffer === slotBuffer)
+    #expect(results[index].buffer.length == streamer.slotBytes)
+    for (offset, result) in results.enumerated() {
+      let got = Self.bytes(of: result.buffer, offset: 0, count: Self.expertStride)
+      #expect(got.allSatisfy { $0 == Self.tagByte(plan.experts[offset]) })
+    }
+    let delta = streamer.counters.snapshot().delta(since: before)
+    #expect(delta.reads == 0)  // 0 was resident; 3 came from staging
+    #expect(delta.earlyReadsUsed == 1)
+
+    // The staging buffer is still the larger one and serves the next read.
+    try early.issue(layer: 3, experts: [2], streamer: streamer)
+    let next = streamer.planExpertsCached(experts: [2])
+    let nextAdopted = early.adopt(layer: 3, plan: next, streamer: streamer)
+    #expect(nextAdopted == [0])
+    let nextResults = try streamer.executeExpertCachePlan(
+      next, skippingMisses: nextAdopted, beforeAdmitting: { try early.waitForAdopted() })
+    let got = Self.bytes(of: nextResults[0].buffer, offset: 0, count: Self.expertStride)
+    #expect(got.allSatisfy { $0 == Self.tagByte(2) })
+  }
 }

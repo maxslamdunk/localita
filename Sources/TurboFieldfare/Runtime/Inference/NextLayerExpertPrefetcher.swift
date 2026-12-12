@@ -44,6 +44,9 @@ final class NextLayerExpertPrefetcher: @unchecked Sendable {
         let done: DispatchGroup
         let outcome: Outcome
         var adopted = false
+        /// Set when the adoption could not swap (a staging buffer larger
+        /// than the layer's slots): `waitForAdopted` copies it in.
+        var copy: (plan: ExpertCachePlan, index: Int, streamer: PreadExpertStreamer)?
     }
 
     private let staging: [ExpertStagingBuffer]
@@ -83,10 +86,11 @@ final class NextLayerExpertPrefetcher: @unchecked Sendable {
     }
 
     /// For a runtime that scores the next layer itself (Qwen4): `readsPerLayer`
-    /// staging buffers shaped like `streamer`'s slots, and no fitted guess.
-    init(readsPerLayer: Int, streamer: PreadExpertStreamer) throws {
+    /// staging buffers shaped like `streamer`'s slots, or of `minimumBytes`
+    /// when layers' strides differ and that is larger, and no fitted guess.
+    init(readsPerLayer: Int, streamer: PreadExpertStreamer, minimumBytes: Int = 0) throws {
         staging = try (0..<min(max(readsPerLayer, 1), Self.maxReadsPerLayer)).map { _ in
-            try streamer.makeStagingBuffer()
+            try streamer.makeStagingBuffer(minimumBytes: minimumBytes)
         }
         guessWeights = nil
     }
@@ -174,7 +178,8 @@ final class NextLayerExpertPrefetcher: @unchecked Sendable {
     }
 
     /// For each pending expert `plan` misses, swaps its staging buffer into
-    /// that miss's slot. Returns those misses' indices, which the plan's
+    /// that miss's slot (or, for a staging buffer larger than the slots,
+    /// leaves it to `waitForAdopted` to copy in). Returns those misses' indices, which the plan's
     /// execution must skip and wait for with `waitForAdopted`. Call before the
     /// plan's buffers are bound.
     func adopt(into plan: RoutedExpertFetchPlan, streamer: PreadExpertStreamer) -> Set<Int> {
@@ -188,18 +193,27 @@ final class NextLayerExpertPrefetcher: @unchecked Sendable {
         for i in pending.indices where !pending[i].adopted {
             guard let index = plan.misses.first(where: { plan.experts[$0] == pending[i].expert })
             else { continue }
-            streamer.adoptStagedExpert(staging[pending[i].staging], plan: plan,
-                                       index: index)
+            if !streamer.adoptStagedExpert(staging[pending[i].staging], plan: plan,
+                                           index: index) {
+                pending[i].copy = (plan, index, streamer)
+            }
             pending[i].adopted = true
             adopted.insert(index)
         }
         return adopted
     }
 
-    /// Blocks until every adopted early read has finished, and rethrows the
-    /// first error. A wasted read still in flight is not waited for.
+    /// Blocks until every adopted early read has finished, copies in those
+    /// that could not be swapped, and rethrows the first error. A wasted read
+    /// still in flight is not waited for.
     func waitForAdopted() throws {
         try wait(for: pending.filter(\.adopted))
+        for i in pending.indices {
+            guard let copy = pending[i].copy else { continue }
+            copy.streamer.copyStagedExpert(staging[pending[i].staging], plan: copy.plan,
+                                           index: copy.index)
+            pending[i].copy = nil
+        }
     }
 
     /// The experts unadopted early reads are bringing in for `layer`.

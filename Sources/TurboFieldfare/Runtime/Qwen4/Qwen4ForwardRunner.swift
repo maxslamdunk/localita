@@ -89,7 +89,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     func setEarlyReadsPerLayer(_ count: Int) throws {
         try earlyReads?.waitForPending()
         earlyReads = count > 0
-            ? try NextLayerExpertPrefetcher(readsPerLayer: count, streamer: model.streamer(layer: 0))
+            ? try NextLayerExpertPrefetcher(readsPerLayer: count, streamer: model.streamer(layer: 0),
+                                            minimumBytes: Int(model.maxExpertStride))
             : nil
     }
 
