@@ -220,6 +220,23 @@ public final class Qwen4Engine: @unchecked Sendable {
         set { runner.gpuKeepAlive = newValue }
     }
 
+    /// Decode's expert skipping, as a spec of Gemma's `ExpertSkipPolicy`
+    /// (`miss:0.10`, say), or nil or `off` for none, the default. **This
+    /// changes the output.** See `Qwen4ForwardRunner.expertSkip`.
+    public func setExpertSkip(_ spec: String?) throws {
+        runner.expertSkip = try spec.flatMap {
+            try ExpertSkipPolicy(environment: [ExpertSkipPolicy.environmentKey: $0])
+        }
+    }
+
+    /// The policy's spec, or nil when off.
+    public var expertSkipPolicy: String? { runner.expertSkip?.description }
+
+    /// The policy and what it did over the last `generate`, or nil when off.
+    public var expertSkipSummary: String? {
+        runner.expertSkip.map { "policy=\($0.description) \(runner.expertSkipCounts.summary)" }
+    }
+
     /// Early expert reads per decode layer by default. On the iPhone 17, short
     /// case: 0 / 1 / 2 gave 4.00 / 4.27 / 4.58 tok/s at 165 / 202 / 252 MiB
     /// per token, with identical text
@@ -246,6 +263,7 @@ public final class Qwen4Engine: @unchecked Sendable {
         var stats = Stats()
         stats.promptTokens = prompt.count
         runner.resetTimings()
+        runner.expertSkipCounts = ExpertSkipCounts()
         let io0 = model.ioCounters.snapshot()
         let p0 = DispatchTime.now().uptimeNanoseconds
         try runner.prefill(tokens: prompt, into: logits)

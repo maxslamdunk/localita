@@ -26,6 +26,9 @@ import TurboFieldfareAppCore
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
 ///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
 ///   while storage is idle (0 is off; the default is the app's, 2).
+///   `--qwen4-expert-skip <spec>` drops routed experts in decode, which
+///   changes the output (an `ExpertSkipPolicy` spec such as `miss:0.10`;
+///   off by default).
 ///   `--slots` is taken literally, unlike the app's setting, which counts
 ///   the memory of the affine slots Qwen4 used before 2026-12-13.
 ///   `--qwen4-embed-gpu` keeps the embedding table in the GPU's wired
@@ -378,6 +381,8 @@ enum Qwen4Harness {
         engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
             ?? Qwen4Engine.defaultEarlyReadsPerLayer
         log.write("early-read per-layer=\(engine.earlyExpertReadsPerLayer)")
+        try engine.setExpertSkip(value(after: "--qwen4-expert-skip"))
+        log.write("expert-skip=\(engine.expertSkipPolicy ?? "off")")
         let warmArg = value(after: "--qwen4-warm") ?? Qwen4Engine.defaultWarmup.rawValue
         guard let warm = Qwen4Engine.WeightWarmup(rawValue: warmArg) else {
             throw HarnessError.badSetting("--qwen4-warm \(warmArg)")
@@ -425,6 +430,7 @@ enum Qwen4Harness {
                              stats.reads, stats.readSeconds, stats.storageBusySeconds,
                              stats.decodeSeconds > 0 ? stats.storageBusySeconds / stats.decodeSeconds : 0,
                              stats.reads > 0 ? stats.readSeconds * 1000 / Double(stats.reads) : 0))
+            if let skip = engine.expertSkipSummary { log.write("expert-skip \(skip)") }
             log.write("gpu-keepalive windows=\(stats.keepAliveWindows) links=\(stats.keepAliveLinks) last_ran_out=\(stats.keepAliveLastRanOut)")
             if profiling {
                 func lines(_ phase: String, _ entries: [Qwen4GPUProfile.Entry], per: Int) {

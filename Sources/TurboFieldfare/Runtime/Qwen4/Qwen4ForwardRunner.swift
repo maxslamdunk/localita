@@ -107,6 +107,33 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     var gpuKeepAlive = false
     private let keepAlive: GPUKeepAliveChain
 
+    /// Decode's expert skipping, Gemma's `ExpertSkipPolicy` (`miss:<t>` drops
+    /// a routed expert of rank 2 or later that weighs under t and would be a
+    /// foreground read). Nil is off. **This changes the output.** Qwen4's
+    /// router weights are the softmax of the top 8 logits, the same weights the
+    /// policy computes, so it takes the router's logits with a per-expert scale
+    /// of 1. Prefill is unaffected.
+    var expertSkip: ExpertSkipPolicy?
+    /// What `expertSkip` did since the last reset.
+    var expertSkipCounts = ExpertSkipCounts()
+    private var expertSkipAverageLogitRange: Float = 0
+    /// One decode layer's routing after `skip`: the experts and weights for the
+    /// routed kernels, and what the policy did. Routing the policy left alone
+    /// keeps the router's own weights, so the output changes only where it acted.
+    static func applySkip(_ skip: ExpertSkipPolicy, experts: [Int], weights: [Float], logits: [Float],
+                          resident: Set<Int>, residentByUse: [Int], pendingEarly: Set<Int>,
+                          averageLogitRange: Float)
+        -> (experts: [Int], weights: [Float], decision: ExpertSkipPolicy.Decision) {
+        let decision = skip.decide(experts: experts, logits: logits,
+                                   perExpertScale: [Float](repeating: 1, count: logits.count),
+                                   resident: resident, residentByUse: residentByUse,
+                                   pendingEarly: pendingEarly, averageLogitRange: averageLogitRange)
+        guard decision.dropped > 0 || decision.experts != experts else {
+            return (experts, weights, decision)
+        }
+        return (decision.experts, decision.weights, decision)
+    }
+
     /// Prefill's projections on the matrix units (on, where the device has
     /// them) or the T-token matmul.
     var prefillMatrixUnits: Bool {
@@ -629,7 +656,25 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         let idx = topIdx.contents().bindMemory(to: UInt32.self, capacity: T * Self.topK)
         let wts = topW.contents().bindMemory(to: Float.self, capacity: T * Self.topK)
         if T == 1 {
-            let experts = (0..<Self.topK).map { Int(idx[$0]) }
+            var experts = (0..<Self.topK).map { Int(idx[$0]) }
+            var weights = (0..<Self.topK).map { wts[$0] }
+            if let skip = expertSkip {
+                let logits = Array(UnsafeBufferPointer(
+                    start: routerLogits.contents().assumingMemoryBound(to: Float.self), count: Self.numExperts))
+                let range = (logits.max() ?? 0) - (logits.min() ?? 0)
+                expertSkipAverageLogitRange = expertSkipAverageLogitRange == 0
+                    ? range : 0.999 * expertSkipAverageLogitRange + 0.001 * range
+                let decision: ExpertSkipPolicy.Decision
+                (experts, weights, decision) = Self.applySkip(
+                    skip, experts: experts, weights: weights, logits: logits,
+                    resident: streamer.residentExperts(), residentByUse: streamer.residentExpertsByUse(),
+                    pendingEarly: earlyReads?.pendingExperts(layer: layer) ?? [],
+                    averageLogitRange: expertSkipAverageLogitRange)
+                expertSkipCounts.layerSteps += 1
+                expertSkipCounts.dropped += decision.dropped
+                expertSkipCounts.droppedMass += decision.droppedMass
+                expertSkipCounts.substituted += decision.substituted
+            }
             let ti = now()
             let plan = streamer.planExpertsCached(experts: experts)
             // Before the plan's buffers are read out: adopting swaps them.
@@ -653,7 +698,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                 }
             }
             var weightOf: [Int: Float] = [:]
-            for k in 0..<Self.topK { weightOf[Int(idx[k])] = wts[k] }
+            for k in 0..<Self.topK { weightOf[experts[k]] = weights[k] }
             let rw = routeW.contents().bindMemory(to: Float.self, capacity: Self.topK)
             for (k, e) in plan.experts.enumerated() { rw[k] = weightOf[e] ?? 0 }
             let buffers = blobs.map(\.buffer)
