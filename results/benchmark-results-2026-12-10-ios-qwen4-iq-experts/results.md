@@ -1,6 +1,21 @@
-# Results: Qwen4 decode with ISTA's IQ3_XXS routed experts, iPhone 17 (probe, 2026-12-11/12)
+# Results: Qwen4 decode with ISTA's IQ3_XXS routed experts, iPhone 17 (2026-12-11/13)
 
-Scores `predictions.md`. **A probe: one run per arm.** Noise is about 8% run to run, so these figures are not yet a claim; the full A B B A protocol follows (C gained far more than the 15% that triggers it).
+Scores `predictions.md`: first the probe (one run per arm), then the full protocol its addendum predicts.
+
+## The protocol figure
+
+A (affine, 16 slots) against C (ISTA's experts, 25 slots, the same slot memory), A C C A per case, 2026-12-12/13:
+
+| Case | A, tok/s | C, tok/s | C against A's mean | Against each A |
+| --- | --- | --- | --- | --- |
+| short | 4.115, 3.933 (mean 4.024) | 6.830, 6.858 (mean 6.844) | **+70%** | +66%, +74% |
+| medium | 3.814, 3.316 (mean 3.565) | 5.756, 5.947 (mean 5.852) | **+64%** | +53%, +76% |
+
+Details and scoring are in [The full protocol](#the-full-protocol) below.
+
+# The probe
+
+**One run per arm.** Noise is about 8% run to run, so these figures alone are not a claim; the full protocol follows (C gained far more than the 15% that triggers it).
 
 ## Conditions
 
@@ -74,5 +89,54 @@ Prefill was also faster, not slower. The simple IQ kernels decode each row per t
 ## What this does not decide
 
 - **The default.** The speed side is +42% at the same slots, +70% at the same memory (probe). The quality side is +0.169 mean KLD against today's experts: top-1 agreement with BF16 92.4% → 86.0% in the KL run, decode top-1 92 → 85 of 96 in the layer check (`results/validation-results-2026-12-10-qwen4-iq3xxs-quality/results.md`). That is the user's call.
-- **Medium and the protocol figure.** The full protocol (A and C, A B B A, short and medium) has not run.
 - **Installation.** The files were copied by a development script. An app install path from Hugging Face does not exist.
+
+# The full protocol
+
+## Conditions
+
+- iPhone 17, 8 GB, iOS 26.6, Release built at `ec3ff3d` (the addendum names `cb8d0fb`, which differs only in records), every Qwen4 default, greedy, max-new 1024.
+- `run-protocol.sh`, logs in `protocol/`. 5-minute cooldowns, A1 C1 C2 A2 per case, short then medium.
+- Thermal `nominal` at every sample. Battery 30% → 15%, charging, falling all evening: the phone drew more than the charger gave.
+- Two disturbances, both in medium:
+  - The script's done-pattern also matched "error" in the generated text (the medium prompt is a code review), so it stopped copying C1's log early. The phone ran C1 to the end; the full log was copied after, and C2 waited out a full cooldown. The pattern is now anchored to the harness's own lines.
+  - The phone was disconnected when A2 was due. A2 ran 1 h 50 min after A1, after a reconnect, at 15% battery.
+
+## Runs
+
+`io` and `cb1-wait` are run totals per token generated.
+
+| Run | tok/s | Tokens, text | Bytes/token, MiB | Hit rate | `io`, ms | `cb1-wait`, ms | Prefill, s / MiB | Peak, GB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| short A1 | 4.115 | 524, `ad431fad` | 293.70 | 62.04% | 110.5 | 110.4 | 9.58 / 8366.5 | 1.728 |
+| short C1 | 6.830 | 559, `8acf334e` | 153.25 | 71.91% | 51.0 | 77.0 | 5.23 / 5200.8 | 1.721 |
+| short C2 | 6.858 | 559, `8acf334e` | 153.25 | 71.91% | 51.1 | 76.2 | 5.22 / 5200.8 | 1.718 |
+| short A2 | 3.933 | 524, `ad431fad` | 293.70 | 62.04% | 117.1 | 112.4 | 9.50 / 8366.5 | 1.728 |
+| medium A1 | 3.814 | 714, `e870dcf7` | 304.35 | 59.23% | 121.7 | 116.3 | 11.43 / 12551.6 | 1.749 |
+| medium C1 | 5.756 | 678, `b71e733e` | 157.95 | 70.01% | 55.2 | 99.2 | 11.82 / 7852.8 | 1.727 |
+| medium C2 | 5.947 | 678, `b71e733e` | 157.95 | 70.01% | 60.3 | 86.2 | 12.12 / 7852.8 | 1.727 |
+| medium A2 | 3.316 | 714, `e870dcf7` | 304.35 | 59.23% | 149.2 | 122.1 | 15.75 / 12551.6 | 1.749 |
+
+Every arm repeats its text, bytes/token and hit rate exactly within a case. Medium A2 is 13% under A1 at identical work, almost all of it in `io` (+27.5 ms/token); the phone, not the run, differed (see the disturbances above). So medium's gain is quoted as the mean, +64%, and the range against each A run, +53% to +76%.
+
+## Scoring the addendum
+
+| Prediction | Measured | |
+| --- | --- | --- |
+| short A 3.7–4.1 tok/s | 4.115, 3.933 | ✓ (A1 just over) |
+| short C +50 to +80% over A's mean | +70% | ✓ |
+| medium A 3.5–3.9 tok/s | 3.814, 3.316 | ✓ / ✗ (A2 low) |
+| medium C +45 to +80% over A's mean | +64% (+53% to +76% against each A) | ✓ |
+| Bytes/token: short A 293.70, short C 153.25, medium A 304.35, exact | exact | ✓ |
+| medium C bytes/token 150–180 MiB | 157.95 | ✓ |
+| Hit rate: short A 62.04%, short C 71.91%, medium A 59.23% | exact | ✓ |
+| medium C hit rate 67–72% | 70.01% | ✓ |
+| `cb1-wait` 15–35 ms under A | short −34.8, medium −26.5 (means) | ✓ |
+| Text repeats within each arm | yes, all four arms | ✓ |
+| Falsified if C gains under +30% in either case | +70%, +64% | not falsified |
+
+**Medium prefill does not get faster.** At the same 0.626× bytes (7,852.8 against 12,551.6 MiB), C took 11.8–12.1 s against A1's 11.4 s. At 438 tokens the simple IQ prefill kernels, which decode each weight row again for every token, spend what the reads save. Short (74 tokens) is still 45% faster. A faster IQ prefill kernel is the lever if longer prompts matter.
+
+## What this decides, and what not
+
+The speed side is measured: at the memory 16 affine slots use, ISTA's experts decode **+64 to +70% faster** on the iPhone 17. The quality side is +0.169 mean KLD against today's experts (BF16 top-1 agreement 92.4% → 86.0%). Making it the default is the user's call, and an app install path for the 11.36 GiB of layer files does not exist yet.
