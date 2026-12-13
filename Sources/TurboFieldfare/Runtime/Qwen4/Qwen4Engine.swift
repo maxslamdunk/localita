@@ -78,14 +78,22 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// (wired) resident buffer, as before 2026-12-05. Off by default: rows are
     /// read from the file per token (`Qwen4EmbeddingRows`).
     ///
-    /// `iqExpertsDirectory` (an experiment, opt-in) reads the routed experts
-    /// in GGUF i-quant form from that directory inside `modelDirectory`
-    /// (`Qwen4IQExpertSet`) instead of `packed_experts/`.
+    /// `iqExpertsDirectory` reads the routed experts in GGUF i-quant form
+    /// from that directory inside `modelDirectory` (`Qwen4IQExpertSet`)
+    /// instead of `packed_experts/`. The app's default is
+    /// `installedIQExperts(in:)`.
+    ///
+    /// `slotsAsAffineMemory` reads `slots` as a memory budget counted in
+    /// affine slots, so the i-quant experts get as many slots as fit in the
+    /// same memory (16 → 25 on ISTA's IQ3_XXS build). `slotCount` says what
+    /// was taken.
     public init(modelDirectory: URL, context: MetalContext, slots: Int = 24,
                 maxContext: Int = 2048, maxChunk: Int = Qwen4Engine.defaultMaxChunk,
-                embeddingOnGPU: Bool = false, iqExpertsDirectory: String? = nil) throws {
+                embeddingOnGPU: Bool = false, iqExpertsDirectory: String? = nil,
+                slotsAsAffineMemory: Bool = false) throws {
         model = try Qwen4Model(directory: modelDirectory, context: context, slotCount: slots,
-                               embeddingOnGPU: embeddingOnGPU, iqExpertsDirectory: iqExpertsDirectory)
+                               embeddingOnGPU: embeddingOnGPU, iqExpertsDirectory: iqExpertsDirectory,
+                               slotsAsAffineMemory: slotsAsAffineMemory)
         runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
         try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
         guard let l = context.device.makeBuffer(length: model.config.vocabSize * 2, options: .storageModeShared) else {
@@ -95,6 +103,25 @@ public final class Qwen4Engine: @unchecked Sendable {
     }
 
     public func reset() { runner.reset() }
+
+    /// Expert slots per layer, after `slotsAsAffineMemory`.
+    public var slotCount: Int { model.slotCount }
+
+    /// Where the app looks for i-quant experts inside the model directory.
+    public static let defaultIQExpertsDirectory = "packed_experts_iq"
+
+    /// The default experts: `defaultIQExpertsDirectory` when its layout file
+    /// is in `modelDirectory`, else nil, the affine `packed_experts/`. The
+    /// i-quant experts became the default on 2026-12-13, a recorded quality
+    /// spend: +64–70% tok/s on the iPhone 17 in the same memory, for +0.169
+    /// mean KLD (docs/QWEN4_PORT.md). The push script sends the layout file
+    /// after every layer file, so its presence means the set is complete; the
+    /// load still checks every file's size.
+    public static func installedIQExperts(in modelDirectory: URL) -> String? {
+        let layout = modelDirectory.appendingPathComponent(defaultIQExpertsDirectory, isDirectory: true)
+            .appendingPathComponent(Qwen4IQExpertSet.layoutFile)
+        return FileManager.default.fileExists(atPath: layout.path) ? defaultIQExpertsDirectory : nil
+    }
 
     /// The i-quant experts' source and per-slot bytes, or nil on the affine experts.
     public var iqExpertsSummary: (source: String, strideSum: UInt64)? {

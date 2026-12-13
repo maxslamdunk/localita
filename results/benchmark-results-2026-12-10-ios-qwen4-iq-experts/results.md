@@ -140,3 +140,7 @@ Every arm repeats its text, bytes/token and hit rate exactly within a case. Medi
 ## What this decides, and what not
 
 The speed side is measured: at the memory 16 affine slots use, ISTA's experts decode **+64 to +70% faster** on the iPhone 17. The quality side is +0.169 mean KLD against today's experts (BF16 top-1 agreement 92.4% → 86.0%). Making it the default is the user's call, and an app install path for the 11.36 GiB of layer files does not exist yet.
+
+## The decision (2026-12-13)
+
+The user made ISTA's IQ3_XXS experts the Qwen4 default, taking +0.169 mean KLD for +64–70% tok/s. The app reads them whenever `packed_experts_iq/iq_layout.json` is in the model directory and spends the slot setting's affine memory on them (16 → 25 slots, the protocol's C arm). Without the files it runs the affine experts as before, so the default reaches a phone only once an install path puts them there. Recorded in `docs/QWEN4_PORT.md` and `docs/RUNTIME_CONTROLS.md`. Since then the harness also defaults to them where installed, so `run-protocol.sh`'s A arm passes `--qwen4-iq-experts off`.

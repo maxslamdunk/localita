@@ -24,9 +24,12 @@ import TurboFieldfareAppCore
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
 ///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
 ///   while storage is idle (0 is off; the default is the app's, 2).
-///   `--qwen4-iq-experts <dir>` reads the routed experts in GGUF i-quant
-///   form from `<models>/qwen4.gturbo/<dir>` (`Qwen4IQExpertSet`; an
-///   experiment, opt-in).
+///   `--qwen4-iq-experts <dir>|off` reads the routed experts in GGUF i-quant
+///   form from `<models>/qwen4.gturbo/<dir>` (`Qwen4IQExpertSet`), or the
+///   affine `packed_experts/` with `off`. The default is the app's: the
+///   i-quant experts when `packed_experts_iq` is installed. `--slots` is
+///   taken literally, unlike the app's setting, which counts affine slots'
+///   memory.
 ///   `--qwen4-embed-gpu` keeps the embedding table in the GPU's wired
 ///   resident buffer instead of reading its rows from the file (A/B only).
 ///   Generation logs a `mem` line (footprint and phone-wide wired, free and
@@ -141,7 +144,8 @@ enum Qwen4Harness {
         let t0 = Date()
         let chunk = Int(value(after: "--qwen4-chunk") ?? "") ?? Qwen4Engine.defaultMaxChunk
         let embeddingOnGPU = LaunchArguments.all.contains("--qwen4-embed-gpu")
-        let iqExperts = value(after: "--qwen4-iq-experts")
+        let iqFlag = value(after: "--qwen4-iq-experts")
+        let iqExperts = iqFlag == "off" ? nil : iqFlag ?? Qwen4Engine.installedIQExperts(in: modelDirectory)
         let engine = try Qwen4Engine(modelDirectory: modelDirectory, context: context, slots: slots,
                                      maxChunk: chunk, embeddingOnGPU: embeddingOnGPU,
                                      iqExpertsDirectory: iqExperts)

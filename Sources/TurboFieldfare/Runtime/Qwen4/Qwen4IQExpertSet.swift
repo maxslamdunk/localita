@@ -1,7 +1,7 @@
 import Foundation
 
 /// Routed experts in GGUF i-quant form, installed beside an affine Qwen4 model
-/// in a directory of their own (an experiment, opt-in; docs/QWEN4_PORT.md).
+/// in a directory of their own (the default when installed, since 2026-12-13; docs/QWEN4_PORT.md).
 /// The directory holds `iq_layout.json` and one `layer_XX.bin` per layer, each
 /// 256 `Qwen4IQExpertBlob`s at `expert * stride`, as
 /// `results/validation-results-2026-12-10-qwen4-iq3xxs-quality/gguf_experts_relayout.py`

@@ -87,12 +87,16 @@ final class Qwen4Model: @unchecked Sendable {
     /// `iqExpertsDirectory` names a directory inside `directory` holding the
     /// routed experts in i-quant form (`Qwen4IQExpertSet`); the affine
     /// `packed_experts/` are then not read.
+    ///
+    /// `slotsAsAffineMemory` reads `slotCount` as a memory budget counted in
+    /// affine slots: on the i-quant experts the model then takes as many slots
+    /// as fit in that memory (`iqSlots(sameMemoryAs:…)`). It changes nothing
+    /// on the affine experts.
     init(directory: URL, context: MetalContext, slotCount: Int, embeddingOnGPU: Bool = false,
-         iqExpertsDirectory: String? = nil) throws {
+         iqExpertsDirectory: String? = nil, slotsAsAffineMemory: Bool = false) throws {
         precondition(slotCount >= Qwen4RoutedExperts.maxSlots, "need at least 8 expert slots per layer")
         self.directory = directory
         self.device = context.device
-        self.slotCount = slotCount
 
         let manifestURL = directory.appendingPathComponent(Qwen4FormatV1.manifestFile)
         let manifestData = try Self.readSmallFile(manifestURL, maximumBytes: 16 * 1024 * 1024)
@@ -147,6 +151,14 @@ final class Qwen4Model: @unchecked Sendable {
         } else {
             self.iqExperts = nil
         }
+        if slotsAsAffineMemory, let iq = iqExperts {
+            self.slotCount = min(Self.iqSlots(sameMemoryAs: slotCount, numLayers: manifest.experts.numLayers,
+                                              affineStride: manifest.experts.expertStride,
+                                              iqStrideSum: iq.strideSum),
+                                 manifest.experts.expertsPerLayer)
+        } else {
+            self.slotCount = slotCount
+        }
         self.streamers = Array(repeating: nil, count: manifest.experts.numLayers)
     }
 
@@ -176,6 +188,17 @@ final class Qwen4Model: @unchecked Sendable {
             done += n
         }
         return done
+    }
+
+    /// How many i-quant slots per layer fit in the memory of `affineSlots`
+    /// affine slots per layer, never fewer than `affineSlots`. Slot buffers
+    /// are page-rounded strides, and both kinds are already page multiples.
+    /// On ISTA's IQ3_XXS build: 16 → 25, 24 → 38.
+    static func iqSlots(sameMemoryAs affineSlots: Int, numLayers: Int, affineStride: UInt64,
+                        iqStrideSum: UInt64) -> Int {
+        guard iqStrideSum > 0 else { return affineSlots }
+        let fit = UInt64(affineSlots) * UInt64(numLayers) * affineStride / iqStrideSum
+        return max(affineSlots, Int(fit))
     }
 
     /// Reads a small metadata file, refusing anything over `maximumBytes`.
