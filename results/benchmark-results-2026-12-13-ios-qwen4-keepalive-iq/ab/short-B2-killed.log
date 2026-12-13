@@ -1,0 +1,24 @@
+[    0.31] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.31] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.33] model-loaded slots=25 chunk=1024 embed-gpu=false seconds=0.03 footprint=121095208
+[    0.33] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.33] one-token-gemv=true
+[    0.33] prefill-matrix-units=true
+[    0.33] prefill-overlap=true
+[    0.33] gpu-keepalive=true
+[    0.33] early-read per-layer=2
+[    1.82] warm mode=read bytes=2522972160 seconds=1.49
+[    1.82] mem footprint=121619496 peak=125993904 available=6320831448 sys-free=73 sys-wired=1834 sys-compressor=494 sys-filebacked=4226 compressions=3189777 decompressions=1846814
+[   10.61] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   13.00] text "When a storm surge pushes toward shore, coastal wetlands—salt marshes, mangrove forests"
+[   15.24] text ", and seagrass beds—act as a natural buffer between open water and developed land"
+[   16.91] text ". The damage reduction comes from several interacting physical mechanisms.\n\n"
+[   19.04] text "**Energy dissipation through friction.** As surge water moves across a vegetated wet"
+[   21.49] text "land, plant stems, trunks, and root systems create drag that slows the flow. This"
+[   23.34] text " friction converts the kinetic energy of the water into turbulence and heat, reducing"
+[   25.61] text " the height and force of water that ultimately reaches inland communities. Dense mang"
+[   26.88] mem tokens=128 footprint=1668501472 peak=1668501472 available=4773949472 sys-free=47 sys-wired=6086 sys-compressor=892 sys-filebacked=459 compressions=3436114 decompressions=2029970
+[   29.57] text "rove forests, for instance, can reduce wave height by 13–66% over distances of 70"
+[   31.69] text " meters, depending on conditions. Marsh vegetation performs a similar function, though"
+[   32.52] text " typically over shorter distances.\n\n"
+[   34.75] text "**Wave attenuation and erosion control.** Wetland plants absorb wave energy rather"
