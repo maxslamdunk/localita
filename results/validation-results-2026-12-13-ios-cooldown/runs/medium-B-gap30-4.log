@@ -1,0 +1,74 @@
+[    0.33] case=medium-review sha256=23add7976db2069c9927affd13c2f5120508702a1c4915ea88b7de565bdd4b33
+[    0.34] prompt tokens=438 thinking=false max-new=1024 thermal=serious battery=100%/full
+[    0.37] model-loaded slots=25 chunk=1024 embed-gpu=false seconds=0.03 footprint=121406408
+[    0.37] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.37] one-token-gemv=true
+[    0.37] prefill-matrix-units=true
+[    0.37] prefill-overlap=true
+[    0.37] gpu-keepalive=true
+[    0.37] early-read per-layer=2
+[    0.37] expert-skip=off
+[    1.63] warm mode=read bytes=2522972160 seconds=1.26
+[    1.63] mem footprint=121996232 peak=126370688 available=6320454712 sys-free=1774 sys-wired=1485 sys-compressor=265 sys-filebacked=3669 compressions=1104399 decompressions=836776
+[   13.21] text "# Review: Asynchronous File-Backed Cache\n\n"
+[   14.17] text "## Critical Correctness Risks\n\n"
+[   15.91] text "**1. Data race on slot buffers (most severe).**\n"
+[   18.12] text "Two misses can select the same slot. Both executor tasks write into the same buffer"
+[   20.19] text " concurrently with no synchronization. Even if only one task wins the slot, a *hit"
+[   22.00] text "* path can return a view into a buffer that a concurrent replacement read is actively"
+[   23.72] text " writing. The caller receives a torn or partially overwritten payload. This violates"
+[   26.12] text " the \"no corrupted reads\" goal and is a data race in any language with shared mutable"
+[   26.55] text " memory.\n\n"
+[   28.27] text "**2. Checksum verified after completion is published.**\n"
+[   28.39] mem tokens=128 footprint=1672237072 peak=1678577680 available=4770213872 sys-free=62 sys-wired=5316 sys-compressor=348 sys-filebacked=1620 compressions=1161094 decompressions=877545
+[   29.90] text "The read task signals completion before verifying the checksum. The awaiting caller"
+[   31.73] text " can observe the buffer and use it before integrity is confirmed. A corrupted file"
+[   32.58] text " yields a silently wrong result.\n\n"
+[   34.13] text "**3. Failed reads leave a poisoned dictionary entry.**\n"
+[   36.31] text "A failed read leaves the new key mapped to the slot. Subsequent lookups count this"
+[   38.60] text " as a \"hit\" and return stale or empty buffer contents. The caller gets garbage data"
+[   39.35] text " with no error signal.\n\n"
+[   40.75] text "**4. Unbounded payload length.**\n"
+[   42.76] text "A malicious or corrupt file header can specify a huge length, causing the buffer resize"
+[   44.58] text " to exhaust memory. This directly violates the bounded-memory goal.\n\n"
+[   44.95] mem tokens=256 footprint=1687556112 peak=1687556112 available=4754894832 sys-free=55 sys-wired=5288 sys-compressor=345 sys-filebacked=1594 compressions=1161094 decompressions=878530
+[   46.38] text "**5. Cancellation does not stop the executor task.**\n"
+[   47.84] text "Cancelled callers abandon their futures, but the background task continues writing"
+[   49.96] text " into the slot buffer. A subsequent legitimate read of that slot races with the orphan"
+[   50.54] text "ed write.\n\n"
+[   51.40] text "## Performance Risks\n\n"
+[   54.61] text "- **No deduplication for concurrent misses on the same key.** Multiple callers requesting"
+[   57.87] text " the same missing key each trigger independent reads, wasting I/O and memory.\n"
+[   60.50] text "- **Metrics conflate in-flight/failed entries with real hits**, making hit-rate numbers"
+[   61.62] text " misleading and potentially masking cache degradation.\n\n"
+[   62.62] text "## Proposed Safer Design\n\n"
+[   64.70] text "**Slot lifecycle with generation counters.** Each slot carries a generation ID and"
+[   64.84] mem tokens=384 footprint=1702940712 peak=1702940712 available=4739510232 sys-free=62 sys-wired=5248 sys-compressor=344 sys-filebacked=1575 compressions=1161094 decompressions=878802
+[   67.50] text " an atomic state (empty, reading, ready, failed). On a miss, the caller atomically"
+[   70.10] text " claims the slot (compare-and-swap from empty/failed to reading) and records the generation"
+[   72.45] text ". If the CAS fails, the caller attaches to the existing in-flight future for that"
+[   74.62] text " slot instead of starting a new read. This deduplicates work and prevents concurrent"
+[   75.05] text " writes.\n\n"
+[   77.41] text "**Per-key in-flight map.** Maintain a separate dictionary from key to a shared future"
+[   80.71] text ". Concurrent misses on the same key coalesce onto one future. On completion, the future"
+[   82.96] text " resolves to an immutable snapshot (a new byte array or memory-mapped region), not"
+[   83.44] mem tokens=512 footprint=1716785192 peak=1716785192 available=4725665752 sys-free=59 sys-wired=5302 sys-compressor=295 sys-filebacked=1461 compressions=1161094 decompressions=881933
+[   85.55] text " a view into a reusable buffer. This eliminates the torn-read race entirely at the"
+[   87.44] text " cost of one allocation per load—acceptable for bounded object sizes.\n\n"
+[   89.49] text "**Checksum before publish.** Verify the checksum inside the read task. Only transition"
+[   91.96] text " the slot to \"ready\" after verification passes. On failure, transition to \"failed"
+[   94.14] text "\" and remove the key from the dictionary so the next request retries.\n\n"
+[   96.30] text "**Bounded payload.** Enforce a configurable maximum payload length from the header"
+[   97.40] text ". Reject oversized files before allocating.\n\n"
+[   99.62] text "**Cancellation propagates.** Pass a cancellation token into the executor task. On"
+[  101.88] mem tokens=640 footprint=1730924608 peak=1730924608 available=4711526336 sys-free=63 sys-wired=5283 sys-compressor=295 sys-filebacked=1463 compressions=1161094 decompressions=882069
+[  102.00] text " cancellation, the task aborts and the slot returns to \"empty\" rather than leaving"
+[  102.93] text " an orphaned writer.\n\n"
+[  105.80] text "**Metrics.** Count a hit only when the slot state is \"ready\" and the checksum passed"
+[  107.85] text ". Track in-flight coalescing and failed loads separately."
+[  107.85] done prompt=438 prefill_s=9.81 generated=678 decode_s=96.40 tok_s=7.033 io_s=36.96 cb1wait_s=45.45 hit=0.7001 peak=1738788928 thermal=serious
+[  107.85] mem end footprint=1738788928 peak=1738788928 available=4703662016 sys-free=49 sys-wired=5313 sys-compressor=294 sys-filebacked=1454 compressions=1161094 decompressions=882227
+[  107.85] prefill io_s=5.67 gpu_wait_s=3.41 experts=6924 missed=6924
+[  107.85] expert-io decode_bytes_per_token_mib=157.95 prefill_mib=7852.8 early_reads=52884 used=21588 precision=0.408
+[  107.85] storage reads=96365 read_s=125.36 busy_s=79.58 busy_share=0.826 mean_read_ms=1.301
+[  107.85] gpu-keepalive windows=27120 links=55682 last_ran_out=3581

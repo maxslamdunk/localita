@@ -6,7 +6,7 @@ B=io.github.maxslamdunk.Localita
 newest() { xcrun devicectl device info files --device $D --domain-type appDataContainer --domain-identifier $B \
   --subdirectory Documents 2>/dev/null | grep -o "qwen4-generate[0-9A-Za-z_.:-]*\.log" | sort | tail -1; }
 run() { # label, args...
-  local label=$1; shift
+  local label=$1 i; shift
   local before=$(newest)
   xcrun devicectl device process launch --device $D --terminate-existing $B --autorun --qwen4 --qwen4-generate "$@" > $label.launch 2>&1
   local L=""
@@ -22,9 +22,9 @@ run() { # label, args...
   grep -E " done |expert-io|storage reads|gpu-keepalive windows|\] error" $label.log | cut -c1-260
 }
 sleep 300
-for i in $(seq 1 $N); do
-  (( i == 1 )) || sleep $GAP
+for n in $(seq 1 $N); do
+  (( n == 1 )) || sleep $GAP
   echo "-- start $(date -u +%H:%M:%S)"
-  run medium-B-gap$GAP-$i --case medium-review --slots 25 --qwen4-keepalive
-  grep -E 'prompt tokens' medium-B-gap$GAP-$i.log | grep -o 'thermal=.*'
+  run medium-B-gap$GAP-$n --case medium-review --slots 25 --qwen4-keepalive
+  grep -E 'prompt tokens' medium-B-gap$GAP-$n.log | grep -o 'thermal=.*'
 done
