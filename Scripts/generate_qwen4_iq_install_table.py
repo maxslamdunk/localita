@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Writes Sources/TurboFieldfareRepack/Core/Qwen4/Qwen4IQExpertTable.swift, the
+pinned table the app's IQ expert installer reads: for each text layer, where
+its three expert tensors sit in ISTA's GGUF on Hugging Face (byte offsets,
+from the file's header, read with range requests), and the layer file
+gguf_experts_relayout.py builds from them (types, offsets, stride, SHA-256,
+from the iq_layout.json it recorded).
+
+    python3 -I Scripts/generate_qwen4_iq_install_table.py \
+        results/validation-results-2026-12-10-qwen4-iq3xxs-quality/raw/iq_layout.json
+
+Standard library only. Rerun it only to pin a different GGUF revision.
+"""
+import json, os, struct, sys, urllib.request
+
+REPO = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+REV = "44ffdcf79f095f919c39039aec829d7591813fe9"
+FILE = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+URL = f"https://huggingface.co/{REPO}/resolve/{REV}/{FILE}"
+BLOCK = {16: 66, 17: 74, 18: 98, 21: 110, 22: 82, 29: 56}   # ggml i-quant id -> bytes per 256 values
+OUT = os.path.join(os.path.dirname(__file__), "..", "Sources", "TurboFieldfareRepack", "Core", "Qwen4",
+                   "Qwen4IQExpertTable.swift")
+
+
+def fetch(start, length):
+    req = urllib.request.Request(URL, headers={"Range": f"bytes={start}-{start + length - 1}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        if r.status != 206: sys.exit(f"HTTP {r.status}, wanted 206")
+        total = int(r.headers["Content-Range"].split("/")[1])
+        return r.read(), total
+
+
+class Header:
+    SCALAR = {0: "B", 1: "b", 2: "H", 3: "h", 4: "I", 5: "i", 6: "f", 7: "?", 10: "Q", 11: "q", 12: "d"}
+
+    def __init__(self):
+        self.buf, self.pos, self.size = b"", 0, 0
+
+    def need(self, n):
+        while self.pos + n > len(self.buf):
+            data, self.size = fetch(len(self.buf), 16 << 20)
+            self.buf += data
+
+    def take(self, fmt):
+        n = struct.calcsize(fmt); self.need(n)
+        v = struct.unpack_from("<" + fmt, self.buf, self.pos); self.pos += n
+        return v[0] if len(v) == 1 else v
+
+    def string(self):
+        n = self.take("Q"); self.need(n)
+        s = self.buf[self.pos:self.pos + n]; self.pos += n
+        return s.decode("utf-8", "replace")
+
+    def value(self, t):
+        if t in self.SCALAR: return self.take(self.SCALAR[t])
+        if t == 8: return self.string()
+        if t == 9:
+            et, n = self.take("I"), self.take("Q")
+            if et in self.SCALAR:
+                size = struct.calcsize(self.SCALAR[et]) * n; self.need(size); self.pos += size
+                return None
+            return [self.value(et) for _ in range(n)]
+        sys.exit(f"GGUF value type {t}")
+
+    def read(self):
+        if self.take("4s") != b"GGUF": sys.exit("not a GGUF file")
+        version, n_tensors, n_kv = self.take("I"), self.take("Q"), self.take("Q")
+        assert version == 3, version
+        alignment = 32
+        for _ in range(n_kv):
+            key, t = self.string(), self.take("I")
+            v = self.value(t)
+            if key == "general.alignment": alignment = v
+        tensors = {}
+        for _ in range(n_tensors):
+            name, nd = self.string(), self.take("I")
+            dims = [self.take("Q") for _ in range(nd)]
+            ttype, off = self.take("I"), self.take("Q")
+            tensors[name] = (dims, ttype, off)
+        start = (self.pos + alignment - 1) // alignment * alignment
+        return {k: (d, t, start + o) for k, (d, t, o) in tensors.items()}
+
+
+def main():
+    layout = json.load(open(sys.argv[1]))
+    header = Header()
+    tensors = header.read()
+    rows = []
+    for layer in range(layout["num_layers"]):
+        e = layout["layers"][str(layer)]
+        parts = {}
+        for p in ("gate", "up", "down"):
+            dims, ttype, off = tensors[f"blk.{layer}.ffn_{p}_exps.weight"]
+            cols, nrows, experts = dims
+            assert experts == layout["experts"] and ttype in BLOCK, (layer, p, dims, ttype)
+            per_expert = nrows * (cols // 256 * BLOCK[ttype])
+            assert off + per_expert * experts <= header.size
+            parts[p] = (ttype, off, per_expert)
+        (gt, go, gb), (ut, uo, ub), (dt, do, db) = parts["gate"], parts["up"], parts["down"]
+        assert gt == ut == e["gate_up_type_id"] and dt == e["down_type_id"] and gb == ub
+        assert e["down_offset"] + db == e["payload_bytes"], layer
+        rows.append(f'        .init(layer: {layer}, file: "{e["file"]}", gateUpType: {gt}, downType: {dt},\n'
+                    f'              ggufGateOffset: {go}, ggufUpOffset: {uo}, ggufDownOffset: {do},\n'
+                    f'              gateUpBytes: {gb}, downBytes: {db}, upOffset: {e["up_offset"]},\n'
+                    f'              downOffset: {e["down_offset"]}, stride: {e["stride"]},\n'
+                    f'              sha256: "{e["sha256"]}"),')
+    swift = f'''// Generated by Scripts/generate_qwen4_iq_install_table.py; do not edit.
+
+/// ISTA's GSQ-RCO IQ3_XXS routed experts for Qwen4-35B-A3B, pinned: where
+/// each text layer's three expert tensors sit in the GGUF, and the layer file
+/// `Qwen4IQExpertInstall` builds from them, byte for byte, as
+/// `gguf_experts_relayout.py` did (`results/validation-results-2026-12-10-qwen4-iq3xxs-quality/`).
+public enum Qwen4IQExpertTable {{
+    public static let repoID = "{REPO}"
+    public static let revision = "{REV}"
+    public static let file = "{FILE}"
+    public static let ggufBytes: UInt64 = {header.size}
+    public static let source = "{layout["source"]}"
+    public static let hiddenSize = {layout["hidden_size"]}
+    public static let intermediateSize = {layout["intermediate_size"]}
+    public static let experts = {layout["experts"]}
+    public static let alignment = {layout["alignment"]}
+    public static let partAlignment = {layout["part_alignment"]}
+
+    public struct Layer: Sendable {{
+        public let layer: Int
+        public let file: String
+        public let gateUpType: UInt32
+        public let downType: UInt32
+        public let ggufGateOffset: UInt64
+        public let ggufUpOffset: UInt64
+        public let ggufDownOffset: UInt64
+        /// One expert's gate (and up) part, and its down part.
+        public let gateUpBytes: UInt64
+        public let downBytes: UInt64
+        public let upOffset: UInt64
+        public let downOffset: UInt64
+        public let stride: UInt64
+        public let sha256: String
+    }}
+
+    public static let layers: [Layer] = [
+{chr(10).join(rows)}
+    ]
+
+    /// Every layer file, summed: what the install writes.
+    public static var totalFileBytes: UInt64 {{ layers.reduce(0) {{ $0 + $1.stride * UInt64(experts) }} }}
+}}
+'''
+    open(OUT, "w").write(swift)
+    print(f"wrote {OUT}: {len(rows)} layers")
+
+
+if __name__ == "__main__":
+    main()

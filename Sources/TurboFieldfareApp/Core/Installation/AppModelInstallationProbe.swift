@@ -1,5 +1,6 @@
 import Foundation
 import TurboFieldfare
+import TurboFieldfareRepackCore
 
 public enum AppModelInstallationStatus: Equatable, Sendable {
     case missing
@@ -75,7 +76,33 @@ public enum AppModelInstallationProbe {
         }
     }
 
+    /// Complete once the repacked model and ISTA's i-quant experts are both
+    /// in place: the experts are the default since 2026-12-13, so a folder
+    /// without them is an install to finish, which adds only them.
     private static func qwen4Status(
+        at directory: URL,
+        manifestURL: URL,
+        descriptor: AppModelInstallDescriptor,
+        requiringReceiptDirectoryPath: Bool
+    ) -> AppModelInstallationStatus {
+        let base = qwen4BaseStatus(at: directory, manifestURL: manifestURL, descriptor: descriptor,
+                                   requiringReceiptDirectoryPath: requiringReceiptDirectoryPath)
+        guard base == .complete else { return base }
+        return Qwen4IQExpertInstall.isInstalled(modelDirectory: directory.path)
+            ? .complete : .partial("Its faster experts are not downloaded yet.")
+    }
+
+    /// Whether the repacked model itself, without the i-quant experts, is
+    /// complete: what the installer skips when it finishes an install.
+    static func qwen4BaseIsComplete(at directory: URL, descriptor: AppModelInstallDescriptor) -> Bool {
+        let directory = directory.standardizedFileURL
+        let manifestURL = directory.appendingPathComponent("manifest.json")
+        guard FileManager.default.fileExists(atPath: manifestURL.path) else { return false }
+        return qwen4BaseStatus(at: directory, manifestURL: manifestURL, descriptor: descriptor,
+                               requiringReceiptDirectoryPath: receiptBindsDirectoryPath) == .complete
+    }
+
+    private static func qwen4BaseStatus(
         at directory: URL,
         manifestURL: URL,
         descriptor: AppModelInstallDescriptor,

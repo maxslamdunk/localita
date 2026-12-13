@@ -18,4 +18,16 @@ public enum Qwen4DeviceInstall {
             progress(String(describing: event))
         }
     }
+
+    /// Installs ISTA's i-quant experts into `modelDirectory`
+    /// (`Qwen4IQExpertInstall`); `layers` writes only those, into the
+    /// partial folder, as a check against the real source.
+    public static func installIQExperts(modelDirectory: URL, layers: [Int]?,
+                                        progress: @escaping @Sendable (String) -> Void) async throws
+        -> (written: Int, kept: Int, bytes: UInt64, finished: Bool) {
+        let result = try await Qwen4IQExpertInstall.run(modelDirectory: modelDirectory.path, layers: layers) {
+            progress(String(describing: $0))
+        }
+        return (result.layersWritten, result.layersReused, result.bytesDownloaded, result.directory != nil)
+    }
 }

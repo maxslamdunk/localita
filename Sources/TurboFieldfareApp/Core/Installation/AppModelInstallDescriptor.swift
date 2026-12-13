@@ -81,19 +81,24 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     /// Qwen4-35B-A3B, text only, installed by its own repacker
     /// (`Qwen4DeviceInstall`) into `qwen4.gturbo`, from a pinned commit whose
     /// index digest is the one the port was built against (2026-12-04). The
-    /// install check compares the digest, not the commit.
+    /// install check compares the digest, not the commit. Then ISTA's
+    /// i-quant experts (`Qwen4IQExpertInstall`), the default since
+    /// 2026-12-13, which the sizes include.
     public static let qwen4 = AppModelInstallDescriptor(
         displayName: "Qwen4 35B-A3B",
         repoID: Qwen4SupportedSource.unslothRepoID,
         revision: Qwen4SupportedSource.unslothRevision,
         sourceIndexSHA256: "2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05",
-        approximateDownloadBytes: 34_005_000_432,
-        installedBytes: 34_005_000_432,
+        approximateDownloadBytes: qwen4RepackBytes + Qwen4IQExpertSource.ista.totalFileBytes,
+        installedBytes: qwen4RepackBytes + Qwen4IQExpertSource.ista.totalFileBytes,
         rangeStagingBytes: 2 * UInt64(RemoteChunkPolicy.defaultBytes),
         reserveBytes: SupportedModelSource.reserveBytes,
         key: qwen4Key,
         supportsImages: false,
         shortName: "Qwen4")
+
+    /// The repacked model alone, without the i-quant experts.
+    public static let qwen4RepackBytes: UInt64 = 34_005_000_432
 
     /// The stem of `Qwen4DeviceInstall.folderName`.
     public static let qwen4Key = "qwen4"

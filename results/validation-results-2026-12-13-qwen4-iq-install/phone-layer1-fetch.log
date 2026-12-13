@@ -1,0 +1,16 @@
+[    0.01] iq-install target=/var/mobile/Containers/Data/Application/9F099ECA-4356-434D-84C1-D1F8DC87152A/Documents/iq-install-check/qwen4.gturbo layers=[1] free=46055868250
+[    0.01] progress planning(downloadBytes: 188743680, outputBytes: 188743680)
+[    0.02] progress checkingDisk(TurboFieldfareRepackCore.DiskSpaceRequirement(path: "/private/var/mobile/Containers/Data/Application/9F099ECA-4356-434D-84C1-D1F8DC87152A/Documents/iq-install-check/qwen4.gturbo", requiredBytes: 1608515584, availableBytes: 46055864154))
+[    0.02] progress downloadingMetadata
+[    0.18] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 0, totalBytes: 188743680)
+[   10.20] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 16522047, totalBytes: 188743680)
+[   20.21] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 34485422, totalBytes: 188743680)
+[   30.30] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 52442093, totalBytes: 188743680)
+[   40.31] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 70311035, totalBytes: 188743680)
+[   50.33] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 88222503, totalBytes: 188743680)
+[   60.38] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 105930775, totalBytes: 188743680)
+[   70.53] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 123894150, totalBytes: 188743680)
+[   80.55] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 141910402, totalBytes: 188743680)
+[   90.59] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 159792024, totalBytes: 188743680)
+[  100.62] progress copyingPayload(reusedBytes: 0, downloadedThisRunBytes: 177876028, totalBytes: 188743680)
+[  105.55] iq-install-done written=1 kept=0 bytes=188743680 finished=false seconds=105 free=45877262170

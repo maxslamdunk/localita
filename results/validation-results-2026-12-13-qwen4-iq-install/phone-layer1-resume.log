@@ -1,0 +1,6 @@
+[    0.01] iq-install target=/var/mobile/Containers/Data/Application/8A93E2E8-3DFC-4F88-9D5E-1AD76A81E6B1/Documents/iq-install-check/qwen4.gturbo layers=[1] free=45873321818
+[    0.01] progress planning(downloadBytes: 0, outputBytes: 188743680)
+[    0.02] progress checkingDisk(TurboFieldfareRepackCore.DiskSpaceRequirement(path: "/private/var/mobile/Containers/Data/Application/8A93E2E8-3DFC-4F88-9D5E-1AD76A81E6B1/Documents/iq-install-check/qwen4.gturbo", requiredBytes: 1419771904, availableBytes: 45873260378))
+[    0.02] progress downloadingMetadata
+[    0.21] iq-install-done written=0 kept=1 bytes=0 finished=false seconds=0 free=45871495002
+[    0.22] iq-install-check-folder-removed iq-install-check

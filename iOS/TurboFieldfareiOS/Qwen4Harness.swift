@@ -8,6 +8,8 @@ import TurboFieldfareAppCore
 ///
 /// - `--qwen4-install [--qwen4-resume]`: stream and repack the model from
 ///   Hugging Face into `<models>/qwen4.gturbo`.
+/// - `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
+///   install ISTA's i-quant experts (`installIQ`).
 /// - `--qwen4-check <folder>`: compare every layer against the reference
 ///   dumps pushed to `Documents/<folder>` (`reference_dump.py`).
 /// - `--qwen4-generate [--case <id> | --qwen4-text <message>] [--max-new N] [--qwen4-thinking]`:
@@ -90,6 +92,8 @@ enum Qwen4Harness {
         let args = LaunchArguments.all
         if args.contains("--qwen4-install") {
             try await install(mirror: mirror)
+        } else if args.contains("--qwen4-iq-install") {
+            try await installIQ(mirror: mirror)
         } else if let folder = value(after: "--qwen4-check") {
             try await check(context: context, folder: folder, mirror: mirror)
         } else if args.contains("--qwen4-chat") {
@@ -119,6 +123,43 @@ enum Qwen4Harness {
             throw error
         }
         log.write("install-done seconds=\(Int(Date().timeIntervalSince(started))) free=\(DeviceState.freeSpaceBytes())")
+    }
+
+    /// `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
+    /// installs ISTA's i-quant experts as the app does. With a check folder
+    /// they go into `Documents/<name>/qwen4.gturbo` instead of the model, so
+    /// a few layers can be fetched and hashed without touching it; the folder
+    /// is removed at the end unless `--qwen4-iq-keep`.
+    static func installIQ(mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "iq-install", mirror: mirror)
+        var target = modelDirectory
+        var checkFolder: URL?
+        if let folder = value(after: "--qwen4-iq-check-folder"), !folder.isEmpty, !folder.contains("/"),
+           !folder.hasPrefix(".") {
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            checkFolder = docs.appendingPathComponent(folder, isDirectory: true)
+            target = checkFolder!.appendingPathComponent(Qwen4DeviceInstall.folderName, isDirectory: true)
+            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        }
+        let layers = value(after: "--qwen4-iq-layers").map { $0.split(separator: ",").compactMap { Int($0) } }
+        log.write("iq-install target=\(target.path) layers=\(layers.map { "\($0)" } ?? "all") free=\(DeviceState.freeSpaceBytes())")
+        let started = Date()
+        let lastLine = LastLine()
+        do {
+            let result = try await Qwen4DeviceInstall.installIQExperts(modelDirectory: target, layers: layers) { event in
+                if lastLine.changed(event) { log.write("progress \(event)") }
+            }
+            log.write("iq-install-done written=\(result.written) kept=\(result.kept) bytes=\(result.bytes)"
+                      + " finished=\(result.finished) seconds=\(Int(Date().timeIntervalSince(started)))"
+                      + " free=\(DeviceState.freeSpaceBytes())")
+        } catch {
+            log.write("iq-install-failed \(String(describing: error))")
+            throw error
+        }
+        if let checkFolder, !LaunchArguments.all.contains("--qwen4-iq-keep") {
+            try FileManager.default.removeItem(at: checkFolder)
+            log.write("iq-install-check-folder-removed \(checkFolder.lastPathComponent)")
+        }
     }
 
     /// Drops repeats of the same progress line (byte counters change often).

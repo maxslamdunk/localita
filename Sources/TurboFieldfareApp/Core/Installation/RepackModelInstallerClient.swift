@@ -69,35 +69,79 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
     /// Qwen4's installer: its own repacker over the same install paths, lock
     /// and partial folder as Gemma's, so discard is shared. A resumed install
     /// asks for the whole size again, since its checkpoint is not Gemma's.
+    ///
+    /// Then ISTA's i-quant experts into the model folder
+    /// (`Qwen4IQExpertInstall`). A folder whose repacked model is complete
+    /// skips straight to them, so an install made before they were the
+    /// default downloads only them. Progress runs over both as one total.
     static func qwen4(descriptor: AppModelInstallDescriptor) -> RepackModelInstallerClient {
-        RepackModelInstallerClient(
+        let iqBytes = Qwen4IQExpertSource.ista.totalFileBytes
+        return RepackModelInstallerClient(
             descriptor: descriptor,
             runInstall: { outputDirectory, allowsExpensiveNetwork, progress in
-                let paths = try RemoteInstallPaths(outputDirectory: outputDirectory.path)
-                let resume = FileManager.default.fileExists(atPath: paths.checkpointFile)
-                let options = Qwen4RepackOptions(
-                    outputDir: outputDirectory.path,
-                    modelID: descriptor.repoID,
-                    minFreeReserveBytes: descriptor.reserveBytes,
-                    overwrite: true,
-                    resume: resume)
-                let result = try await Qwen4Repack.runRemote(
-                    repoID: descriptor.repoID,
-                    revision: descriptor.revision,
-                    token: ProcessInfo.processInfo.environment["HF_TOKEN"],
-                    options: options,
-                    downloadSession: RemoteDownloadSession(policy: RemoteDownloadSessionPolicy(
-                        allowsExpensiveNetworkAccess: allowsExpensiveNetwork)),
-                    progress: progress)
-                return URL(fileURLWithPath: result.outputDir).standardizedFileURL
+                let session = RemoteDownloadSession(policy: RemoteDownloadSessionPolicy(
+                    allowsExpensiveNetworkAccess: allowsExpensiveNetwork))
+                let token = ProcessInfo.processInfo.environment["HF_TOKEN"]
+                var modelDirectory = outputDirectory.standardizedFileURL
+                // What the repack stage reported as its total, so the experts
+                // continue the same bar.
+                let repackTotal = ByteTotal(AppModelInstallDescriptor.qwen4RepackBytes)
+                if !AppModelInstallationProbe.qwen4BaseIsComplete(at: modelDirectory, descriptor: descriptor) {
+                    let paths = try RemoteInstallPaths(outputDirectory: outputDirectory.path)
+                    let resume = FileManager.default.fileExists(atPath: paths.checkpointFile)
+                    let options = Qwen4RepackOptions(
+                        outputDir: outputDirectory.path,
+                        modelID: descriptor.repoID,
+                        minFreeReserveBytes: descriptor.reserveBytes,
+                        overwrite: true,
+                        resume: resume)
+                    let result = try await Qwen4Repack.runRemote(
+                        repoID: descriptor.repoID,
+                        revision: descriptor.revision,
+                        token: token,
+                        options: options,
+                        downloadSession: session,
+                        progress: { event in
+                            if case .copyingPayload(let reused, let downloaded, let total) = event {
+                                repackTotal.set(total)
+                                progress(.copyingPayload(reusedBytes: reused, downloadedThisRunBytes: downloaded,
+                                                         totalBytes: total + iqBytes))
+                            } else {
+                                progress(event)
+                            }
+                        })
+                    modelDirectory = URL(fileURLWithPath: result.outputDir).standardizedFileURL
+                }
+                _ = try await Qwen4IQExpertInstall.run(
+                    modelDirectory: modelDirectory.path,
+                    token: token,
+                    downloadSession: session,
+                    progress: { event in
+                        if case .copyingPayload(let reused, let downloaded, let total) = event {
+                            let before = repackTotal.value
+                            progress(.copyingPayload(reusedBytes: before + reused, downloadedThisRunBytes: downloaded,
+                                                     totalBytes: before + total))
+                        } else {
+                            progress(event)
+                        }
+                    })
+                return modelDirectory
             },
             runDiscard: { outputDirectory in
                 try RemoteStreamingRepacker.discardPartial(outputDirectory: outputDirectory.path)
+                if FileManager.default.fileExists(atPath: outputDirectory.path) {
+                    try Qwen4IQExpertInstall.discardPartial(modelDirectory: outputDirectory.path)
+                }
             },
             checkRequirement: { outputDirectory in
+                // A complete repacked model needs only the experts' room.
+                let bytes = AppModelInstallationProbe.qwen4BaseIsComplete(at: outputDirectory, descriptor: descriptor)
+                    ? Qwen4IQExpertInstall.remainingBytes(modelDirectory: outputDirectory.path)
+                        + Qwen4IQExpertInstall.stagingBytes()
+                    : descriptor.installedBytes + descriptor.rangeStagingBytes
                 let requirement = try DiskSpaceChecker.assess(
                     path: outputDirectory.path,
-                    bytes: descriptor.installedBytes + descriptor.rangeStagingBytes,
+                    bytes: bytes,
                     reserveBytes: descriptor.reserveBytes)
                 return AppModelInstallRequirement(probePath: requirement.path,
                                                   requiredBytes: requirement.requiredBytes,
@@ -227,4 +271,13 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
             return .finalizing
         }
     }
+}
+
+/// A byte count one install stage sets and a later one reads.
+private final class ByteTotal: @unchecked Sendable {
+    private let lock = NSLock()
+    private var bytes: UInt64
+    init(_ bytes: UInt64) { self.bytes = bytes }
+    var value: UInt64 { lock.lock(); defer { lock.unlock() }; return bytes }
+    func set(_ value: UInt64) { lock.lock(); bytes = value; lock.unlock() }
 }
