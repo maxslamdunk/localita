@@ -166,8 +166,7 @@ final class Qwen4RepackEngine {
             reserveBytes: options.minFreeReserveBytes)
         progress(.checkingDisk(disk))
 
-        try Posix.mkdirP((paths.partialDirectory as NSString)
-            .appendingPathComponent(Qwen4FormatV1.packedExpertsDirectory))
+        try Posix.mkdirP(paths.partialDirectory)
         try checkpoint.write(path: paths.checkpointFile, directory: paths.parentDirectory)
 
         let scratch = UnsafeMutableRawBufferPointer.allocate(byteCount: options.tileBytes, alignment: 16_384)
@@ -376,13 +375,8 @@ final class Qwen4RepackEngine {
 
         do {
             try writeSmall(Qwen4FormatV1.residentIndexFile, try Qwen4ResidentIndexCodec.encode(plan.residentIndex))
-            let layout = try Qwen4ExpertBlobV1.layout(numLayers: plan.experts.numLayers,
-                                                      expertsPerLayer: plan.experts.expertsPerLayer,
-                                                      parts: plan.expertParts)
-            try writeSmall(Qwen4FormatV1.layoutFile, try GTurboPackedExpertsLayoutCodec.encode(layout))
         } catch let error as RepackError { throw error } catch { throw formatError(error) }
         try record(Qwen4FormatV1.residentIndexFile)
-        try record(Qwen4FormatV1.layoutFile)
 
         progress(.finalizing)
         let files = Dictionary(audit.outputFiles.map {
@@ -391,7 +385,7 @@ final class Qwen4RepackEngine {
         let manifest = Qwen4ManifestV1(
             modelID: options.modelID, sourceRevision: options.sourceRevision,
             sourceSnapshotHash: "sha256:" + snapshot.metadata.indexSha256Hex,
-            text: plan.text, quantization: plan.quantization, experts: plan.experts,
+            text: plan.text, quantization: plan.quantization, experts: nil,
             ngram: plan.ngram, files: files)
         let manifestData: Data
         do { manifestData = try Qwen4ManifestCodec.encode(manifest) } catch { throw formatError(error) }

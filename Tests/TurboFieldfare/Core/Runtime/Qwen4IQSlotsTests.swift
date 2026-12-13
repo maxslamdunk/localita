@@ -21,15 +21,4 @@ import Testing
         #expect(Qwen4Model.iqSlots(sameMemoryAs: 16, numLayers: 40, affineStride: affineStride,
                                    iqStrideSum: 0) == 16)
     }
-
-    @Test func installedIQExpertsNeedsTheLayoutFile() throws {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("qwen4-iq-installed-\(UUID().uuidString)", isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let iq = dir.appendingPathComponent(Qwen4Engine.defaultIQExpertsDirectory, isDirectory: true)
-        try FileManager.default.createDirectory(at: iq, withIntermediateDirectories: true)
-        #expect(Qwen4Engine.installedIQExperts(in: dir) == nil)
-        try Data("{}".utf8).write(to: iq.appendingPathComponent("iq_layout.json"))
-        #expect(Qwen4Engine.installedIQExperts(in: dir) == "packed_experts_iq")
-    }
 }

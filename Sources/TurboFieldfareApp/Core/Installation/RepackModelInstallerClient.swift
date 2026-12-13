@@ -86,6 +86,10 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
                 // What the repack stage reported as its total, so the experts
                 // continue the same bar.
                 let repackTotal = ByteTotal(AppModelInstallDescriptor.qwen4RepackBytes)
+                // Finishes a removal of the affine experts that stopped
+                // between rewriting the receipt and the manifest, which
+                // would otherwise read as an unfinished repack.
+                try Qwen4AffineExpertRemoval.run(modelDirectory: modelDirectory.path)
                 if !AppModelInstallationProbe.qwen4BaseIsComplete(at: modelDirectory, descriptor: descriptor) {
                     let paths = try RemoteInstallPaths(outputDirectory: outputDirectory.path)
                     let resume = FileManager.default.fileExists(atPath: paths.checkpointFile)

@@ -1,0 +1,2 @@
+[    0.01] iq-install target=/var/mobile/Containers/Data/Application/87A6DCB7-4FF0-4C46-A491-ED9260B78A67/Library/Application Support/TurboFieldfare/qwen4.gturbo layers=all free=45286578033
+[    2.51] iq-install-done written=0 kept=40 bytes=0 finished=true seconds=2 free=64780654449

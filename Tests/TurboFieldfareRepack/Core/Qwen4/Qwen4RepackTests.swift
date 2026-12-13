@@ -59,8 +59,11 @@ struct Qwen4RepackTests {
         #expect(throws: (any Error).self) { try GTurboManifestCodec.decode(manifestData) }
         let manifest = try Qwen4ManifestCodec.decode(manifestData)
         let index = try Qwen4ResidentIndexCodec.decode(readFile(output, "resident_index.json"))
-        let layout = try GTurboPackedExpertsLayoutCodec.decode(readFile(output, "packed_experts/layout.json"))
-        try Qwen4ManifestCodec.crossValidate(manifest: manifest, layout: layout, residentIndex: index)
+        try Qwen4ManifestCodec.crossValidate(manifest: manifest, residentIndex: index)
+        // No routed experts: the runtime reads ISTA's i-quant ones.
+        #expect(manifest.experts == nil && manifest.versionMinor == 1)
+        #expect(!FileManager.default.fileExists(atPath: output + "/packed_experts"))
+        #expect(manifest.files.keys.allSatisfy { !$0.hasPrefix("packed_experts") })
 
         // Every file listed, with its real size and SHA-256.
         for (path, entry) in manifest.files {
@@ -117,45 +120,6 @@ struct Qwen4RepackTests {
         #expect(index.tensor(named: "model.hyper_connection_mixer.input_mix_weight_down.weight")?.shape == [256, 128])
         #expect(index.tensor(named: "mtp.layers.0.input_layernorm.weight") == nil)
 
-        // Routed experts: blob parts at e * stride + part.offset, padding zero.
-        let parts = try manifest.experts.parts()
-        let stride = Int(manifest.experts.expertStride)
-        #expect(stride == 16_384)
-        let down = try #require(parts.first { $0.projection == "down_proj" && $0.component == "weight" })
-        #expect(down.bits == 5 && down.shape == [128, 10])  // 64 inputs at 5 bits: 40 B rows
-        for layer in 0..<checkpoint.numLayers {
-            let file = try readFile(output, "packed_experts/layer_\(String(format: "%02d", layer)).bin")
-            #expect(file.count == stride * checkpoint.experts)
-            for expert in 0..<checkpoint.experts {
-                let base = expert * stride
-                var end = 0
-                for part in parts {
-                    let source = checkpoint.tensor(
-                        "model.layers.\(layer).mlp.switch_mlp.\(part.projection).\(part.component)").data
-                    let size = Int(part.size)
-                    let start = base + Int(part.offset)
-                    #expect(file[start..<(start + size)] == source[(expert * size)..<((expert + 1) * size)],
-                            "layer \(layer) expert \(expert) \(part.layoutKey)")
-                    end = Int(part.offset) + size
-                }
-                #expect(file[(base + end)..<(base + stride)].allSatisfy { $0 == 0 })
-            }
-            // One 5-bit down row, decoded by the spec's bitstream rule, matches the source row.
-            let expert = 2, row = 77
-            let sourceDown = checkpoint.tensor("model.layers.\(layer).mlp.switch_mlp.down_proj.weight").data
-            let sourceRow = (expert * 128 + row) * 40
-            let installedRow = expert * stride + Int(down.offset) + row * 40
-            func fiveBit(_ data: Data, _ rowStart: Int, _ j: Int) -> UInt8 {
-                let group = rowStart + (j / 8) * 5
-                var word: UInt64 = 0
-                for b in 0..<5 { word |= UInt64(data[data.startIndex + group + b]) << UInt64(8 * b) }
-                return UInt8((word >> UInt64(5 * (j % 8))) & 31)
-            }
-            for j in 0..<64 {
-                #expect(fiveBit(file, installedRow, j) == fiveBit(sourceDown, sourceRow, j))
-            }
-        }
-
         // ngram.bin: one 72 B record per row, weights | scales | biases.
         let table = try readFile(output, "ngram.bin")
         #expect(manifest.ngram.recordBytes == 72)
@@ -211,7 +175,14 @@ struct Qwen4RepackTests {
 
         let snapshot = try Qwen4SourceSnapshot.loadLocal(directory: source)
         let plan = try Qwen4InstallPlan.make(snapshot: snapshot, windowBytes: 4096)
-        #expect(plan.jobs.allSatisfy { $0.sourceBytes <= 4096 || $0.ranges.count == 9 })
+        #expect(plan.jobs.allSatisfy { $0.sourceBytes <= 4096 })
+        // The source's routed experts are never read.
+        let routed = snapshot.tensors.values.filter { $0.name.contains(Qwen4InstallPlan.routedMarker) }
+        #expect(!routed.isEmpty)
+        for range in plan.jobs.flatMap(\.ranges) {
+            #expect(!routed.contains { $0.shard == range.shard && $0.offset < range.offset + range.length
+                                        && range.offset < $0.offset + $0.size })
+        }
         #expect(plan.outputs.first { $0.relativePath == "model_weights.bin" }!.jobs.count > 10)
         #expect(plan.outputs.first { $0.relativePath == "ngram.bin" }!.jobs.count > 4)
         #expect(snapshot.excludedTensorNames.sorted() == checkpoint.excludedNames.sorted())
@@ -235,7 +206,7 @@ struct Qwen4RepackTests {
 
         let output = root + "/resumed"
         let audit = RepackAudit()
-        // Fail inside layer 0, after model_weights.bin is finished.
+        // Fail inside ngram.bin, after model_weights.bin is finished.
         let snapshot = try Qwen4SourceSnapshot.loadLocal(directory: source)
         let plan = try Qwen4InstallPlan.make(snapshot: snapshot, windowBytes: 4096)
         let residentJobs = plan.outputs[0].jobs.count
@@ -247,14 +218,14 @@ struct Qwen4RepackTests {
         #expect(FileManager.default.fileExists(atPath: output + ".partial"))
         let saved = try Qwen4InstallCheckpoint.load(path: output + ".resume.json")
         #expect(saved.completedFiles["model_weights.bin"] != nil)
-        #expect(saved.completedJobs["packed_experts/layer_00.bin"] == 1)
+        #expect(saved.completedJobs["ngram.bin"] == 1)
         // Without resume, the saved state blocks a fresh start.
         await #expect(throws: RepackError.self) {
             _ = try await Qwen4Repack.runLocal(sourceDirectory: source, options: options(output, window: 4096))
         }
         // Garbage past the last fsynced job, as a crash mid-write would leave.
-        let layerPath = output + ".partial/packed_experts/layer_00.bin"
-        let handle = try #require(FileHandle(forWritingAtPath: layerPath))
+        let partialPath = output + ".partial/ngram.bin"
+        let handle = try #require(FileHandle(forWritingAtPath: partialPath))
         try handle.seekToEnd()
         try handle.write(contentsOf: Data(repeating: 0xAB, count: 5000))
         try handle.close()
@@ -375,17 +346,5 @@ struct Qwen4RepackTests {
         staged.release()
         let leftovers = try FileManager.default.contentsOfDirectory(atPath: staging)
         #expect(leftovers.allSatisfy { !$0.hasPrefix(".qwen4-piece-") && !$0.hasPrefix(".qwen4-stage-") })
-    }
-
-    @Test func planRejectsRoutedBitsThatDisagreeWithTheTensors() throws {
-        let source = qwen4TempDirectory("source")
-        defer { try? FileManager.default.removeItem(atPath: source) }
-        var checkpoint = Qwen4SyntheticCheckpoint()
-        checkpoint.configDownBits = 4
-        try checkpoint.write(to: source)
-        let snapshot = try Qwen4SourceSnapshot.loadLocal(directory: source)
-        #expect(throws: RepackError.self) {
-            _ = try Qwen4InstallPlan.make(snapshot: snapshot, windowBytes: 1 << 20)
-        }
     }
 }

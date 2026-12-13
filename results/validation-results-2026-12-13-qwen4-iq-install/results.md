@@ -53,3 +53,27 @@ Face server:
 - **All 40 layers end to end.** Only layer 1 was fetched for real. The
   other 39 are trusted to the same table, generated from the GGUF header and
   checked layer by layer against the recorded layout.
+
+## Later the same day: the i-quant experts are the only ones
+
+The user chose ISTA's experts as Qwen4's only experts, for simplicity. The
+repack no longer downloads or writes the source's affine routed experts, and
+the manifest is version 1.1, without `experts` or `packed_experts/`. The
+runtime loads only `packed_experts_iq/` and fails without it. A fresh install
+is now about 26.8 GB: 14.57 GB repacked, less the 19.49 GB of affine experts,
+plus 12.19 GB of i-quant experts.
+
+An install made before then is cleaned up once its i-quant experts are in
+place (`Qwen4AffineExpertRemoval`). The receipt is rewritten for the new
+manifest, then the manifest, then `packed_experts/` is deleted. A stop
+between the first two is finished by the next run, which the installer makes
+before it checks the repack.
+
+| Where | Result |
+| --- | --- |
+| Mac, on copies of the iPhone's real `manifest.json` and `verified-install.json` | 1.1 manifest, no affine entries, receipt bound to it, file set matching |
+| iPhone 17, harness `--qwen4-iq-install` on the installed model (`phone-affine-removal.log`) | `packed_experts/` gone in 2.5 s; free space 45.29 → 64.78 GB; manifest 1.1, receipt bound, every other file entry unchanged |
+| iPhone 17, `--qwen4-generate --case short-explanation --slots 25` afterwards (`phone-after-removal-short.log`) | loads from `packed_experts_iq/` alone; 559 tokens of coherent text, 6.071 tok/s, one run, not a speed figure |
+
+The app runs the same removal when it loads Qwen4 and when it installs the
+i-quant experts. Its own install screen was not exercised here.

@@ -66,7 +66,7 @@ rows. Rows 0–255 are the mix-down projection and rows 256–259 are the
 checkpoint's `block_inject_weight`. The final `hyper_connection_mixer` has 256
 rows and no inject.
 
-## Per-expert blob (routed, one per expert in `packed_experts/layer_XX.bin`)
+## Per-expert blob (routed, one per expert in `packed_experts/layer_XX.bin`, installs before 2026-12-13 only)
 
 | Part | Offset | Size |
 | --- | --- | --- |
@@ -173,12 +173,20 @@ last two token ids across decode steps.
 ## On-disk layout (`qwen4` `.gturbo`)
 
 - `manifest.json`: format tag `qwen4`, the config above, and file sizes and SHA-256s.
+  Version 1.1 since 2026-12-13: no `experts` and no `packed_experts/`.
 - `model_weights.bin` plus `resident_index.json`: every tensor except routed experts
   and n-gram tables, copied byte for byte, each 16 KB aligned. Mmapped, never
   copied into the heap.
-- `packed_experts/layer_XX.bin` × 40 plus `layout.json`: the existing
-  `GTurboPackedExpertsLayoutV1` schema, stride 1,900,544, sub-tensors as above,
-  written sequentially.
+- `packed_experts_iq/layer_XX.bin` × 40 plus `iq_layout.json`: the routed
+  experts, ISTA's GSQ-RCO IQ3_XXS build, relaid byte for byte from the GGUF
+  (`Qwen4IQExpertInstall`). Each layer file's SHA-256 is pinned in
+  `Qwen4IQExpertTable`; the layout file is written last. Not in the manifest:
+  they come from a second source after the repack.
+- Before 2026-12-13 (manifest 1.0) the repack also wrote the source's affine
+  experts: `packed_experts/layer_XX.bin` × 40 plus `layout.json`, stride
+  1,900,544, sub-tensors as above, 18.13 GiB. Once the i-quant experts are in
+  place, the app deletes them and rewrites the manifest and its receipt
+  (`Qwen4AffineExpertRemoval`).
 - `ngram.bin`: the 16 tables, each row relaid as one **72 B record**
   (64 B weights | 2 BF16 scales | 2 BF16 biases), so a lookup touches one place.
   Byte-for-byte relayout; nothing is requantized.
@@ -195,7 +203,7 @@ As of 2026-12-05, on the iPhone 17 (8 GB). Each item says why it is so and what 
 | **16 expert slots below 12 GB.** About −5.5% tok/s against 24. | iOS wires every page of an `MTLBuffer` the GPU uses. At 24 slots the app was killed at about 6.3 GB wired, phone-wide (`…-qwen4-slots16/`). | Less wired memory elsewhere; see 4-bit resident weights below. |
 | **Thin memory headroom.** Wired 5.3–5.4 GB at 16 slots, against kills near 6.3 GB. One run saw another process briefly take it to 6.20 GB. | The resident weights are 2.52 GB, all wired, even with the embedding table read by `pread` (`…-qwen4-embedding-off-gpu/`). | 4-bit resident weights, about −1.5 GB, a quality trade. The user said "not now" to measuring it (2026-12-05). The uniform 4-bit build is `mlx-community/Qwen4-35B-A3B-4bit-text`. |
 | **Speed:** about 3.9 tok/s short and 3.7–3.8 medium; prefill 7 s short and 12–14 s medium (`…-qwen4-defaults/`). | Storage reads, as for Gemma, at fewer slots. | The Gemma levers: expert skipping, which is not applied to Qwen4, and a fitted early-read guess. Each needs a prediction first. |
-| **Speed, the default since 2026-12-13 where installed:** ISTA's GSQ-RCO IQ3_XXS routed experts (`packed_experts_iq/`) read 0.626× the bytes. At 25 slots, the same memory as 16 affine slots, A C C A: 4.02 → 6.84 tok/s short (+70%), 3.57 → 5.85 medium (+64%). Prefill 45% faster short, unchanged medium (the simple IQ prefill kernels) (`results/benchmark-results-2026-12-10-ios-qwen4-iq-experts/`). | A recorded quality spend: +0.169 mean KLD against the affine experts, BF16 top-1 agreement 92.4% → 86.0% (`results/validation-results-2026-12-10-qwen4-iq3xxs-quality/`). **The user made them the default on 2026-12-13**, for +64–70% tok/s in the same memory. The app reads them whenever `packed_experts_iq/iq_layout.json` is in the model directory, else the affine experts, and spends the slot setting's affine memory on them: 16 → 25 slots, 24 → 38 on 12 GB phones (unmeasured). The harness follows; `--qwen4-iq-experts off` turns it off. | Installing them drops nothing: the app still downloads the affine experts (18.13 GiB) it no longer reads, then the i-quant ones (`Qwen4IQExpertInstall`, 11.36 GiB, by range from the pinned GGUF, each layer file checked against a pinned SHA-256). A model installed before 2026-12-13 shows as part-downloaded and fetches only the i-quant experts. Skipping the affine experts would save 18 GiB of download and storage. A faster IQ prefill kernel (medium prefill unchanged). |
+| **Speed, the only experts since 2026-12-13:** ISTA's GSQ-RCO IQ3_XXS routed experts (`packed_experts_iq/`) read 0.626× the bytes. At 25 slots, the same memory as 16 affine slots, A C C A: 4.02 → 6.84 tok/s short (+70%), 3.57 → 5.85 medium (+64%). Prefill 45% faster short, unchanged medium (the simple IQ prefill kernels) (`results/benchmark-results-2026-12-10-ios-qwen4-iq-experts/`). | A recorded quality spend: +0.169 mean KLD against the affine experts, BF16 top-1 agreement 92.4% → 86.0% (`results/validation-results-2026-12-10-qwen4-iq3xxs-quality/`). **The user made them the default on 2026-12-13, then the only experts, for simplicity**, for +64–70% tok/s in the same memory. Going back to the affine experts would take a code change and a reinstall. The slot setting is spent as the affine memory it buys: 16 → 25 slots, 24 → 38 on 12 GB phones (unmeasured). The install is the repack without the routed experts (13.57 GiB), then the i-quant ones (`Qwen4IQExpertInstall`, 11.36 GiB, by range from the pinned GGUF, each layer file checked against a pinned SHA-256): about 26.8 GB in all, against 34 GB before. An install from before 2026-12-13 shows as part-downloaded until it has the i-quant experts, then loses its affine ones. | A faster IQ prefill kernel (medium prefill unchanged). |
 | **No presence penalty.** The model card recommends 1.5 with thinking off. | The sampler has none. | Add one to the sampler, for both models. |
 | **No Mac support.** | The Mac's decode service does not load Qwen4 (`AppModelInstallDescriptor.offersQwen4`). | Load it in the decode service. |
 

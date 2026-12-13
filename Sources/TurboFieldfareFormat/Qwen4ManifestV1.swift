@@ -123,8 +123,10 @@ package struct Qwen4QuantizationV1: Codable, Equatable, Sendable {
     }
 }
 
-/// The routed-expert files, duplicated from `layout.json` so the manifest
-/// alone sizes them.
+/// The affine routed-expert files of a version 1.0 install, duplicated from
+/// `layout.json` so the manifest alone sizes them. Since 1.1 the repack no
+/// longer writes them: the runtime reads the i-quant experts in
+/// `packed_experts_iq/`, which carry their own layout file and hashes.
 package struct Qwen4ExpertsV1: Codable, Equatable, Sendable {
     package let numLayers: Int
     package let expertsPerLayer: Int
@@ -169,7 +171,8 @@ package struct Qwen4ManifestV1: Codable, Equatable, Sendable {
     package let sourceSnapshotHash: String?
     package let text: Qwen4TextConfigV1
     package let quantization: Qwen4QuantizationV1
-    package let experts: Qwen4ExpertsV1
+    /// Nil since version 1.1 (see `Qwen4ExpertsV1`).
+    package let experts: Qwen4ExpertsV1?
     package let ngram: Qwen4NgramIndexV1
     /// Every file of the directory except `manifest.json` and
     /// `verified-install.json`, with its size and lowercase SHA-256.
@@ -177,12 +180,12 @@ package struct Qwen4ManifestV1: Codable, Equatable, Sendable {
 
     package init(modelID: String, sourceRevision: String?, sourceSnapshotHash: String?,
                  text: Qwen4TextConfigV1, quantization: Qwen4QuantizationV1,
-                 experts: Qwen4ExpertsV1, ngram: Qwen4NgramIndexV1,
+                 experts: Qwen4ExpertsV1?, ngram: Qwen4NgramIndexV1,
                  files: [String: GTurboManifestFileV1]) {
         self.magic = Qwen4FormatV1.magic
         self.format = Qwen4FormatV1.formatTag
         self.versionMajor = Qwen4FormatV1.versionMajor
-        self.versionMinor = Qwen4FormatV1.versionMinor
+        self.versionMinor = experts == nil ? Qwen4FormatV1.versionMinor : 0
         self.modelID = modelID
         self.sourceRevision = sourceRevision
         self.sourceSnapshotHash = sourceSnapshotHash
@@ -195,10 +198,24 @@ package struct Qwen4ManifestV1: Codable, Equatable, Sendable {
 
     /// Paths that must be listed in `files`.
     package var requiredFiles: [String] {
-        [Qwen4FormatV1.residentWeightsFile, Qwen4FormatV1.residentIndexFile,
-         Qwen4FormatV1.ngramFile, Qwen4FormatV1.layoutFile]
-            + (0..<experts.numLayers).map(Qwen4FormatV1.layerFilePath)
+        [Qwen4FormatV1.residentWeightsFile, Qwen4FormatV1.residentIndexFile, Qwen4FormatV1.ngramFile]
+            + Self.affineExpertFiles(experts)
             + Qwen4FormatV1.requiredTokenizerFiles.map { "\(Qwen4FormatV1.tokenizerDirectory)/\($0)" }
+    }
+
+    /// The affine expert files `experts` describes: none when nil.
+    package static func affineExpertFiles(_ experts: Qwen4ExpertsV1?) -> [String] {
+        guard let experts else { return [] }
+        return [Qwen4FormatV1.layoutFile] + (0..<experts.numLayers).map(Qwen4FormatV1.layerFilePath)
+    }
+
+    /// This manifest without the affine experts: what a 1.0 install becomes
+    /// once they are removed.
+    package func removingAffineExperts() -> Qwen4ManifestV1 {
+        Qwen4ManifestV1(modelID: modelID, sourceRevision: sourceRevision,
+                        sourceSnapshotHash: sourceSnapshotHash, text: text, quantization: quantization,
+                        experts: nil, ngram: ngram,
+                        files: files.filter { !$0.key.hasPrefix(Qwen4FormatV1.packedExpertsDirectory + "/") })
     }
 }
 
@@ -236,15 +253,16 @@ package enum Qwen4ManifestCodec {
               quant.scaleDType == "BF16", quant.biasDType == "BF16" else {
             throw GTurboFormatError.invalid(field: "manifest.quantization", reason: "expected affine BF16")
         }
-        let experts = manifest.experts
-        guard experts.numLayers == text.numLayers,
-              experts.expertsPerLayer == text.numExperts,
-              experts.hiddenSize == text.hiddenSize,
-              experts.intermediateSize == text.moeIntermediateSize,
-              experts.groupSize == quant.groupSize,
-              experts.expertStride == (try Qwen4ExpertBlobV1.stride(experts.parts())) else {
-            throw GTurboFormatError.invalid(field: "manifest.experts",
-                                            reason: "disagrees with the text config or the blob layout")
+        if let experts = manifest.experts {
+            guard experts.numLayers == text.numLayers,
+                  experts.expertsPerLayer == text.numExperts,
+                  experts.hiddenSize == text.hiddenSize,
+                  experts.intermediateSize == text.moeIntermediateSize,
+                  experts.groupSize == quant.groupSize,
+                  experts.expertStride == (try Qwen4ExpertBlobV1.stride(experts.parts())) else {
+                throw GTurboFormatError.invalid(field: "manifest.experts",
+                                                reason: "disagrees with the text config or the blob layout")
+            }
         }
         let ngram = manifest.ngram
         try ngram.validate()
@@ -272,10 +290,16 @@ package enum Qwen4ManifestCodec {
         for path in manifest.requiredFiles where manifest.files[path] == nil {
             throw GTurboFormatError.invalid(field: "manifest.files.\(path)", reason: "missing")
         }
-        for layer in 0..<experts.numLayers
-            where manifest.files[Qwen4FormatV1.layerFilePath(layer)]?.size != experts.layerFileSize {
-            throw GTurboFormatError.invalid(field: "manifest.files.\(Qwen4FormatV1.layerFilePath(layer))",
-                                            reason: "size is not expertsPerLayer * expertStride")
+        if let experts = manifest.experts {
+            for layer in 0..<experts.numLayers
+                where manifest.files[Qwen4FormatV1.layerFilePath(layer)]?.size != experts.layerFileSize {
+                throw GTurboFormatError.invalid(field: "manifest.files.\(Qwen4FormatV1.layerFilePath(layer))",
+                                                reason: "size is not expertsPerLayer * expertStride")
+            }
+        } else if manifest.versionMinor < 1
+                    || manifest.files.keys.contains(where: { $0.hasPrefix(Qwen4FormatV1.packedExpertsDirectory + "/") }) {
+            throw GTurboFormatError.invalid(field: "manifest.experts",
+                                            reason: "missing in a 1.0 manifest, or packed_experts listed without it")
         }
         guard manifest.files[Qwen4FormatV1.ngramFile]?.size == ngram.fileSize else {
             throw GTurboFormatError.invalid(field: "manifest.files.\(Qwen4FormatV1.ngramFile)",
@@ -283,17 +307,9 @@ package enum Qwen4ManifestCodec {
         }
     }
 
-    /// Checks `layout.json` and `resident_index.json` against the manifest.
+    /// Checks `resident_index.json` against the manifest.
     package static func crossValidate(manifest: Qwen4ManifestV1,
-                                      layout: GTurboPackedExpertsLayoutV1,
                                       residentIndex: Qwen4ResidentIndexV1) throws {
-        try GTurboV1StructuralValidator.crossValidate(
-            manifestNumLayers: manifest.experts.numLayers,
-            manifestExpertsPerLayer: manifest.experts.expertsPerLayer,
-            manifestExpertStride: manifest.experts.expertStride,
-            manifestFileSizes: manifest.files.mapValues(\.size),
-            layout: layout)
-        try Qwen4ExpertBlobV1.validate(layout: layout, parts: manifest.experts.parts())
         guard manifest.files[Qwen4FormatV1.residentWeightsFile]?.size == residentIndex.size else {
             throw GTurboFormatError.invalid(field: "manifest.files.\(Qwen4FormatV1.residentWeightsFile)",
                                             reason: "size disagrees with resident_index.json")

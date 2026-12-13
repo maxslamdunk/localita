@@ -9,8 +9,9 @@ import TurboFieldfareFormat
 ///   (`ResidentBuffer`); tensors are found by their source names through
 ///   `resident_index.json`. The buffer starts after the embedding table's
 ///   weight bytes, which are read a row at a time (`Qwen4EmbeddingRows`).
-/// - Routed experts stream from `packed_experts/layer_XX.bin` through one
-///   `PreadExpertStreamer` per layer, opened on first use.
+/// - Routed experts stream from `packed_experts_iq/layer_XX.bin`, ISTA's
+///   i-quant build (`Qwen4IQExpertSet`), through one `PreadExpertStreamer`
+///   per layer, opened on first use. The only experts since 2026-12-13.
 /// - `ngram.bin` is read with `pread` (`Qwen4NGramTable`).
 ///
 /// Nothing here copies a tensor into the heap.
@@ -70,8 +71,8 @@ final class Qwen4Model: @unchecked Sendable {
     let embeddingRows: Qwen4EmbeddingRows?
     let ngram: Qwen4NGramTable
     let slotCount: Int
-    /// Routed experts in i-quant form, read instead of `packed_experts/` when set.
-    let iqExperts: Qwen4IQExpertSet?
+    /// The routed experts, in i-quant form.
+    let iqExperts: Qwen4IQExpertSet
     private let tensors: [String: Qwen4ResidentTensorV1]
     private let device: MTLDevice
     private let streamerLock = NSLock()
@@ -84,16 +85,12 @@ final class Qwen4Model: @unchecked Sendable {
     /// `embeddingOnGPU` keeps the embedding table in the resident buffer, as
     /// before 2026-12-05; it is there for A/B runs.
     ///
-    /// `iqExpertsDirectory` names a directory inside `directory` holding the
-    /// routed experts in i-quant form (`Qwen4IQExpertSet`); the affine
-    /// `packed_experts/` are then not read.
-    ///
     /// `slotsAsAffineMemory` reads `slotCount` as a memory budget counted in
-    /// affine slots: on the i-quant experts the model then takes as many slots
-    /// as fit in that memory (`iqSlots(sameMemoryAs:…)`). It changes nothing
-    /// on the affine experts.
+    /// the affine slots the model used before 2026-12-13, which the app's
+    /// slot setting still counts in: the model then takes as many i-quant
+    /// slots as fit in that memory (`iqSlots(sameMemoryAs:…)`).
     init(directory: URL, context: MetalContext, slotCount: Int, embeddingOnGPU: Bool = false,
-         iqExpertsDirectory: String? = nil, slotsAsAffineMemory: Bool = false) throws {
+         slotsAsAffineMemory: Bool = false) throws {
         precondition(slotCount >= Qwen4RoutedExperts.maxSlots, "need at least 8 expert slots per layer")
         self.directory = directory
         self.device = context.device
@@ -137,29 +134,24 @@ final class Qwen4Model: @unchecked Sendable {
             headSizes: heads.map(\.rows),
             headByteOffsets: heads.map { Int($0.fileOffset) })
 
-        guard manifest.experts.expertStride == UInt64(Qwen4ExpertLayout.stride()) else {
-            throw LoadError.unexpected("expert stride \(manifest.experts.expertStride), runtime expects \(Qwen4ExpertLayout.stride())")
+        let iqDirectory = directory.appendingPathComponent(Self.iqExpertsDirectory, isDirectory: true)
+        guard FileManager.default.fileExists(
+            atPath: iqDirectory.appendingPathComponent(Qwen4IQExpertSet.layoutFile).path) else {
+            throw LoadError.unexpected("its experts (\(Self.iqExpertsDirectory)) are not installed")
         }
-        if let name = iqExpertsDirectory {
-            guard !name.isEmpty, !name.contains("/"), !name.hasPrefix(".") else {
-                throw LoadError.unexpected("IQ experts directory \(name)")
-            }
-            self.iqExperts = try Qwen4IQExpertSet(
-                directory: directory.appendingPathComponent(name, isDirectory: true),
-                numLayers: manifest.experts.numLayers, expertsPerLayer: manifest.experts.expertsPerLayer,
-                hiddenSize: Qwen4ExpertLayout.hidden, intermediateSize: Qwen4ExpertLayout.intermediate)
-        } else {
-            self.iqExperts = nil
-        }
-        if slotsAsAffineMemory, let iq = iqExperts {
-            self.slotCount = min(Self.iqSlots(sameMemoryAs: slotCount, numLayers: manifest.experts.numLayers,
-                                              affineStride: manifest.experts.expertStride,
+        let iq = try Qwen4IQExpertSet(
+            directory: iqDirectory, numLayers: config.numLayers, expertsPerLayer: config.numExperts,
+            hiddenSize: Qwen4ExpertLayout.hidden, intermediateSize: Qwen4ExpertLayout.intermediate)
+        self.iqExperts = iq
+        if slotsAsAffineMemory {
+            self.slotCount = min(Self.iqSlots(sameMemoryAs: slotCount, numLayers: config.numLayers,
+                                              affineStride: UInt64(Qwen4ExpertLayout.stride()),
                                               iqStrideSum: iq.strideSum),
-                                 manifest.experts.expertsPerLayer)
+                                 config.numExperts)
         } else {
             self.slotCount = slotCount
         }
-        self.streamers = Array(repeating: nil, count: manifest.experts.numLayers)
+        self.streamers = Array(repeating: nil, count: config.numLayers)
     }
 
     /// Reads `model_weights.bin` start to end in 8 MiB chunks, so its pages
@@ -189,6 +181,9 @@ final class Qwen4Model: @unchecked Sendable {
         }
         return done
     }
+
+    /// Where the experts are, inside the model directory.
+    static let iqExpertsDirectory = "packed_experts_iq"
 
     /// How many i-quant slots per layer fit in the memory of `affineSlots`
     /// affine slots per layer, never fewer than `affineSlots`. Slot buffers
@@ -258,18 +253,9 @@ final class Qwen4Model: @unchecked Sendable {
         streamerLock.lock()
         defer { streamerLock.unlock() }
         if let s = streamers[layer] { return s }
-        let experts = manifest.experts
-        let layout: StreamLayout
-        if let iq = iqExperts?.layers[layer] {
-            layout = StreamLayout(path: iq.path, streamOffset: 0, streamSize: iq.fileBytes,
-                                  expertsPerLayer: experts.expertsPerLayer, expertStride: iq.blob.stride)
-        } else {
-            let path = directory.appendingPathComponent(Qwen4FormatV1.layerFilePath(layer)).path
-            layout = StreamLayout(path: path, streamOffset: 0,
-                                  streamSize: experts.layerFileSize,
-                                  expertsPerLayer: experts.expertsPerLayer,
-                                  expertStride: experts.expertStride)
-        }
+        let iq = iqExperts.layers[layer]
+        let layout = StreamLayout(path: iq.path, streamOffset: 0, streamSize: iq.fileBytes,
+                                  expertsPerLayer: config.numExperts, expertStride: iq.blob.stride)
         let s = try PreadExpertStreamer(layout: layout, device: device, slotCount: slotCount,
                                         counters: ioCounters)
         streamers[layer] = s
@@ -277,14 +263,11 @@ final class Qwen4Model: @unchecked Sendable {
     }
 
     /// The largest expert stride of any layer: what one early-read staging
-    /// buffer must hold, since it serves every layer in turn. One stride on
-    /// the affine experts; on the i-quant experts layers differ.
-    var maxExpertStride: UInt64 {
-        iqExperts.map { $0.layers.map(\.blob.stride).max() ?? 0 } ?? manifest.experts.expertStride
-    }
+    /// buffer must hold, since it serves every layer in turn. Layers differ.
+    var maxExpertStride: UInt64 { iqExperts.layers.map(\.blob.stride).max() ?? 0 }
 
-    /// The layer's i-quant blob layout, or nil on the affine experts.
-    func iqBlob(layer: Int) -> Qwen4IQExpertBlob? { iqExperts?.layers[layer].blob }
+    /// The layer's i-quant blob layout.
+    func iqBlob(layer: Int) -> Qwen4IQExpertBlob { iqExperts.layers[layer].blob }
 
     /// Clears every opened layer's cache counts (a new conversation).
     func expertContextDidReset() {

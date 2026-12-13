@@ -9,6 +9,8 @@ B=io.github.maxslamdunk.Localita
 IQ="--qwen4-iq-experts packed_experts_iq"
 # Since the i-quant experts became the harness default (2026-12-13), A passes
 # `off`; when this ran, no flag meant the affine experts.
+# Later on 2026-12-13 the affine experts were removed altogether, and with
+# them `--qwen4-iq-experts`: this script can no longer run as written.
 AFFINE="--qwen4-iq-experts off"
 newest() { xcrun devicectl device info files --device $D --domain-type appDataContainer --domain-identifier $B \
   --subdirectory Documents 2>/dev/null | grep -o "qwen4-generate[0-9A-Za-z_.:-]*\.log" | sort | tail -1; }

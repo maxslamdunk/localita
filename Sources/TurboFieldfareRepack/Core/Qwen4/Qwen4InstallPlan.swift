@@ -58,15 +58,13 @@ struct Qwen4ResidentItem: Sendable, Equatable {
 }
 
 /// Everything the Qwen4 repack writes, derived from the source headers alone.
+/// The routed experts are not among it: the runtime reads ISTA's i-quant
+/// ones (`Qwen4IQExpertInstall`), so the source's are never downloaded.
 struct Qwen4InstallPlan {
     let text: Qwen4TextConfigV1
     let quantization: Qwen4QuantizationV1
     let residentItems: [Qwen4ResidentItem]
     let residentIndex: Qwen4ResidentIndexV1
-    let experts: Qwen4ExpertsV1
-    let expertParts: [Qwen4ExpertBlobPartV1]
-    /// `[layer][part]`, parts in `expertParts` order.
-    let expertSources: [[Qwen4SourceTensor]]
     let ngram: Qwen4NgramIndexV1
     /// `[head]` → (weight, scales, biases).
     let ngramSources: [[Qwen4SourceTensor]]
@@ -93,42 +91,8 @@ struct Qwen4InstallPlan {
         }
         let quantization = Qwen4QuantizationV1(groupSize: groupSize)
 
-        // Routed experts.
-        func routedSpec(_ projection: String) -> Int {
-            snapshot.quantization(module: "model.layers.0.mlp.switch_mlp.\(projection)").bits
-        }
-        let gateUpBits = routedSpec("gate_proj")
-        let downBits = routedSpec("down_proj")
-        let parts = try Qwen4ExpertBlobV1.parts(
-            hiddenSize: text.hiddenSize, intermediateSize: text.moeIntermediateSize,
-            gateUpBits: gateUpBits, downBits: downBits, groupSize: groupSize)
-        let stride = try Qwen4ExpertBlobV1.stride(parts)
-        let experts = Qwen4ExpertsV1(
-            numLayers: text.numLayers, expertsPerLayer: text.numExperts, expertStride: stride,
-            hiddenSize: text.hiddenSize, intermediateSize: text.moeIntermediateSize,
-            gateUpBits: gateUpBits, downBits: downBits, groupSize: groupSize)
-        var consumed = Set<String>()
-        var expertSources: [[Qwen4SourceTensor]] = []
-        for layer in 0..<text.numLayers {
-            var row: [Qwen4SourceTensor] = []
-            for part in parts {
-                let module = "model.layers.\(layer).mlp.switch_mlp.\(part.projection)"
-                let name = "\(module).\(part.component)"
-                guard let source = snapshot.tensors[name] else { throw RepackError.missingTensor(name: name) }
-                let expectedShape = [UInt64(text.numExperts)] + part.shape.map(UInt64.init)
-                guard source.dtype == part.dtype, source.shape == expectedShape,
-                      source.size == UInt64(text.numExperts) * part.size else {
-                    throw RepackError.shapeMismatch(
-                        name: name, detail: "expected \(part.dtype) \(expectedShape), got \(source.dtype) \(source.shape)")
-                }
-                guard snapshot.quantization(module: module).bits == part.bits else {
-                    throw RepackError.configurationInvalid(detail: "\(module) bits differ from layer 0")
-                }
-                consumed.insert(name)
-                row.append(source)
-            }
-            expertSources.append(row)
-        }
+        // Routed experts: left in the source.
+        var consumed = Set(snapshot.tensors.keys.filter { $0.contains(routedMarker) })
 
         // N-gram tables.
         guard let pleLayer = text.pleLayerIndex else {
@@ -226,18 +190,12 @@ struct Qwen4InstallPlan {
         }
         try addFile(Qwen4FormatV1.residentWeightsFile, size: residentSize,
                     residentJobs(residentItems, size: residentSize, windowBytes: windowBytes))
-        for layer in 0..<text.numLayers {
-            try addFile(Qwen4FormatV1.layerFilePath(layer), size: experts.layerFileSize,
-                        expertJobs(layer: layer, sources: expertSources[layer], parts: parts,
-                                   experts: text.numExperts, stride: stride, windowBytes: windowBytes))
-        }
         try addFile(Qwen4FormatV1.ngramFile, size: ngram.fileSize,
                     ngramJobs(ngram: ngram, sources: ngramSources, windowBytes: windowBytes))
 
         return Qwen4InstallPlan(
             text: text, quantization: quantization,
             residentItems: residentItems, residentIndex: residentIndex,
-            experts: experts, expertParts: parts, expertSources: expertSources,
             ngram: ngram, ngramSources: ngramSources,
             outputs: outputs, jobs: jobs, fingerprint: fingerprint(jobs))
     }
@@ -289,38 +247,6 @@ struct Qwen4InstallPlan {
         }
         builder.zero(to: size)
         builder.flush()
-        return builder.jobs
-    }
-
-    private static func expertJobs(layer: Int, sources: [Qwen4SourceTensor],
-                                   parts: [Qwen4ExpertBlobPartV1], experts: Int,
-                                   stride: UInt64, windowBytes: UInt64) -> [Qwen4Job] {
-        let perExpert = parts.reduce(UInt64(0)) { $0 + $1.size }
-        let batch = max(1, Int(windowBytes / perExpert))
-        var builder = JobBuilder(file: Qwen4FormatV1.layerFilePath(layer))
-        var first = 0
-        while first < experts {
-            let last = min(experts, first + batch)
-            let count = UInt64(last - first)
-            let ranges = zip(sources, parts).map { source, part in
-                Qwen4SourceRange(shard: source.shard,
-                                 offset: source.offset + UInt64(first) * part.size,
-                                 length: count * part.size)
-            }
-            let base = builder.addRanges(ranges)
-            for expert in first..<last {
-                let blobStart = UInt64(expert) * stride
-                for (index, part) in parts.enumerated() {
-                    builder.zero(to: blobStart + part.offset)
-                    builder.step(.copy(range: base + index,
-                                       offset: UInt64(expert - first) * part.size,
-                                       length: part.size))
-                }
-                builder.zero(to: blobStart + stride)
-            }
-            builder.flush()
-            first = last
-        }
         return builder.jobs
     }
 

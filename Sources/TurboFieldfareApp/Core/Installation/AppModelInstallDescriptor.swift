@@ -97,8 +97,11 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
         supportsImages: false,
         shortName: "Qwen4")
 
-    /// The repacked model alone, without the i-quant experts.
-    public static let qwen4RepackBytes: UInt64 = 34_005_000_432
+    /// The repacked model alone, without the routed experts: since
+    /// 2026-12-13 the repack leaves the source's out and the experts are
+    /// ISTA's i-quant ones (`Qwen4IQExpertSource`). The files of the
+    /// iPhone 17's install, less `packed_experts/`.
+    public static let qwen4RepackBytes: UInt64 = 14_572_479_487
 
     /// The stem of `Qwen4DeviceInstall.folderName`.
     public static let qwen4Key = "qwen4"

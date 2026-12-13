@@ -14,7 +14,7 @@ package enum Qwen4FormatV1 {
     package static let formatTag = "qwen4"
     package static let magic = GTurboFormatV1.magic
     package static let versionMajor = 1
-    package static let versionMinor = 0
+    package static let versionMinor = 1
     package static let alignmentBytes: UInt64 = 16_384
 
     package static let manifestFile = "manifest.json"
