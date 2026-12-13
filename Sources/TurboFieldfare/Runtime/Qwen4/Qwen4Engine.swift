@@ -26,6 +26,13 @@ public final class Qwen4Engine: @unchecked Sendable {
         public var prefillBytesRead: UInt64 = 0
         public var earlyReads: UInt64 = 0
         public var earlyReadsUsed: UInt64 = 0
+        /// Decode's expert reads: how many completed, the sum of their own
+        /// durations, and the time at least one was in flight (the union of
+        /// their intervals). Storage reads one at a time, so the union over
+        /// `decodeSeconds` is how busy storage was.
+        public var reads: UInt64 = 0
+        public var readSeconds = 0.0
+        public var storageBusySeconds = 0.0
         /// Decode's GPU keep-alive: windows (one per layer), spins run in
         /// them, and windows whose last spin ran to its bound instead of
         /// seeing the release.
@@ -255,6 +262,8 @@ public final class Qwen4Engine: @unchecked Sendable {
         var rng = SplitMixState(seed: sampling.seed)
         var next = sample(sampling, &rng)
         runner.resetTimings()
+        model.ioCounters.beginReadIntervalLog()
+        defer { _ = model.ioCounters.takeReadIntervals() }
         let d0 = DispatchTime.now().uptimeNanoseconds
         for _ in 0..<maxNew {
             if stopIDs.contains(next) { break }
@@ -276,6 +285,11 @@ public final class Qwen4Engine: @unchecked Sendable {
         // A wasted early read may still be in flight; count it once it lands.
         try runner.earlyReads?.waitForPending()
         let io = model.ioCounters.snapshot().delta(since: io1)
+        let intervals = model.ioCounters.takeReadIntervals()
+        stats.reads = io.timedReads
+        stats.readSeconds = Double(io.readLatencyNanos) / 1e9
+        stats.storageBusySeconds = Double(DecodePhaseTimings.unionNanoseconds(
+            of: intervals.map { (Double($0.start) / 1e9, Double($0.end) / 1e9) })) / 1e9
         stats.bytesRead = io.bytesRead
         stats.earlyReads = io.earlyReads
         stats.earlyReadsUsed = io.earlyReadsUsed

@@ -421,6 +421,10 @@ enum Qwen4Harness {
                              stats.bytesPerToken / 1_048_576, Double(stats.prefillBytesRead) / 1_048_576,
                              stats.earlyReads, stats.earlyReadsUsed,
                              stats.earlyReads > 0 ? Double(stats.earlyReadsUsed) / Double(stats.earlyReads) : 0))
+            log.write(String(format: "storage reads=%llu read_s=%.2f busy_s=%.2f busy_share=%.3f mean_read_ms=%.3f",
+                             stats.reads, stats.readSeconds, stats.storageBusySeconds,
+                             stats.decodeSeconds > 0 ? stats.storageBusySeconds / stats.decodeSeconds : 0,
+                             stats.reads > 0 ? stats.readSeconds * 1000 / Double(stats.reads) : 0))
             log.write("gpu-keepalive windows=\(stats.keepAliveWindows) links=\(stats.keepAliveLinks) last_ran_out=\(stats.keepAliveLastRanOut)")
             if profiling {
                 func lines(_ phase: String, _ entries: [Qwen4GPUProfile.Entry], per: Int) {
