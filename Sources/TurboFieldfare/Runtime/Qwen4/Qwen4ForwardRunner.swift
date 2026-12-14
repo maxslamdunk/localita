@@ -87,6 +87,12 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// output, do not change; only where some misses' bytes come from.
     private(set) var earlyReads: NextLayerExpertPrefetcher?
 
+    /// The fitted guess the early read scores layer L+1's experts with, in
+    /// place of L+1's own router. Nil uses the router. Changes which experts
+    /// are read early, never the plan or the output.
+    var nextLayerGuess: Qwen4NextLayerGuess?
+    var layerCount: Int { weights.count }
+
     /// 0 turns the early read off; 1–8 reads per layer.
     func setEarlyReadsPerLayer(_ count: Int) throws {
         try earlyReads?.waitForPending()
@@ -505,9 +511,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             }
             let guessesNext = T == 1 && earlyReads != nil && layer + 1 < weights.count
             if guessesNext {
-                let next = weights[layer + 1].routerW
-                router.encodeLogits(commandBuffer: cb, weights: next.buffer, weightsOffset: next.offset,
-                                    x: h32, logits: guessLogits)
+                if let guess = nextLayerGuess {
+                    router.encodeLogits(commandBuffer: cb, weights: guess.buffer,
+                                        weightsOffset: guess.weightsOffset(targetLayer: layer + 1),
+                                        x: h32, logits: guessLogits)
+                } else {
+                    let next = weights[layer + 1].routerW
+                    router.encodeLogits(commandBuffer: cb, weights: next.buffer, weightsOffset: next.offset,
+                                        x: h32, logits: guessLogits)
+                }
             }
             cb = try section(cb, "router")
             encodeShared(cb, lw, T: T)

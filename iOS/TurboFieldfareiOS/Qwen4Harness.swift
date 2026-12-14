@@ -31,6 +31,8 @@ import TurboFieldfareAppCore
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
 ///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
 ///   while storage is idle (0 is off; the default is the app's, 2).
+///   `--qwen4-early-guess <file in Documents>` scores those reads with a
+///   fitted guess (`Qwen4NextLayerGuess`) instead of the next layer's router.
 ///   `--qwen4-expert-skip <spec>` drops routed experts in decode, which
 ///   changes the output (an `ExpertSkipPolicy` spec such as `miss:0.10`;
 ///   off by default).
@@ -393,6 +395,12 @@ enum Qwen4Harness {
         engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
             ?? Qwen4Engine.defaultEarlyReadsPerLayer
         log.write("early-read per-layer=\(engine.earlyExpertReadsPerLayer)")
+        if let guess = value(after: "--qwen4-early-guess") {
+            let docs = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
+                                                   appropriateFor: nil, create: false)
+            try engine.setNextLayerGuess(fileURL: docs.appendingPathComponent(guess))
+        }
+        log.write("early-guess=\(engine.nextLayerGuessDescription)")
         try engine.setExpertSkip(value(after: "--qwen4-expert-skip"))
         log.write("expert-skip=\(engine.expertSkipPolicy ?? "off")")
         let warmArg = value(after: "--qwen4-warm") ?? Qwen4Engine.defaultWarmup.rawValue

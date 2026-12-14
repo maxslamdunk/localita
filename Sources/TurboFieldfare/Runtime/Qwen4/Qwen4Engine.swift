@@ -247,6 +247,23 @@ public final class Qwen4Engine: @unchecked Sendable {
         runner.expertSkip = try ExpertSkipPolicy(missThresholdByDefault: missThreshold)
     }
 
+    /// Scores the early read with a fitted guess file (`Qwen4NextLayerGuess`)
+    /// instead of the next layer's own router, or with the router when nil.
+    /// The output does not change.
+    public func setNextLayerGuess(fileURL: URL?) throws {
+        try runner.earlyReads?.waitForPending()
+        runner.nextLayerGuess = try fileURL.map {
+            try Qwen4NextLayerGuess(fileURL: $0, numLayers: runner.layerCount,
+                                    numExperts: Qwen4ForwardRunner.numExperts,
+                                    hidden: Qwen4ForwardRunner.hidden, device: runner.context.device)
+        }
+    }
+
+    /// The guess the early read scores with: `router`, or the file's name and SHA-256.
+    public var nextLayerGuessDescription: String {
+        runner.nextLayerGuess.map { "\($0.name) sha256=\($0.sha256)" } ?? "router"
+    }
+
     /// The policy's spec, or nil when off.
     public var expertSkipPolicy: String? { runner.expertSkip?.description }
 
