@@ -18,7 +18,8 @@ import TurboFieldfareAppCore
 ///   context; long does not) and defaults to 1024 new tokens.
 ///   `--qwen4-no-gemv` puts decode's projections back on the T-token matmul
 ///   (A/B only). `--qwen4-repeat N` runs the prompt N times on one loaded
-///   model, each from an empty context. `--qwen4-warm none|read|forward`
+///   model, each from an empty context. `--qwen4-drain A,B,B,A` is the
+///   battery drain test instead (`drain`). `--qwen4-warm none|read|forward`
 ///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
 ///   the default is the app's, `read`).
 ///   `--qwen4-no-mpp` puts prefill's projections back on the T-token matmul
@@ -393,9 +394,9 @@ enum Qwen4Harness {
         }.value
         log.write("warm mode=\(warm.rawValue) bytes=\(warmed) seconds=\(String(format: "%.2f", Date().timeIntervalSince(w0)))")
         log.write("mem \(Mem.line())")
-        let passes = max(1, Int(value(after: "--qwen4-repeat") ?? "") ?? 1)
-        for pass in 0..<passes {
-            if passes > 1 { log.write("pass \(pass + 1) of \(passes)") }
+        // One generation of the prompt with its footer lines. `onToken` runs
+        // after every token; returning false stops the pass there.
+        func runPass(_ onToken: @escaping @Sendable () -> Bool) async throws {
             let stats = try await Task.detached(priority: .userInitiated) { () -> Qwen4Engine.Stats in
                 var detok = Qwen4Detokenizer(tokenizer: tokenizer, skipSpecialTokens: false)
                 var pending = ""
@@ -408,7 +409,7 @@ enum Qwen4Harness {
                         log.write("text \(pending.debugDescription)")
                         pending = ""
                     }
-                    return true
+                    return onToken()
                 }
                 pending += detok.flush()
                 if !pending.isEmpty { log.write("text \(pending.debugDescription)") }
@@ -446,5 +447,132 @@ enum Qwen4Harness {
                 lines("decode", engine.decodeGPUProfile, per: stats.generatedTokens)
             }
         }
+        if let arms = value(after: "--qwen4-drain") {
+            try await drain(arms: arms, engine: engine, log: log, runPass: runPass)
+            return
+        }
+        let passes = max(1, Int(value(after: "--qwen4-repeat") ?? "") ?? 1)
+        for pass in 0..<passes {
+            if passes > 1 { log.write("pass \(pass + 1) of \(passes)") }
+            try await runPass { true }
+        }
+    }
+
+    /// What the drain test is doing, shared between the generating thread
+    /// and the main-actor battery poll.
+    final class DrainBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var level = -1
+        private var isUnplugged = false
+        private var block = "-"
+        private var active = false
+        private var drops = 0
+        private var tokens = 0
+
+        var unplugged: Bool { lock.withLock { isUnplugged } }
+        var batteryLevel: Int { lock.withLock { level } }
+
+        /// Records a poll. Returns a log line when the level or the plug changed.
+        func observe(level newLevel: Int, unplugged newUnplugged: Bool) -> String? {
+            lock.withLock {
+                guard newLevel != level || newUnplugged != isUnplugged else { return nil }
+                if active, level >= 0, newLevel < level, newUnplugged { drops += 1 }
+                level = newLevel
+                isUnplugged = newUnplugged
+                return "battery level=\(level)% unplugged=\(isUnplugged) block=\(block)"
+                    + " drops=\(drops) block_tokens=\(tokens)"
+            }
+        }
+
+        func start(block name: String) {
+            lock.withLock { block = name; active = true; drops = 0; tokens = 0 }
+        }
+
+        func stop() { lock.withLock { active = false } }
+
+        func token() { lock.withLock { tokens += 1 } }
+
+        /// The block ends at the drop that completes `steps` whole steps after its first.
+        func done(steps: Int) -> Bool { lock.withLock { drops >= steps + 1 } }
+    }
+
+    /// `--qwen4-drain A,B,B,A`: energy per token from the battery level,
+    /// which iOS reports in 5% steps. Waits until the phone is unplugged,
+    /// then runs the prompt back to back in each arm (A: keep-alive off,
+    /// B: on) until the level has dropped `--qwen4-drain-steps` + 1 times
+    /// (default 2 + 1), with `--qwen4-drain-cooldown` seconds between arms
+    /// (default 300). The level is polled every 5 s and logged with the
+    /// block's generated-token count, so the time and tokens between a
+    /// block's first and last drop are whole 5% steps of the battery.
+    /// Holds the screen at half brightness. Stops at 20%, when plugged in,
+    /// or after 75 minutes in one block.
+    static func drain(arms spec: String, engine: Qwen4Engine, log: Log,
+                      runPass: (@escaping @Sendable () -> Bool) async throws -> Void) async throws {
+        let arms = spec.split(separator: ",").map(String.init)
+        guard !arms.isEmpty, arms.allSatisfy({ $0 == "A" || $0 == "B" }) else {
+            throw HarnessError.badSetting("--qwen4-drain \(spec)")
+        }
+        let steps = max(1, Int(value(after: "--qwen4-drain-steps") ?? "") ?? 2)
+        let cooldown = max(0, Int(value(after: "--qwen4-drain-cooldown") ?? "") ?? 300)
+        let floor = 20
+        let maxBlockSeconds = 75.0 * 60
+        // Sets the screen to half brightness and reads back what took, a
+        // second later: a set made during launch did not hold.
+        func holdBrightness() async throws -> String {
+            await MainActor.run {
+                UIDevice.current.isBatteryMonitoringEnabled = true
+                UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first?.brightness = 0.5
+            }
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+            let now = await MainActor.run {
+                UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first?.brightness ?? -1
+            }
+            return String(format: "%.2f", Double(now))
+        }
+        log.write("drain arms=\(spec) steps=\(steps) cooldown_s=\(cooldown) brightness=\(try await holdBrightness())"
+            + " low-power=\(DeviceState.lowPower()) battery=\(DeviceState.battery()) thermal=\(DeviceState.thermal())")
+        let box = DrainBox()
+        let watcher = Task { @MainActor in
+            while !Task.isCancelled {
+                let level = Int((UIDevice.current.batteryLevel * 100).rounded())
+                if let line = box.observe(level: level, unplugged: UIDevice.current.batteryState == .unplugged) {
+                    log.write(line + " thermal=\(DeviceState.thermal()) low-power=\(DeviceState.lowPower())")
+                }
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+        defer { watcher.cancel() }
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        if !box.unplugged { log.write("drain waiting for the phone to be unplugged") }
+        while !box.unplugged { try await Task.sleep(nanoseconds: 5_000_000_000) }
+        log.write("drain unplugged battery=\(DeviceState.battery())")
+        for (i, arm) in arms.enumerated() {
+            if i > 0 {
+                log.write("drain cooldown \(cooldown) s")
+                try await Task.sleep(nanoseconds: UInt64(cooldown) * 1_000_000_000)
+            }
+            engine.gpuKeepAlive = arm == "B"
+            let name = "\(arm)\(arms[...i].filter { $0 == arm }.count)"
+            box.start(block: name)
+            let t0 = Date()
+            log.write("drain block=\(name) gpu-keepalive=\(engine.gpuKeepAlive) brightness=\(try await holdBrightness()) battery=\(DeviceState.battery()) thermal=\(DeviceState.thermal())")
+            var pass = 0
+            while !box.done(steps: steps) {
+                guard box.unplugged else { log.write("drain stopped: plugged in"); return }
+                guard box.batteryLevel > floor else { log.write("drain stopped: battery at \(floor)%"); return }
+                guard Date().timeIntervalSince(t0) < maxBlockSeconds else {
+                    log.write("drain stopped: block \(name) ran 75 minutes"); return
+                }
+                pass += 1
+                log.write("pass \(pass) block=\(name)")
+                try await runPass {
+                    box.token()
+                    return !box.done(steps: steps) && box.unplugged
+                }
+            }
+            box.stop()
+            log.write("drain block=\(name) done seconds=\(Int(Date().timeIntervalSince(t0))) battery=\(DeviceState.battery()) thermal=\(DeviceState.thermal())")
+        }
+        log.write("drain done battery=\(DeviceState.battery())")
     }
 }
