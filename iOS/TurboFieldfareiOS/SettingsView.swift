@@ -161,9 +161,7 @@ struct SettingsView: View {
                     Form {
                         modelPickerSection
                         memorySection
-                        if pickedProfile.offersRuntimeControls {
-                            expertReadsSection
-                        }
+                        expertReadsSection
                         generationSection
                         backgroundSection
                         welcomeSection
@@ -400,10 +398,6 @@ struct SettingsView: View {
                 }
             }
 
-            // Gemma's sits under Expert reads, the last section that needs it.
-            if !pickedProfile.offersRuntimeControls {
-                reloadToApplyButton
-            }
         } header: {
             Text("Memory")
         } footer: {
@@ -437,30 +431,37 @@ struct SettingsView: View {
     /// benchmark ignores all three and runs the defaults.
     private var expertReadsSection: some View {
         Section {
-            described("While storage would otherwise sit idle, read the experts "
-                      + "the next layer will probably need. Faster on the iPhone "
-                      + "17 with one; two was slower there, but may help a phone "
-                      + "with faster storage.") {
-                Picker("Early reads", selection: setting(\.earlyExpertReads)) {
-                    Text("Off").tag(0)
-                    Text("1 · default").tag(1)
-                    Text("2").tag(2)
+            if pickedProfile.offersRuntimeControls {
+                described("While storage would otherwise sit idle, read the experts "
+                          + "the next layer will probably need. Faster on the iPhone "
+                          + "17 with one; two was slower there, but may help a phone "
+                          + "with faster storage.") {
+                    Picker("Early reads", selection: setting(\.earlyExpertReads)) {
+                        Text("Off").tag(0)
+                        Text("1 · default").tag(1)
+                        Text("2").tag(2)
+                    }
+                }
+
+                described("Read experts straight from storage instead of through the "
+                          + "system's file cache, which has no room to help while the "
+                          + "model is loaded. On by default; faster on the iPhone 17.") {
+                    Toggle("Skip file cache", isOn: setting(\.expertReadsBypassFileCache))
                 }
             }
 
-            described("Read experts straight from storage instead of through the "
-                      + "system's file cache, which has no room to help while the "
-                      + "model is loaded. On by default; faster on the iPhone 17.") {
-                Toggle("Skip file cache", isOn: setting(\.expertReadsBypassFileCache))
-            }
-
-            described("Leave out an expert the model barely uses when it would "
-                      + "have to be read from storage. Faster, and changes the "
-                      + "replies slightly: in tests, 0.08 and 0.10 both kept "
-                      + "accuracy within about a point, and 0.10 is faster.") {
+            described(pickedProfile == .qwen4
+                      ? "Leave out an expert the model barely uses when it would "
+                        + "have to be read from storage. Changes the replies; for "
+                        + "this model, how much faster and how much the replies "
+                        + "change are not yet measured."
+                      : "Leave out an expert the model barely uses when it would "
+                        + "have to be read from storage. Faster, and changes the "
+                        + "replies slightly: in tests, 0.08 and 0.10 both kept "
+                        + "accuracy within about a point, and 0.10 is faster.") {
                 Picker("Skip unlikely experts", selection: setting(\.expertSkipThreshold)) {
                     ForEach(AppRuntimeOptions.allowedExpertSkipThresholds, id: \.self) { threshold in
-                        Text(Self.expertSkipLabel(threshold)).tag(threshold)
+                        Text(expertSkipLabel(threshold)).tag(threshold)
                     }
                 }
             }
@@ -469,14 +470,19 @@ struct SettingsView: View {
         } header: {
             Text("Expert reads")
         } footer: {
-            Text("These apply after the model reloads. The benchmark always runs the defaults.")
+            Text(pickedProfile == .qwen4
+                 ? "This applies after the model reloads."
+                 : "These apply after the model reloads. The benchmark always runs the defaults.")
         }
         .disabled(model.isRunning || model.loadState.isLoading)
     }
 
-    private static func expertSkipLabel(_ threshold: Double) -> String {
+    /// Marks the picked model's own default: 0.10 for Gemma on iOS, off for Qwen4.
+    private func expertSkipLabel(_ threshold: Double) -> String {
         let label = threshold == 0 ? "Off" : String(format: "%.2f", threshold)
-        return threshold == AppRuntimeOptions.defaultExpertSkipThreshold ? "\(label) · default" : label
+        let ownDefault = pickedProfile.defaults(physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+            .expertSkipThreshold
+        return threshold == ownDefault ? "\(label) · default" : label
     }
 
     // MARK: - Image support

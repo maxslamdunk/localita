@@ -16,6 +16,7 @@ import Testing
         #expect(defaults.topPEnabled && defaults.topP == 0.80)
         #expect(defaults.expertCacheSlots == 16)
         #expect(AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: twelveGB).expertCacheSlots == 24)
+        #expect(defaults.expertSkipThreshold == 0, "Qwen4's skipping is opt-in: it changes the output")
     }
 
     @Test func gemmaDefaultsAreTheSettingsFilesDefaults() {
@@ -97,6 +98,30 @@ import Testing
         let decoded = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
         #expect(decoded.modelSettings == ["gemma4": good])
         #expect(decoded.temperature == 0.45)
+    }
+
+    /// Before 2026-12-14 Qwen4's entry held Gemma's skip default without
+    /// reading it. A file from then loads Qwen4 with skipping off; one written
+    /// since keeps the threshold the user picked.
+    @Test func aQwen4SkipThresholdFromBeforeItWasReadLoadsOff() throws {
+        var qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        qwen4.expertSkipThreshold = 0.10
+        var gemma = MacAppSettings().generation
+        gemma.expertSkipThreshold = 0.08
+        var file = MacAppSettings()
+        file.modelSettings = ["qwen4": qwen4, "gemma4": gemma]
+
+        let kept = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
+        #expect(kept.modelSettings["qwen4"]?.expertSkipThreshold == 0.10)
+
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(file)) as! [String: Any]
+        #expect(json["qwen4ExpertSkipIsOwn"] as? Bool == true)
+        json.removeValue(forKey: "qwen4ExpertSkipIsOwn")
+        let older = try JSONDecoder().decode(MacAppSettings.self,
+                                             from: JSONSerialization.data(withJSONObject: json))
+        #expect(older.modelSettings["qwen4"]?.expertSkipThreshold == 0)
+        #expect(older.modelSettings["qwen4"]?.temperature == qwen4.temperature)
+        #expect(older.modelSettings["gemma4"] == gemma)
     }
 
     @Test func aNewBuildPutsEveryModelBackOnItsDefaults() {

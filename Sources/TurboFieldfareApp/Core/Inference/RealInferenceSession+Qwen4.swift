@@ -95,6 +95,8 @@ extension RealInferenceSession {
                                          slots: Qwen4SessionState.slots(for: key),
                                          maxContext: Qwen4SessionState.context(for: key),
                                          slotsAsAffineMemory: true)
+            // Off unless the user picked a threshold: it changes the output.
+            try engine.setExpertSkip(missThreshold: configuration.expertSkipMissThreshold)
             try Task.checkCancellation()
             // Reads the resident weights into the file cache, so the first
             // prompt's GPU work does not fault them in page by page.

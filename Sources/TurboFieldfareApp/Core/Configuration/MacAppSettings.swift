@@ -76,6 +76,11 @@ struct MacAppSettings: Codable, Equatable, Sendable {
     /// own defaults (`AppModelSettingsProfile.defaults`). Additive: an older
     /// build ignores the key, and a file without it has no entries.
     var modelSettings: [String: AppModelGenerationSettings] = [:]
+    /// Whether a Qwen4 entry's `expertSkipThreshold` is its own. Before
+    /// 2026-12-14 Qwen4 stored Gemma's default there (0.10 on iOS) without
+    /// reading it. A file without this key is from then, and its Qwen4 entries
+    /// load with skipping off, Qwen4's default.
+    var qwen4ExpertSkipIsOwn = true
 
     private enum CodingKeys: String, CodingKey {
         case version
@@ -106,6 +111,7 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         case expertReadsBypassFileCache
         case expertSkipThreshold
         case modelSettings
+        case qwen4ExpertSkipIsOwn
     }
 
     init(version: Int = currentVersion,
@@ -227,6 +233,13 @@ struct MacAppSettings: Codable, Equatable, Sendable {
             forKey: .modelSettings)) ?? nil
         modelSettings = (entries ?? [:]).filter {
             AppModelSettingsProfile.forModelKey($0.key).isValid($0.value)
+        }
+        if (try? container.decodeIfPresent(Bool.self, forKey: .qwen4ExpertSkipIsOwn)) != true {
+            for (key, entry) in modelSettings where AppModelSettingsProfile.forModelKey(key) == .qwen4 {
+                var own = entry
+                own.expertSkipThreshold = 0
+                modelSettings[key] = own
+            }
         }
     }
 

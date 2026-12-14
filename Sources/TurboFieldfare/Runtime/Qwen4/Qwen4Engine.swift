@@ -240,6 +240,13 @@ public final class Qwen4Engine: @unchecked Sendable {
         }
     }
 
+    /// The app's setting: `miss:<threshold>`, or off when nil. A
+    /// `TURBO_FIELDFARE_EXPERT_SKIP` spec in the environment wins, as it does
+    /// for Gemma. **This changes the output.**
+    public func setExpertSkip(missThreshold: Double?) throws {
+        runner.expertSkip = try ExpertSkipPolicy(missThresholdByDefault: missThreshold)
+    }
+
     /// The policy's spec, or nil when off.
     public var expertSkipPolicy: String? { runner.expertSkip?.description }
 

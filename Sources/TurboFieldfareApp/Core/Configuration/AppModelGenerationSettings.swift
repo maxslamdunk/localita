@@ -36,9 +36,10 @@ public struct AppModelGenerationSettings: Codable, Equatable, Sendable {
 
 /// Which settings a model reads, which values it offers, and its defaults.
 ///
-/// Gemma-architecture models read every setting. Qwen4 reads sampling and its
-/// slot count only. It runs at a fixed 2,048-token context and with its own
-/// expert-read defaults (`Qwen4Engine`), so its settings offer neither.
+/// Gemma-architecture models read every setting. Qwen4 reads sampling, its
+/// slot count and expert skipping. It runs at a fixed 2,048-token context and
+/// with its own early-read and file-cache defaults (`Qwen4Engine`), so its
+/// settings offer neither.
 public enum AppModelSettingsProfile: Sendable, Equatable {
     case gemma
     case qwen4
@@ -55,8 +56,8 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
     /// limit is the platform's choice list.
     public var largestContextTokens: Int? { self == .qwen4 ? Self.qwen4ContextTokens : nil }
 
-    /// Whether context, early reads, the file-cache bypass and expert skipping
-    /// are this model's to set.
+    /// Whether context, early reads and the file-cache bypass are this
+    /// model's to set.
     public var offersRuntimeControls: Bool { self == .gemma }
 
     /// The slot counts offered on a phone with this much memory.
@@ -79,7 +80,9 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
     /// Gemma's are `MacAppSettings()`'s, as they always were. Qwen4's sampling
     /// is the model card's non-thinking setting (temperature 0.7, top-p 0.80,
     /// top-k 20), without its presence penalty of 1.5, which the sampler does
-    /// not have. Its expert-read fields are stored but not read.
+    /// not have. Expert skipping starts off: it changes the output, and its
+    /// speed and quality cost on Qwen4 are unmeasured. Its early-read and
+    /// file-cache fields are stored but not read.
     public func defaults(physicalMemoryBytes: UInt64) -> AppModelGenerationSettings {
         let gemma = MacAppSettings().generation
         switch self {
@@ -94,6 +97,7 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
             settings.topK = 20
             settings.topPEnabled = true
             settings.topP = 0.80
+            settings.expertSkipThreshold = 0
             return settings
         }
     }
