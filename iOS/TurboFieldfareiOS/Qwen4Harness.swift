@@ -21,7 +21,8 @@ import TurboFieldfareAppCore
 ///   model, each from an empty context. `--qwen4-drain A,B,B,A` is the
 ///   battery drain test instead (`drain`), `--qwen4-sustain A,C,C,A` the
 ///   sustained-speed test from a cool start (`sustain`).
-///   `--qwen4-keepalive` runs the GPU keep-alive in decode;
+///   The GPU keep-alive in decode follows the app (on, since 2026-12-14);
+///   `--qwen4-no-keepalive` turns it off, `--qwen4-keepalive` on, and
 ///   `--qwen4-keepalive-thermal` runs it only below `serious`. `--qwen4-warm none|read|forward`
 ///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
 ///   the default is the app's, `read`).
@@ -380,8 +381,14 @@ enum Qwen4Harness {
         log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
         log.write("prefill-overlap=\(engine.overlapPrefillReads)")
-        engine.gpuKeepAliveMode = LaunchArguments.all.contains("--qwen4-keepalive-thermal") ? .thermal
-            : LaunchArguments.all.contains("--qwen4-keepalive") ? .on : .off
+        // The app's default (`Qwen4Engine.defaultGPUKeepAlive`) unless a flag says otherwise.
+        if LaunchArguments.all.contains("--qwen4-keepalive-thermal") {
+            engine.gpuKeepAliveMode = .thermal
+        } else if LaunchArguments.all.contains("--qwen4-keepalive") {
+            engine.gpuKeepAliveMode = .on
+        } else if LaunchArguments.all.contains("--qwen4-no-keepalive") {
+            engine.gpuKeepAliveMode = .off
+        }
         log.write("gpu-keepalive=\(engine.gpuKeepAliveMode.rawValue)")
         engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
             ?? Qwen4Engine.defaultEarlyReadsPerLayer

@@ -930,6 +930,11 @@ public enum Qwen4GPUKeepAlive: String, Sendable, CaseIterable {
     /// phone held the GPU at a lower clock; cool, it was 17–40% faster.
     case thermal
 
+    /// The default for a platform (`Qwen4Engine.defaultGPUKeepAlive`).
+    public static func platformDefault(isPhone: Bool) -> Qwen4GPUKeepAlive {
+        isPhone ? .on : .off
+    }
+
     public func runs(at state: ProcessInfo.ThermalState) -> Bool {
         switch self {
         case .off: return false

@@ -433,7 +433,10 @@ hand.
   - prefill chunk cap: 256 on macOS, 1024 on iOS;
   - expert skipping: off on macOS, `miss:0.10` on iOS (since 2026-11-12;
     `miss:0.08` from 2026-11-08). It
-    changes the output, and the harness's `--expert-skip off` turns it off.
+    changes the output, and the harness's `--expert-skip off` turns it off;
+  - Qwen4's GPU keep-alive: off on macOS, on on iOS (since 2026-12-14,
+    `Qwen4Engine.defaultGPUKeepAlive`). Output is unchanged; the harness's
+    `--qwen4-no-keepalive` turns it off.
 
   The full list is in `docs/RUNTIME_CONTROLS.md`. Adding a control means
   updating that doc in the same change.

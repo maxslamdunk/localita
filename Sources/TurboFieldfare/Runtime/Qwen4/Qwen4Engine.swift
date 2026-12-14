@@ -103,6 +103,7 @@ public final class Qwen4Engine: @unchecked Sendable {
                                embeddingOnGPU: embeddingOnGPU, slotsAsAffineMemory: slotsAsAffineMemory)
         runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
         try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
+        runner.gpuKeepAliveMode = Self.defaultGPUKeepAlive
         guard let l = context.device.makeBuffer(length: model.config.vocabSize * 2, options: .storageModeShared) else {
             throw Qwen4ForwardRunner.RunnerError.allocation("logits")
         }
@@ -216,7 +217,8 @@ public final class Qwen4Engine: @unchecked Sendable {
     }
 
     /// Decode keeps the GPU busy while each layer's experts are read
-    /// (`Qwen4ForwardRunner.gpuKeepAlive`). Off by default until measured.
+    /// (`Qwen4ForwardRunner.gpuKeepAlive`). The default is
+    /// `defaultGPUKeepAlive`.
     public var gpuKeepAlive: Bool {
         get { runner.gpuKeepAlive }
         set { runner.gpuKeepAlive = newValue }
@@ -251,6 +253,21 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// per token, with identical text
     /// (`results/benchmark-results-2026-12-05-ios-qwen4-early-read/`).
     public static let defaultEarlyReadsPerLayer = 2
+
+    /// The keep-alive a new engine starts with: on for iOS since 2026-12-14,
+    /// the user's decision, and off on macOS, where it is unmeasured. On the
+    /// iPhone 17 with ISTA experts it was +16.8% (short) and +39.8% (medium)
+    /// tok/s cool, with identical text
+    /// (`results/benchmark-results-2026-12-13-ios-qwen4-keepalive-iq/`), and
+    /// about 5% slower after 20+ minutes of back-to-back generation
+    /// (`results/benchmark-results-2026-12-14-ios-qwen4-keepalive-drain/`).
+    public static let defaultGPUKeepAlive = Qwen4GPUKeepAlive.platformDefault(isPhone: isIOS)
+
+    #if os(iOS)
+    static let isIOS = true
+    #else
+    static let isIOS = false
+    #endif
 
     /// Early expert reads per decode layer; 0 is off. See
     /// `Qwen4ForwardRunner.earlyReads`.

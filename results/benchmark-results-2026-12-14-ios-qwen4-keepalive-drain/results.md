@@ -113,3 +113,16 @@ blocks, it is the gauge.
   polls, and the drops were 8–12.5 minutes apart. The lag is unknown, but it
   would have to differ by arm to move a ratio.
 - Bursty, chat-like use, short prompts, and the cool phone.
+
+## Decision
+
+On 2026-12-14 the user made the keep-alive the default for Qwen4 on iOS, in
+the app and the harness (`Qwen4Engine.defaultGPUKeepAlive`). The decision
+rests on these figures and the cool A/B's (+16.8% short, +39.8% medium,
+identical text), and accepts the ~5% loss after long back-to-back
+generation. The thermal-aware mode (`--qwen4-keepalive-thermal`) was built
+but not run: its predictions and script are in
+[`…-12-14-ios-qwen4-keepalive-thermal`](../benchmark-results-2026-12-14-ios-qwen4-keepalive-thermal/predictions.md).
+The rerun in B A A B order, which would settle the battery figures, was not
+run.
+
