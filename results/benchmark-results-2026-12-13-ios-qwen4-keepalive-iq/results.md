@@ -91,5 +91,50 @@ No falsifier fired.
 ## Not measured
 
 - Sampling as the app runs it, and multi-turn chats.
-- Energy, in these runs.
+- Energy in joules. The power check below has only Apple's impact score.
 - 12 GB phones, where the app uses 38 slots.
+
+## Power check (profiling)
+
+Run after the A/B, at `6f3caaf`, with `run-power.sh` and `summarize-power.py`.
+These are profiling runs: Instruments' Power Profiler was attached, so their
+speeds are not quoted as tok/s. One medium run per arm under a fixed 240 s
+recording, 5-minute cooldowns, phone on the charger at 100%/full.
+
+**Deviations from the predictions.** They planned one run each of A, B and C.
+This ran A B B A and no C, and lost B1. Instruments gives no energy figure on
+an iPhone, only Apple's unitless per-process CPU and GPU power-impact score
+about twice a second. The battery drain figure reads 0 on the charger. So this
+measures the impact score, not energy.
+
+| Run | Text | Generated | GPU impact x s | CPU impact x s | GPU impact per token | CPU impact per token | Seconds GPU impact > 0 | `io` / `cb1-wait`, ms/token | Thermal (start → end) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | `b71e733e…` | 678 | 927.2 | 338.0 | 1.37 | 0.50 | 134 | 58.7 / 101.8 | nominal → nominal |
+| B1 | lost | — | — | — | — | — | — | — | nominal |
+| B2 | `b71e733e…` | 678 | 1689.0 | 412.6 | 2.49 | 0.61 | 102 | 56.0 / 57.5 | nominal → fair |
+| A2 | `b71e733e…` | 678 | 1022.4 | 339.9 | 1.51 | 0.50 | 131 | 54.3 / 103.8 | nominal → fair |
+
+**B1 was lost.** The app exited at 83 s, mid-decode, with `exit(0)` according
+to Instruments and no error line in its log. Its text up to there matches
+B2's exactly. The cause is unknown. It has not happened outside Instruments.
+
+**Scoring.**
+
+- *GPU power during decode is higher with the keep-alive:* **hit, on the
+  score.** The per-sample GPU score during decode sits around 2–4 without the
+  keep-alive and around 7 with it.
+- *Energy per token within −5% to +15% of A's:* **not scored; the score says
+  miss.** Per generated token, B2's GPU score is +73% over the mean of A1 and
+  A2, and its CPU score +22%, for a run 34% faster.
+
+**What it means.** By Apple's score, the keep-alive costs about 1.7 times the
+GPU impact per token. That is an upper bound more than a measurement. The score
+counts time the GPU is awake. The keep-alive keeps it awake with one spinning
+simdgroup, which draws far less than real work at the same clock. Whether the
+battery cost is +10% or +70% needs a drain test off the charger: the same
+prompt repeated for a fixed time per arm, reading the battery level. Until
+then the keep-alive stays opt-in. Making it the default is the user's call,
+and this check gives no reason to rush it.
+
+Logs: `power/run-*.log`. Instruments exports: `power/power-*-*.xml`. The
+traces themselves were deleted after export.

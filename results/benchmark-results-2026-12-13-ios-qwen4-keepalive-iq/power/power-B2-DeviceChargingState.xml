@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<trace-query-result>
+<node xpath='//trace-toc[1]/run[1]/data[1]/table[9]'><schema name="DeviceChargingState"><col><mnemonic>start</mnemonic><name>Start</name><engineering-type>start-time</engineering-type></col><col><mnemonic>duration</mnemonic><name>Duration</name><engineering-type>duration</engineering-type></col></schema><row><start-time id="1" fmt="00:00.379.874">379874625</start-time><duration id="2" fmt="4.01 min">240768972478</duration></row>
+</node></trace-query-result>
