@@ -43,6 +43,16 @@ The two blocks of each arm agree more closely than the arms do. Tokens per
 about 300 apart. So the result is not inconclusive by the rule in the
 predictions.
 
+**But the order is a confound for the battery figures.** A B B A cancels
+drift that is linear in time. Here the B windows sat in the middle of the
+battery (80–70% and 65–55%) and the A windows at its ends (95–85% and
+50–40%). If a 5% step in the middle holds more energy than one at the ends,
+B gains on both power and energy per token without doing anything. iOS's
+percentage is not known to be linear in energy. The per-pass speeds below
+do not depend on the battery and are not affected. Running again in the
+order B A A B would separate the two: if the advantage follows the middle
+blocks, it is the gauge.
+
 **Per pass, the last six complete passes of each block (all `serious`):**
 
 | Block | Decode tok/s | Prefill s | `io`, ms/token | `cb1-wait`, ms/token | Storage busy |
@@ -76,12 +86,14 @@ predictions.
     unit of work.
   - The reported thermal state cannot show this; it read `serious` in every
     block.
-- **The battery cost is not a cost.** Per token, B used 9.5% less battery
-  than A. Apple's impact score (+73% GPU per token, on the charger and cool)
+- **The battery cost is probably not a cost, but that is not settled.** Per
+  token, B used 9.5% less battery than A. Some or all of that may come from
+  the battery-position confound above. Apple's impact score (+73% GPU per token, on the charger and cool)
   was not even the right sign for sustained use.
 - **The predictions' mechanism was wrong.** It assumed the keep-alive would
   raise power and shorten time. Hot, the phone gives it neither. Prediction 1
-  hit only because the two errors went the same way.
+  hit only because the two errors went the same way; it is not evidence for
+  the mechanism.
 - **This is not the chat case.** The A/B's +16.8% and +39.8% were cool runs
   with 5-minute cooldowns, and chats are short bursts with pauses. The
   cooldown test showed the keep-alive's gain shrinking from the second
