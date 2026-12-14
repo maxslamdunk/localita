@@ -1,0 +1,22 @@
+[    0.31] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.32] prompt tokens=74 thinking=false max-new=32 thermal=nominal battery=100%/charging
+[    0.34] model-loaded slots=25 chunk=1024 embed-gpu=false seconds=0.02 footprint=121209752
+[    0.34] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.34] one-token-gemv=true
+[    0.34] prefill-matrix-units=true
+[    0.34] prefill-overlap=true
+[    0.34] gpu-keepalive=on
+[    0.34] early-read per-layer=2
+[    0.53] early-guess=qwen4-next-layer-guess.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.53] expert-skip=off
+[    1.93] warm mode=read bytes=2522972160 seconds=1.41
+[    1.93] mem footprint=122029024 peak=126239568 available=6320421920 sys-free=1431 sys-wired=1499 sys-compressor=522 sys-filebacked=3812 compressions=4447405 decompressions=2788104
+[    8.21] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   10.40] text "When a storm surge pushes toward shore, coastal wetlands—salt marshes, mangrove forests"
+[   10.94] text ", and seagr"
+[   10.94] done prompt=74 prefill_s=4.93 generated=32 decode_s=4.08 tok_s=7.849 io_s=1.62 cb1wait_s=1.82 hit=0.6911 peak=1675038664 thermal=nominal
+[   10.94] mem end footprint=1674596296 peak=1675038664 available=4767854648 sys-free=76 sys-wired=5366 sys-compressor=590 sys-filebacked=1150 compressions=4522793 decompressions=2848774
+[   10.94] prefill io_s=3.74 gpu_wait_s=1.03 experts=4602 missed=4602
+[   10.94] expert-io decode_bytes_per_token_mib=149.26 prefill_mib=5200.8 early_reads=2496 used=1379 precision=0.552
+[   10.94] storage reads=4280 read_s=5.34 busy_s=3.41 busy_share=0.836 mean_read_ms=1.248
+[   10.94] gpu-keepalive windows=1280 links=2983 last_ran_out=203 gated_tokens=0

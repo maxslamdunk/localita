@@ -1,0 +1,23 @@
+[    0.33] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.33] prompt tokens=74 thinking=false max-new=32 thermal=nominal battery=100%/charging
+[    0.36] model-loaded slots=25 chunk=1024 embed-gpu=false seconds=0.03 footprint=121291672
+[    0.36] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.36] one-token-gemv=true
+[    0.36] prefill-matrix-units=true
+[    0.36] prefill-overlap=true
+[    0.36] gpu-keepalive=on
+[    0.36] early-read per-layer=2
+[    0.36] early-guess=router
+[    0.36] expert-skip=miss:0.1
+[    1.81] warm mode=read bytes=2522972160 seconds=1.45
+[    1.81] mem footprint=121979800 peak=126157648 available=6320471144 sys-free=81 sys-wired=1662 sys-compressor=733 sys-filebacked=3865 compressions=4359735 decompressions=2725569
+[   10.93] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   11.50] text "**Physical mechanisms**\n\n"
+[   13.48] text "When a storm surge or high wave train moves across a coastal wetland—marsh, mang"
+[   13.48] done prompt=74 prefill_s=8.01 generated=32 decode_s=3.66 tok_s=8.738 io_s=1.22 cb1wait_s=1.77 hit=0.7659 peak=1656704968 thermal=nominal
+[   13.48] mem end footprint=1656704968 peak=1656704968 available=4785745976 sys-free=114 sys-wired=5415 sys-compressor=547 sys-filebacked=1033 compressions=4447405 decompressions=2782652
+[   13.48] prefill io_s=4.04 gpu_wait_s=3.59 experts=4602 missed=4602
+[   13.48] expert-io decode_bytes_per_token_mib=130.35 prefill_mib=5200.8 early_reads=2496 used=1178 precision=0.472
+[   13.48] storage reads=3715 read_s=4.16 busy_s=3.06 busy_share=0.835 mean_read_ms=1.121
+[   13.48] expert-skip policy=miss:0.1 dropped/layer 1.077, dropped mass/layer 0.0899, substituted/layer 0.000
+[   13.48] gpu-keepalive windows=1280 links=2560 last_ran_out=200 gated_tokens=0
