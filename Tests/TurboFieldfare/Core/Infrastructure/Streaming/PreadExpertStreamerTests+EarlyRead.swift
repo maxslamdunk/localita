@@ -167,11 +167,12 @@ extension PreadExpertStreamerTests {
     let early = try NextLayerExpertPrefetcher(
       readsPerLayer: 1, streamer: streamer, minimumBytes: larger)
 
+    // Counted from before the issue: the early read lands on its own time.
+    let before = streamer.counters.snapshot()
     try early.issue(layer: 2, experts: [3], streamer: streamer)
     let plan = streamer.planExpertsCached(experts: [0, 3])
     let index = try #require(plan.experts.firstIndex(of: 3))
     let slotBuffer = streamer.expertCachePlanBuffers(plan)[index].buffer
-    let before = streamer.counters.snapshot()
     let adopted = early.adopt(layer: 2, plan: plan, streamer: streamer)
     #expect(adopted == [index])
     let results = try streamer.executeExpertCachePlan(
@@ -184,7 +185,7 @@ extension PreadExpertStreamerTests {
       #expect(got.allSatisfy { $0 == Self.tagByte(plan.experts[offset]) })
     }
     let delta = streamer.counters.snapshot().delta(since: before)
-    #expect(delta.reads == 0)  // 0 was resident; 3 came from staging
+    #expect(delta.reads == 1)  // only the early read: 0 was resident, 3 came from staging
     #expect(delta.earlyReadsUsed == 1)
 
     // The staging buffer is still the larger one and serves the next read.
