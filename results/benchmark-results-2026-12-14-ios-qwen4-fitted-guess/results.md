@@ -94,3 +94,10 @@ arm's mean fell by more than 3%, `short-f2` included.
 - **Not yet in the app.** The harness loads the file from `Documents/`. Making
   it the default would mean shipping the 39 MiB file with the app, as Gemma's
   11.1 MB guess ships in the runtime's `NextLayerGuess/` resources.
+
+## Decision
+
+The user made the fitted guess Qwen4's default on 2026-12-14. The runtime
+ships the file in `NextLayerGuess/` (`qwen4-35b-a3b.bin`, keyed in `index.json`
+by the pinned source's `sourceSnapshotHash`), and the harness's
+`--qwen4-early-guess router` turns it off.

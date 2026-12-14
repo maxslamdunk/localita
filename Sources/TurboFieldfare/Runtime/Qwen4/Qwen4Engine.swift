@@ -104,6 +104,7 @@ public final class Qwen4Engine: @unchecked Sendable {
         runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
         try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
         runner.gpuKeepAliveMode = Self.defaultGPUKeepAlive
+        runner.nextLayerGuess = try Self.bundledNextLayerGuess(model: model, runner: runner)
         guard let l = context.device.makeBuffer(length: model.config.vocabSize * 2, options: .storageModeShared) else {
             throw Qwen4ForwardRunner.RunnerError.allocation("logits")
         }
@@ -245,6 +246,24 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// for Gemma. **This changes the output.**
     public func setExpertSkip(missThreshold: Double?) throws {
         runner.expertSkip = try ExpertSkipPolicy(missThresholdByDefault: missThreshold)
+    }
+
+    /// The fitted guess the runtime ships for this model, the early read's
+    /// default since 2026-12-14 (+7.5% short, +8.8% medium tok/s on the
+    /// iPhone 17, output unchanged:
+    /// `results/benchmark-results-2026-12-14-ios-qwen4-fitted-guess/`).
+    private static func bundledNextLayerGuess(model: Qwen4Model,
+                                              runner: Qwen4ForwardRunner) throws -> Qwen4NextLayerGuess? {
+        try Qwen4NextLayerGuess.bundled(sourceSnapshotHash: model.manifest.sourceSnapshotHash,
+                                        numLayers: runner.layerCount,
+                                        numExperts: Qwen4ForwardRunner.numExperts,
+                                        hidden: Qwen4ForwardRunner.hidden, device: runner.context.device)
+    }
+
+    /// Scores the early read with the shipped fitted guess, the default.
+    public func useBundledNextLayerGuess() throws {
+        try runner.earlyReads?.waitForPending()
+        runner.nextLayerGuess = try Self.bundledNextLayerGuess(model: model, runner: runner)
     }
 
     /// Scores the early read with a fitted guess file (`Qwen4NextLayerGuess`)

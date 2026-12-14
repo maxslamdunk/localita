@@ -31,8 +31,10 @@ import TurboFieldfareAppCore
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
 ///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
 ///   while storage is idle (0 is off; the default is the app's, 2).
-///   `--qwen4-early-guess <file in Documents>` scores those reads with a
-///   fitted guess (`Qwen4NextLayerGuess`) instead of the next layer's router.
+///   `--qwen4-early-guess router` scores those reads with the next layer's
+///   router instead of the shipped fitted guess (the default since
+///   2026-12-14); `--qwen4-early-guess <file in Documents>` with another
+///   fitted guess file (`Qwen4NextLayerGuess`).
 ///   `--qwen4-expert-skip <spec>` drops routed experts in decode, which
 ///   changes the output (an `ExpertSkipPolicy` spec such as `miss:0.10`;
 ///   off by default).
@@ -395,7 +397,9 @@ enum Qwen4Harness {
         engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
             ?? Qwen4Engine.defaultEarlyReadsPerLayer
         log.write("early-read per-layer=\(engine.earlyExpertReadsPerLayer)")
-        if let guess = value(after: "--qwen4-early-guess") {
+        if value(after: "--qwen4-early-guess") == "router" {
+            try engine.setNextLayerGuess(fileURL: nil)
+        } else if let guess = value(after: "--qwen4-early-guess") {
             let docs = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
                                                    appropriateFor: nil, create: false)
             try engine.setNextLayerGuess(fileURL: docs.appendingPathComponent(guess))

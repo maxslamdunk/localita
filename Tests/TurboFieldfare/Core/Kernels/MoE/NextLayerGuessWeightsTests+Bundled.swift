@@ -27,6 +27,8 @@ extension NextLayerGuessWeightsTests {
         #expect(supergemma4.sha256 == Self.gemma4GuessSHA256)
         #expect(try lookup("sha256:" + String(repeating: "0", count: 64)) == nil)
         #expect(try lookup(nil) == nil)
+        // Qwen4's entry is not Gemma's format.
+        #expect(try lookup("sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05") == nil)
     }
 
     @Test func earlyReadIsOnByDefaultAndTheEnvironmentOverrides() {

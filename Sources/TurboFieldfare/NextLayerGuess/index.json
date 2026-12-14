@@ -10,5 +10,12 @@
     "sourceSnapshotHash": "sha256:df3133d5e9e400092664cb2197413a32035189ab7c41f4b000f75a284abdc512",
     "file": "gemma-4-26b-a4b-it-4bit.bin",
     "sha256": "b18242445534d452b7efb9c7d1c358884ef56637ad6003c187e5bced50dc3dcd"
+  },
+  {
+    "modelID": "unsloth/Qwen4-35B-A3B-MLX-4bit",
+    "format": "qwen4",
+    "sourceSnapshotHash": "sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05",
+    "file": "qwen4-35b-a3b.bin",
+    "sha256": "86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41"
   }
 ]

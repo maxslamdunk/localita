@@ -93,6 +93,8 @@ final class NextLayerGuessWeights {
     }
 
     private struct IndexEntry: Decodable {
+        /// Gemma's entries have none; Qwen4's say `qwen4` (`Qwen4NextLayerGuess`).
+        let format: String?
         let sourceSnapshotHash: String
         let file: String
         let sha256: String
@@ -109,7 +111,9 @@ final class NextLayerGuessWeights {
                                         subdirectory: "NextLayerGuess") else { return nil }
         let entries = try JSONDecoder().decode([IndexEntry].self,
                                                from: Data(contentsOf: indexURL))
-        guard let entry = entries.first(where: { $0.sourceSnapshotHash == sourceSnapshotHash })
+        guard let entry = entries.first(where: {
+            $0.format == nil && $0.sourceSnapshotHash == sourceSnapshotHash
+        })
         else { return nil }
         let url = indexURL.deletingLastPathComponent().appendingPathComponent(entry.file)
         let weights = try NextLayerGuessWeights(fileURL: url, numLayers: numLayers,
