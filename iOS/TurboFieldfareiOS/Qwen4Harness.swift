@@ -19,7 +19,10 @@ import TurboFieldfareAppCore
 ///   `--qwen4-no-gemv` puts decode's projections back on the T-token matmul
 ///   (A/B only). `--qwen4-repeat N` runs the prompt N times on one loaded
 ///   model, each from an empty context. `--qwen4-drain A,B,B,A` is the
-///   battery drain test instead (`drain`). `--qwen4-warm none|read|forward`
+///   battery drain test instead (`drain`), `--qwen4-sustain A,C,C,A` the
+///   sustained-speed test from a cool start (`sustain`).
+///   `--qwen4-keepalive` runs the GPU keep-alive in decode;
+///   `--qwen4-keepalive-thermal` runs it only below `serious`. `--qwen4-warm none|read|forward`
 ///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
 ///   the default is the app's, `read`).
 ///   `--qwen4-no-mpp` puts prefill's projections back on the T-token matmul
@@ -377,8 +380,9 @@ enum Qwen4Harness {
         log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
         log.write("prefill-overlap=\(engine.overlapPrefillReads)")
-        engine.gpuKeepAlive = LaunchArguments.all.contains("--qwen4-keepalive")
-        log.write("gpu-keepalive=\(engine.gpuKeepAlive)")
+        engine.gpuKeepAliveMode = LaunchArguments.all.contains("--qwen4-keepalive-thermal") ? .thermal
+            : LaunchArguments.all.contains("--qwen4-keepalive") ? .on : .off
+        log.write("gpu-keepalive=\(engine.gpuKeepAliveMode.rawValue)")
         engine.earlyExpertReadsPerLayer = Int(value(after: "--qwen4-early-read") ?? "")
             ?? Qwen4Engine.defaultEarlyReadsPerLayer
         log.write("early-read per-layer=\(engine.earlyExpertReadsPerLayer)")
@@ -432,7 +436,7 @@ enum Qwen4Harness {
                              stats.decodeSeconds > 0 ? stats.storageBusySeconds / stats.decodeSeconds : 0,
                              stats.reads > 0 ? stats.readSeconds * 1000 / Double(stats.reads) : 0))
             if let skip = engine.expertSkipSummary { log.write("expert-skip \(skip)") }
-            log.write("gpu-keepalive windows=\(stats.keepAliveWindows) links=\(stats.keepAliveLinks) last_ran_out=\(stats.keepAliveLastRanOut)")
+            log.write("gpu-keepalive windows=\(stats.keepAliveWindows) links=\(stats.keepAliveLinks) last_ran_out=\(stats.keepAliveLastRanOut) gated_tokens=\(stats.keepAliveGatedTokens)")
             if profiling {
                 func lines(_ phase: String, _ entries: [Qwen4GPUProfile.Entry], per: Int) {
                     let total = entries.reduce(0) { $0 + $1.seconds }
@@ -449,6 +453,10 @@ enum Qwen4Harness {
         }
         if let arms = value(after: "--qwen4-drain") {
             try await drain(arms: arms, engine: engine, log: log, runPass: runPass)
+            return
+        }
+        if let arms = value(after: "--qwen4-sustain") {
+            try await sustain(arms: arms, engine: engine, log: log, runPass: runPass)
             return
         }
         let passes = max(1, Int(value(after: "--qwen4-repeat") ?? "") ?? 1)
@@ -496,10 +504,67 @@ enum Qwen4Harness {
         func done(steps: Int) -> Bool { lock.withLock { drops >= steps + 1 } }
     }
 
+    /// The keep-alive mode of a test arm: A off, B on, C thermal.
+    static func keepAliveArm(_ arm: String) -> Qwen4GPUKeepAlive? {
+        ["A": .off, "B": .on, "C": .thermal][arm]
+    }
+
+    /// `--qwen4-sustain A,C,C,A`: sustained speed from a cool start. Before
+    /// each block, waits until the phone is `nominal` (at most 60 minutes),
+    /// then runs the prompt `--qwen4-sustain-passes` times back to back
+    /// (default 10) in the block's keep-alive mode (`keepAliveArm`). Logs
+    /// every thermal change with the block and pass.
+    static func sustain(arms spec: String, engine: Qwen4Engine, log: Log,
+                        runPass: (@escaping @Sendable () -> Bool) async throws -> Void) async throws {
+        let arms = spec.split(separator: ",").map(String.init)
+        guard !arms.isEmpty, arms.allSatisfy({ keepAliveArm($0) != nil }) else {
+            throw HarnessError.badSetting("--qwen4-sustain \(spec)")
+        }
+        let passes = max(1, Int(value(after: "--qwen4-sustain-passes") ?? "") ?? 10)
+        log.write("sustain arms=\(spec) passes=\(passes) battery=\(DeviceState.battery())"
+            + " low-power=\(DeviceState.lowPower()) thermal=\(DeviceState.thermal())")
+        final class Where: @unchecked Sendable {
+            let lock = NSLock()
+            var text = "block=- pass=0"
+        }
+        let at = Where()
+        let watcher = Task.detached {
+            var last = ""
+            while !Task.isCancelled {
+                let now = DeviceState.thermal()
+                if now != last {
+                    last = now
+                    log.write("thermal state=\(now) " + at.lock.withLock { at.text })
+                }
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+        defer { watcher.cancel() }
+        for (i, arm) in arms.enumerated() {
+            let name = "\(arm)\(arms[...i].filter { $0 == arm }.count)"
+            let w0 = Date()
+            at.lock.withLock { at.text = "block=\(name) pass=0 (cooling)" }
+            while ProcessInfo.processInfo.thermalState != .nominal && Date().timeIntervalSince(w0) < 3600 {
+                try await Task.sleep(nanoseconds: 15_000_000_000)
+            }
+            engine.gpuKeepAliveMode = keepAliveArm(arm)!
+            log.write("sustain block=\(name) gpu-keepalive=\(engine.gpuKeepAliveMode.rawValue)"
+                + " waited_s=\(Int(Date().timeIntervalSince(w0))) thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())")
+            let b0 = Date()
+            for pass in 1...passes {
+                at.lock.withLock { at.text = "block=\(name) pass=\(pass)" }
+                log.write("pass \(pass) block=\(name)")
+                try await runPass { true }
+            }
+            log.write("sustain block=\(name) done seconds=\(String(format: "%.1f", Date().timeIntervalSince(b0))) thermal=\(DeviceState.thermal())")
+        }
+        log.write("sustain done")
+    }
+
     /// `--qwen4-drain A,B,B,A`: energy per token from the battery level,
     /// which iOS reports in 5% steps. Waits until the phone is unplugged,
     /// then runs the prompt back to back in each arm (A: keep-alive off,
-    /// B: on) until the level has dropped `--qwen4-drain-steps` + 1 times
+    /// B: on, C: thermal) until the level has dropped `--qwen4-drain-steps` + 1 times
     /// (default 2 + 1), with `--qwen4-drain-cooldown` seconds between arms
     /// (default 300). The level is polled every 5 s and logged with the
     /// block's generated-token count, so the time and tokens between a
@@ -509,7 +574,7 @@ enum Qwen4Harness {
     static func drain(arms spec: String, engine: Qwen4Engine, log: Log,
                       runPass: (@escaping @Sendable () -> Bool) async throws -> Void) async throws {
         let arms = spec.split(separator: ",").map(String.init)
-        guard !arms.isEmpty, arms.allSatisfy({ $0 == "A" || $0 == "B" }) else {
+        guard !arms.isEmpty, arms.allSatisfy({ keepAliveArm($0) != nil }) else {
             throw HarnessError.badSetting("--qwen4-drain \(spec)")
         }
         let steps = max(1, Int(value(after: "--qwen4-drain-steps") ?? "") ?? 2)
@@ -551,11 +616,11 @@ enum Qwen4Harness {
                 log.write("drain cooldown \(cooldown) s")
                 try await Task.sleep(nanoseconds: UInt64(cooldown) * 1_000_000_000)
             }
-            engine.gpuKeepAlive = arm == "B"
+            engine.gpuKeepAliveMode = keepAliveArm(arm)!
             let name = "\(arm)\(arms[...i].filter { $0 == arm }.count)"
             box.start(block: name)
             let t0 = Date()
-            log.write("drain block=\(name) gpu-keepalive=\(engine.gpuKeepAlive) brightness=\(try await holdBrightness()) battery=\(DeviceState.battery()) thermal=\(DeviceState.thermal())")
+            log.write("drain block=\(name) gpu-keepalive=\(engine.gpuKeepAliveMode.rawValue) brightness=\(try await holdBrightness()) battery=\(DeviceState.battery()) thermal=\(DeviceState.thermal())")
             var pass = 0
             while !box.done(steps: steps) {
                 guard box.unplugged else { log.write("drain stopped: plugged in"); return }

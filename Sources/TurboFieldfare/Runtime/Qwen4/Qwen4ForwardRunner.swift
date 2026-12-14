@@ -69,6 +69,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         var keepAliveWindows = 0
         var keepAliveLinks = 0
         var keepAliveLastRanOut = 0
+        /// Decode tokens the `thermal` mode ran without the keep-alive.
+        var keepAliveGatedTokens = 0
     }
     private(set) var timings = Timings()
     func resetTimings() { timings = Timings() }
@@ -104,7 +106,14 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// GPU otherwise idles through every layer's reads and starts the next
     /// layer's work slowed down. Off during profiling and with a debug tap.
     /// Output is unchanged: the spins touch only their own buffers.
-    var gpuKeepAlive = false
+    /// `gpuKeepAliveMode` says when: never, always, or below `serious`.
+    var gpuKeepAliveMode: Qwen4GPUKeepAlive = .off
+    var gpuKeepAlive: Bool {
+        get { gpuKeepAliveMode != .off }
+        set { gpuKeepAliveMode = newValue ? .on : .off }
+    }
+    /// Read once per decode forward by the `thermal` mode; tests replace it.
+    var thermalState: () -> ProcessInfo.ThermalState = { ProcessInfo.processInfo.thermalState }
     private let keepAlive: GPUKeepAliveChain
 
     /// Decode's expert skipping, Gemma's `ExpertSkipPolicy` (`miss:<t>` drops
@@ -436,6 +445,11 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             throw RunnerError.contextFull(position: position, adding: T, capacity: maxContext)
         }
         let t0 = now()
+        var spins = false
+        if T == 1 && gpuKeepAliveMode != .off && gpuProfile == nil && debugTap == nil {
+            spins = gpuKeepAliveMode.runs(at: thermalState())
+            if !spins { timings.keepAliveGatedTokens += 1 }
+        }
         // An early read never crosses a forward: prefill may change the cache.
         try earlyReads?.beginForward()
         let tp = tokensBuf.contents().bindMemory(to: UInt32.self, capacity: T)
@@ -505,7 +519,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             try check(cb)
             timings.cb1WaitNanos += now() - tw
             finishSpin()
-            if T == 1 && gpuKeepAlive && gpuProfile == nil && debugTap == nil {
+            if spins {
                 try startSpin()
             }
             if let tap = debugTap {
@@ -903,5 +917,29 @@ public final class Qwen4GPUProfile: @unchecked Sendable {
     public var entries: [Entry] {
         lock.lock(); defer { lock.unlock() }
         return totals.values.sorted { $0.seconds > $1.seconds }
+    }
+}
+
+/// When Qwen4's decode runs the GPU keep-alive (`Qwen4ForwardRunner.gpuKeepAlive`).
+public enum Qwen4GPUKeepAlive: String, Sendable, CaseIterable {
+    case off
+    case on
+    /// On while the phone is `nominal` or `fair`, off from `serious` up. Hot
+    /// and back to back, the keep-alive was about 5% slower in decode and
+    /// 15–19% in prefill (2026-12-14 drain test), apparently because the
+    /// phone held the GPU at a lower clock; cool, it was 17–40% faster.
+    case thermal
+
+    public func runs(at state: ProcessInfo.ThermalState) -> Bool {
+        switch self {
+        case .off: return false
+        case .on: return true
+        case .thermal:
+            switch state {
+            case .nominal, .fair: return true
+            case .serious, .critical: return false
+            @unknown default: return false
+            }
+        }
     }
 }

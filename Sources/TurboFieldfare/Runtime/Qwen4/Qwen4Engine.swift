@@ -39,6 +39,8 @@ public final class Qwen4Engine: @unchecked Sendable {
         public var keepAliveWindows = 0
         public var keepAliveLinks = 0
         public var keepAliveLastRanOut = 0
+        /// Decode tokens the `thermal` keep-alive mode ran without it.
+        public var keepAliveGatedTokens = 0
         public var bytesPerToken: Double {
             generatedTokens > 0 ? Double(bytesRead) / Double(generatedTokens) : 0
         }
@@ -220,6 +222,13 @@ public final class Qwen4Engine: @unchecked Sendable {
         set { runner.gpuKeepAlive = newValue }
     }
 
+    /// When the keep-alive runs: `off`, `on`, or `thermal` (on below
+    /// `serious`). Setting `gpuKeepAlive` sets `on` or `off`.
+    public var gpuKeepAliveMode: Qwen4GPUKeepAlive {
+        get { runner.gpuKeepAliveMode }
+        set { runner.gpuKeepAliveMode = newValue }
+    }
+
     /// Decode's expert skipping, as a spec of Gemma's `ExpertSkipPolicy`
     /// (`miss:0.10`, say), or nil or `off` for none, the default. **This
     /// changes the output.** See `Qwen4ForwardRunner.expertSkip`.
@@ -300,6 +309,7 @@ public final class Qwen4Engine: @unchecked Sendable {
         stats.keepAliveWindows = t.keepAliveWindows
         stats.keepAliveLinks = t.keepAliveLinks
         stats.keepAliveLastRanOut = t.keepAliveLastRanOut
+        stats.keepAliveGatedTokens = t.keepAliveGatedTokens
         // A wasted early read may still be in flight; count it once it lands.
         try runner.earlyReads?.waitForPending()
         let io = model.ioCounters.snapshot().delta(since: io1)
