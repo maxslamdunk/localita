@@ -1,0 +1,16 @@
+#!/bin/bash
+#SBATCH --job-name=q4skip-arm
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=12:00:00
+
+# One arm of the skip-accuracy benchmark on one H100. Passed with --export:
+# WORK, LABEL, THRESHOLD (0 = off), SLOTS, BATCH, and optionally ONLY (eval.py).
+set -uo pipefail
+source "$WORK/jobs/common.sh"
+OUT=$WORK/results/arms
+mkdir -p "$OUT"
+cd "$WORK/jobs"
+export APPTAINERENV_ONLY=${ONLY:-}
+py eval.py "$LABEL" "$M" "$WORK/guess.bin" "$OUT" "$THRESHOLD" "$SLOTS" "$BATCH"

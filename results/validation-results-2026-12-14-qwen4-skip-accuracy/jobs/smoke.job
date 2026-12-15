@@ -1,0 +1,23 @@
+#!/bin/bash
+#SBATCH --job-name=q4skip-smoke
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=01:30:00
+
+# The simulation's checks before the full arms, on one H100:
+#  1. the local tests (scalar port against batched sim, Swift cases);
+#  2. teacher-forcing the phone's skip-A/B replies, against their footers;
+#  3. a self-check (skipping off gives plain HF generate's tokens) and a short
+#     benchmark at miss:0.10, for throughput and memory.
+# WORK is passed with --export; the partition and log path on the sbatch line.
+set -uo pipefail
+source "$WORK/jobs/common.sh"
+OUT=$WORK/results/smoke-$SLURM_JOB_ID
+mkdir -p "$OUT"
+cd "$WORK/jobs"
+py test_skipsim.py "$WORK/guess.bin" || exit 1
+[ "${TEACHER:-1}" = 1 ] && py teacher.py "$M" "$WORK/guess.bin" "$WORK/phone-logs" "$WORK/prompts" "$OUT/teacher.json"
+export APPTAINERENV_SELF_CHECK=1 APPTAINERENV_MMLU_LIMIT=${MMLU_LIMIT:-4} APPTAINERENV_GSM8K_LIMIT=${GSM8K_LIMIT:-64}
+py eval.py smoke-0.10 "$M" "$WORK/guess.bin" "$OUT" 0.10 25 "${BATCH:-64}"
+ls -la "$OUT"

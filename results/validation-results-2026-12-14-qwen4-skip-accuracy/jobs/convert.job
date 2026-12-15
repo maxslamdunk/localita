@@ -1,0 +1,19 @@
+#!/bin/bash
+#SBATCH --job-name=q4skip-convert
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=120G
+#SBATCH --time=03:00:00
+
+# The app's routed experts in the official BF16 checkpoint (convert_app_experts.py).
+# Passed with --export: WORK (holding hf-qwen4/, ista/, unsloth-mlx4/, models/ and jobs/),
+# VENV (a Python with numpy, torch, safetensors) and GGUF_PY (llama.cpp's gguf-py).
+set -euo pipefail
+OUT=$WORK/models/qwen4-app-experts-bf16
+mkdir -p "$OUT"
+PYTHONPATH=$GGUF_PY OMP_NUM_THREADS=8 "$VENV/bin/python" "$WORK/jobs/convert_app_experts.py" \
+    --hf "$WORK/hf-qwen4" --gguf "$WORK/ista/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf" \
+    --tokenizer-dir "$WORK/unsloth-mlx4" --out "$OUT" --workers 4
+ls -la "$OUT"
+du -sh "$OUT"
