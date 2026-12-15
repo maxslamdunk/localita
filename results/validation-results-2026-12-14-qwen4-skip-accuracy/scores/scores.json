@@ -1,0 +1,237 @@
+{
+ "mmlu_pro": {
+  "off": {
+   "n": 2002,
+   "accuracy": 78.37162837162838,
+   "no_answer": 12,
+   "cache": {
+    "prefill_reads": 17005992.0,
+    "req": 102690560.0,
+    "hits": 68706648.0,
+    "early_issued": 25030824.0,
+    "early_used": 13147269.0,
+    "dropped": 0.0,
+    "dropped_mass": 0.0,
+    "layer_steps": 12836320.0,
+    "new_tokens": 322910.0,
+    "prompt_tokens": 2996843.0,
+    "missing_records": 0,
+    "hit_rate": 66.90648877559924,
+    "foreground_per_tok": 64.930269734628,
+    "early_used_per_tok": 40.96896618345445,
+    "dropped_per_layer": 0.0,
+    "dropped_mass_per_layer": 0.0,
+    "generated_tokens": 322910,
+    "tokens_per_second": 66.32248824661916
+   }
+  },
+  "0.08": {
+   "n": 2002,
+   "accuracy": 77.92207792207792,
+   "no_answer": 7,
+   "cache": {
+    "prefill_reads": 17005992.0,
+    "req": 102096320.0,
+    "hits": 71320173.0,
+    "early_issued": 24885978.0,
+    "early_used": 13180406.0,
+    "dropped": 3532933.0,
+    "dropped_mass": 239035.4944552048,
+    "layer_steps": 12762040.0,
+    "new_tokens": 321053.0,
+    "prompt_tokens": 2996843.0,
+    "missing_records": 0,
+    "hit_rate": 69.85577247054546,
+    "foreground_per_tok": 55.15024557202454,
+    "early_used_per_tok": 41.31128252222999,
+    "dropped_per_layer": 0.27683136865266056,
+    "dropped_mass_per_layer": 0.018730194738083003,
+    "generated_tokens": 321053,
+    "tokens_per_second": 70.2879723310642
+   }
+  },
+  "0.10": {
+   "n": 2002,
+   "accuracy": 76.87312687312688,
+   "no_answer": 17,
+   "cache": {
+    "prefill_reads": 17005992.0,
+    "req": 108711040.0,
+    "hits": 82530480.0,
+    "early_issued": 26498316.0,
+    "early_used": 14244833.0,
+    "dropped": 12105811.0,
+    "dropped_mass": 1007643.5949798995,
+    "layer_steps": 13588880.0,
+    "new_tokens": 341724.0,
+    "prompt_tokens": 2996843.0,
+    "missing_records": 0,
+    "hit_rate": 75.91729414050312,
+    "foreground_per_tok": 35.13380646528632,
+    "early_used_per_tok": 41.930852285103704,
+    "dropped_per_layer": 0.8908615721089597,
+    "dropped_mass_per_layer": 0.07415207103012901,
+    "generated_tokens": 341724,
+    "tokens_per_second": 71.96195382213715
+   }
+  },
+  "0.08 - off": {
+   "n": 2002,
+   "diff": -0.4495504495504496,
+   "lo": -1.6685671356753806,
+   "hi": 0.7694662365744817,
+   "gained": 73,
+   "lost": 82,
+   "p": 0.5206333734262382
+  },
+  "0.10 - off": {
+   "n": 2002,
+   "diff": -1.4985014985014986,
+   "lo": -2.8106824799902497,
+   "hi": -0.18632051701274743,
+   "gained": 75,
+   "lost": 105,
+   "p": 0.03036953944689122
+  },
+  "0.10 - 0.08": {
+   "n": 2002,
+   "diff": -1.048951048951049,
+   "lo": -2.408613685599179,
+   "hi": 0.31071158769708124,
+   "gained": 86,
+   "lost": 107,
+   "p": 0.14978339555605813
+  }
+ },
+ "gsm8k": {
+  "off": {
+   "n": 1319,
+   "accuracy": 93.4040940106141,
+   "no_answer": 0,
+   "cache": {
+    "prefill_reads": 10367385.0,
+    "req": 44780480.0,
+    "hits": 28845913.0,
+    "early_issued": 10915242.0,
+    "early_used": 6163063.0,
+    "dropped": 0.0,
+    "dropped_mass": 0.0,
+    "layer_steps": 5597560.0,
+    "new_tokens": 141258.0,
+    "prompt_tokens": 1642090.0,
+    "missing_records": 0,
+    "hit_rate": 64.41626574793302,
+    "foreground_per_tok": 69.82688171274627,
+    "early_used_per_tok": 44.04106789386804,
+    "dropped_per_layer": 0.0,
+    "dropped_mass_per_layer": 0.0,
+    "generated_tokens": 141258,
+    "tokens_per_second": 102.55575258478662
+   }
+  },
+  "0.08": {
+   "n": 1319,
+   "accuracy": 93.63153904473086,
+   "no_answer": 2,
+   "cache": {
+    "prefill_reads": 10367385.0,
+    "req": 46167040.0,
+    "hits": 30803324.0,
+    "early_issued": 11253216.0,
+    "early_used": 6386106.0,
+    "dropped": 1317874.0,
+    "dropped_mass": 89920.7318836851,
+    "layer_steps": 5770880.0,
+    "new_tokens": 145591.0,
+    "prompt_tokens": 1642090.0,
+    "missing_records": 0,
+    "hit_rate": 66.72146189142731,
+    "foreground_per_tok": 62.22697404901852,
+    "early_used_per_tok": 44.26434789841411,
+    "dropped_per_layer": 0.22836621104580238,
+    "dropped_mass_per_layer": 0.015581805874266162,
+    "generated_tokens": 145591,
+    "tokens_per_second": 97.2086878954754
+   }
+  },
+  "0.10": {
+   "n": 1319,
+   "accuracy": 92.94920394238059,
+   "no_answer": 1,
+   "cache": {
+    "prefill_reads": 10367385.0,
+    "req": 47008000.0,
+    "hits": 34345225.0,
+    "early_issued": 11458200.0,
+    "early_used": 6556959.0,
+    "dropped": 4967348.0,
+    "dropped_mass": 419981.7630356988,
+    "layer_steps": 5876000.0,
+    "new_tokens": 148219.0,
+    "prompt_tokens": 1642090.0,
+    "missing_records": 0,
+    "hit_rate": 73.0625106364874,
+    "foreground_per_tok": 41.56443839346494,
+    "early_used_per_tok": 44.635527569775356,
+    "dropped_per_layer": 0.8453621511232131,
+    "dropped_mass_per_layer": 0.07147409173514276,
+    "generated_tokens": 148219,
+    "tokens_per_second": 87.21334775163275
+   }
+  },
+  "0.08 - off": {
+   "n": 1319,
+   "diff": 0.22744503411675512,
+   "lo": -0.7008163349896344,
+   "hi": 1.1557064032231448,
+   "gained": 21,
+   "lost": 18,
+   "p": 0.7492586247608415
+  },
+  "0.10 - off": {
+   "n": 1319,
+   "diff": -0.45489006823351025,
+   "lo": -1.5469917280186065,
+   "hi": 0.6372115915515859,
+   "gained": 24,
+   "lost": 30,
+   "p": 0.4966174353179338
+  },
+  "0.10 - 0.08": {
+   "n": 1319,
+   "diff": -0.6823351023502654,
+   "lo": -1.7841654307199968,
+   "hi": 0.41949522601946604,
+   "gained": 23,
+   "lost": 32,
+   "p": 0.2806097176983542
+  },
+  "numeric 0.08 - off": {
+   "n": 1319,
+   "diff": 0.45489006823351025,
+   "lo": -0.3856640293177469,
+   "hi": 1.2954441657847673,
+   "gained": 19,
+   "lost": 13,
+   "p": 0.37708558747544885
+  },
+  "numeric 0.10 - off": {
+   "n": 1319,
+   "diff": 0.45489006823351025,
+   "lo": -0.48495820180281024,
+   "hi": 1.3947383382698308,
+   "gained": 23,
+   "lost": 17,
+   "p": 0.42959050784338615
+  },
+  "numeric 0.10 - 0.08": {
+   "n": 1319,
+   "diff": 0.0,
+   "lo": -0.9401690799533239,
+   "hi": 0.9401690799533239,
+   "gained": 20,
+   "lost": 20,
+   "p": 1.0
+  }
+ }
+}

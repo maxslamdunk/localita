@@ -3,6 +3,7 @@
 #SBATCH --partition=gpu
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
+#SBATCH --mem=200G
 #SBATCH --time=01:30:00
 
 # The simulation's checks before the full arms, on one H100:
@@ -18,6 +19,6 @@ mkdir -p "$OUT"
 cd "$WORK/jobs"
 py test_skipsim.py "$WORK/guess.bin" || exit 1
 [ "${TEACHER:-1}" = 1 ] && py teacher.py "$M" "$WORK/guess.bin" "$WORK/phone-logs" "$WORK/prompts" "$OUT/teacher.json"
-export APPTAINERENV_SELF_CHECK=1 APPTAINERENV_MMLU_LIMIT=${MMLU_LIMIT:-4} APPTAINERENV_GSM8K_LIMIT=${GSM8K_LIMIT:-64}
+export SELF_CHECK=1 MMLU_LIMIT=${MMLU_LIMIT:-4} GSM8K_LIMIT=${GSM8K_LIMIT:-64}
 py eval.py smoke-0.10 "$M" "$WORK/guess.bin" "$OUT" 0.10 25 "${BATCH:-64}"
 ls -la "$OUT"

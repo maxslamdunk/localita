@@ -25,7 +25,8 @@ import torch
 from lm_eval import simple_evaluate
 from lm_eval.models.huggingface import HFLM
 
-from skipsim import STAT_KEYS, CacheSim, compact_cache, install, load_guess, merge_caches
+from skipsim import (STAT_KEYS, CacheSim, compact_cache, install, load_guess, load_model,
+                     merge_caches)
 
 label, path, guess_path, out_dir = sys.argv[1:5]
 threshold, slots, batch = float(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7])
@@ -156,31 +157,112 @@ class SimLM(HFLM):
         return out
 
 
+def all_tensors(obj, seen=None, path="cache"):
+    """Every tensor reachable from a cache object, at any depth."""
+    seen = set() if seen is None else seen
+    if id(obj) in seen:
+        return
+    seen.add(id(obj))
+    if torch.is_tensor(obj):
+        yield path, obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from all_tensors(v, seen, f"{path}[{k!r}]")
+    elif isinstance(obj, (list, tuple)):
+        for k, v in enumerate(obj):
+            yield from all_tensors(v, seen, f"{path}[{k}]")
+    elif hasattr(obj, "__dict__") and not isinstance(obj, torch.nn.Module):
+        for k, v in vars(obj).items():
+            yield from all_tensors(v, seen, f"{path}.{k}")
+
+
 def self_check(lm):
-    """Skipping off, the sim's generate must give plain HF generate's tokens."""
+    """Skipping off.
+
+    1. Prefill in one group: the sim's generate must give plain HF generate's
+       tokens, row for row (the same batch of 4 throughout).
+    2. The cache merge, on logits: prefill rows 0-1 and 2-3 apart and merge,
+       or prefill rows 0-3 at once, then one decode step from each. The merged
+       cache must hold every state at batch 4, and the decode step's logits
+       must differ from the one-group run by no more than the prefill's own
+       logits differ between a batch of 2 and a batch of 4 (bf16 GEMMs are not
+       batch-invariant). A lost or misordered state differs by far more.
+    3. Reported only: the sim in groups of 2 against plain generate."""
+    global threshold, PREFILL_ROWS
     msgs = ["What is 17 times 23? Answer briefly.", "Name three rivers in Europe.",
             "Explain in one paragraph why the sky is blue, for a child of ten, without "
             "using the word light more than once.", "Write a haiku about rain."]
     ctx = [lm.apply_chat_template([{"role": "user", "content": m}]) for m in msgs]
     ids, mask = lm.tok_batch_encode(ctx)
     ids, mask = ids.to(lm.device), mask.to(lm.device)
-    global threshold
-    saved, threshold = threshold, 0.0
-    a = lm._model_generate(ids, ids.shape[1] + 48, [], attention_mask=mask, do_sample=False)
-    threshold = saved
-    b = lm.model.generate(input_ids=ids, attention_mask=mask, max_length=ids.shape[1] + 48,
-                          do_sample=False, pad_token_id=lm.tokenizer.pad_token_id)
-    T0 = ids.shape[1]
-    for i in range(len(msgs)):
-        x, y = a[i, T0:].tolist(), b[i, T0:].tolist()
-        same = next((j for j in range(min(len(x), len(y))) if x[j] != y[j]), None)
-        print(f"self-check row {i}: {'identical' if same is None else f'differs at token {same}'}"
-              f" ({len(x)} / {len(y)} tokens): {lm.tok_decode(x)[:80]!r}", flush=True)
+    B, T0 = ids.shape
+    n = T0 + 48
+    pos = (mask.long().cumsum(-1) - 1).masked_fill(mask == 0, 0)
+
+    def sim(group):
+        global threshold, PREFILL_ROWS
+        saved = threshold, PREFILL_ROWS
+        threshold, PREFILL_ROWS = 0.0, group
+        try:
+            return lm._model_generate(ids, n, [], attention_mask=mask, do_sample=False)
+        finally:
+            threshold, PREFILL_ROWS = saved
+
+    def compare(name, x, y):
+        bad = 0
+        for i in range(B):
+            u, v = x[i, T0:].tolist(), y[i, T0:].tolist()
+            same = next((j for j in range(min(len(u), len(v))) if u[j] != v[j]), None)
+            bad += same is not None
+            print(f"self-check {name} row {i}: "
+                  f"{'identical' if same is None else f'differs at token {same}'}: "
+                  f"{lm.tok_decode(u)[:60]!r}", flush=True)
+        print(f"self-check {name}: {B - bad} of {B} identical", flush=True)
+        return bad
+
+    plain = lm.model.generate(input_ids=ids, attention_mask=mask, max_length=n,
+                              do_sample=False, pad_token_id=lm.tokenizer.pad_token_id)
+    ok = compare("one group vs plain", sim(8), plain) == 0
+
+    def prefill(rows):
+        with torch.no_grad():
+            out = lm.model(input_ids=ids[rows], attention_mask=mask[rows], position_ids=pos[rows],
+                           use_cache=True, logits_to_keep=1)
+        return out.logits[:, -1].float(), out.past_key_values
+
+    def step(cache, token):
+        m = torch.cat([mask, torch.ones_like(token)], 1)
+        with torch.no_grad():
+            out = lm.model(input_ids=token, attention_mask=m, position_ids=pos[:, -1:] + 1,
+                           past_key_values=cache, use_cache=True)
+        return out.logits[:, -1].float()
+
+    l4, c4 = prefill(slice(0, 4))
+    la, ca = prefill(slice(0, 2))
+    lb, cb = prefill(slice(2, 4))
+    merged = merge_caches([ca, cb])
+    small = [(p, tuple(t.shape)) for p, t in all_tensors(merged) if t.dim() > 1 and t.shape[0] != B]
+    print(f"self-check merge: tensors not at batch {B}: {small[:6]}", flush=True)
+    ok &= not small
+    token = l4.argmax(-1, keepdim=True)
+    d_prefill = (torch.cat([la, lb]) - l4).abs().amax(-1)
+    d_step = (step(merged, token) - step(c4, token)).abs().amax(-1)
+    limit = 2 * d_prefill.clamp(min=0.25)
+    print(f"self-check merge: max |logit diff| per row, prefill 2 vs 4 "
+          f"{[round(x, 3) for x in d_prefill.tolist()]}, decode step merged vs one group "
+          f"{[round(x, 3) for x in d_step.tolist()]}", flush=True)
+    ok &= bool((d_step <= limit).all())
+    del c4, ca, cb, merged
+    compare("groups of 2 vs plain (reported only)", sim(2), plain)
+    assert ok, "self-check failed"
 
 
 t0 = time.time()
-lm = SimLM(pretrained=path, dtype="bfloat16", batch_size=batch, max_length=16384,
-           enable_thinking=False)
+# The model is loaded here (skipsim.load_model: one GPU, the n-gram tables in
+# CPU memory) and handed to lm-eval as an instance.
+from transformers import AutoTokenizer  # noqa: E402
+lm = SimLM(pretrained=load_model(path), tokenizer=AutoTokenizer.from_pretrained(path),
+           batch_size=batch, max_length=16384, enable_thinking=False)
 print(f"[{label}] load {time.time() - t0:.0f} s; threshold {threshold}, {slots} slots, "
       f"batch {batch}; {type(lm.model).__name__}", flush=True)
 

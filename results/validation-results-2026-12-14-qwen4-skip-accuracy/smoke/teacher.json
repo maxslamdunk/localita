@@ -1,0 +1,138 @@
+[
+ {
+  "log": "medium-o1.log",
+  "skip": "off",
+  "prompt_tokens": 438,
+  "reply_tokens": 678,
+  "seconds": 242.7,
+  "phone": {
+   "case": "medium-review",
+   "prompt_tokens": 438,
+   "skip": "off",
+   "new": 678,
+   "forwards": 677,
+   "hit_rate": 70.00999999999999,
+   "reads_per_tok": 128.5794741506647,
+   "early_used_per_tok": 45.64549483013294,
+   "foreground_per_tok": 50.46425997045792,
+   "precision": 0.584,
+   "prefill_reads": 6924,
+   "dropped_per_layer": null,
+   "dropped_mass_per_layer": null
+  },
+  "sim": {
+   "forwards": 677,
+   "hit_rate": 70.06970088626292,
+   "reads_per_tok": 128.4032496307238,
+   "early_used_per_tok": 45.37370753323486,
+   "foreground_per_tok": 50.40324963072378,
+   "precision": 0.5817141991440367,
+   "prefill_reads": 6950.0,
+   "dropped_per_layer": 0.0,
+   "dropped_mass_per_layer": 0.0,
+   "top1_agrees_with_phone": 0.9631268436578171
+  }
+ },
+ {
+  "log": "medium-s1.log",
+  "skip": "miss:0.1",
+  "prompt_tokens": 438,
+  "reply_tokens": 706,
+  "seconds": 128.4,
+  "phone": {
+   "case": "medium-review",
+   "prompt_tokens": 438,
+   "skip": "miss:0.1",
+   "new": 706,
+   "forwards": 705,
+   "hit_rate": 77.82,
+   "reads_per_tok": 103.71497304964538,
+   "early_used_per_tok": 45.47234042553192,
+   "foreground_per_tok": 25.604334751773045,
+   "precision": 0.582,
+   "prefill_reads": 6924,
+   "dropped_per_layer": 0.705,
+   "dropped_mass_per_layer": 0.0578
+  },
+  "sim": {
+   "forwards": 705,
+   "hit_rate": 77.82180851063829,
+   "reads_per_tok": 103.53758865248227,
+   "early_used_per_tok": 45.43262411347518,
+   "foreground_per_tok": 25.53758865248227,
+   "precision": 0.5824695399163484,
+   "prefill_reads": 6950.0,
+   "dropped_per_layer": 0.7015248226950355,
+   "dropped_mass_per_layer": 0.05752651331114008,
+   "top1_agrees_with_phone": 0.9603399433427762
+  }
+ },
+ {
+  "log": "short-o1.log",
+  "skip": "off",
+  "prompt_tokens": 74,
+  "reply_tokens": 559,
+  "seconds": 104.2,
+  "phone": {
+   "case": "short-explanation",
+   "prompt_tokens": 74,
+   "skip": "off",
+   "new": 559,
+   "forwards": 558,
+   "hit_rate": 71.91,
+   "reads_per_tok": 126.13152688172042,
+   "early_used_per_tok": 42.0573476702509,
+   "foreground_per_tok": 47.99174193548387,
+   "precision": 0.538,
+   "prefill_reads": 4602,
+   "dropped_per_layer": null,
+   "dropped_mass_per_layer": null
+  },
+  "sim": {
+   "forwards": 558,
+   "hit_rate": 72.04581093189964,
+   "reads_per_tok": 125.54838709677419,
+   "early_used_per_tok": 41.90501792114696,
+   "foreground_per_tok": 47.54838709677419,
+   "precision": 0.537243819501884,
+   "prefill_reads": 4594.0,
+   "dropped_per_layer": 0.0,
+   "dropped_mass_per_layer": 0.0,
+   "top1_agrees_with_phone": 0.9159212880143113
+  }
+ },
+ {
+  "log": "short-s1.log",
+  "skip": "miss:0.1",
+  "prompt_tokens": 74,
+  "reply_tokens": 582,
+  "seconds": 105.6,
+  "phone": {
+   "case": "short-explanation",
+   "prompt_tokens": 74,
+   "skip": "miss:0.1",
+   "new": 582,
+   "forwards": 581,
+   "hit_rate": 80.62,
+   "reads_per_tok": 98.67695697074011,
+   "early_used_per_tok": 41.580034423407916,
+   "foreground_per_tok": 20.5427056798623,
+   "precision": 0.532,
+   "prefill_reads": 4602,
+   "dropped_per_layer": 0.688,
+   "dropped_mass_per_layer": 0.0566
+  },
+  "sim": {
+   "forwards": 581,
+   "hit_rate": 80.67287005163512,
+   "reads_per_tok": 98.43373493975903,
+   "early_used_per_tok": 41.413080895008605,
+   "foreground_per_tok": 20.433734939759034,
+   "precision": 0.5309369345513923,
+   "prefill_reads": 4594.0,
+   "dropped_per_layer": 0.6861876075731498,
+   "dropped_mass_per_layer": 0.056413922727063116,
+   "top1_agrees_with_phone": 0.9192439862542955
+  }
+ }
+]

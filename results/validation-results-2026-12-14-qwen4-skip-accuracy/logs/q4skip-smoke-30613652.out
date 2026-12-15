@@ -1,0 +1,300 @@
+name, memory.total [MiB], driver_version
+NVIDIA H100, 95830 MiB, 620.70.06
+swift cases: ok
+random traces: ok, {'prefill_reads': 18125, 'req': 460800, 'hits': 418205, 'early_issued': 85320, 'early_used': 5475, 'dropped': 49229, 'dropped_mass': 2929, 'layer_steps': 57600}
+select: ok
+guess: ok, |w| mean 0.016302499920129776
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   0%|          | 1/975 [00:10<2:42:37, 10.02s/it]Loading weights:   0%|          | 2/975 [00:19<2:33:19,  9.45s/it]Loading weights:   1%|          | 10/975 [00:19<20:03,  1.25s/it] Loading weights:   1%|▏         | 13/975 [00:19<14:50,  1.08it/s]Loading weights:   2%|▏         | 15/975 [00:21<13:56,  1.15it/s]Loading weights:   2%|▏         | 16/975 [00:21<12:38,  1.26it/s]Loading weights:   2%|▏         | 19/975 [00:34<33:09,  2.08s/it]Loading weights:   2%|▏         | 20/975 [00:43<49:51,  3.13s/it]Loading weights:   3%|▎         | 26/975 [00:43<21:41,  1.37s/it]Loading weights:   3%|▎         | 34/975 [00:44<11:37,  1.35it/s]Loading weights:   4%|▍         | 37/975 [00:46<10:51,  1.44it/s]Loading weights:   4%|▍         | 39/975 [00:50<14:32,  1.07it/s]Loading weights:   4%|▍         | 41/975 [00:50<12:00,  1.30it/s]Loading weights:   4%|▍         | 43/975 [00:57<21:00,  1.35s/it]Loading weights:   5%|▍         | 44/975 [01:09<43:06,  2.78s/it]Loading weights:   6%|▌         | 56/975 [01:10<13:24,  1.14it/s]Loading weights:   6%|▌         | 57/975 [01:10<13:10,  1.16it/s]Loading weights:   6%|▌         | 60/975 [13:46<16:01:10, 63.03s/it]Loading weights:  74%|███████▍  | 725/975 [13:51<03:20,  1.25it/s]  Loading weights:  75%|███████▍  | 729/975 [13:57<03:18,  1.24it/s]Loading weights:  75%|███████▌  | 733/975 [13:57<03:13,  1.25it/s]Loading weights:  76%|███████▌  | 742/975 [13:57<02:59,  1.30it/s]Loading weights:  77%|███████▋  | 747/975 [14:03<02:57,  1.28it/s]Loading weights:  77%|███████▋  | 750/975 [14:20<03:22,  1.11it/s]Loading weights:  78%|███████▊  | 757/975 [14:21<03:01,  1.20it/s]Loading weights:  78%|███████▊  | 761/975 [14:21<02:48,  1.27it/s]Loading weights:  78%|███████▊  | 764/975 [14:31<03:18,  1.07it/s]Loading weights:  78%|███████▊  | 765/975 [14:37<03:45,  1.07s/it]Loading weights:  80%|███████▉  | 779/975 [14:39<02:26,  1.34it/s]Loading weights:  81%|████████  | 789/975 [14:39<01:43,  1.79it/s]Loading weights:  81%|████████  | 792/975 [14:39<01:33,  1.96it/s]Loading weights:  82%|████████▏ | 795/975 [14:41<01:33,  1.93it/s]Loading weights:  82%|████████▏ | 797/975 [14:49<02:42,  1.09it/s]Loading weights:  82%|████████▏ | 799/975 [14:54<03:11,  1.09s/it]Loading weights:  82%|████████▏ | 803/975 [14:55<02:28,  1.16it/s]Loading weights:  83%|████████▎ | 813/975 [14:58<01:33,  1.74it/s]Loading weights:  84%|████████▍ | 817/975 [15:01<01:35,  1.65it/s]Loading weights:  84%|████████▍ | 821/975 [15:12<02:51,  1.11s/it]Loading weights:  84%|████████▍ | 822/975 [15:19<04:01,  1.58s/it]Loading weights:  85%|████████▍ | 828/975 [15:19<02:20,  1.05it/s]Loading weights:  86%|████████▌ | 838/975 [15:19<01:09,  1.97it/s]Loading weights:  86%|████████▌ | 840/975 [15:20<01:03,  2.12it/s]Loading weights:  86%|████████▋ | 842/975 [15:20<00:57,  2.30it/s]Loading weights:  86%|████████▋ | 843/975 [15:21<01:03,  2.09it/s]Loading weights:  87%|████████▋ | 844/975 [15:21<00:56,  2.30it/s]Loading weights:  87%|████████▋ | 845/975 [15:29<03:13,  1.49s/it]Loading weights:  87%|████████▋ | 846/975 [15:34<04:43,  2.20s/it]Loading weights:  87%|████████▋ | 847/975 [15:34<03:48,  1.78s/it]Loading weights:  88%|████████▊ | 860/975 [15:40<01:20,  1.43it/s]Loading weights:  88%|████████▊ | 861/975 [15:46<02:09,  1.14s/it]Loading weights:  90%|████████▉ | 876/975 [15:46<00:42,  2.35it/s]Loading weights:  91%|█████████ | 887/975 [15:47<00:26,  3.32it/s]Loading weights:  91%|█████████▏| 891/975 [15:48<00:23,  3.58it/s]Loading weights:  92%|█████████▏| 894/975 [15:58<01:02,  1.29it/s]Loading weights:  92%|█████████▏| 895/975 [16:00<01:05,  1.22it/s]Loading weights:  94%|█████████▎| 914/975 [16:07<00:32,  1.90it/s]Loading weights:  94%|█████████▍| 918/975 [16:09<00:31,  1.80it/s]Loading weights:  95%|█████████▍| 923/975 [16:10<00:22,  2.29it/s]Loading weights:  96%|█████████▌| 934/975 [16:12<00:13,  3.05it/s]Loading weights:  96%|█████████▌| 936/975 [16:15<00:18,  2.09it/s]Loading weights:  96%|█████████▌| 938/975 [16:17<00:18,  1.98it/s]Loading weights:  96%|█████████▋| 939/975 [16:18<00:19,  1.88it/s]Loading weights:  96%|█████████▋| 940/975 [16:19<00:23,  1.51it/s]Loading weights:  97%|█████████▋| 941/975 [16:26<00:46,  1.38s/it]Loading weights:  97%|█████████▋| 942/975 [16:34<01:21,  2.47s/it]Loading weights:  97%|█████████▋| 948/975 [16:35<00:30,  1.12s/it]Loading weights:  98%|█████████▊| 953/975 [16:35<00:14,  1.47it/s]Loading weights:  98%|█████████▊| 955/975 [16:35<00:11,  1.75it/s]Loading weights:  98%|█████████▊| 955/975 [16:45<00:11,  1.75it/s]Loading weights:  98%|█████████▊| 957/975 [16:47<00:31,  1.77s/it]Loading weights: 100%|██████████| 975/975 [16:48<00:00,  1.03s/it]
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/activation' because Hugging Face Hub is in offline mode.
+model: on the CPU ['model.layers.1.ple.ple_embedding.ngram_embedding.weight']; GPU memory 65.3 GiB
+load 1407 s, Qwen4MoeForCausalLM, end of turn 248046
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+<work>/tf/transformers/utils/generic.py:1081: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen4MoeForCausalLM.forward`. Use `cache` instead.
+  output = func(self, *args, **kwargs)
+{"log": "medium-o1.log", "skip": "off", "prompt_tokens": 438, "reply_tokens": 678, "seconds": 922.5, "phone": {"case": "medium-review", "prompt_tokens": 438, "skip": "off", "new": 678, "forwards": 677, "hit_rate": 70.00999999999999, "reads_per_tok": 128.5794741506647, "early_used_per_tok": 45.64549483013294, "foreground_per_tok": 50.46425997045792, "precision": 0.584, "prefill_reads": 6924, "dropped_per_layer": null, "dropped_mass_per_layer": null}, "sim": {"forwards": 677, "hit_rate": 70.09647341211226, "reads_per_tok": 128.31757754800591, "early_used_per_tok": 45.37370753323486, "foreground_per_tok": 50.31757754800591, "precision": 0.5817141991440367, "prefill_reads": 6928.0, "dropped_per_layer": 0.0, "dropped_mass_per_layer": 0.0, "top1_agrees_with_phone": 0.9601769911504425}}
+{"log": "medium-s1.log", "skip": "miss:0.1", "prompt_tokens": 438, "reply_tokens": 706, "seconds": 159.4, "phone": {"case": "medium-review", "prompt_tokens": 438, "skip": "miss:0.1", "new": 706, "forwards": 705, "hit_rate": 77.82, "reads_per_tok": 103.71497304964538, "early_used_per_tok": 45.47234042553192, "foreground_per_tok": 25.604334751773045, "precision": 0.582, "prefill_reads": 6924, "dropped_per_layer": 0.705, "dropped_mass_per_layer": 0.0578}, "sim": {"forwards": 705, "hit_rate": 77.77437943262412, "reads_per_tok": 103.79716312056738, "early_used_per_tok": 45.32482269503546, "foreground_per_tok": 25.797163120567376, "precision": 0.5810874704491725, "prefill_reads": 6928.0, "dropped_per_layer": 0.7002836879432625, "dropped_mass_per_layer": 0.05738435339790287, "top1_agrees_with_phone": 0.9617563739376771}}
+{"log": "short-o1.log", "skip": "off", "prompt_tokens": 74, "reply_tokens": 559, "seconds": 489.6, "phone": {"case": "short-explanation", "prompt_tokens": 74, "skip": "off", "new": 559, "forwards": 558, "hit_rate": 71.91, "reads_per_tok": 126.13152688172042, "early_used_per_tok": 42.0573476702509, "foreground_per_tok": 47.99174193548387, "precision": 0.538, "prefill_reads": 4602, "dropped_per_layer": null, "dropped_mass_per_layer": null}, "sim": {"forwards": 558, "hit_rate": 72.06541218637993, "reads_per_tok": 125.46415770609319, "early_used_per_tok": 41.92652329749104, "foreground_per_tok": 47.46415770609319, "precision": 0.5375195294550134, "prefill_reads": 4607.0, "dropped_per_layer": 0.0, "dropped_mass_per_layer": 0.0, "top1_agrees_with_phone": 0.9284436493738819}}
+{"log": "short-s1.log", "skip": "miss:0.1", "prompt_tokens": 74, "reply_tokens": 582, "seconds": 106.8, "phone": {"case": "short-explanation", "prompt_tokens": 74, "skip": "miss:0.1", "new": 582, "forwards": 581, "hit_rate": 80.62, "reads_per_tok": 98.67695697074011, "early_used_per_tok": 41.580034423407916, "foreground_per_tok": 20.5427056798623, "precision": 0.532, "prefill_reads": 4602, "dropped_per_layer": 0.688, "dropped_mass_per_layer": 0.0566}, "sim": {"forwards": 581, "hit_rate": 80.68201376936317, "reads_per_tok": 98.38037865748709, "early_used_per_tok": 41.43717728055078, "foreground_per_tok": 20.380378657487093, "precision": 0.5312458625711638, "prefill_reads": 4607.0, "dropped_per_layer": 0.6862736660929432, "dropped_mass_per_layer": 0.05641155401629471, "top1_agrees_with_phone": 0.9243986254295533}}
+              case       arm |       hit %  reads   used     fg  prec  drop/L  mass/L  pf rd   tok
+     medium-review       off | phone   70.0 128.58  45.65  50.46 0.584   0.000  0.0000   6924   678
+     medium-review       off |   sim   70.1 128.32  45.37  50.32 0.582   0.000  0.0000   6928   678
+                             | prompt tokens 438 (phone 438), teacher-forced top-1 agreement 96.0%
+     medium-review  miss:0.1 | phone   77.8 103.71  45.47  25.60 0.582   0.705  0.0578   6924   706
+     medium-review  miss:0.1 |   sim   77.8 103.80  45.32  25.80 0.581   0.700  0.0574   6928   706
+                             | prompt tokens 438 (phone 438), teacher-forced top-1 agreement 96.2%
+ short-explanation       off | phone   71.9 126.13  42.06  47.99 0.538   0.000  0.0000   4602   559
+ short-explanation       off |   sim   72.1 125.46  41.93  47.46 0.538   0.000  0.0000   4607   559
+                             | prompt tokens 74 (phone 74), teacher-forced top-1 agreement 92.8%
+ short-explanation  miss:0.1 | phone   80.6  98.68  41.58  20.54 0.532   0.688  0.0566   4602   582
+ short-explanation  miss:0.1 |   sim   80.7  98.38  41.44  20.38 0.531   0.686  0.0564   4607   582
+                             | prompt tokens 74 (phone 74), teacher-forced top-1 agreement 92.4%
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   0%|          | 1/975 [00:00<06:50,  2.37it/s]Loading weights:   2%|▏         | 19/975 [00:00<00:25, 37.38it/s]Loading weights:   3%|▎         | 25/975 [00:00<00:35, 27.06it/s]Loading weights:   4%|▍         | 43/975 [00:01<00:31, 29.88it/s]Loading weights:   6%|▌         | 60/975 [00:06<02:14,  6.79it/s]Loading weights:  19%|█▉        | 189/975 [00:06<00:21, 35.83it/s]Loading weights:  23%|██▎       | 221/975 [00:07<00:19, 39.09it/s]Loading weights:  25%|██▌       | 245/975 [00:07<00:16, 44.96it/s]Loading weights:  26%|██▋       | 257/975 [00:08<00:16, 43.29it/s]Loading weights:  28%|██▊       | 269/975 [00:08<00:15, 45.31it/s]Loading weights:  29%|██▊       | 278/975 [00:08<00:16, 41.17it/s]Loading weights:  29%|██▉       | 285/975 [00:09<00:21, 31.70it/s]Loading weights:  33%|███▎      | 317/975 [00:09<00:13, 49.81it/s]Loading weights:  33%|███▎      | 325/975 [00:09<00:15, 43.04it/s]Loading weights:  35%|███▍      | 341/975 [00:09<00:12, 49.64it/s]Loading weights:  36%|███▌      | 348/975 [00:10<00:15, 40.53it/s]Loading weights:  37%|███▋      | 365/975 [00:10<00:12, 49.47it/s]Loading weights:  38%|███▊      | 372/975 [00:10<00:15, 39.55it/s]Loading weights:  39%|███▉      | 380/975 [00:11<00:20, 28.57it/s]Loading weights:  42%|████▏     | 413/975 [00:11<00:10, 52.26it/s]Loading weights:  43%|████▎     | 421/975 [00:11<00:12, 43.44it/s]Loading weights:  45%|████▍     | 437/975 [00:12<00:10, 50.96it/s]Loading weights:  46%|████▌     | 444/975 [00:12<00:12, 40.92it/s]Loading weights:  47%|████▋     | 461/975 [00:12<00:10, 50.50it/s]Loading weights:  48%|████▊     | 468/975 [00:12<00:12, 39.60it/s]Loading weights:  49%|████▉     | 476/975 [00:13<00:12, 40.13it/s]Loading weights:  49%|████▉     | 481/975 [00:13<00:16, 30.22it/s]Loading weights:  52%|█████▏    | 509/975 [00:13<00:08, 53.77it/s]Loading weights:  53%|█████▎    | 516/975 [00:14<00:10, 41.73it/s]Loading weights:  55%|█████▍    | 533/975 [00:14<00:08, 51.26it/s]Loading weights:  55%|█████▌    | 540/975 [00:14<00:10, 40.44it/s]Loading weights:  57%|█████▋    | 557/975 [00:14<00:08, 50.85it/s]Loading weights:  58%|█████▊    | 564/975 [00:15<00:10, 40.09it/s]Loading weights:  59%|█████▊    | 572/975 [00:15<00:09, 40.57it/s]Loading weights:  59%|█████▉    | 577/975 [00:15<00:13, 30.28it/s]Loading weights:  62%|██████▏   | 605/975 [00:15<00:06, 53.95it/s]Loading weights:  63%|██████▎   | 612/975 [00:16<00:08, 41.86it/s]Loading weights:  65%|██████▍   | 629/975 [00:16<00:09, 37.19it/s]Loading weights:  67%|██████▋   | 653/975 [00:17<00:06, 52.89it/s]Loading weights:  68%|██████▊   | 660/975 [00:17<00:07, 42.35it/s]Loading weights:  69%|██████▊   | 668/975 [00:17<00:07, 42.40it/s]Loading weights:  69%|██████▉   | 674/975 [00:17<00:09, 33.19it/s]Loading weights:  72%|███████▏  | 701/975 [00:18<00:05, 54.13it/s]Loading weights:  73%|███████▎  | 708/975 [00:18<00:06, 42.22it/s]Loading weights:  74%|███████▍  | 724/975 [00:18<00:04, 50.77it/s]Loading weights:  75%|███████▍  | 731/975 [00:19<00:06, 40.21it/s]Loading weights:  77%|███████▋  | 749/975 [00:19<00:04, 51.81it/s]Loading weights:  78%|███████▊  | 756/975 [00:19<00:05, 40.39it/s]Loading weights:  78%|███████▊  | 764/975 [00:19<00:05, 40.77it/s]Loading weights:  79%|███████▉  | 769/975 [00:20<00:06, 30.38it/s]Loading weights:  82%|████████▏ | 797/975 [00:20<00:03, 54.34it/s]Loading weights:  82%|████████▏ | 804/975 [00:20<00:04, 42.19it/s]Loading weights:  84%|████████▍ | 821/975 [00:20<00:02, 52.19it/s]Loading weights:  85%|████████▍ | 828/975 [00:21<00:03, 40.54it/s]Loading weights:  87%|████████▋ | 845/975 [00:21<00:02, 50.73it/s]Loading weights:  87%|████████▋ | 852/975 [00:21<00:03, 40.06it/s]Loading weights:  88%|████████▊ | 860/975 [00:21<00:02, 40.63it/s]Loading weights:  89%|████████▊ | 865/975 [00:22<00:03, 30.38it/s]Loading weights:  92%|█████████▏| 893/975 [00:22<00:01, 54.13it/s]Loading weights:  92%|█████████▏| 900/975 [00:22<00:01, 42.32it/s]Loading weights:  94%|█████████▍| 917/975 [00:23<00:01, 52.22it/s]Loading weights:  95%|█████████▍| 924/975 [00:23<00:01, 40.86it/s]Loading weights:  97%|█████████▋| 941/975 [00:23<00:00, 51.20it/s]Loading weights:  97%|█████████▋| 948/975 [00:24<00:00, 39.72it/s]Loading weights:  98%|█████████▊| 956/975 [00:24<00:00, 40.28it/s]Loading weights:  99%|█████████▊| 961/975 [00:24<00:00, 30.12it/s]Loading weights: 100%|██████████| 975/975 [00:24<00:00, 39.65it/s]
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/activation' because Hugging Face Hub is in offline mode.
+model: on the CPU ['model.layers.1.ple.ple_embedding.ngram_embedding.weight']; GPU memory 65.3 GiB
+WARNING:lm_eval.models.huggingface:`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+WARNING:lm_eval.models.huggingface:Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[smoke-0.10] load 63 s; threshold 0.1, 25 slots, batch 64; Qwen4MoeForCausalLM
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+<work>/venv/lib/python3.12/site-packages/lm_eval/models/huggingface.py:1182: FutureWarning: `past_key_values` is deprecated and will be removed in version 6.0.0 for `Qwen4MoeForCausalLM.generate`. Use `cache` instead.
+  return self.model.generate(
+self-check row 0: identical (48 / 48 tokens): '391.'
+self-check row 1: identical (48 / 48 tokens): 'Here are three major rivers in Europe:\n\n1. **The Danube** – Flows through or bor'
+self-check row 2: identical (48 / 48 tokens): "When the sun's rays reach our atmosphere, they bump into tiny gas molecules floa"
+self-check row 3: identical (48 / 48 tokens): 'Soft fingers descend\ntapping rhythms on the glass—\nearth drinks and exhales.'
+WARNING:lm_eval.evaluator:generation_kwargs: {'temperature': 0} specified through cli, these settings will update set parameters in yaml tasks. Ensure 'do_sample=True' for non-greedy decoding!
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 851.64it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 965.65it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 932.33it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 963.76it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 933.57it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 968.94it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 932.79it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 960.12it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 929.54it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 953.41it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 935.55it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 959.41it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 936.54it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 960.18it/s]
+[smoke-0.10] 56 requests, 56 with an expected length
+Running generate_until requests:   0%|          | 0/56 [00:00<?, ?it/s]Traceback (most recent call last):
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/eval.py", line 197, in <module>
+    r = simple_evaluate(model=lm, tasks=tasks, limit=limit, apply_chat_template=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/utils.py", line 580, in _wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 363, in simple_evaluate
+    results = evaluate(
+              ^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/utils.py", line 580, in _wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 600, in evaluate
+    resps = getattr(lm, reqtype)(cloned_reqs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/eval.py", line 98, in generate_until
+    return super().generate_until(requests, disable_tqdm)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/models/huggingface.py", line 1669, in generate_until
+    cont = self._model_generate(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/eval.py", line 133, in _model_generate
+    out = super()._model_generate(torch.cat([context, first], 1), max_length, stop,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/models/huggingface.py", line 1182, in _model_generate
+    return self.model.generate(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/generation/utils.py", line 3038, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/generation/utils.py", line 3235, in _sample
+    outputs = self._prefill(
+              ^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/generation/utils.py", line 4382, in _prefill
+    return self(**model_inputs, return_dict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2537, in forward
+    outputs: MoeModelOutputWithPast = self.model(
+                                      ^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 1665, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 1554, in forward
+    hidden_states = self.linear_attn(hidden_states, cache=cache, attention_mask=conv_mask, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 616, in new_forward
+    return orig_forward(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/integrations/accelerate.py", line 1012, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 535, in forward
+    mixed_qkv = causal_conv1d_forward(
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 854, in forward
+    return kernel_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 856, in forward
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 221, in causal_conv1d_forward
+    return causal_conv1d_update(hidden_states, conv_state, weight, conv1d.bias, activation=activation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 854, in forward
+    return kernel_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/scratch1/shared/<user>/gemma-qat-eval/hf/hub/kernels--kernels-community--mamba-ssm/snapshots/83067fdb1d6665d445cbdd9b5080044c1d795fed/build/torch211-cu128-x86_64-linux/layers.py", line 250, in forward
+    return cuda_causal_conv1d_update(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/scratch1/shared/<user>/gemma-qat-eval/hf/hub/kernels--kernels-community--mamba-ssm/snapshots/83067fdb1d6665d445cbdd9b5080044c1d795fed/build/torch211-cu128-x86_64-linux/_causal_conv1d/causal_conv1d_interface.py", line 218, in causal_conv1d_update
+    out = causal_conv1d_update_function(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/scratch1/shared/<user>/gemma-qat-eval/hf/hub/kernels--kernels-community--mamba-ssm/snapshots/83067fdb1d6665d445cbdd9b5080044c1d795fed/build/torch211-cu128-x86_64-linux/_causal_conv1d/cpp_functions.py", line 86, in causal_conv1d_update_function
+    ops.causal_conv1d_update(
+  File "<work>/venv/lib/python3.12/site-packages/torch/_ops.py", line 1269, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: conv_state must have shape (batch_size, dim, conv_state_len)
+Running generate_until requests:   0%|          | 0/56 [00:22<?, ?it/s]
+total 2
+drwxr-x---  2 <user> <user> 4096 Dec 15 14:38 .
+drwxr-x--- 11 <user> <user> 4096 Dec 15 13:39 ..
+-rw-r-----  1 <user> <user> 3607 Dec 15 14:38 teacher.json

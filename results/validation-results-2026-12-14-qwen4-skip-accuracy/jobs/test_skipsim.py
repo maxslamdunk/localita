@@ -165,7 +165,33 @@ def test_select():
     print("select: ok")
 
 
+def test_merge_caches():
+    """Rows of several caches end up in one, in order, including the states a
+    linear-attention layer keeps in a dict."""
+    from skipsim import merge_caches
+
+    class Layer:
+        def __init__(self, rows, base):
+            self.keys = torch.arange(rows * 3.0).reshape(rows, 3) + base
+            self.conv_states = {0: torch.full((rows, 4, 2), float(base))}
+            self.recurrent_states = {0: None}
+            self.count = 7
+
+    class Cache:
+        def __init__(self, rows, base):
+            self.layers = [Layer(rows, base), Layer(rows, base + 100)]
+
+    merged = merge_caches([Cache(2, 0), Cache(3, 1000)])
+    for layer, base in zip(merged.layers, (0, 100)):
+        assert layer.keys.shape == (5, 3) and layer.conv_states[0].shape == (5, 4, 2)
+        assert layer.conv_states[0][:2].eq(base).all()
+        assert layer.conv_states[0][2:].eq(base + 1000).all()
+        assert layer.recurrent_states[0] is None and layer.count == 7
+    print("merge: ok")
+
+
 if __name__ == "__main__":
+    test_merge_caches()
     test_swift_cases()
     test_random_traces()
     test_select()

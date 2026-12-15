@@ -1,0 +1,15 @@
+#!/bin/bash
+#SBATCH --job-name=q4skip-profile
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=200G
+#SBATCH --time=00:50:00
+
+# Times a decode step at batch 56, cuDNN attention on and off, with the
+# simulation off and on. WORK is passed with --export; the partition and log path on
+# the sbatch line.
+set -uo pipefail
+source "$WORK/jobs/common.sh"
+cd "$WORK/jobs"
+py profile_step.py "$M" "$WORK/guess.bin"

@@ -1,0 +1,105 @@
+name, memory.total [MiB], driver_version
+NVIDIA H100, 95830 MiB, 620.70.06
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   0%|          | 1/975 [00:38<10:20:09, 38.20s/it]Loading weights:   1%|          | 12/975 [00:38<37:28,  2.33s/it]  Loading weights:   2%|▏         | 15/975 [00:39<28:09,  1.76s/it]Loading weights:   2%|▏         | 15/975 [00:49<28:09,  1.76s/it]Loading weights:   2%|▏         | 17/975 [00:51<41:47,  2.62s/it]Loading weights:   2%|▏         | 19/975 [01:02<53:05,  3.33s/it]Loading weights:   3%|▎         | 27/975 [01:03<23:22,  1.48s/it]Loading weights:   3%|▎         | 31/975 [01:03<17:16,  1.10s/it]Loading weights:   4%|▍         | 41/975 [01:03<08:33,  1.82it/s]Loading weights:   4%|▍         | 41/975 [01:19<08:33,  1.82it/s]Loading weights:   4%|▍         | 42/975 [01:28<33:34,  2.16s/it]Loading weights:   6%|▌         | 58/975 [01:28<13:04,  1.17it/s]Loading weights:   6%|▌         | 58/975 [01:40<13:04,  1.17it/s]Loading weights:   6%|▌         | 60/975 [10:03<6:35:41, 25.95s/it]Loading weights:  69%|██████▊   | 669/975 [10:30<03:15,  1.56it/s] Loading weights:  70%|███████   | 685/975 [10:32<03:00,  1.61it/s]Loading weights:  71%|███████   | 693/975 [10:32<02:51,  1.65it/s]Loading weights:  71%|███████▏  | 697/975 [10:34<02:48,  1.65it/s]Loading weights:  72%|███████▏  | 700/975 [10:35<02:44,  1.67it/s]Loading weights:  72%|███████▏  | 700/975 [10:47<02:44,  1.67it/s]Loading weights:  72%|███████▏  | 701/975 [10:55<03:29,  1.31it/s]Loading weights:  73%|███████▎  | 707/975 [10:55<03:11,  1.40it/s]Loading weights:  74%|███████▎  | 718/975 [10:57<02:43,  1.57it/s]Loading weights:  74%|███████▍  | 720/975 [10:58<02:36,  1.62it/s]Loading weights:  74%|███████▍  | 722/975 [10:58<02:31,  1.67it/s]Loading weights:  74%|███████▍  | 725/975 [11:02<02:46,  1.50it/s]Loading weights:  74%|███████▍  | 726/975 [11:06<03:23,  1.22it/s]Loading weights:  75%|███████▍  | 731/975 [11:07<02:39,  1.53it/s]Loading weights:  75%|███████▌  | 732/975 [11:07<02:30,  1.62it/s]Loading weights:  76%|███████▌  | 743/975 [11:07<01:13,  3.15it/s]Loading weights:  76%|███████▋  | 745/975 [11:09<01:27,  2.62it/s]Loading weights:  77%|███████▋  | 747/975 [11:10<01:25,  2.68it/s]Loading weights:  77%|███████▋  | 749/975 [11:17<03:32,  1.06it/s]Loading weights:  77%|███████▋  | 750/975 [11:23<05:35,  1.49s/it]Loading weights:  77%|███████▋  | 755/975 [11:25<03:37,  1.01it/s]Loading weights:  78%|███████▊  | 760/975 [11:25<02:12,  1.62it/s]Loading weights:  78%|███████▊  | 762/975 [11:25<01:50,  1.94it/s]Loading weights:  78%|███████▊  | 764/975 [11:31<03:37,  1.03s/it]Loading weights:  79%|███████▊  | 766/975 [11:36<04:33,  1.31s/it]Loading weights:  80%|████████  | 780/975 [11:37<01:35,  2.03it/s]Loading weights:  81%|████████  | 788/975 [11:39<01:09,  2.67it/s]Loading weights:  81%|████████  | 791/975 [11:41<01:20,  2.28it/s]Loading weights:  81%|████████▏ | 794/975 [11:44<01:39,  1.82it/s]Loading weights:  82%|████████▏ | 797/975 [11:49<02:21,  1.26it/s]Loading weights:  82%|████████▏ | 798/975 [11:55<03:33,  1.20s/it]Loading weights:  83%|████████▎ | 805/975 [11:55<01:48,  1.57it/s]Loading weights:  83%|████████▎ | 814/975 [11:55<00:56,  2.87it/s]Loading weights:  84%|████████▍ | 817/975 [11:56<01:00,  2.60it/s]Loading weights:  84%|████████▍ | 819/975 [11:57<00:55,  2.83it/s]Loading weights:  84%|████████▍ | 821/975 [12:02<01:47,  1.43it/s]Loading weights:  84%|████████▍ | 823/975 [12:04<01:57,  1.30it/s]Loading weights:  85%|████████▍ | 828/975 [12:04<01:08,  2.13it/s]Loading weights:  86%|████████▌ | 836/975 [12:04<00:34,  4.03it/s]Loading weights:  86%|████████▋ | 841/975 [12:05<00:27,  4.85it/s]Loading weights:  87%|████████▋ | 844/975 [12:05<00:22,  5.75it/s]Loading weights:  87%|████████▋ | 847/975 [12:07<00:37,  3.42it/s]Loading weights:  87%|████████▋ | 853/975 [12:07<00:22,  5.39it/s]Loading weights:  88%|████████▊ | 858/975 [12:07<00:16,  7.30it/s]Loading weights:  88%|████████▊ | 861/975 [12:10<00:33,  3.45it/s]Loading weights:  90%|████████▉ | 877/975 [12:10<00:11,  8.65it/s]Loading weights:  91%|█████████ | 886/975 [12:10<00:08, 11.12it/s]Loading weights:  91%|█████████▏| 890/975 [12:11<00:08,  9.47it/s]Loading weights:  92%|█████████▏| 893/975 [12:12<00:13,  6.00it/s]Loading weights:  92%|█████████▏| 896/975 [12:14<00:17,  4.40it/s]Loading weights:  92%|█████████▏| 901/975 [12:14<00:12,  5.75it/s]Loading weights:  93%|█████████▎| 909/975 [12:14<00:07,  9.17it/s]Loading weights:  94%|█████████▎| 913/975 [12:17<00:16,  3.67it/s]Loading weights:  94%|█████████▍| 916/975 [12:18<00:13,  4.35it/s]Loading weights:  94%|█████████▍| 916/975 [12:29<00:13,  4.35it/s]Loading weights:  94%|█████████▍| 917/975 [12:43<02:18,  2.38s/it]Loading weights:  95%|█████████▍| 924/975 [12:44<01:07,  1.32s/it]Loading weights:  96%|█████████▌| 932/975 [12:45<00:34,  1.25it/s]Loading weights:  96%|█████████▌| 934/975 [12:45<00:28,  1.42it/s]Loading weights:  96%|█████████▌| 937/975 [12:48<00:31,  1.21it/s]Loading weights:  96%|█████████▋| 940/975 [12:49<00:24,  1.43it/s]Loading weights:  97%|█████████▋| 941/975 [12:55<00:42,  1.24s/it]Loading weights:  97%|█████████▋| 942/975 [12:59<00:51,  1.55s/it]Loading weights:  97%|█████████▋| 946/975 [13:03<00:38,  1.32s/it]Loading weights:  98%|█████████▊| 952/975 [13:06<00:21,  1.09it/s]Loading weights:  98%|█████████▊| 956/975 [13:14<00:23,  1.23s/it]Loading weights:  98%|█████████▊| 957/975 [13:17<00:26,  1.49s/it]Loading weights: 100%|██████████| 975/975 [13:17<00:00,  1.22it/s]
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/activation' because Hugging Face Hub is in offline mode.
+model: on the CPU ['model.layers.1.ple.ple_embedding.ngram_embedding.weight']; GPU memory 65.3 GiB
+experts implementation: grouped_mm | attention: sdpa
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+<work>/tf/transformers/utils/generic.py:1081: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen4MoeForCausalLM.forward`. Use `cache` instead.
+  output = func(self, *args, **kwargs)
+sim on , prompt 1400: steps (ms) [6817, 1245, 1523, 1257, 1525, 1247, 1537, 1210, 1532, 1247, 1523, 1245]
+sim off, prompt 1400: steps (ms) [111, 109, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110]
+sim on , prompt 1400: steps (ms) [187, 185, 186, 186, 185, 185, 185, 185, 185, 185, 185, 185]
+sim off, prompt 1500: steps (ms) [1452, 1166, 1452, 1173, 1456, 1170, 1451, 1169, 1453, 1373, 1449, 1171]
+sim on , prompt 1600: steps (ms) [1531, 1249, 1540, 1248, 1530, 1250, 1531, 1250, 1529, 1260, 1530, 1253]
+<fs>/scratch1/shared/<user>/qwen4-skip/jobs/profile_step.py:56: UserWarning: Profiler won't be using warmup, this can skew profiler results
+  schedule=schedule(wait=1, warmup=0, active=2)) as prof:
+Traceback (most recent call last):
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/profile_step.py", line 57, in <module>
+    decode(True, 3, 1700, prof)
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/profile_step.py", line 27, in decode
+    out = model(input_ids=ids, attention_mask=mask, use_cache=True, logits_to_keep=1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2537, in forward
+    outputs: MoeModelOutputWithPast = self.model(
+                                      ^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 1665, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 1556, in forward
+    hidden_states, _ = self.self_attn(
+                       ^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 1454, in forward
+    topk_indices = self.indexer(
+                   ^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 1356, in forward
+    scores = torch.matmul(q.float(), k.transpose(-1, -2).float().unsqueeze(1))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 618.00 MiB. GPU 0 has a total capacity of 93.10 GiB of which 282.38 MiB is free. Including non-PyTorch memory, this process has 92.81 GiB memory in use. Of the allocated memory 91.98 GiB is allocated by PyTorch, and 157.05 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

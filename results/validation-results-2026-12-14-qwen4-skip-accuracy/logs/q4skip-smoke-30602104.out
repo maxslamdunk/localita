@@ -1,0 +1,116 @@
+name, memory.total [MiB], driver_version
+NVIDIA H100, 95830 MiB, 620.70.06
+swift cases: ok
+random traces: ok, {'prefill_reads': 18125, 'req': 460800, 'hits': 418205, 'early_issued': 85320, 'early_used': 5475, 'dropped': 49229, 'dropped_mass': 2929, 'layer_steps': 57600}
+select: ok
+guess: ok, |w| mean 0.016302499920129776
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   0%|          | 2/975 [00:01<14:55,  1.09it/s]Loading weights:   1%|          | 10/975 [00:02<02:51,  5.62it/s]Loading weights:   1%|▏         | 13/975 [00:02<02:26,  6.58it/s]Loading weights:   2%|▏         | 16/975 [00:02<02:15,  7.07it/s]Loading weights:   2%|▏         | 19/975 [00:04<04:07,  3.86it/s]Loading weights:   2%|▏         | 20/975 [00:05<05:35,  2.85it/s]Loading weights:   4%|▍         | 37/975 [00:05<01:26, 10.85it/s]Loading weights:   4%|▍         | 42/975 [00:06<01:38,  9.46it/s]Loading weights:   5%|▍         | 46/975 [00:10<04:28,  3.45it/s]Loading weights:   6%|▌         | 59/975 [00:10<02:20,  6.54it/s]Loading weights:   6%|▌         | 59/975 [00:29<02:20,  6.54it/s]Loading weights:   6%|▌         | 60/975 [03:35<2:45:15, 10.84s/it]Loading weights:  56%|█████▋    | 549/975 [03:35<02:03,  3.45it/s] Loading weights:  56%|█████▋    | 549/975 [03:50<02:03,  3.45it/s]Loading weights:  62%|██████▏   | 605/975 [03:53<01:48,  3.41it/s]Loading weights:  63%|██████▎   | 612/975 [03:53<01:44,  3.48it/s]Loading weights:  70%|███████   | 685/975 [04:01<01:09,  4.17it/s]Loading weights:  76%|███████▌  | 737/975 [04:02<00:46,  5.17it/s]Loading weights:  79%|███████▉  | 775/975 [04:03<00:32,  6.11it/s]Loading weights:  82%|████████▏ | 802/975 [04:03<00:24,  7.08it/s]Loading weights:  84%|████████▍ | 823/975 [04:05<00:19,  7.69it/s]Loading weights:  86%|████████▌ | 838/975 [04:05<00:16,  8.50it/s]Loading weights:  87%|████████▋ | 850/975 [04:06<00:13,  9.51it/s]Loading weights:  88%|████████▊ | 860/975 [04:06<00:11, 10.33it/s]Loading weights:  89%|████████▉ | 868/975 [04:06<00:09, 11.45it/s]Loading weights:  90%|████████▉ | 875/975 [04:07<00:08, 12.24it/s]Loading weights:  90%|█████████ | 880/975 [04:07<00:07, 12.79it/s]Loading weights:  91%|█████████ | 885/975 [04:07<00:06, 14.16it/s]Loading weights:  91%|█████████ | 889/975 [04:07<00:05, 14.70it/s]Loading weights:  92%|█████████▏| 896/975 [04:07<00:04, 17.65it/s]Loading weights:  93%|█████████▎| 910/975 [04:07<00:02, 28.09it/s]Loading weights:  94%|█████████▍| 916/975 [04:08<00:03, 16.06it/s]Loading weights:  94%|█████████▍| 921/975 [04:09<00:04, 12.89it/s]Loading weights:  96%|█████████▌| 933/975 [04:09<00:02, 19.01it/s]Loading weights:  96%|█████████▌| 938/975 [04:10<00:01, 20.04it/s]Loading weights:  97%|█████████▋| 945/975 [04:10<00:01, 19.25it/s]Loading weights:  98%|█████████▊| 954/975 [04:10<00:00, 24.60it/s]Loading weights:  98%|█████████▊| 959/975 [04:10<00:00, 26.69it/s]Loading weights:  99%|█████████▉| 963/975 [04:10<00:00, 28.38it/s]Loading weights: 100%|██████████| 975/975 [04:10<00:00,  3.89it/s]
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+Traceback (most recent call last):
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/teacher.py", line 36, in <module>
+    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16, device_map="auto")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/auto/auto_factory.py", line 471, in from_pretrained
+    return model_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/modeling_utils.py", line 4495, in from_pretrained
+    model.set_use_kernels(use_kernels, kernel_config, kernels_mode, device_map)
+  File "<work>/tf/transformers/modeling_utils.py", line 3921, in set_use_kernels
+    kernelize(self, device_map=device_map)
+  File "<work>/tf/transformers/utils/generic.py", line 341, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/integrations/hub_kernels.py", line 544, in kernelize
+    _kernels_kernelize(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/kernelize.py", line 273, in kernelize
+    kernelize_layer(
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 690, in kernelize_layer
+    layer = _get_layer_memoize(repo, module_class)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 822, in _get_layer_memoize
+    layer = repo.load()
+            ^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 148, in load
+    kernel = get_kernel(
+             ^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/load.py", line 194, in get_kernel
+    return get_kernel_with_resolver(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/load.py", line 114, in get_kernel_with_resolver
+    tree = resolve_kernel_tree(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/deps.py", line 115, in resolve_kernel_tree
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel) if resolver else None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 293, in resolve
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 387, in resolve
+    revision = resolve_kernel_version(kernel.repo_id, kernel.version, local_files_only=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/_versions.py", line 214, in resolve_kernel_version
+    version_ref = resolve_version_spec_as_ref(repo_id, version.version, local_files_only=local_files_only)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/_versions.py", line 79, in resolve_version_spec_as_ref
+    raise ValueError(
+ValueError: Version 3 of 'kernels-community/fla' is not available in the local cache and Hugging Face Hub is in offline mode. Download the kernel while online first, or pass an explicit `revision=<commit>`.
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   0%|          | 2/975 [00:00<02:47,  5.79it/s]Loading weights:   2%|▏         | 19/975 [00:00<00:23, 41.56it/s]Loading weights:   3%|▎         | 25/975 [00:00<00:33, 28.46it/s]Loading weights:   4%|▍         | 43/975 [00:01<00:19, 46.72it/s]Loading weights:   5%|▌         | 49/975 [00:01<00:27, 33.98it/s]Loading weights:   6%|▌         | 60/975 [00:05<02:32,  5.99it/s]Loading weights:   8%|▊         | 77/975 [00:06<01:28, 10.19it/s]Loading weights:   8%|▊         | 82/975 [00:06<01:23, 10.69it/s]Loading weights:   9%|▉         | 92/975 [00:06<01:01, 14.25it/s]Loading weights:  10%|▉         | 97/975 [00:07<01:01, 14.25it/s]Loading weights:  13%|█▎        | 125/975 [00:07<00:28, 30.04it/s]Loading weights:  14%|█▎        | 132/975 [00:07<00:30, 27.78it/s]Loading weights:  15%|█▌        | 149/975 [00:07<00:22, 37.11it/s]Loading weights:  16%|█▌        | 155/975 [00:08<00:26, 31.25it/s]Loading weights:  18%|█▊        | 173/975 [00:08<00:18, 42.43it/s]Loading weights:  18%|█▊        | 179/975 [00:08<00:23, 34.26it/s]Loading weights:  19%|█▉        | 188/975 [00:08<00:21, 37.06it/s]Loading weights:  20%|█▉        | 193/975 [00:09<00:27, 28.84it/s]Loading weights:  23%|██▎       | 221/975 [00:09<00:14, 51.78it/s]Loading weights:  23%|██▎       | 228/975 [00:09<00:18, 40.71it/s]Loading weights:  25%|██▌       | 245/975 [00:10<00:14, 50.36it/s]Loading weights:  26%|██▌       | 252/975 [00:10<00:18, 39.63it/s]Loading weights:  28%|██▊       | 269/975 [00:10<00:14, 49.64it/s]Loading weights:  28%|██▊       | 275/975 [00:10<00:18, 37.83it/s]Loading weights:  29%|██▉       | 284/975 [00:11<00:17, 39.89it/s]Loading weights:  30%|██▉       | 289/975 [00:11<00:22, 29.94it/s]Loading weights:  33%|███▎      | 317/975 [00:11<00:12, 53.09it/s]Loading weights:  33%|███▎      | 324/975 [00:12<00:15, 41.22it/s]Loading weights:  35%|███▍      | 341/975 [00:12<00:12, 50.81it/s]Loading weights:  36%|███▌      | 347/975 [00:12<00:16, 38.66it/s]Loading weights:  37%|███▋      | 365/975 [00:12<00:12, 49.89it/s]Loading weights:  38%|███▊      | 371/975 [00:13<00:15, 37.96it/s]Loading weights:  39%|███▉      | 380/975 [00:13<00:14, 40.00it/s]Loading weights:  39%|███▉      | 385/975 [00:13<00:19, 30.01it/s]Loading weights:  42%|████▏     | 413/975 [00:13<00:10, 53.32it/s]Loading weights:  43%|████▎     | 420/975 [00:14<00:13, 41.54it/s]Loading weights:  45%|████▍     | 437/975 [00:14<00:10, 50.96it/s]Loading weights:  45%|████▌     | 443/975 [00:14<00:13, 38.80it/s]Loading weights:  47%|████▋     | 461/975 [00:15<00:10, 50.16it/s]Loading weights:  48%|████▊     | 467/975 [00:15<00:13, 38.26it/s]Loading weights:  49%|████▉     | 476/975 [00:15<00:12, 40.07it/s]Loading weights:  49%|████▉     | 481/975 [00:16<00:16, 29.86it/s]Loading weights:  52%|█████▏    | 509/975 [00:16<00:08, 52.90it/s]Loading weights:  53%|█████▎    | 516/975 [00:16<00:11, 41.14it/s]Loading weights:  55%|█████▍    | 533/975 [00:16<00:08, 50.53it/s]Loading weights:  55%|█████▌    | 539/975 [00:17<00:11, 38.44it/s]Loading weights:  57%|█████▋    | 557/975 [00:17<00:08, 49.73it/s]Loading weights:  58%|█████▊    | 563/975 [00:17<00:10, 37.88it/s]Loading weights:  59%|█████▊    | 572/975 [00:17<00:10, 39.85it/s]Loading weights:  59%|█████▉    | 577/975 [00:18<00:13, 29.87it/s]Loading weights:  62%|██████▏   | 605/975 [00:18<00:06, 52.95it/s]Loading weights:  63%|██████▎   | 612/975 [00:18<00:08, 41.13it/s]Loading weights:  65%|██████▍   | 629/975 [00:19<00:06, 50.58it/s]Loading weights:  65%|██████▌   | 635/975 [00:19<00:08, 38.49it/s]Loading weights:  66%|██████▌   | 640/975 [00:19<00:09, 33.70it/s]Loading weights:  67%|██████▋   | 649/975 [00:19<00:09, 36.02it/s]Loading weights:  67%|██████▋   | 654/975 [00:21<00:28, 11.24it/s]Loading weights:  68%|██████▊   | 664/975 [00:21<00:19, 15.61it/s]Loading weights:  69%|██████▊   | 668/975 [00:23<00:31,  9.79it/s]Loading weights:  69%|██████▉   | 671/975 [00:24<00:41,  7.28it/s]Loading weights:  71%|███████   | 688/975 [00:24<00:20, 13.70it/s]Loading weights:  72%|███████▏  | 698/975 [00:24<00:14, 18.79it/s]Loading weights:  72%|███████▏  | 703/975 [00:26<00:33,  8.21it/s]Loading weights:  73%|███████▎  | 712/975 [00:26<00:23, 10.97it/s]Loading weights:  74%|███████▍  | 721/975 [00:26<00:17, 14.75it/s]Loading weights:  74%|███████▍  | 726/975 [00:29<00:35,  6.92it/s]Loading weights:  75%|███████▌  | 736/975 [00:29<00:24,  9.86it/s]Loading weights:  76%|███████▋  | 745/975 [00:29<00:17, 12.94it/s]Loading weights:  77%|███████▋  | 749/975 [00:30<00:24,  9.31it/s]Loading weights:  77%|███████▋  | 752/975 [00:31<00:31,  7.01it/s]Loading weights:  78%|███████▊  | 760/975 [00:32<00:21,  9.89it/s]Loading weights:  78%|███████▊  | 764/975 [00:33<00:35,  5.90it/s]Loading weights:  79%|███████▊  | 766/975 [00:34<00:44,  4.69it/s]Loading weights: 100%|██████████| 975/975 [00:34<00:00, 27.99it/s]
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+Traceback (most recent call last):
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/eval.py", line 185, in <module>
+    lm = SimLM(pretrained=path, dtype="bfloat16", batch_size=batch, max_length=16384,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/eval.py", line 68, in __init__
+    super().__init__(*args, **kwargs)
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/models/huggingface.py", line 368, in __init__
+    self._create_model(
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/models/huggingface.py", line 811, in _create_model
+    self._model = self.AUTO_MODEL_CLASS.from_pretrained(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/models/auto/auto_factory.py", line 471, in from_pretrained
+    return model_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/modeling_utils.py", line 4495, in from_pretrained
+    model.set_use_kernels(use_kernels, kernel_config, kernels_mode, device_map)
+  File "<work>/tf/transformers/modeling_utils.py", line 3921, in set_use_kernels
+    kernelize(self, device_map=device_map)
+  File "<work>/tf/transformers/utils/generic.py", line 341, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<work>/tf/transformers/integrations/hub_kernels.py", line 544, in kernelize
+    _kernels_kernelize(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/kernelize.py", line 273, in kernelize
+    kernelize_layer(
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 690, in kernelize_layer
+    layer = _get_layer_memoize(repo, module_class)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 822, in _get_layer_memoize
+    layer = repo.load()
+            ^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 148, in load
+    kernel = get_kernel(
+             ^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/load.py", line 194, in get_kernel
+    return get_kernel_with_resolver(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/load.py", line 114, in get_kernel_with_resolver
+    tree = resolve_kernel_tree(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/deps.py", line 115, in resolve_kernel_tree
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel) if resolver else None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 293, in resolve
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 387, in resolve
+    revision = resolve_kernel_version(kernel.repo_id, kernel.version, local_files_only=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/_versions.py", line 214, in resolve_kernel_version
+    version_ref = resolve_version_spec_as_ref(repo_id, version.version, local_files_only=local_files_only)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/kernels/_internals/_versions.py", line 79, in resolve_version_spec_as_ref
+    raise ValueError(
+ValueError: Version 3 of 'kernels-community/fla' is not available in the local cache and Hugging Face Hub is in offline mode. Download the kernel while online first, or pass an explicit `revision=<commit>`.
+total 1
+drwxr-x--- 2 <user> <user> 4096 Dec 15 10:32 .
+drwxr-x--- 5 <user> <user> 4096 Dec 15 10:32 ..

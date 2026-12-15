@@ -1,0 +1,8 @@
+name, memory.total [MiB], driver_version
+NVIDIA H100, 95830 MiB, 620.70.06
+swift cases: ok
+random traces: ok, {'prefill_reads': 18125, 'req': 460800, 'hits': 418205, 'early_issued': 85320, 'early_used': 5475, 'dropped': 49229, 'dropped_mass': 2929, 'layer_steps': 57600}
+select: ok
+guess: ok, |w| mean 0.016302499920129776
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   1%|          | 12/975 [00:00<00:32, 29.40it/s]Loading weights:   2%|▏         | 15/975 [00:02<03:30,  4.55it/s]Loading weights:   6%|▌         | 57/975 [00:05<01:22, 11.19it/s]Loading weights:   6%|▌         | 59/975 [00:06<01:56,  7.86it/s]Loading weights:   6%|▌         | 60/975 [13:55<7:51:51, 30.94s/it]Loading weights: 100%|██████████| 975/975 [13:55<00:00,  1.17it/s] 
+[2026-12-15T13:14:42.702] error: *** JOB 30609522 ON <node> CANCELLED AT 2026-12-15T13:14:42 DUE to SIGNAL Terminated ***

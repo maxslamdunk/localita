@@ -1,0 +1,53 @@
+## Accuracy
+
+| Run | Arm | n | Accuracy, % | No answer | Mean reply, tokens |
+| --- | --- | --- | --- | --- | --- |
+| mmlu_pro | off | 2002 | 78.37 | 12 | 161 |
+| mmlu_pro | 0.08 | 2002 | 77.92 | 7 | 160 |
+| mmlu_pro | 0.10 | 2002 | 76.87 | 17 | 171 |
+| gsm8k | off | 1319 | 93.40 | 0 | 107 |
+| gsm8k | 0.08 | 1319 | 93.63 | 2 | 110 |
+| gsm8k | 0.10 | 1319 | 92.95 | 1 | 112 |
+
+## Paired differences, points
+
+| Run | Comparison | n | Difference | 95% interval | Gained / lost | McNemar p |
+| --- | --- | --- | --- | --- | --- | --- |
+| mmlu_pro | 0.08 − off | 2002 | -0.45 | -1.67 to +0.77 | 73 / 82 | 0.521 |
+| mmlu_pro | 0.10 − off | 2002 | -1.50 | -2.81 to -0.19 | 75 / 105 | 0.030 |
+| mmlu_pro | 0.10 − 0.08 | 2002 | -1.05 | -2.41 to +0.31 | 86 / 107 | 0.150 |
+| gsm8k | 0.08 − off | 1319 | +0.23 | -0.70 to +1.16 | 21 / 18 | 0.749 |
+| gsm8k | 0.10 − off | 1319 | -0.45 | -1.55 to +0.64 | 24 / 30 | 0.497 |
+| gsm8k | 0.10 − 0.08 | 1319 | -0.68 | -1.78 to +0.42 | 23 / 32 | 0.281 |
+
+## Prompt identity
+
+- mmlu_pro: 0.08 against off: 2002 of 2002 prompt hashes equal
+- mmlu_pro: 0.10 against off: 2002 of 2002 prompt hashes equal
+- gsm8k: 0.08 against off: 1319 of 1319 prompt hashes equal
+- gsm8k: 0.10 against off: 1319 of 1319 prompt hashes equal
+
+## Simulated cache, per decode forward
+
+| Run | Arm | Hit rate, % | Foreground reads/token | Early reads used/token | Dropped/layer | Dropped weight/layer | Prefill reads/question |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| mmlu_pro | off | 66.9 | 64.93 | 40.97 | 0.000 | 0.0000 | 8495 |
+| mmlu_pro | 0.08 | 69.9 | 55.15 | 41.31 | 0.277 | 0.0187 | 8495 |
+| mmlu_pro | 0.10 | 75.9 | 35.13 | 41.93 | 0.891 | 0.0742 | 8495 |
+| gsm8k | off | 64.4 | 69.83 | 44.04 | 0.000 | 0.0000 | 7860 |
+| gsm8k | 0.08 | 66.7 | 62.23 | 44.26 | 0.228 | 0.0156 | 7860 |
+| gsm8k | 0.10 | 73.1 | 41.56 | 44.64 | 0.845 | 0.0715 | 7860 |
+
+## GSM8K by numeric value (after the fact, not predicted)
+
+| Arm | Strict-match answer equal in value, % | Answers written with a decimal point |
+| --- | --- | --- |
+| off | 94.92 | 29 |
+| 0.08 | 95.38 | 35 |
+| 0.10 | 95.38 | 47 |
+
+| Comparison | Difference | 95% interval | Gained / lost | McNemar p |
+| --- | --- | --- | --- | --- |
+| 0.08 − off | +0.45 | -0.39 to +1.30 | 19 / 13 | 0.377 |
+| 0.10 − off | +0.45 | -0.48 to +1.39 | 23 / 17 | 0.430 |
+| 0.10 − 0.08 | +0.00 | -0.94 to +0.94 | 20 / 20 | 1.000 |

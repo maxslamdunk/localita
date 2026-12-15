@@ -1,0 +1,20 @@
+{
+ "prefill_reads": 17005992.0,
+ "req": 102096320.0,
+ "hits": 71320173.0,
+ "early_issued": 24885978.0,
+ "early_used": 13180406.0,
+ "dropped": 3532933.0,
+ "dropped_mass": 239035.4944552048,
+ "layer_steps": 12762040.0,
+ "new_tokens": 321053.0,
+ "prompt_tokens": 2996843.0,
+ "missing_records": 0,
+ "hit_rate": 69.85577247054546,
+ "foreground_per_tok": 55.15024557202454,
+ "early_used_per_tok": 41.31128252222999,
+ "dropped_per_layer": 0.27683136865266056,
+ "dropped_mass_per_layer": 0.018730194738083003,
+ "generated_tokens": 321053,
+ "tokens_per_second": 70.2879723310642
+}

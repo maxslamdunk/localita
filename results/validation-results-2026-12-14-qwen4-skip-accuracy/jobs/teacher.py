@@ -20,9 +20,9 @@ import sys
 import time
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoTokenizer
 
-from skipsim import CacheSim, install, load_guess
+from skipsim import CacheSim, install, load_guess, load_model
 
 model_dir, guess_path, logs_dir, prompts_dir, out_path = sys.argv[1:6]
 SLOTS = 25
@@ -31,8 +31,7 @@ LAYERS, EXPERTS, TOP_K = 40, 256, 8
 tok = AutoTokenizer.from_pretrained(model_dir)
 END_OF_TURN = tok.convert_tokens_to_ids("<|im_end|>")
 t0 = time.time()
-model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16, device_map="cuda")
-model.eval()
+model = load_model(model_dir)
 print(f"load {time.time() - t0:.0f} s, {type(model).__name__}, end of turn {END_OF_TURN}", flush=True)
 state = install(model)
 guess = load_guess(guess_path).cuda()

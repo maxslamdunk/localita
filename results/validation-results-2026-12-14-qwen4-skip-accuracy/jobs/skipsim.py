@@ -500,10 +500,16 @@ def _cache_tensors(obj):
     or as per-layer lists."""
     layers = getattr(obj, "layers", None)
     if layers is not None:
-        for i, layer in enumerate(layers):
-            for name, t in vars(layer).items():
-                if torch.is_tensor(t) and t.dim() > 0:
-                    yield layer, name, None, t
+        for layer in layers:
+            for name, v in vars(layer).items():
+                if torch.is_tensor(v) and v.dim() > 0:
+                    yield layer, name, None, v
+                elif isinstance(v, (dict, list)):
+                    # Linear-attention layers keep conv and recurrent states
+                    # per state index: {0: tensor}.
+                    for k, t in (v.items() if isinstance(v, dict) else enumerate(v)):
+                        if torch.is_tensor(t) and t.dim() > 0:
+                            yield v, name, k, t
         return
     for name, v in vars(obj).items():
         if isinstance(v, list):
@@ -563,3 +569,49 @@ def install(model):
         layer.mlp.gate = SimRouter(layer.mlp.gate, i, state)
         layer.mlp.experts = ChunkedExperts(layer.mlp.experts)
     return state
+
+
+def load_model(model_dir):
+    """The model on one GPU, except the n-gram embedding tables (42.7 GB in
+    BF16), which stay in CPU memory.
+
+    device_map "auto" offloaded whole decoder layers to the CPU. With an
+    explicit map (everything on GPU 0, the tables on "cpu") the loader puts
+    each parameter on its own device, but accelerate's dispatch afterwards
+    tried to move the tables to the GPU and ran out of memory. So the map is
+    explicit and the dispatch is skipped: no hooks. The model's forward looks
+    rows up on the table's device and moves only those rows."""
+    import json
+    import os
+    import re
+
+    import transformers.modeling_utils as modeling_utils
+    from transformers import AutoModelForCausalLM
+
+    index = json.load(open(os.path.join(model_dir, "model.safetensors.index.json")))["weight_map"]
+    tables = sorted({m.group(1) for k in index
+                     if (m := re.fullmatch(r"(.*ngram_embedding)\.shard_\d+\.weight", k))})
+    assert tables, "no n-gram table in the checkpoint"
+    device_map = {"": 0, **{t: "cpu" for t in tables}}
+    dispatch = modeling_utils.accelerate_dispatch
+    modeling_utils.accelerate_dispatch = lambda *args, **kwargs: None
+    try:
+        model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16,
+                                                     device_map=device_map)
+    finally:
+        modeling_utils.accelerate_dispatch = dispatch
+    model.eval()
+    devices = {}
+    for name, p in model.named_parameters():
+        devices.setdefault(str(p.device), []).append(name)
+    cpu = devices.pop("cpu", [])
+    assert set(devices) == {"cuda:0"}, f"devices other than GPU 0 and the CPU: {list(devices)}"
+    assert cpu and all("ngram_embedding" in n for n in cpu), f"on the CPU: {cpu[:5]}"
+    torch.set_num_threads(max(torch.get_num_threads(), 8))
+    # cuDNN attention builds a plan for every new shape: about 1.2 s per decode
+    # step at batch 56, since each step has a new context length. Without it
+    # a step takes 110 ms (185 ms with the sim). Measured in profile_step.py.
+    torch.backends.cuda.enable_cudnn_sdp(False)
+    print(f"model: on the CPU {cpu}; GPU memory "
+          f"{torch.cuda.memory_allocated() / 2**30:.1f} GiB", flush=True)
+    return model

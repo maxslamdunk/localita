@@ -1,0 +1,189 @@
+name, memory.total [MiB], driver_version
+NVIDIA H100, 95830 MiB, 620.70.06
+merge: ok
+swift cases: ok
+random traces: ok, {'prefill_reads': 18125, 'req': 460800, 'hits': 418205, 'early_issued': 85320, 'early_used': 5475, 'dropped': 49229, 'dropped_mass': 2929, 'layer_steps': 57600}
+select: ok
+guess: ok, |w| mean 0.016302499920129776
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   0%|          | 1/975 [00:36<9:52:11, 36.48s/it]Loading weights:   1%|          | 11/975 [00:36<38:35,  2.40s/it] Loading weights:   2%|▏         | 17/975 [00:40<25:32,  1.60s/it]Loading weights:   2%|▏         | 20/975 [00:49<31:42,  1.99s/it]Loading weights:   4%|▍         | 43/975 [00:59<13:10,  1.18it/s]Loading weights:   5%|▍         | 44/975 [01:23<28:29,  1.84s/it]Loading weights:   6%|▌         | 56/975 [01:24<16:55,  1.11s/it]Loading weights:   6%|▌         | 60/975 [10:37<6:08:35, 24.17s/it]Loading weights:  74%|███████▍  | 721/975 [10:37<02:31,  1.68it/s] Loading weights:  74%|███████▍  | 721/975 [10:55<02:31,  1.68it/s]Loading weights:  77%|███████▋  | 749/975 [11:01<02:17,  1.65it/s]Loading weights:  77%|███████▋  | 750/975 [11:05<02:19,  1.62it/s]Loading weights:  79%|███████▉  | 771/975 [11:17<02:05,  1.62it/s]Loading weights:  80%|███████▉  | 779/975 [11:18<01:56,  1.68it/s]Loading weights:  81%|████████▏ | 794/975 [11:21<01:40,  1.80it/s]Loading weights:  82%|████████▏ | 804/975 [11:30<01:40,  1.70it/s]Loading weights:  83%|████████▎ | 814/975 [11:32<01:26,  1.86it/s]Loading weights:  84%|████████▍ | 820/975 [11:38<01:30,  1.71it/s]Loading weights:  85%|████████▍ | 824/975 [11:49<01:52,  1.34it/s]Loading weights:  86%|████████▌ | 835/975 [11:49<01:20,  1.74it/s]Loading weights:  86%|████████▋ | 841/975 [11:51<01:11,  1.87it/s]Loading weights:  86%|████████▋ | 841/975 [12:05<01:11,  1.87it/s]Loading weights:  87%|████████▋ | 845/975 [12:18<02:49,  1.30s/it]Loading weights:  87%|████████▋ | 852/975 [12:18<02:02,  1.01it/s]Loading weights:  88%|████████▊ | 858/975 [12:18<01:30,  1.29it/s]Loading weights:  89%|████████▊ | 863/975 [12:28<01:58,  1.06s/it]Loading weights:  90%|████████▉ | 875/975 [12:29<01:01,  1.61it/s]Loading weights:  91%|█████████ | 886/975 [12:29<00:36,  2.44it/s]Loading weights:  91%|█████████▏| 891/975 [12:30<00:32,  2.58it/s]Loading weights:  92%|█████████▏| 895/975 [12:42<01:05,  1.23it/s]Loading weights:  92%|█████████▏| 901/975 [12:42<00:46,  1.60it/s]Loading weights:  93%|█████████▎| 908/975 [12:43<00:29,  2.25it/s]Loading weights:  93%|█████████▎| 911/975 [12:43<00:24,  2.60it/s]Loading weights:  94%|█████████▎| 914/975 [12:46<00:32,  1.86it/s]Loading weights:  94%|█████████▍| 916/975 [12:48<00:33,  1.74it/s]Loading weights:  94%|█████████▍| 918/975 [12:58<01:17,  1.36s/it]Loading weights:  95%|█████████▍| 924/975 [12:59<00:43,  1.18it/s]Loading weights:  96%|█████████▌| 934/975 [13:00<00:19,  2.09it/s]Loading weights:  96%|█████████▌| 937/975 [13:03<00:21,  1.79it/s]Loading weights:  96%|█████████▌| 938/975 [13:03<00:19,  1.89it/s]Loading weights:  97%|█████████▋| 941/975 [13:25<01:15,  2.23s/it]Loading weights:  97%|█████████▋| 947/975 [13:29<00:43,  1.54s/it]Loading weights:  97%|█████████▋| 950/975 [13:35<00:41,  1.66s/it]Loading weights:  98%|█████████▊| 956/975 [13:58<00:48,  2.55s/it]Loading weights: 100%|██████████| 975/975 [13:58<00:00,  1.16it/s]
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/mamba-ssm' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/fla' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/einops' because Hugging Face Hub is in offline mode.
+WARNING:kernels._internals.hf_hub:Skipping publisher trust check for 'kernels-community/activation' because Hugging Face Hub is in offline mode.
+model: on the CPU ['model.layers.1.ple.ple_embedding.ngram_embedding.weight']; GPU memory 65.3 GiB
+WARNING:lm_eval.models.huggingface:`pretrained` model kwarg is not of type `str`. Many other model arguments may be ignored. Please do not launch via accelerate or use `parallelize=True` if passing an existing model this way.
+WARNING:lm_eval.models.huggingface:Passed an already-initialized model through `pretrained`, assuming single-process call to evaluate() or custom distributed integration
+[smoke-0.10] load 1011 s; threshold 0.1, 25 slots, batch 64; Qwen4MoeForCausalLM
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+<work>/venv/lib/python3.12/site-packages/lm_eval/models/huggingface.py:1182: FutureWarning: `past_key_values` is deprecated and will be removed in version 6.0.0 for `Qwen4MoeForCausalLM.generate`. Use `cache` instead.
+  return self.model.generate(
+self-check one group vs plain row 0: identical: '391.'
+self-check one group vs plain row 1: identical: 'Here are three major rivers in Europe:\n\n1. **The Danube** – '
+self-check one group vs plain row 2: identical: "When the sun's rays reach our atmosphere, they bump into tin"
+self-check one group vs plain row 3: identical: 'Soft fingers descend\ntapping rhythms on the glass—\nearth dri'
+self-check one group vs plain: 4 of 4 identical
+self-check merge: tensors not at batch 4: []
+<work>/tf/transformers/utils/generic.py:1081: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen4MoeForCausalLM.forward`. Use `cache` instead.
+  output = func(self, *args, **kwargs)
+self-check merge: max |logit diff| per row, prefill 2 vs 4 [3.188, 2.219, 2.43, 4.172], decode step merged vs one group [1.927, 1.516, 2.758, 1.922]
+self-check groups of 2 vs plain (reported only) row 0: differs at token 0: '17 × 23 = **391**'
+self-check groups of 2 vs plain (reported only) row 1: differs at token 12: 'Here are three major rivers in Europe:\n\n1. **Danube** – Flow'
+self-check groups of 2 vs plain (reported only) row 2: differs at token 0: 'The sky looks blue because of something called Rayleigh scat'
+self-check groups of 2 vs plain (reported only) row 3: differs at token 2: 'Soft fingers of rain\ntap the window, then dissolve—\npetals o'
+self-check groups of 2 vs plain (reported only): 0 of 4 identical
+WARNING:lm_eval.evaluator:generation_kwargs: {'temperature': 0} specified through cli, these settings will update set parameters in yaml tasks. Ensure 'do_sample=True' for non-greedy decoding!
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+WARNING:datasets.packaged_modules.cache.cache:Found the latest cached dataset configuration 'default' at <work>/hf/datasets/TIGER-Lab___mmlu-pro/default/0.0.0/b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 15 11:31:25 2026).
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 863.60it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 963.60it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 939.90it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 962.05it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 881.20it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 969.11it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 931.39it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 967.49it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 945.78it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 969.89it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 947.65it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 966.88it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 946.58it/s]
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 963.71it/s]
+[smoke-0.10] 56 requests, 56 with an expected length
+Running generate_until requests:   0%|          | 0/56 [00:00<?, ?it/s]Running generate_until requests:   2%|▏         | 1/56 [13:43<12:34:25, 823.00s/it]Running generate_until requests: 100%|██████████| 56/56 [13:43<00:00, 14.70s/it]   
+fatal: not a git repository (or any parent up to mount point <fs>)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+[smoke-0.10] mmlu_pro mmlu_pro: {'exact_match,custom-extract': np.float64(0.75)}
+[smoke-0.10] mmlu_pro mmlu_pro_biology: {'exact_match,custom-extract': np.float64(0.75)}
+[smoke-0.10] mmlu_pro mmlu_pro_business: {'exact_match,custom-extract': np.float64(0.75)}
+[smoke-0.10] mmlu_pro mmlu_pro_chemistry: {'exact_match,custom-extract': np.float64(1.0)}
+[smoke-0.10] mmlu_pro mmlu_pro_computer_science: {'exact_match,custom-extract': np.float64(0.5)}
+[smoke-0.10] mmlu_pro mmlu_pro_economics: {'exact_match,custom-extract': np.float64(1.0)}
+[smoke-0.10] mmlu_pro mmlu_pro_engineering: {'exact_match,custom-extract': np.float64(1.0)}
+[smoke-0.10] mmlu_pro mmlu_pro_health: {'exact_match,custom-extract': np.float64(0.5)}
+[smoke-0.10] mmlu_pro mmlu_pro_history: {'exact_match,custom-extract': np.float64(0.75)}
+[smoke-0.10] mmlu_pro mmlu_pro_law: {'exact_match,custom-extract': np.float64(0.25)}
+[smoke-0.10] mmlu_pro mmlu_pro_math: {'exact_match,custom-extract': np.float64(0.75)}
+[smoke-0.10] mmlu_pro mmlu_pro_other: {'exact_match,custom-extract': np.float64(0.5)}
+[smoke-0.10] mmlu_pro mmlu_pro_philosophy: {'exact_match,custom-extract': np.float64(1.0)}
+[smoke-0.10] mmlu_pro mmlu_pro_physics: {'exact_match,custom-extract': np.float64(1.0)}
+[smoke-0.10] mmlu_pro mmlu_pro_psychology: {'exact_match,custom-extract': np.float64(0.75)}
+[smoke-0.10] mmlu_pro took 850 s, 6453 tokens (7.6/s); hit 75.9%, foreground 33.10/tok, dropped/layer 0.885; records missing 0; peak GPU memory 77.1 GiB
+WARNING:lm_eval.evaluator:generation_kwargs: {'temperature': 0, 'max_gen_toks': 1024} specified through cli, these settings will update set parameters in yaml tasks. Ensure 'do_sample=True' for non-greedy decoding!
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+WARNING:datasets.load:Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Traceback (most recent call last):
+  File "<fs>/scratch1/shared/<user>/qwen4-skip/jobs/eval.py", line 275, in <module>
+    r = simple_evaluate(model=lm, tasks=tasks, limit=limit, apply_chat_template=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/utils.py", line 580, in _wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 302, in simple_evaluate
+    loaded = task_manager.load(tasks)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/tasks/manager.py", line 208, in load
+    obj = self._load_spec(spec) if not isinstance(spec, (Task, Group)) else spec  # type:ignore[invalid-argument-type]
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/tasks/manager.py", line 154, in _load_spec
+    return self._factory.build(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/tasks/_factory.py", line 61, in build
+    return self._build_task(entry, overrides)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/tasks/_factory.py", line 81, in _build_task
+    obj = ConfigurableTask(config=cfg)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/api/task.py", line 753, in __init__
+    self.download(self.config.dataset_kwargs)
+  File "<work>/venv/lib/python3.12/site-packages/lm_eval/api/task.py", line 869, in download
+    self.dataset = datasets.load_dataset(
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/datasets/load.py", line 1667, in load_dataset
+    builder_instance = load_dataset_builder(
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/datasets/load.py", line 1332, in load_dataset_builder
+    builder_instance: DatasetBuilder = builder_cls(
+                                       ^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/datasets/packaged_modules/cache/cache.py", line 125, in __init__
+    config_name, version, hash = _find_hash_in_cache(
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/datasets/packaged_modules/cache/cache.py", line 52, in _find_hash_in_cache
+    or json.loads(Path(cached_directory_path, "dataset_info.json").read_text(encoding="utf-8"))["config_name"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<fs>/home4/<user>/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/datasets/utils/file_utils.py", line 1217, in open
+    return xopen(str(self), *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/venv/lib/python3.12/site-packages/datasets/utils/file_utils.py", line 961, in xopen
+    return open(main_hop, mode, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<work>/hf/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866/dataset_info.json'
+total 466
+drwxr-x---  2 <user> <user>   4096 Dec 15 16:52 .
+drwxr-x--- 13 <user> <user>   4096 Dec 15 16:13 ..
+-rw-r-----  1 <user> <user>    554 Dec 15 16:52 smoke-0.10-mmlu_pro-cache.json
+-rw-r-----  1 <user> <user>  42376 Dec 15 16:52 smoke-0.10-mmlu_pro.json
+-rw-r-----  1 <user> <user> 421942 Dec 15 16:52 smoke-0.10-mmlu_pro-samples.jsonl

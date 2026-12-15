@@ -1,0 +1,94 @@
+rest: 5 tensors
+layer  0: {'gate_up': 'IQ2_XXS', 'up': 'IQ2_XXS', 'down': 'IQ3_S'} cos gate 0.9098 up 0.9112 down 0.9865 (52 s)
+layer  1: {'gate_up': 'IQ1_M', 'up': 'IQ1_M', 'down': 'IQ2_XXS'} cos gate 0.8642 up 0.8655 down 0.9275 (147 s)
+layer  2: {'gate_up': 'IQ2_XXS', 'up': 'IQ2_XXS', 'down': 'IQ2_XS'} cos gate 0.9191 up 0.9201 down 0.9471 (52 s)
+layer  3: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ2_S'} cos gate 0.9586 up 0.9592 down 0.9644 (52 s)
+layer  4: {'gate_up': 'IQ2_XXS', 'up': 'IQ2_XXS', 'down': 'IQ3_S'} cos gate 0.9245 up 0.9250 down 0.9894 (54 s)
+layer  5: {'gate_up': 'IQ2_XS', 'up': 'IQ2_XS', 'down': 'IQ3_S'} cos gate 0.9445 up 0.9447 down 0.9898 (54 s)
+layer  6: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_S'} cos gate 0.9609 up 0.9615 down 0.9900 (53 s)
+layer  7: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9890 up 0.9891 down 0.9901 (55 s)
+layer  8: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_XXS'} cos gate 0.9628 up 0.9630 down 0.9817 (55 s)
+layer  9: {'gate_up': 'IQ2_XXS', 'up': 'IQ2_XXS', 'down': 'IQ3_S'} cos gate 0.9282 up 0.9284 down 0.9901 (51 s)
+layer 10: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_XXS'} cos gate 0.9628 up 0.9630 down 0.9820 (46 s)
+layer 11: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_S'} cos gate 0.9626 up 0.9627 down 0.9904 (46 s)
+layer 12: {'gate_up': 'IQ2_XS', 'up': 'IQ2_XS', 'down': 'IQ2_S'} cos gate 0.9460 up 0.9462 down 0.9662 (50 s)
+layer 13: {'gate_up': 'IQ3_XXS', 'up': 'IQ3_XXS', 'down': 'IQ3_S'} cos gate 0.9795 up 0.9796 down 0.9901 (51 s)
+layer 14: {'gate_up': 'IQ2_XXS', 'up': 'IQ2_XXS', 'down': 'IQ3_S'} cos gate 0.9254 up 0.9269 down 0.9890 (46 s)
+layer 15: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9892 up 0.9893 down 0.9906 (47 s)
+layer 16: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9895 up 0.9896 down 0.9907 (48 s)
+layer 17: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_S'} cos gate 0.9623 up 0.9626 down 0.9900 (49 s)
+layer 18: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_S'} cos gate 0.9609 up 0.9616 down 0.9898 (46 s)
+layer 19: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9896 up 0.9897 down 0.9905 (51 s)
+layer 20: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9897 up 0.9898 down 0.9905 (49 s)
+layer 21: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9895 up 0.9896 down 0.9905 (51 s)
+layer 22: {'gate_up': 'IQ2_XS', 'up': 'IQ2_XS', 'down': 'IQ3_S'} cos gate 0.9459 up 0.9461 down 0.9895 (49 s)
+layer 23: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9892 up 0.9892 down 0.9898 (48 s)
+layer 24: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9893 up 0.9894 down 0.9902 (50 s)
+layer 25: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9896 up 0.9896 down 0.9905 (53 s)
+layer 26: {'gate_up': 'IQ2_XS', 'up': 'IQ2_XS', 'down': 'IQ3_XXS'} cos gate 0.9455 up 0.9457 down 0.9789 (46 s)
+layer 27: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9897 up 0.9898 down 0.9905 (50 s)
+layer 28: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ2_S'} cos gate 0.9639 up 0.9641 down 0.9671 (49 s)
+layer 29: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9895 up 0.9896 down 0.9904 (51 s)
+layer 30: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9896 up 0.9897 down 0.9905 (52 s)
+layer 31: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9897 up 0.9898 down 0.9904 (49 s)
+layer 32: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9898 up 0.9898 down 0.9903 (49 s)
+layer 33: {'gate_up': 'IQ2_S', 'up': 'IQ2_S', 'down': 'IQ3_S'} cos gate 0.9649 up 0.9650 down 0.9903 (50 s)
+layer 34: {'gate_up': 'IQ3_XXS', 'up': 'IQ3_XXS', 'down': 'IQ3_S'} cos gate 0.9806 up 0.9806 down 0.9899 (51 s)
+layer 35: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ2_S'} cos gate 0.9891 up 0.9892 down 0.9645 (51 s)
+layer 36: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9891 up 0.9892 down 0.9894 (49 s)
+layer 37: {'gate_up': 'IQ3_XXS', 'up': 'IQ3_XXS', 'down': 'IQ3_XXS'} cos gate 0.9797 up 0.9798 down 0.9794 (49 s)
+layer 38: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9886 up 0.9888 down 0.9891 (46 s)
+layer 39: {'gate_up': 'IQ3_S', 'up': 'IQ3_S', 'down': 'IQ3_S'} cos gate 0.9882 up 0.9886 down 0.9876 (49 s)
+wrote 1102 tensors to <work>/models/qwen4-app-experts-bf16
+total 108399331
+drwxr-x--- 2 <user> <user>        4096 Dec 15 10:20 .
+drwxr-x--- 3 <user> <user>        4096 Dec 15 10:10 ..
+-rw-r----- 1 <user> <user>       11373 Dec 15 10:10 chat_template.jinja
+-rw-r----- 1 <user> <user>        2695 Dec 15 10:10 config.json
+-rw-r----- 1 <user> <user>        8582 Dec 15 10:20 conversion.json
+-rw-r----- 1 <user> <user>         201 Dec 15 10:10 generation_config.json
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:11 model-layer00.safetensors
+-rw------- 1 <user> <user> 42705333072 Dec 15 10:13 model-layer01.safetensors
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:11 model-layer02.safetensors
+-rw------- 1 <user> <user>  1692049856 Dec 15 10:11 model-layer03.safetensors
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:12 model-layer04.safetensors
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:12 model-layer05.safetensors
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:12 model-layer06.safetensors
+-rw------- 1 <user> <user>  1692049856 Dec 15 10:13 model-layer07.safetensors
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:13 model-layer08.safetensors
+-rw------- 1 <user> <user>  1702337784 Dec 15 10:13 model-layer09.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:14 model-layer10.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:14 model-layer11.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:14 model-layer12.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:14 model-layer13.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:15 model-layer14.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:15 model-layer15.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:15 model-layer16.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:15 model-layer17.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:15 model-layer18.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:16 model-layer19.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:16 model-layer20.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:16 model-layer21.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:16 model-layer22.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:16 model-layer23.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:17 model-layer24.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:17 model-layer25.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:17 model-layer26.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:17 model-layer27.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:17 model-layer28.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:17 model-layer29.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:18 model-layer30.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:18 model-layer31.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:18 model-layer32.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:18 model-layer33.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:19 model-layer34.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:19 model-layer35.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:19 model-layer36.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:19 model-layer37.safetensors
+-rw------- 1 <user> <user>  1702337808 Dec 15 10:19 model-layer38.safetensors
+-rw------- 1 <user> <user>  1692049880 Dec 15 10:20 model-layer39.safetensors
+-rw------- 1 <user> <user>  2042643056 Dec 15 10:11 model-rest.safetensors
+-rw-r----- 1 <user> <user>       93673 Dec 15 10:20 model.safetensors.index.json
+-rw-r----- 1 <user> <user>        2679 Dec 15 10:10 tokenizer_config.json
+-rw-r----- 1 <user> <user>    19989317 Dec 15 10:10 tokenizer.json
+104G	<work>/models/qwen4-app-experts-bf16
