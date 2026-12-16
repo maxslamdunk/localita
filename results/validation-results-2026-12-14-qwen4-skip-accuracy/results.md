@@ -268,8 +268,11 @@ The logs are in [`logs/`](logs/).
 
 ## What it decides
 
-Nothing by itself: the Qwen4 default is the user's call, and skipping stays
-off until then. The run adds:
+**The user's decision, 2026-12-16: Qwen4 skipping stays off by default, and
+both `0.08` and `0.10` stay in Settings as options.** `0.10` buys the speed at
+a measured cost, so it is the user's choice rather than the default. `0.08`
+costs nothing measurable and is kept, though by arithmetic it gains only about
++3 to +6% tok/s (unmeasured on the phone). No code changed. The run adds:
 
 - **`0.08`: no accuracy cost the run can see,** and an MMLU-Pro interval
   that rules out more than 1.67 points. Its foreground reads drop only
