@@ -1,0 +1,33 @@
+[    0.39] prompt tokens=35 thinking=false max-new=256 thermal=nominal battery=35%/unplugged
+[    0.64] model-loaded slots=25 chunk=1024 context=2048 embed-gpu=false seconds=0.24 footprint=121340968
+[    0.64] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.64] one-token-gemv=true
+[    0.64] prefill-matrix-units=true
+[    0.64] prefill-overlap=true
+[    0.64] gpu-keepalive=on
+[    0.64] early-read per-layer=2
+[    0.64] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.64] expert-skip=off
+[    2.09] warm mode=read bytes=2522972160 seconds=1.45
+[    2.09] mem footprint=122094632 peak=126190488 available=6320356312 sys-free=92 sys-wired=1738 sys-compressor=1107 sys-filebacked=3126 compressions=7820219 decompressions=4500479
+[   11.19] text "Sunlight reaching Earth\'s atmosphere is made up of all colors of the visible spectrum"
+[   13.35] text ", but as it passes through the air, it collides with tiny gas molecules like nitrogen"
+[   15.41] text " and oxygen. These molecules scatter shorter wavelengths of light—blues and violets"
+[   17.39] text "—much more efficiently than longer wavelengths like reds and oranges. This phenomenon"
+[   19.88] text " is called Rayleigh scattering, and it\'s the key reason we see a blue sky.\n\n"
+[   22.00] text "You might wonder why the sky isn\'t violet, since violet has an even shorter wavelength"
+[   24.52] text " than blue. The answer is twofold: the sun emits less violet light than blue light"
+[   25.53] mem tokens=128 footprint=1666879480 peak=1666879480 available=4775571464 sys-free=81 sys-wired=5623 sys-compressor=1295 sys-filebacked=538 compressions=8076813 decompressions=4673559
+[   26.78] text ", and human eyes are far more sensitive to blue than to violet. Our brains interpret"
+[   28.90] text " the mix of scattered light as a pleasing shade of blue rather than violet.\n\n"
+[   30.66] text "This same scattering effect explains other atmospheric phenomena too. At sunrise and"
+[   32.45] text " sunset, sunlight travels through much more atmosphere, so even the blues are scattered"
+[   34.97] text " away, leaving the warm reds and oranges to dominate the sky. The blue sky, then,"
+[   36.70] text " is really a story about wavelengths, molecules, and the particular way human vision"
+[   37.42] text " works."
+[   37.43] done prompt=35 prefill_s=6.68 generated=218 decode_s=28.64 tok_s=7.612 io_s=11.24 cb1wait_s=12.54 hit=0.7062 peak=1678151672 thermal=nominal
+[   37.43] mem end footprint=1678151672 peak=1678151672 available=4764299272 sys-free=79 sys-wired=5494 sys-compressor=1268 sys-filebacked=563 compressions=8167787 decompressions=4760961
+[   37.43] prefill io_s=2.93 gpu_wait_s=3.55 experts=3184 missed=3184
+[   37.43] expert-io decode_bytes_per_token_mib=143.95 prefill_mib=3586.3 early_reads=17004 used=9376 precision=0.551
+[   37.43] storage reads=28123 read_s=37.37 busy_s=24.19 busy_share=0.845 mean_read_ms=1.329
+[   37.43] gpu-keepalive windows=8720 links=21170 last_ran_out=1622 gated_tokens=0
