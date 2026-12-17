@@ -1,0 +1,77 @@
+[    0.33] case=long-synthesis sha256=b12e4a71493ad151d7a85b91e878ba784b116ef65de9fcb1b1b1c05198b537b8
+[    0.33] prompt tokens=2951 thinking=false max-new=384 thermal=fair battery=100%/full
+[    0.56] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.23 footprint=120833040
+[    0.56] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.56] one-token-gemv=true
+[    0.56] sparse-attention=true grouped-decode-attention=false
+[    0.56] prefill-matrix-units=true
+[    0.56] prefill-overlap=true
+[    0.56] gpu-keepalive=on
+[    0.56] early-read per-layer=2
+[    0.56] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.56] expert-skip=off
+[    2.04] warm mode=read bytes=2522972160 seconds=1.48
+[    2.04] mem footprint=119850000 peak=126141336 available=6322600944 sys-free=72 sys-wired=3416 sys-compressor=347 sys-filebacked=2596 compressions=7379765 decompressions=6524280
+[   75.31] text "## Technical Assessment: TurboFieldfare\n\n"
+[   78.38] text "**Core Constraint.** The project targets Apple Silicon Macs with only 8 GB of unified"
+[   83.44] text " memory. The full Gemma 4 26B-A4B checkpoint is ~14.3 GB on disk, far exceeding available"
+[   85.82] text " RAM. The solution is a streaming architecture: a small resident subset stays in memory"
+[   87.84] text " while expert weights are fetched from SSD on demand, keeping the working set near"
+[   88.67] text " 2 GB.\n\n"
+[   92.51] text "**Resident vs. Streamed Data.** At runtime, the system keeps roughly 1.35 GB of shared"
+[   94.47] mem tokens=128 footprint=1874202688 peak=1903448104 available=4568248256 sys-free=71 sys-wired=5565 sys-compressor=446 sys-filebacked=993 compressions=7683104 decompressions=6770370
+[   95.21] text " weights (attention layers, router, shared expert) plus the FP16 KV cache permanently"
+[   98.33] text " in RAM. The routed experts—each quantized to 4-bit with group-64 affine packing—"
+[  101.12] text "live on disk. For every token, the router selects the top-8 experts out of many candidates"
+[  104.16] text " per layer. A 16-slot LFU cache per layer tracks recently used experts; misses trigger"
+[  108.33] text " parallel `pread` calls into Metal-visible buffers. The shared-expert branch computes"
+[  111.61] text " on Metal while those disk reads overlap, then outputs are combined.\n\n"
+[  116.83] text "**Prefill vs. Decode.** During prompt prefill, tokens are processed in chunks of up"
+[  120.10] mem tokens=256 footprint=1890291776 peak=1903448104 available=4552159168 sys-free=49 sys-wired=5412 sys-compressor=442 sys-filebacked=952 compressions=7683104 decompressions=6771752
+[  121.48] text " to 128. Because multiple rows share the same layer, a single expert fetch serves"
+[  126.21] text " all rows in the chunk, amortizing I/O cost. Decode generates one token at a time"
+[  130.04] text ", so every expert miss is a fresh disk read with no reuse across rows. This makes"
+[  134.01] text " decode far more sensitive to storage latency and cache hit rate than prefill.\n\n"
+[  136.32] text "**Benchmark Interpretation Caveats.**\n\n"
+[  144.20] text "- Reported decode speeds (5–6 tok/s on M2, 32–36 tok/s on M5 Pro) depend heavily on"
+[  146.68] text " SSD throughput, page-cache warmth, prompt length, and generation length. A cold-cache"
+[  148.20] text " run will be slower than a warm-cache run.\n"
+[  148.47] mem tokens=384 footprint=1906462808 peak=1906462808 available=4535988136 sys-free=42 sys-wired=5706 sys-compressor=436 sys-filebacked=945 compressions=7683104 decompressions=6772048
+[  148.61] text "- The"
+[  148.61] done prompt=2951 prefill_s=71.60 generated=384 decode_s=74.96 tok_s=5.123 io_s=21.80 cb1wait_s=43.93 hit=0.6557 peak=1907937368 thermal=serious
+[  148.61] mem end footprint=1907937368 peak=1907937368 available=4534513576 sys-free=42 sys-wired=5678 sys-compressor=436 sys-filebacked=946 compressions=7683104 decompressions=6772054
+[  148.61] prefill io_s=21.51 gpu_wait_s=45.06 experts=25857 missed=25857
+[  148.61] expert-io decode_bytes_per_token_mib=156.17 prefill_mib=29243.8 early_reads=29952 used=18605 precision=0.621
+[  148.61] storage reads=53651 read_s=73.71 busy_s=46.50 busy_share=0.620 mean_read_ms=1.374
+[  148.61] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[  148.61] [gpu-time prefill profiled] total_s=60.018 per_forward_ms=60017.69
+[  148.61]   prefill routed s=36.420 ms_per_forward=36420.102 buffers=3405
+[  148.61]   prefill fa-attn s=14.813 ms_per_forward=14812.955 buffers=30
+[  148.61]   prefill deltanet s=3.276 ms_per_forward=3275.510 buffers=90
+[  148.61]   prefill router s=2.437 ms_per_forward=2437.266 buffers=120
+[  148.61]   prefill hc s=1.589 ms_per_forward=1589.036 buffers=240
+[  148.61]   prefill fa-qkv s=0.539 ms_per_forward=539.475 buffers=30
+[  148.61]   prefill shared s=0.319 ms_per_forward=319.395 buffers=120
+[  148.61]   prefill full-attn s=0.264 ms_per_forward=264.497 buffers=30
+[  148.61]   prefill idx-select s=0.147 ms_per_forward=146.552 buffers=10
+[  148.61]   prefill ple s=0.080 ms_per_forward=79.945 buffers=3
+[  148.61]   prefill idx-scores s=0.073 ms_per_forward=72.821 buffers=10
+[  148.61]   prefill idx-prep s=0.047 ms_per_forward=47.125 buffers=30
+[  148.61]   prefill head s=0.009 ms_per_forward=9.334 buffers=3
+[  148.61]   prefill embed s=0.004 ms_per_forward=3.678 buffers=3
+[  148.61] [gpu-time decode profiled] total_s=43.869 per_forward_ms=114.24
+[  148.61]   decode deltanet s=11.962 ms_per_forward=31.150 buffers=11520
+[  148.61]   decode routed s=8.379 ms_per_forward=21.822 buffers=15360
+[  148.61]   decode fa-attn s=5.401 ms_per_forward=14.064 buffers=3840
+[  148.61]   decode hc s=5.020 ms_per_forward=13.073 buffers=30720
+[  148.61]   decode head s=4.181 ms_per_forward=10.887 buffers=384
+[  148.61]   decode fa-qkv s=2.213 ms_per_forward=5.762 buffers=3840
+[  148.61]   decode shared s=1.679 ms_per_forward=4.373 buffers=15360
+[  148.61]   decode full-attn s=1.546 ms_per_forward=4.025 buffers=3840
+[  148.61]   decode router s=1.232 ms_per_forward=3.209 buffers=15360
+[  148.61]   decode idx-gather s=0.861 ms_per_forward=2.241 buffers=3840
+[  148.61]   decode idx-select s=0.771 ms_per_forward=2.007 buffers=3840
+[  148.61]   decode ple s=0.331 ms_per_forward=0.863 buffers=384
+[  148.61]   decode idx-prep s=0.197 ms_per_forward=0.512 buffers=3840
+[  148.61]   decode idx-scores s=0.095 ms_per_forward=0.248 buffers=3840
+[  148.61]   decode embed s=0.002 ms_per_forward=0.005 buffers=384

@@ -172,9 +172,24 @@ Built 2026-12-17 (`qwen4_indexer.metal`, `Qwen4Indexer`, CPU reference
 The runner runs the projection and the block keys on every forward once its
 context can reach position 2,051, and the scores, select and sparse attention
 only when a chunk's last row is sparse. Prefill: one kernel for the chunk whose
-dense rows walk the causal kernel's loop. Decode: the selected K/V rows are
-gathered and the existing decode kernel runs over them. Memory per token of
-context: KV 20 KiB, indexer 0.375 KiB (raw key 256 B, block key 128 B).
+dense rows walk the causal kernel's loop. Decode: the grouped vector decode
+kernel reads the selected K/V rows from the caches in place (since
+2026-12-17; before, they were gathered for the per-Q-head kernel, with the
+same output bit for bit). Memory per token of context: KV 20 KiB, indexer
+0.375 KiB (raw key 256 B, block key 128 B).
+
+Cost on the iPhone 17 (2026-12-17, GPU profiles, then an A B B A):
+
+- **Short chats:** the larger context adds only the indexer's per-token key
+  work, 0.35 ms of a ~65 ms GPU token. Short-chat tok/s at 8,192 against
+  2,048 was +3.1%, inside the noise; text identical; peak +0.168 GB.
+- **Attention past 2K:** sparse attention holds it flat. On the old kernel it
+  was 10.1 ms at 4K and 11.9 ms at 7.6K, where every key would cost 19.1 and
+  38.4. The grouped kernel cut it to 2.7 ms at ~3K. Decode is storage-bound
+  (storage busy 84–86%), so this gave only +1.8% tok/s on long-synthesis.
+  Long chats are slower than short mostly because they read more: hit rate
+  0.72 → 0.66, bytes/token +10.2%.
+  (`results/benchmark-results-2026-12-17-ios-qwen4-grouped-attention/`)
 
 ### n-gram PLE (layer 1)
 
