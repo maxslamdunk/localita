@@ -1,0 +1,54 @@
+[    0.33] prompt-ids file=teacher.json length=7600
+[    0.33] prompt tokens=7600 thinking=false max-new=128 thermal=nominal battery=100%/charging
+[    0.61] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.28 footprint=121259024
+[    0.61] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.61] one-token-gemv=true
+[    0.61] sparse-attention=false
+[    0.61] prefill-matrix-units=true
+[    0.61] prefill-overlap=true
+[    0.61] gpu-keepalive=on
+[    0.61] early-read per-layer=2
+[    0.61] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.61] expert-skip=off
+[    2.07] warm mode=read bytes=2522972160 seconds=1.46
+[    2.07] mem footprint=121996304 peak=126387072 available=6320454640 sys-free=95 sys-wired=1502 sys-compressor=392 sys-filebacked=4321 compressions=7080270 decompressions=6255549
+[  229.56] text " cleaners she had before visiting the red house: 10 + 2 = <<10+2=12>>12\n"
+[  233.77] text "Now we know that 2/3 * x = 12, where x is the number of vacuum cleaners Melanie started"
+[  237.30] text " with. We can find x by dividing each side of the equation by 2/3, which produces"
+[  238.30] text " x = 18\n"
+[  239.26] text "#### 18\n\n"
+[  245.35] text "Problem 15: In a dance class of 20 students, 20% enrolled in contemporary dance, "
+[  250.33] mem tokens=128 footprint=1883574336 peak=1912688680 available=4558876608 sys-free=269 sys-wired=5414 sys-compressor=485 sys-filebacked=1027 compressions=7359381 decompressions=6487663
+[  250.61] text "25% of the remaining enrolled in jazz dance, and the rest enrolled in hip-hop"
+[  250.61] done prompt=7600 prefill_s=222.24 generated=128 decode_s=26.30 tok_s=4.868 io_s=8.41 cb1wait_s=15.27 hit=0.6639 peak=1912688680 thermal=serious
+[  250.61] mem end footprint=1884295232 peak=1912688680 available=4558155712 sys-free=270 sys-wired=5343 sys-compressor=485 sys-filebacked=1027 compressions=7359381 decompressions=6487669
+[  250.61] prefill io_s=47.48 gpu_wait_s=164.52 experts=56675 missed=56675
+[  250.61] expert-io decode_bytes_per_token_mib=166.63 prefill_mib=63617.3 early_reads=9984 used=4770 precision=0.478
+[  250.61] storage reads=18981 read_s=27.93 busy_s=16.69 busy_share=0.635 mean_read_ms=1.472
+[  250.61] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[  250.61] [gpu-time prefill profiled] total_s=202.081 per_forward_ms=202080.81
+[  250.61]   prefill routed s=99.795 ms_per_forward=99795.062 buffers=7548
+[  250.61]   prefill fa-attn s=79.908 ms_per_forward=79907.773 buffers=80
+[  250.61]   prefill deltanet s=8.545 ms_per_forward=8544.622 buffers=240
+[  250.61]   prefill router s=6.422 ms_per_forward=6421.602 buffers=320
+[  250.61]   prefill hc s=4.108 ms_per_forward=4107.959 buffers=640
+[  250.61]   prefill fa-qkv s=1.395 ms_per_forward=1394.851 buffers=80
+[  250.61]   prefill shared s=0.864 ms_per_forward=863.854 buffers=320
+[  250.61]   prefill full-attn s=0.698 ms_per_forward=697.650 buffers=80
+[  250.61]   prefill ple s=0.206 ms_per_forward=206.498 buffers=8
+[  250.61]   prefill idx-prep s=0.125 ms_per_forward=124.598 buffers=80
+[  250.61]   prefill head s=0.009 ms_per_forward=9.382 buffers=8
+[  250.61]   prefill embed s=0.007 ms_per_forward=6.956 buffers=8
+[  250.61] [gpu-time decode profiled] total_s=15.165 per_forward_ms=118.47
+[  250.61]   decode fa-attn s=4.912 ms_per_forward=38.372 buffers=1280
+[  250.61]   decode deltanet s=3.371 ms_per_forward=26.334 buffers=3840
+[  250.61]   decode routed s=2.387 ms_per_forward=18.651 buffers=5120
+[  250.61]   decode hc s=1.318 ms_per_forward=10.299 buffers=10240
+[  250.61]   decode head s=1.280 ms_per_forward=9.999 buffers=128
+[  250.61]   decode fa-qkv s=0.612 ms_per_forward=4.778 buffers=1280
+[  250.61]   decode shared s=0.454 ms_per_forward=3.550 buffers=5120
+[  250.61]   decode router s=0.340 ms_per_forward=2.658 buffers=5120
+[  250.61]   decode full-attn s=0.338 ms_per_forward=2.639 buffers=1280
+[  250.61]   decode ple s=0.098 ms_per_forward=0.768 buffers=128
+[  250.61]   decode idx-prep s=0.054 ms_per_forward=0.423 buffers=1280
+[  250.61]   decode embed s=0.000 ms_per_forward=0.004 buffers=128

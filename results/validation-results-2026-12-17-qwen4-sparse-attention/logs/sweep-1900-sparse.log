@@ -1,0 +1,54 @@
+[    0.32] prompt-ids file=teacher.json length=1900
+[    0.32] prompt tokens=1900 thinking=false max-new=128 thermal=nominal battery=100%/full
+[    0.59] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.27 footprint=120702016
+[    0.59] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.59] one-token-gemv=true
+[    0.59] sparse-attention=true
+[    0.59] prefill-matrix-units=true
+[    0.59] prefill-overlap=true
+[    0.59] gpu-keepalive=on
+[    0.59] early-read per-layer=2
+[    0.59] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.59] expert-skip=off
+[    2.03] warm mode=read bytes=2522972160 seconds=1.44
+[    2.03] mem footprint=121455680 peak=126321584 available=6320995264 sys-free=597 sys-wired=1600 sys-compressor=607 sys-filebacked=4272 compressions=6123969 decompressions=5366412
+[   40.56] text "1.2=12>>12.\n"
+[   47.10] text "Thus, Eliza earned $10 x 40 + $12 x 5 = $400 + $<<400+60=460>>60 for this week.\n"
+[   48.15] text "#### 460\n\n"
+[   51.68] text "Problem 11: Lili wants to buy a pair of high heels that she likes. The heels cost"
+[   54.52] text " $50 and she has already saved half of the price. She only earns $10 per week babys"
+[   56.95] text "itting. How many weeks will Lili need to babysit in order to save enough money to"
+[   57.29] mem tokens=128 footprint=1845923904 peak=1876693032 available=4596527040 sys-free=64 sys-wired=5580 sys-compressor=508 sys-filebacked=1024 compressions=6251173 decompressions=5453791
+[   57.44] text " buy the shoes"
+[   57.44] done prompt=1900 prefill_s=36.49 generated=128 decode_s=18.91 tok_s=6.768 io_s=6.85 cb1wait_s=9.44 hit=0.6961 peak=1876693032 thermal=nominal
+[   57.44] mem end footprint=1846579264 peak=1876693032 available=4595871680 sys-free=64 sys-wired=5602 sys-compressor=508 sys-filebacked=1025 compressions=6251173 decompressions=5453797
+[   57.44] prefill io_s=12.63 gpu_wait_s=21.31 experts=14805 missed=14805
+[   57.44] expert-io decode_bytes_per_token_mib=152.46 prefill_mib=16656.7 early_reads=9984 used=5053 precision=0.506
+[   57.44] storage reads=17380 read_s=22.90 busy_s=14.80 busy_share=0.782 mean_read_ms=1.318
+[   57.44] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[   57.44] [gpu-time prefill profiled] total_s=31.102 per_forward_ms=31101.80
+[   57.44]   prefill routed s=21.965 ms_per_forward=21964.570 buffers=1969
+[   57.44]   prefill fa-attn s=4.127 ms_per_forward=4127.304 buffers=20
+[   57.44]   prefill deltanet s=1.842 ms_per_forward=1842.049 buffers=60
+[   57.44]   prefill router s=1.495 ms_per_forward=1495.168 buffers=80
+[   57.44]   prefill hc s=0.943 ms_per_forward=943.407 buffers=160
+[   57.44]   prefill fa-qkv s=0.296 ms_per_forward=296.494 buffers=20
+[   57.44]   prefill shared s=0.191 ms_per_forward=190.664 buffers=80
+[   57.44]   prefill full-attn s=0.152 ms_per_forward=152.246 buffers=20
+[   57.44]   prefill ple s=0.052 ms_per_forward=51.865 buffers=2
+[   57.44]   prefill idx-prep s=0.026 ms_per_forward=25.961 buffers=20
+[   57.44]   prefill head s=0.010 ms_per_forward=9.520 buffers=2
+[   57.44]   prefill embed s=0.003 ms_per_forward=2.550 buffers=2
+[   57.44] [gpu-time decode profiled] total_s=9.629 per_forward_ms=75.23
+[   57.44]   decode deltanet s=3.007 ms_per_forward=23.491 buffers=3840
+[   57.44]   decode routed s=1.764 ms_per_forward=13.783 buffers=5120
+[   57.44]   decode head s=1.245 ms_per_forward=9.728 buffers=128
+[   57.44]   decode hc s=1.100 ms_per_forward=8.591 buffers=10240
+[   57.44]   decode fa-attn s=0.967 ms_per_forward=7.552 buffers=1280
+[   57.44]   decode fa-qkv s=0.531 ms_per_forward=4.145 buffers=1280
+[   57.44]   decode shared s=0.388 ms_per_forward=3.027 buffers=5120
+[   57.44]   decode router s=0.274 ms_per_forward=2.140 buffers=5120
+[   57.44]   decode full-attn s=0.233 ms_per_forward=1.818 buffers=1280
+[   57.44]   decode ple s=0.074 ms_per_forward=0.582 buffers=128
+[   57.44]   decode idx-prep s=0.047 ms_per_forward=0.368 buffers=1280
+[   57.44]   decode embed s=0.000 ms_per_forward=0.003 buffers=128

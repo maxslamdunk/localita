@@ -1,0 +1,63 @@
+[    0.33] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.33] prompt tokens=74 thinking=false max-new=256 thermal=nominal battery=100%/full
+[    0.64] model-loaded slots=25 chunk=1024 context=2048 embed-gpu=false seconds=0.31 footprint=121422864
+[    0.64] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.64] one-token-gemv=true
+[    0.64] prefill-matrix-units=true
+[    0.64] prefill-overlap=true
+[    0.64] gpu-keepalive=on
+[    0.64] early-read per-layer=2
+[    0.64] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.64] expert-skip=off
+[    2.24] warm mode=read bytes=2522972160 seconds=1.59
+[    2.24] mem footprint=122176528 peak=126305176 available=6320274416 sys-free=117 sys-wired=1804 sys-compressor=517 sys-filebacked=3245 compressions=4506782 decompressions=3898862
+[   11.68] text "## How Coastal Wetlands Reduce Flood Damage\n\n"
+[   14.16] text "When a storm surge pushes toward shore, coastal wetlands—salt marshes, mangrove forests"
+[   16.33] text ", and seagrass beds—act as a natural buffer between open water and developed land"
+[   18.12] text ". The damage reduction comes from several interacting physical mechanisms.\n\n"
+[   20.15] text "**Energy dissipation through friction.** As surge water moves across a vegetated wet"
+[   22.47] text "land, plant stems, trunks, and root systems create drag that slows the flow. This"
+[   24.08] text " friction converts the kinetic energy of the water into turbulence and heat, reducing"
+[   25.72] text " the height and force of water that ultimately reaches inland communities. Dense mang"
+[   26.63] mem tokens=128 footprint=1672319016 peak=1672319016 available=4770131928 sys-free=59 sys-wired=5511 sys-compressor=457 sys-filebacked=876 compressions=4617476 decompressions=3950448
+[   29.31] text "rove forests, for instance, can reduce wave height by 13–66% over distances of 70"
+[   32.08] text " meters, depending on conditions. Marsh vegetation performs a similar function, though"
+[   33.71] text " typically over shorter distances.\n\n"
+[   35.94] text "**Wave attenuation and erosion control.** Wetland plants absorb wave energy rather"
+[   37.88] text " than reflecting it off a hard surface like a seawall. This matters because reflected"
+[   39.28] text " wave energy from rigid barriers can actually increase scour and flooding nearby."
+[   41.16] text " Wetland soils, bound by dense root networks, also resist erosion, maintaining the"
+[   42.36] text " landscape\'s structural integrity during repeated storm events.\n\n"
+[   44.06] text "**Water storage.** Wetlands temporarily hold surge water in shallow pools and saturated"
+[   44.81] mem tokens=256 footprint=1688801344 peak=1688801344 available=4753649600 sys-free=52 sys-wired=5609 sys-compressor=434 sys-filebacked=855 compressions=4617476 decompressions=3952426
+[   44.91] text " soil, delaying its arrival downstream and"
+[   44.91] done prompt=74 prefill_s=7.82 generated=256 decode_s=34.86 tok_s=7.344 io_s=11.72 cb1wait_s=16.83 hit=0.7248 peak=1689571392 thermal=nominal
+[   44.91] mem end footprint=1689571392 peak=1689571392 available=4752879552 sys-free=53 sys-wired=5620 sys-compressor=434 sys-filebacked=855 compressions=4617476 decompressions=3952427
+[   44.91] prefill io_s=3.98 gpu_wait_s=3.43 experts=4602 missed=4602
+[   44.91] expert-io decode_bytes_per_token_mib=139.06 prefill_mib=5200.8 early_reads=19968 used=10446 precision=0.523
+[   44.91] storage reads=32069 read_s=42.14 busy_s=28.24 busy_share=0.810 mean_read_ms=1.314
+[   44.91] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[   44.92] [gpu-time prefill profiled] total_s=1.515 per_forward_ms=1515.27
+[   44.92]   prefill routed s=0.975 ms_per_forward=975.463 buffers=632
+[   44.92]   prefill deltanet s=0.222 ms_per_forward=221.663 buffers=30
+[   44.92]   prefill hc s=0.106 ms_per_forward=106.009 buffers=80
+[   44.92]   prefill shared s=0.073 ms_per_forward=73.101 buffers=40
+[   44.92]   prefill router s=0.059 ms_per_forward=58.599 buffers=40
+[   44.92]   prefill fa-qkv s=0.032 ms_per_forward=32.368 buffers=10
+[   44.92]   prefill full-attn s=0.017 ms_per_forward=17.098 buffers=10
+[   44.92]   prefill head s=0.011 ms_per_forward=11.195 buffers=1
+[   44.92]   prefill fa-attn s=0.010 ms_per_forward=10.399 buffers=10
+[   44.92]   prefill ple s=0.009 ms_per_forward=9.265 buffers=1
+[   44.92]   prefill embed s=0.000 ms_per_forward=0.107 buffers=1
+[   44.92] [gpu-time decode profiled] total_s=17.307 per_forward_ms=67.61
+[   44.92]   decode deltanet s=6.036 ms_per_forward=23.577 buffers=7680
+[   44.92]   decode routed s=3.316 ms_per_forward=12.954 buffers=10240
+[   44.92]   decode head s=2.485 ms_per_forward=9.708 buffers=256
+[   44.92]   decode hc s=2.199 ms_per_forward=8.592 buffers=20480
+[   44.92]   decode fa-qkv s=1.068 ms_per_forward=4.173 buffers=2560
+[   44.92]   decode shared s=0.787 ms_per_forward=3.074 buffers=10240
+[   44.92]   decode router s=0.556 ms_per_forward=2.173 buffers=10240
+[   44.92]   decode full-attn s=0.473 ms_per_forward=1.849 buffers=2560
+[   44.92]   decode fa-attn s=0.235 ms_per_forward=0.919 buffers=2560
+[   44.92]   decode ple s=0.150 ms_per_forward=0.585 buffers=256
+[   44.92]   decode embed s=0.001 ms_per_forward=0.003 buffers=256

@@ -1,0 +1,54 @@
+[    0.33] prompt-ids file=teacher.json length=4000
+[    0.33] prompt tokens=4000 thinking=false max-new=128 thermal=nominal battery=100%/charging
+[    0.37] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.04 footprint=121422864
+[    0.37] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.37] one-token-gemv=true
+[    0.37] sparse-attention=false
+[    0.37] prefill-matrix-units=true
+[    0.37] prefill-overlap=true
+[    0.37] gpu-keepalive=on
+[    0.37] early-read per-layer=2
+[    0.37] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.37] expert-skip=off
+[    1.83] warm mode=read bytes=2522972160 seconds=1.46
+[    1.83] mem footprint=122192912 peak=126190488 available=6320258032 sys-free=59 sys-wired=1560 sys-compressor=370 sys-filebacked=4446 compressions=6388267 decompressions=5603751
+[   95.29] text " dozen so she will have eaten 84/12 = <<84/12=7>>7 dozen eggs\n"
+[   96.10] text "#### 7\n\n"
+[  100.01] text "Problem 20: There are 20 birds in the plum tree.  3 of the birds flew away.  Then"
+[  102.64] text " another 11 flew into the tree.  How many birds are in the tree now?\n"
+[  106.86] text "Solution: There were 20 birds in the tree but 3 flew away so there are 20 - 3 = <<"
+[  109.36] text "20-3=17>>17 birds\n"
+[  112.40] mem tokens=128 footprint=1861570576 peak=1892814864 available=4580880368 sys-free=63 sys-wired=5296 sys-compressor=731 sys-filebacked=937 compressions=6625738 decompressions=5790667
+[  112.69] text "Then 11 more birds flew into the tree so there"
+[  112.69] done prompt=4000 prefill_s=89.03 generated=128 decode_s=21.82 tok_s=5.866 io_s=7.17 cb1wait_s=12.09 hit=0.6779 peak=1892814864 thermal=fair
+[  112.69] mem end footprint=1862258704 peak=1892814864 available=4580192240 sys-free=62 sys-wired=5265 sys-compressor=731 sys-filebacked=937 compressions=6625738 decompressions=5790679
+[  112.69] prefill io_s=25.07 gpu_wait_s=58.39 experts=30047 missed=30047
+[  112.70] expert-io decode_bytes_per_token_mib=155.25 prefill_mib=33818.2 early_reads=9984 used=5502 precision=0.551
+[  112.70] storage reads=17677 read_s=23.51 busy_s=15.12 busy_share=0.693 mean_read_ms=1.330
+[  112.70] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[  112.70] [gpu-time prefill profiled] total_s=78.931 per_forward_ms=78930.72
+[  112.70]   prefill routed s=48.283 ms_per_forward=48283.410 buffers=3990
+[  112.70]   prefill fa-attn s=19.705 ms_per_forward=19704.634 buffers=40
+[  112.70]   prefill deltanet s=4.168 ms_per_forward=4168.199 buffers=120
+[  112.70]   prefill router s=3.146 ms_per_forward=3146.450 buffers=160
+[  112.70]   prefill hc s=2.022 ms_per_forward=2022.392 buffers=320
+[  112.70]   prefill fa-qkv s=0.677 ms_per_forward=676.883 buffers=40
+[  112.70]   prefill shared s=0.403 ms_per_forward=402.985 buffers=160
+[  112.70]   prefill full-attn s=0.345 ms_per_forward=345.242 buffers=40
+[  112.70]   prefill ple s=0.108 ms_per_forward=107.581 buffers=4
+[  112.70]   prefill idx-prep s=0.059 ms_per_forward=59.143 buffers=40
+[  112.70]   prefill head s=0.009 ms_per_forward=9.369 buffers=4
+[  112.70]   prefill embed s=0.004 ms_per_forward=4.429 buffers=4
+[  112.70] [gpu-time decode profiled] total_s=12.173 per_forward_ms=95.11
+[  112.70]   decode deltanet s=3.285 ms_per_forward=25.663 buffers=3840
+[  112.70]   decode fa-attn s=2.443 ms_per_forward=19.083 buffers=1280
+[  112.70]   decode routed s=2.123 ms_per_forward=16.585 buffers=5120
+[  112.70]   decode head s=1.276 ms_per_forward=9.967 buffers=128
+[  112.70]   decode hc s=1.259 ms_per_forward=9.838 buffers=10240
+[  112.70]   decode fa-qkv s=0.590 ms_per_forward=4.610 buffers=1280
+[  112.70]   decode shared s=0.437 ms_per_forward=3.413 buffers=5120
+[  112.70]   decode full-attn s=0.312 ms_per_forward=2.437 buffers=1280
+[  112.70]   decode router s=0.306 ms_per_forward=2.394 buffers=5120
+[  112.70]   decode ple s=0.090 ms_per_forward=0.704 buffers=128
+[  112.70]   decode idx-prep s=0.052 ms_per_forward=0.408 buffers=1280
+[  112.70]   decode embed s=0.000 ms_per_forward=0.004 buffers=128

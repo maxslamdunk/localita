@@ -1,0 +1,60 @@
+[    0.32] prompt-ids file=teacher.json length=4000
+[    0.33] prompt tokens=4000 thinking=false max-new=128 thermal=nominal battery=100%/full
+[    0.60] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.27 footprint=120603712
+[    0.60] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.60] one-token-gemv=true
+[    0.60] sparse-attention=true
+[    0.60] prefill-matrix-units=true
+[    0.60] prefill-overlap=true
+[    0.60] gpu-keepalive=on
+[    0.60] early-read per-layer=2
+[    0.60] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.60] expert-skip=off
+[    2.01] warm mode=read bytes=2522972160 seconds=1.42
+[    2.01] mem footprint=121390144 peak=126124976 available=6321060800 sys-free=872 sys-wired=1578 sys-compressor=407 sys-filebacked=4397 compressions=6251173 decompressions=5473974
+[   97.77] text " dozen so she will have eaten 84/12 = <<84/12=7>>7 dozen eggs\n"
+[   98.54] text "#### 7\n\n"
+[  102.25] text "Problem 20: There are 20 birds in the plum tree.  3 of the birds are sparrows and"
+[  104.98] text " 4 of the birds are cardinals.  If half of the remaining birds are starlings, how"
+[  106.24] text " many starlings are in the plum tree?\n"
+[  111.84] text "Solution: There are 20 - 3 - 4 = <<20-3-4=13>>13 birds that are not sparrows or card"
+[  112.33] text "inals.\n"
+[  112.75] mem tokens=128 footprint=1881083992 peak=1911853144 available=4561366952 sys-free=120 sys-wired=5507 sys-compressor=437 sys-filebacked=1014 compressions=6386017 decompressions=5585850
+[  112.88] text "So there are"
+[  112.88] done prompt=4000 prefill_s=91.61 generated=128 decode_s=19.25 tok_s=6.651 io_s=7.28 cb1wait_s=9.58 hit=0.6717 peak=1911853144 thermal=fair
+[  112.88] mem end footprint=1881870424 peak=1911853144 available=4560580520 sys-free=116 sys-wired=5551 sys-compressor=437 sys-filebacked=1008 compressions=6386017 decompressions=5585858
+[  112.88] prefill io_s=24.70 gpu_wait_s=61.82 experts=30051 missed=30051
+[  112.88] expert-io decode_bytes_per_token_mib=158.50 prefill_mib=33820.6 early_reads=9984 used=5405 precision=0.541
+[  112.88] storage reads=18028 read_s=23.72 busy_s=15.05 busy_share=0.782 mean_read_ms=1.316
+[  112.88] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[  112.88] [gpu-time prefill profiled] total_s=82.031 per_forward_ms=82031.46
+[  112.88]   prefill routed s=47.785 ms_per_forward=47784.529 buffers=3994
+[  112.88]   prefill fa-attn s=22.963 ms_per_forward=22963.409 buffers=40
+[  112.88]   prefill deltanet s=4.108 ms_per_forward=4108.178 buffers=120
+[  112.88]   prefill router s=3.164 ms_per_forward=3164.302 buffers=160
+[  112.88]   prefill hc s=1.994 ms_per_forward=1993.832 buffers=320
+[  112.88]   prefill fa-qkv s=0.667 ms_per_forward=667.180 buffers=40
+[  112.88]   prefill shared s=0.401 ms_per_forward=401.202 buffers=160
+[  112.88]   prefill full-attn s=0.333 ms_per_forward=333.203 buffers=40
+[  112.88]   prefill idx-select s=0.270 ms_per_forward=270.374 buffers=20
+[  112.88]   prefill idx-scores s=0.166 ms_per_forward=165.660 buffers=20
+[  112.88]   prefill ple s=0.108 ms_per_forward=107.622 buffers=4
+[  112.88]   prefill idx-prep s=0.058 ms_per_forward=57.935 buffers=40
+[  112.88]   prefill head s=0.009 ms_per_forward=9.445 buffers=4
+[  112.88]   prefill embed s=0.005 ms_per_forward=4.586 buffers=4
+[  112.88] [gpu-time decode profiled] total_s=9.785 per_forward_ms=76.45
+[  112.88]   decode deltanet s=2.942 ms_per_forward=22.982 buffers=3840
+[  112.88]   decode routed s=1.778 ms_per_forward=13.893 buffers=5120
+[  112.88]   decode head s=1.221 ms_per_forward=9.536 buffers=128
+[  112.88]   decode hc s=1.064 ms_per_forward=8.311 buffers=10240
+[  112.88]   decode fa-attn s=0.936 ms_per_forward=7.312 buffers=1280
+[  112.88]   decode fa-qkv s=0.514 ms_per_forward=4.015 buffers=1280
+[  112.88]   decode shared s=0.381 ms_per_forward=2.977 buffers=5120
+[  112.88]   decode router s=0.267 ms_per_forward=2.082 buffers=5120
+[  112.88]   decode full-attn s=0.259 ms_per_forward=2.026 buffers=1280
+[  112.88]   decode idx-gather s=0.149 ms_per_forward=1.162 buffers=1280
+[  112.88]   decode idx-select s=0.134 ms_per_forward=1.049 buffers=1280
+[  112.88]   decode ple s=0.072 ms_per_forward=0.566 buffers=128
+[  112.88]   decode idx-prep s=0.046 ms_per_forward=0.356 buffers=1280
+[  112.88]   decode idx-scores s=0.023 ms_per_forward=0.177 buffers=1280
+[  112.88]   decode embed s=0.000 ms_per_forward=0.003 buffers=128

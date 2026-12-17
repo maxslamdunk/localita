@@ -7,7 +7,7 @@
 # teacher.json must be in the app's Documents first (devicectl device copy to).
 D=$1; NAME=$2; shift 2
 B=io.github.maxslamdunk.Localita
-OUT=${0:A:h}/logs; mkdir -p $OUT
+OUT=${OUTDIR:-${0:A:h}/logs}; mkdir -p $OUT
 case "$*" in *--qwen4-fill*) MODE=fill;; *--qwen4-teacher*) MODE=teacher;; *) MODE=generate;; esac
 newest() { xcrun devicectl device info files --device $D --domain-type appDataContainer --domain-identifier $B \
   --subdirectory Documents 2>/dev/null | grep -o "qwen4-$MODE-[0-9A-Za-z_.:-]*\.log" | sort | tail -1; }
