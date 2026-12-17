@@ -48,7 +48,9 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         key == AppModelInstallDescriptor.qwen4Key ? .qwen4 : .gemma
     }
 
-    /// Qwen4's one context: the v1 runtime's cap (`Qwen4Engine.maxContextLimit`).
+    /// Qwen4's one context in the app. The runtime runs longer ones
+    /// (`Qwen4Engine.maxContextLimit`, sparse attention past 2,051 tokens);
+    /// the app stays at 2,048 until a longer one is measured on the phone.
     public static let qwen4ContextTokens = 2_048
 
     /// The most context this model can be given, where it is fixed by the

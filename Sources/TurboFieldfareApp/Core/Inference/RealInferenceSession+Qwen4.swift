@@ -30,7 +30,7 @@ final class Qwen4SessionState: @unchecked Sendable {
             && key.options.expertCacheSlots == other.options.expertCacheSlots
     }
 
-    /// The app's context setting, capped at what the v1 runtime supports.
+    /// The app's context setting, capped at what the runtime allocates.
     static func context(for key: SessionLoadKey) -> Int {
         min(key.maxContext, Qwen4Engine.maxContextLimit)
     }

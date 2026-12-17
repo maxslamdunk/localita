@@ -75,7 +75,8 @@ public final class Qwen4Engine: @unchecked Sendable {
     let logits: MTLBuffer
     public var vocabSize: Int { model.config.vocabSize }
     public var maxContext: Int { runner.maxContext }
-    /// The longest context the v1 runtime runs (dense attention is exact there).
+    /// The longest context the runtime allocates. Past 2,051 tokens the
+    /// full-attention layers attend sparsely, as the model defines.
     public static var maxContextLimit: Int { Qwen4ForwardRunner.maxContextCap }
 
     /// The prefill chunk cap. 1024 against 256 read 40.5% fewer experts on

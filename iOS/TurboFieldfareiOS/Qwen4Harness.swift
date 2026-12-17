@@ -50,7 +50,10 @@ import TurboFieldfareAppCore
 ///   first cut by its token budget so the second replays the boundary token;
 ///   then the first two turns restored from their record and the third run
 ///   again, which should match the continued conversation.
-/// - `--qwen4-fill`: one chat grown to the 2,048-token context with the app's
+/// - `--qwen4-context N` (any mode that loads the model): the context to
+///   allocate, default 2,048, the app's. Past 2,051 tokens the full-attention
+///   layers attend sparsely (`Qwen4Indexer`).
+/// - `--qwen4-fill`: one chat grown to the context (2,048 by default) with the app's
 ///   Qwen4 sampling (seed 1), as a user would fill it: long answers, then a
 ///   question about the first message, then short messages until one is
 ///   refused. Then the whole chat restored from its record, as a reopened
@@ -193,9 +196,10 @@ enum Qwen4Harness {
         let t0 = Date()
         let chunk = Int(value(after: "--qwen4-chunk") ?? "") ?? Qwen4Engine.defaultMaxChunk
         let embeddingOnGPU = LaunchArguments.all.contains("--qwen4-embed-gpu")
+        let maxContext = Int(value(after: "--qwen4-context") ?? "") ?? 2048
         let engine = try Qwen4Engine(modelDirectory: modelDirectory, context: context, slots: slots,
-                                     maxChunk: chunk, embeddingOnGPU: embeddingOnGPU)
-        log.write("model-loaded slots=\(slots) chunk=\(chunk) embed-gpu=\(embeddingOnGPU) seconds=\(String(format: "%.2f", Date().timeIntervalSince(t0)))"
+                                     maxContext: maxContext, maxChunk: chunk, embeddingOnGPU: embeddingOnGPU)
+        log.write("model-loaded slots=\(slots) chunk=\(chunk) context=\(maxContext) embed-gpu=\(embeddingOnGPU) seconds=\(String(format: "%.2f", Date().timeIntervalSince(t0)))"
             + " footprint=\(Mem.footprint())")
         let iq = engine.iqExpertsSummary
         log.write("iq-experts source=\(iq.source) slot-bytes-all-layers=\(iq.strideSum)")

@@ -14,9 +14,11 @@ import Metal
 ///   same queue.
 /// - Prefill runs chunks of up to `maxChunk` tokens; each layer's routed
 ///   experts go in tiles of up to 8 experts, one wait per tile.
-/// - Context is capped at 2,048 tokens: below about 2,051 tokens the sparse
-///   indexer selects every key, so dense causal attention is exact and the
-///   indexer is skipped.
+/// - Full-attention layers run the model's sparse attention (QSA,
+///   `Qwen4Indexer`): a query that sees more than 512 complete 4-token blocks
+///   attends to the 512 its indexer scores highest plus the incomplete tail.
+///   Up to position 2,050 every block is selected, so dense attention is
+///   exact; a runner whose `maxContext` stays there skips the indexer.
 ///
 /// The residual `X` is FP32 `[T, 4, 2048]` throughout; projection inputs and
 /// outputs are FP16; the MoE input and output are FP32.
@@ -29,7 +31,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     static let topK = 8
     static let numExperts = 256
     static let moeIntermediate = 512
-    static let maxContextCap = 2048
+    /// The longest context the runner allocates. The app's Qwen4 context is
+    /// its own setting (`AppModelSettingsProfile.qwen4ContextTokens`).
+    static let maxContextCap = 16_384
 
     enum RunnerError: Error, CustomStringConvertible {
         case contextFull(position: Int, adding: Int, capacity: Int)
@@ -171,6 +175,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private let linear: Qwen4Linear
     private let hyper: Qwen4HyperConnection
     private let fullAttn: Qwen4FullAttention
+    /// Nil while `maxContext` keeps every query dense.
+    private let indexer: Qwen4Indexer?
     private let attention: Attention
     private let prefillAttention: PrefillAttention
     private let deltaNet: Qwen4GatedDeltaNet
@@ -199,6 +205,10 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private let kCache: [MTLBuffer]
     private let vCache: [MTLBuffer]
     private let pleConvState: MTLBuffer
+    /// Per full layer, with the indexer: raw indexer keys (FP16 `[maxContext,
+    /// 128]`) and block keys (FP32 `[maxContext / 4, 128]`).
+    private let idxRawK: [MTLBuffer]
+    private let idxBlockK: [MTLBuffer]
     private var hasher: Qwen4NGramHasher
 
     // Scratch, sized for maxChunk tokens.
@@ -214,6 +224,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private let prefillArgBuffer: MTLBuffer
     private let pleRows, pleE16, pleKey16, pleValue16, pleCoef: MTLBuffer
     private let finalH16: MTLBuffer
+    /// Indexer scratch: projection output, queries, block scores (`[T,
+    /// maxContext / 4]`), selection, and the gathered K/V of a sparse decode.
+    private let idxQK16, idxQ32, idxScores, idxSel, idxSelCount, idxGK, idxGV: MTLBuffer
 
     struct HCWeights {
         let norm: Qwen4Model.Tensor
@@ -230,6 +243,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         // Full attention
         var qProj, kProj, vProj, oProj: Qwen4Model.Quantized?
         var qNorm, kNorm: Qwen4Model.Tensor?
+        var idxProj: Qwen4Model.Quantized?
+        var idxQNorm, idxKNorm: Qwen4Model.Tensor?
         // MoE
         let routerW: Qwen4Model.Tensor
         let sharedGate, sharedUp, sharedDown, sharedExpertGate: Qwen4Model.Quantized
@@ -240,7 +255,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
 
     init(model: Qwen4Model, context: MetalContext, maxContext: Int = 2048, maxChunk: Int = 256) throws {
         precondition(maxContext > 0 && maxContext <= Self.maxContextCap,
-                     "v1 supports up to \(Self.maxContextCap) tokens (dense attention is exact there)")
+                     "the runner allocates up to \(Self.maxContextCap) tokens")
         precondition(maxChunk > 0)
         self.model = model
         self.context = context
@@ -252,6 +267,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         linear = try Qwen4Linear(context: context)
         hyper = try Qwen4HyperConnection(context: context)
         fullAttn = try Qwen4FullAttention(context: context)
+        let sparse = Qwen4Indexer.isSparse(position: maxContext - 1)
+        indexer = sparse ? try Qwen4Indexer(context: context) : nil
         attention = try Attention(context: context)
         prefillAttention = try PrefillAttention(context: context, simulatingMissingTensorOps: false)
         deltaNet = try Qwen4GatedDeltaNet(context: context)
@@ -300,6 +317,16 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                 lw.oProj = try model.quantized(p + "self_attn.o_proj")
                 lw.qNorm = try model.tensor(p + "self_attn.q_norm.weight")
                 lw.kNorm = try model.tensor(p + "self_attn.k_norm.weight")
+                if sparse {
+                    let ip = p + "self_attn.indexer."
+                    let proj = try model.quantized(ip + "index_qk_proj")
+                    guard proj.bits == 8, proj.rows == Int(Qwen4Indexer.qkWidth), proj.columns == Self.hidden else {
+                        throw RunnerError.unexpected("indexer projection is \(proj.bits)-bit \(proj.rows)×\(proj.columns)")
+                    }
+                    lw.idxProj = proj
+                    lw.idxQNorm = try model.tensor(ip + "q_layernorm.weight")
+                    lw.idxKNorm = try model.tensor(ip + "k_layernorm.weight")
+                }
             } else {
                 lw.inQKV = try model.quantized(p + "linear_attn.in_proj_qkv")
                 lw.inZ = try model.quantized(p + "linear_attn.in_proj_z")
@@ -351,6 +378,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         kCache = try (0..<nf).map { try buf(kvBytes, "k cache \($0)") }
         vCache = try (0..<nf).map { try buf(kvBytes, "v cache \($0)") }
         pleConvState = try buf(Qwen4PLE.convStateBytes, "ple conv state")
+        let idxHD = Int(Qwen4Indexer.headDim), maxBlocks = maxContext / Int(Qwen4Indexer.blockSize)
+        idxRawK = sparse ? try (0..<nf).map { try buf(maxContext * idxHD * f16, "indexer keys \($0)") } : []
+        idxBlockK = sparse ? try (0..<nf).map { try buf(maxBlocks * idxHD * f32, "indexer blocks \($0)") } : []
         hasher = Qwen4NGramHasher()
 
         tokensBuf = try buf(T * 4, "tokens")
@@ -410,6 +440,14 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         pleValue16 = try buf(T * Self.hidden * f16, "pleValue16")
         pleCoef = try buf(T * Self.streams * 2 * f32, "pleCoef")
         finalH16 = try buf(Self.hidden * f16, "finalH16")
+        let idxRows = sparse ? T : 0, gatherRows = sparse ? Qwen4Indexer.maxSparseKeys : 0
+        idxQK16 = try buf(idxRows * Int(Qwen4Indexer.qkWidth) * f16, "idxQK16")
+        idxQ32 = try buf(idxRows * Int(Qwen4Indexer.numHeads) * idxHD * f32, "idxQ32")
+        idxScores = try buf(idxRows * maxBlocks * f32, "idxScores")
+        idxSel = try buf(idxRows * Int(Qwen4Indexer.budgetBlocks) * 4, "idxSel")
+        idxSelCount = try buf(idxRows * 4, "idxSelCount")
+        idxGK = try buf(gatherRows * Int(Qwen4FullAttention.kvWidth) * f16, "idxGK")
+        idxGV = try buf(gatherRows * Int(Qwen4FullAttention.kvWidth) * f16, "idxGV")
         reset()
     }
 
@@ -641,9 +679,41 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                               kNorm: lw.kNorm!.buffer, kNormOffset: lw.kNorm!.offset,
                               qOut: q16, kCache: kCache[f], vCache: vCache[f],
                               tokenCount: T, startPosition: position)
-        fullAttn.encodeAttention(commandBuffer: cb, attention: attention, prefillAttention: prefillAttention,
-                                 q: q16, kCache: kCache[f], vCache: vCache[f], out: attnOut16,
-                                 tokenCount: T, startPosition: position)
+        if let indexer {
+            // Raw keys and block keys on every forward: later queries need them.
+            mm(cb, lw.idxProj!, x: h16, y: idxQK16, t: T)
+            indexer.encodePrep(commandBuffer: cb, qk: idxQK16,
+                               qNorm: lw.idxQNorm!.buffer, qNormOffset: lw.idxQNorm!.offset,
+                               qOut: idxQ32, rawK: idxRawK[f], tokenCount: T, startPosition: position)
+            indexer.encodeBlocks(commandBuffer: cb, rawK: idxRawK[f],
+                                 kNorm: lw.idxKNorm!.buffer, kNormOffset: lw.idxKNorm!.offset,
+                                 blockK: idxBlockK[f], tokenCount: T, startPosition: position)
+        }
+        if let indexer, Qwen4Indexer.isSparse(position: position + T - 1) {
+            let stride = maxContext / Int(Qwen4Indexer.blockSize)
+            indexer.encodeScores(commandBuffer: cb, q: idxQ32, blockK: idxBlockK[f], scores: idxScores,
+                                 scoreRowStride: stride, tokenCount: T, startPosition: position)
+            indexer.encodeSelect(commandBuffer: cb, scores: idxScores, scoreRowStride: stride,
+                                 sel: idxSel, selCount: idxSelCount, tokenCount: T, startPosition: position)
+            if T == 1 {
+                let keys = indexer.encodeGatherKV(commandBuffer: cb, kCache: kCache[f], vCache: vCache[f],
+                                                  gK: idxGK, gV: idxGV, sel: idxSel, position: position)
+                attention.encodeFull(commandBuffer: cb, q: q16, k: idxGK, v: idxGV, out: attnOut16,
+                                     headDim: Qwen4FullAttention.headDim,
+                                     numQHeads: Qwen4FullAttention.numQHeads,
+                                     numKVHeads: Qwen4FullAttention.numKVHeads,
+                                     seqLen: UInt32(keys), scale: Qwen4FullAttention.scale,
+                                     useGroupedVector: false)
+            } else {
+                indexer.encodeSparsePrefillAttention(commandBuffer: cb, q: q16, kCache: kCache[f], vCache: vCache[f],
+                                                     out: attnOut16, sel: idxSel, selCount: idxSelCount,
+                                                     tokenCount: T, startPosition: position)
+            }
+        } else {
+            fullAttn.encodeAttention(commandBuffer: cb, attention: attention, prefillAttention: prefillAttention,
+                                     q: q16, kCache: kCache[f], vCache: vCache[f], out: attnOut16,
+                                     tokenCount: T, startPosition: position)
+        }
         fullAttn.encodeOutputGate(commandBuffer: cb, attn: attnOut16, qg: qg16, out: gated16, tokenCount: T)
         mm(cb, lw.oProj!, x: gated16, y: mixOut16, t: T)
     }
