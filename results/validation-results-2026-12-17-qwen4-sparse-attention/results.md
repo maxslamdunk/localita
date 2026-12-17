@@ -73,5 +73,7 @@ panic.** Peak footprint **2.655 GB**; wired 5.25–5.76 GB per turn, once 6.28 G
 (turn 2). tok/s 8.124 / 6.926 / 6.749 / 6.597 / 6.696 / 6.688 / 6.237 / 5.999 /
 5.422 / 5.140. The text stays coherent to the cap; turn 8 closed the essay
 calling back the yakhchāl, Tudor's ice ships and Midgley from up to ~5,000
-tokens earlier. Footprint grows about 0.105 GB per 1,000 tokens of chat (KV
-20 KiB/token plus the indexer's 0.375 KiB, and the chat's own records).
+tokens earlier. Footprint grows about 0.103 GB per 1,000 tokens of chat
+(1.877 → 2.655 GB over 7,540 tokens; the 4,096 fill grew at the same rate,
+0.106). That is about five times the KV cache and indexer keys per token
+(20.4 KiB); what the rest is was not looked into.
