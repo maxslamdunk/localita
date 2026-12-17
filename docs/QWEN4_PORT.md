@@ -1,8 +1,10 @@
 # Qwen4-35B-A3B port: spec and work split
 
 Status: in progress on the local `qwen4` branch, started 2026-12-04. Scope is
-**text-only v1** on the iPhone. Vision, MTP and the sparse-attention indexer
-(needed past 2,048 tokens) come later.
+**text-only v1** on the iPhone. Vision and MTP come later. The sparse-attention
+indexer, needed past 2,051 tokens, was built on 2026-12-17 (see "Sparse
+attention" below); the app's context stays at 2,048 until it is measured on the
+phone.
 
 Source checkpoint: [`unsloth/Qwen4-35B-A3B-MLX-4bit`](https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit)
 (mlx-lm layout, 34.9 GB, 7 text shards). The official model is
@@ -143,8 +145,36 @@ Prefill must equal running decode token by token. `torch_chunk_gated_delta_rule`
 complete 4-token groups visible to each query, plus its unfinished tail group.
 While a query sees at most 512 complete groups, which covers every position up
 to 2,051 tokens, it selects every earlier token, so the attention is exactly
-dense causal and the indexer's projection does not change the output. v1 caps
-context at 2,048 and skips the indexer.
+dense causal and the indexer's projection does not change the output. A runner
+whose context stays there skips the indexer.
+
+### Sparse attention (QSA, position 2,051 on)
+
+Built 2026-12-17 (`qwen4_indexer.metal`, `Qwen4Indexer`, CPU reference
+`Qwen4IndexerRef`), from transformers' `Qwen4MoeTextQSAIndexer` and
+`select_compression_indices`. Per full layer and token at position `p`:
+
+- `qk = W_idx h` (8-bit, 2048 → 640): 4 query heads × 128, then one raw key
+  × 128. Queries: `rope(rms(q_h) * q_layernorm, p)`; the raw key is cached
+  as it is (FP16, `[maxContext, 128]`).
+- Block `b` (tokens `4b … 4b + 3`) gets its key once complete:
+  `rope(rms(mean of the 4 raw keys) * k_layernorm, 4b)` (FP32 cache).
+  RoPE is the model's: dims 0–63 of 128, NeoX, theta 1e7.
+- The query sees `C = (p + 1) / 4` complete blocks. Score
+  `s_b = Σ_h relu(q_h · K_b) / sqrt(128)`; keep the 512 best (ties to the
+  lower index; the model leaves them unspecified), then attend over their
+  tokens plus the tail `4C … p`, at most 2,051 keys. The query's own token is
+  in the tail unless `p = 4C − 1`, when its block is complete and is kept only
+  if it scores into the 512.
+- `C ≤ 512` means every block: dense attention, which the runner then uses
+  unchanged (bitwise, `Qwen4IndexerTests`).
+
+The runner runs the projection and the block keys on every forward once its
+context can reach position 2,051, and the scores, select and sparse attention
+only when a chunk's last row is sparse. Prefill: one kernel for the chunk whose
+dense rows walk the causal kernel's loop. Decode: the selected K/V rows are
+gathered and the existing decode kernel runs over them. Memory per token of
+context: KV 20 KiB, indexer 0.375 KiB (raw key 256 B, block key 128 B).
 
 ### n-gram PLE (layer 1)
 
@@ -198,7 +228,7 @@ As of 2026-12-05, on the iPhone 17 (8 GB). Each item says why it is so and what 
 
 | Limitation | Why | What lifting it takes |
 | --- | --- | --- |
-| **Context is 2,048 tokens.** A chat holds about three long answers: a message is accepted only while it leaves 256 tokens free, so under about 1,770 tokens of chat. A full chat is refused, not trimmed (`results/validation-results-2026-12-05-ios-qwen4-context-fill/`). | The runtime, not memory. Full-attention layers keep the top 512 complete 4-token groups plus the unfinished tail, picked by the QSA indexer. Up to 2,051 tokens that is every token, so dense attention is exact, and only the dense path is built. | The sparse path: the indexer's projection (`indexer.index_qk_proj`), a top-k over groups, and sparse attention over the picked groups, checked against reference dumps at long context. Then decide the cap from KV memory. |
+| **Context is 2,048 tokens in the app.** A chat holds about three long answers: a message is accepted only while it leaves 256 tokens free, so under about 1,770 tokens of chat. A full chat is refused, not trimmed (`results/validation-results-2026-12-05-ios-qwen4-context-fill/`). | Until 2026-12-17 the runtime: only the dense path was built, exact to 2,051 tokens. The sparse path is now built and the runner takes up to 16,384 (`--qwen4-context N` in the harness), but it is not yet checked on the phone. | The long-context check against the model's own code and the phone's memory at 4K and 8K (`results/validation-results-2026-12-17-qwen4-sparse-attention/`). Then the user picks the app's cap. |
 | **Text only.** | The vision tower was not ported. | Port it. Its memory has to fit beside the resident weights. |
 | **16 expert slots below 12 GB.** About −5.5% tok/s against 24. | iOS wires every page of an `MTLBuffer` the GPU uses. At 24 slots the app was killed at about 6.3 GB wired, phone-wide (`…-qwen4-slots16/`). | Less wired memory elsewhere; see 4-bit resident weights below. |
 | **Thin memory headroom.** Wired 5.3–5.4 GB at 16 slots, against kills near 6.3 GB. One run saw another process briefly take it to 6.20 GB. | The resident weights are 2.52 GB, all wired, even with the embedding table read by `pread` (`…-qwen4-embedding-off-gpu/`). | 4-bit resident weights, about −1.5 GB, a quality trade. The user said "not now" to measuring it (2026-12-05). The uniform 4-bit build is `mlx-community/Qwen4-35B-A3B-4bit-text`. |
