@@ -1,0 +1,78 @@
+import Foundation
+import TurboFieldfareAppCore
+
+/// `--context-fill-check`: grows one chat through the chat's own `AppModel`
+/// until it holds more than `target` tokens (default 2,300; `--fill-target N`)
+/// or a message is refused, then logs where it stopped. A smoke test that the
+/// app's context reaches past 2,048 for the model the app is on, with the
+/// app's own settings. Writes `Documents/decode-context-fill-<stamp>.log`.
+///
+/// Test-only, like `--background-generation-check`, and it leaves the phone
+/// as it found it: the chat it wrote is deleted.
+@MainActor
+enum ContextFillCheck {
+    static let isRequested = LaunchArguments.all.contains("--context-fill-check")
+
+    private static let prompts = [
+        "Write a detailed essay of about 700 words on the history of the bicycle, "
+            + "from the draisine to modern carbon racing bikes.",
+        "Now write about 700 words on how bicycle gears work, from single speeds to "
+            + "derailleurs and hub gears.",
+        "Next, about 700 words on the history of bicycle tyres, from solid rubber to "
+            + "tubeless.",
+        "In one paragraph: what was the first thing I asked you to write about?",
+        "Then about 500 words on bicycle safety equipment.",
+    ]
+
+    static func run(_ model: AppModel) async {
+        let log = RunLog(label: "context-fill")
+        func emit(_ event: String, _ detail: String = "") { log.write(event, detail) }
+        let args = LaunchArguments.all
+        let target = args.firstIndex(of: "--fill-target")
+            .flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 2_300
+        func kv() -> Int? { model.history.selection.flatMap { model.history.entry($0)?.kvTokens } }
+
+        if !model.loadState.isReady { model.loadModel() }
+        while !(model.loadState.isReady || model.loadState.isFailed) {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        guard model.loadState.isReady else { return emit("abort", "load failed: \(model.loadState)") }
+        emit("loaded", "model=\(model.settingsModelKey) context=\(model.maxContextTokens) "
+            + "effective=\(model.effectiveMaxContextTokens) target=\(target)")
+
+        model.newChat()
+        var turn = 0
+        for prompt in prompts {
+            turn += 1
+            model.promptText = prompt
+            guard model.canRun else {
+                emit("refused", "turn=\(turn) kv=\(kv().map(String.init) ?? "nil") canRun=false")
+                break
+            }
+            model.send()
+            while !model.isTurnInFlight && model.error == nil {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            while model.isTurnInFlight { try? await Task.sleep(for: .seconds(1)) }
+            // The stored entry's count lands after the turn is saved.
+            try? await Task.sleep(for: .seconds(2))
+            let error = model.error.map { String(describing: $0) } ?? "none"
+            emit("turn", "turn=\(turn) kv=\(kv().map(String.init) ?? "nil") "
+                + "chars=\(model.outputText.count) error=\(error) "
+                + "state=\(model.openedConversationState)")
+            if model.error != nil { break }
+            if let k = kv(), k > target { break }
+        }
+        let final = kv() ?? 0
+        emit(final > target ? "passed" : "fell-short", "kv=\(final) target=\(target)")
+
+        try? await Task.sleep(for: .seconds(2))
+        if let id = model.history.selection {
+            model.newChat()
+            model.deleteConversation(id: id)
+            emit("done", "deleted the chat")
+        } else {
+            emit("done", "no stored chat to delete")
+        }
+    }
+}

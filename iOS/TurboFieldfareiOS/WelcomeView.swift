@@ -31,7 +31,8 @@ struct WelcomeView: View {
     static func opensAtLaunch(_ model: AppModel) -> Bool {
         guard !UserDefaults.standard.bool(forKey: seenKey),
               !ModelSwitchCheck.isRequested,
-              !BackgroundGenerationCheck.isRequested else { return false }
+              !BackgroundGenerationCheck.isRequested,
+              !ContextFillCheck.isRequested else { return false }
         return !model.availableModels.contains { ChatSession.isInstalled($0, current: model) }
     }
 

@@ -33,6 +33,8 @@ struct TurboFieldfareiOSApp: App {
                                 await ModelSwitchCheck.run(model)
                             } else if BackgroundGenerationCheck.isRequested {
                                 await BackgroundGenerationCheck.run(model)
+                            } else if ContextFillCheck.isRequested {
+                                await ContextFillCheck.run(model)
                             } else if let draft = ComposerDraftStore().load() {
                                 await model.restoreComposerDraft(draft)
                             }
