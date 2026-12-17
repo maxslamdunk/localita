@@ -37,7 +37,7 @@ public struct AppModelGenerationSettings: Codable, Equatable, Sendable {
 /// Which settings a model reads, which values it offers, and its defaults.
 ///
 /// Gemma-architecture models read every setting. Qwen4 reads sampling, its
-/// slot count and expert skipping. It runs at a fixed 2,048-token context and
+/// slot count and expert skipping. It runs at a fixed 8,192-token context and
 /// with its own early-read and file-cache defaults (`Qwen4Engine`), so its
 /// settings offer neither.
 public enum AppModelSettingsProfile: Sendable, Equatable {
@@ -48,13 +48,18 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         key == AppModelInstallDescriptor.qwen4Key ? .qwen4 : .gemma
     }
 
-    /// Qwen4's one context in the app. The runtime runs longer ones
-    /// (`Qwen4Engine.maxContextLimit`, sparse attention past 2,051 tokens);
-    /// the app stays at 2,048 until a longer one is measured on the phone.
-    public static let qwen4ContextTokens = 2_048
+    /// Qwen4's one context in the app: 8,192 since 2026-12-18, the user's
+    /// decision, 2,048 before. Past 2,051 tokens the full-attention layers
+    /// attend sparsely, as the model defines. Checked on the iPhone 17: a chat
+    /// filled to 8,191 tokens, the sparse path against a reference, and short
+    /// chats unchanged in speed, +0.17 GB peak
+    /// (`results/validation-results-2026-12-17-qwen4-sparse-attention/`,
+    /// `results/benchmark-results-2026-12-17-ios-qwen4-grouped-attention/`).
+    /// The runtime allows up to `Qwen4Engine.maxContextLimit`.
+    public static let qwen4ContextTokens = 8_192
 
     /// The most context this model can be given, where it is fixed by the
-    /// model rather than by the platform: Qwen4's 2,048. Nil for Gemma, whose
+    /// model rather than by the platform: Qwen4's 8,192. Nil for Gemma, whose
     /// limit is the platform's choice list.
     public var largestContextTokens: Int? { self == .qwen4 ? Self.qwen4ContextTokens : nil }
 

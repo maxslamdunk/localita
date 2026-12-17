@@ -3,8 +3,8 @@
 Status: in progress on the local `qwen4` branch, started 2026-12-04. Scope is
 **text-only v1** on the iPhone. Vision and MTP come later. The sparse-attention
 indexer, needed past 2,051 tokens, was built and checked on the phone on
-2026-12-17 (see "Sparse attention" below); the app's context stays at 2,048
-until the user picks a longer one.
+2026-12-17 (see "Sparse attention" below). The app's context is 8,192 since
+2026-12-18, the user's choice (2,048 before).
 
 Source checkpoint: [`unsloth/Qwen4-35B-A3B-MLX-4bit`](https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit)
 (mlx-lm layout, 34.9 GB, 7 text shards). The official model is
@@ -243,7 +243,7 @@ As of 2026-12-05, on the iPhone 17 (8 GB). Each item says why it is so and what 
 
 | Limitation | Why | What lifting it takes |
 | --- | --- | --- |
-| **Context is 2,048 tokens in the app.** A chat holds about three long answers: a message is accepted only while it leaves 256 tokens free, so under about 1,770 tokens of chat. A full chat is refused, not trimmed (`results/validation-results-2026-12-05-ios-qwen4-context-fill/`). | Until 2026-12-17 the runtime: only the dense path was built, exact to 2,051 tokens. The sparse path is now built and the runner takes up to 16,384 (`--qwen4-context N` in the harness). On the phone (2026-12-17) it picks 95% of the blocks the model's own code picks, and chats filled to 4,095 and 8,191 tokens without a kill, peaking at 2.14 and 2.66 GB of footprint (`results/validation-results-2026-12-17-qwen4-sparse-attention/`). One earlier 8,192 fill ended in a kernel panic also seen before this change. | The user picks the app's cap. |
+| **Context is 8,192 tokens in the app, since 2026-12-18** (2,048 before). A message is accepted only while it leaves 256 tokens free. A full chat is refused, not trimmed (`results/validation-results-2026-12-05-ios-qwen4-context-fill/`, at 2,048). The larger context costs short chats no measurable speed and +0.17 GB of peak footprint (`results/benchmark-results-2026-12-17-ios-qwen4-grouped-attention/`). | Until 2026-12-17 the runtime: only the dense path was built, exact to 2,051 tokens. The sparse path is now built and the runner takes up to 16,384 (`--qwen4-context N` in the harness). On the phone (2026-12-17) it picks 95% of the blocks the model's own code picks, and chats filled to 4,095 and 8,191 tokens without a kill, peaking at 2.14 and 2.66 GB of footprint (`results/validation-results-2026-12-17-qwen4-sparse-attention/`). One earlier 8,192 fill ended in a kernel panic of a kind also seen before this change (`results/validation-results-2026-12-17-qwen4-phone-panics/results.md`). | Decided: the user chose 8,192 on 2026-12-18. Longer needs its own memory check. |
 | **Text only.** | The vision tower was not ported. | Port it. Its memory has to fit beside the resident weights. |
 | **16 expert slots below 12 GB.** About −5.5% tok/s against 24. | iOS wires every page of an `MTLBuffer` the GPU uses. At 24 slots the app was killed at about 6.3 GB wired, phone-wide (`…-qwen4-slots16/`). | Less wired memory elsewhere; see 4-bit resident weights below. |
 | **Thin memory headroom.** Wired 5.3–5.4 GB at 16 slots, against kills near 6.3 GB. One run saw another process briefly take it to 6.20 GB. | The resident weights are 2.52 GB, all wired, even with the embedding table read by `pread` (`…-qwen4-embedding-off-gpu/`). | 4-bit resident weights, about −1.5 GB, a quality trade. The user said "not now" to measuring it (2026-12-05). The uniform 4-bit build is `mlx-community/Qwen4-35B-A3B-4bit-text`. |

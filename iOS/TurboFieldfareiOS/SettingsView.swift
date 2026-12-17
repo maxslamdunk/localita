@@ -9,7 +9,7 @@ import TurboFieldfareAppPresentation
 /// model keeps its own settings (`AppModelGenerationSettings`), so the picker
 /// opens on the model the app is on and can switch to another downloaded one
 /// to set it up before it is used. A model shows only what it reads
-/// (`AppModelSettingsProfile`): Qwen4 has a fixed 2K context, its own slot
+/// (`AppModelSettingsProfile`): Qwen4 has a fixed 8K context, its own slot
 /// counts and no expert-read choices. Background, the welcome and the
 /// privacy links are the app's, not a model's. **Models** holds what is on the phone: every stored model,
 /// image support and the benchmark. There is no Load or Unload here: the chat

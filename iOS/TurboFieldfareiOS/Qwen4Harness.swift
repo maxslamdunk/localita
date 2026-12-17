@@ -56,8 +56,8 @@ import TurboFieldfareAppCore
 ///   then the first two turns restored from their record and the third run
 ///   again, which should match the continued conversation.
 /// - `--qwen4-context N` (any mode that loads the model): the context to
-///   allocate, default 2,048, the app's. Past 2,051 tokens the full-attention
-///   layers attend sparsely (`Qwen4Indexer`).
+///   allocate, default 2,048 (the app's is 8,192 since 2026-12-18). Past
+///   2,051 tokens the full-attention layers attend sparsely (`Qwen4Indexer`).
 /// - `--qwen4-fill`: one chat grown to the context (2,048 by default) with the app's
 ///   Qwen4 sampling (seed 1), as a user would fill it: long answers, then a
 ///   question about the first message, then short messages until one is

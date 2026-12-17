@@ -113,7 +113,7 @@ public enum ConversationStateNotice {
     /// `largestContext` is the most the model in use can be given, where the
     /// caller knows it. A chat longer than that cannot be helped by a
     /// setting, so the notice says to start a new chat instead: a Qwen4 chat
-    /// past 2,048 tokens, or on the phone, any chat past 8K.
+    /// past 8,192 tokens, or on the phone, any chat past 8K.
     public static func content(for state: ConversationContinuability,
                                currentContext: Int,
                                largestContext: Int? = nil) -> Content? {

@@ -10,7 +10,7 @@ import Testing
 
     @Test func qwen4StartsOnItsOwnSamplingAndFixedContext() {
         let defaults = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
-        #expect(defaults.contextTokens == 2_048)
+        #expect(defaults.contextTokens == 8_192)
         #expect(defaults.temperature == 0.7)
         #expect(defaults.topKEnabled && defaults.topK == 20)
         #expect(defaults.topPEnabled && defaults.topP == 0.80)
@@ -39,14 +39,19 @@ import Testing
         #expect(AppModelSettingsProfile.gemma.offersRuntimeControls)
     }
 
-    @Test func eachProfileRefusesTheOthersContext() {
+    /// Qwen4 runs only its one context; Gemma only its listed options.
+    @Test func eachProfileRefusesAContextItDoesNotRun() {
         let qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
-        var gemmaContext = qwen4
-        gemmaContext.contextTokens = 8_192
         #expect(AppModelSettingsProfile.qwen4.isValid(qwen4))
-        #expect(!AppModelSettingsProfile.qwen4.isValid(gemmaContext))
-        #expect(AppModelSettingsProfile.gemma.isValid(gemmaContext))
-        #expect(!AppModelSettingsProfile.gemma.isValid(qwen4))
+        for other in [2_048, 4_096, 16_384] {
+            var entry = qwen4
+            entry.contextTokens = other
+            #expect(!AppModelSettingsProfile.qwen4.isValid(entry), "Qwen4 at \(other)")
+        }
+        var oldQwen4 = qwen4
+        oldQwen4.contextTokens = 2_048
+        #expect(!AppModelSettingsProfile.gemma.isValid(oldQwen4), "2,048 is not a Gemma option")
+        #expect(AppModelSettingsProfile.gemma.isValid(qwen4))
     }
 
     // MARK: - The settings file
@@ -92,12 +97,29 @@ import Testing
         var file = MacAppSettings()
         file.temperature = 0.45
         var bad = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
-        bad.contextTokens = 8_192
+        bad.topK = 0
         let good = file.generation
         file.modelSettings = ["qwen4": bad, "gemma4": good]
         let decoded = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
         #expect(decoded.modelSettings == ["gemma4": good])
         #expect(decoded.temperature == 0.45)
+    }
+
+    /// Qwen4's context is the app's: an entry saved at 2,048, before the app
+    /// moved to 8,192 on 2026-12-18, loads at 8,192 with its other settings
+    /// kept, rather than being dropped.
+    @Test func aQwen4EntryFromThe2048BuildMovesTo8192() throws {
+        var older = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        older.contextTokens = 2_048
+        older.temperature = 0.9
+        older.topK = 40
+        var file = MacAppSettings()
+        file.modelSettings = ["qwen4": older]
+        let decoded = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
+        var expected = older
+        expected.contextTokens = 8_192
+        #expect(decoded.modelSettings["qwen4"] == expected)
+        #expect(AppModelSettingsProfile.qwen4.largestContextTokens == 8_192)
     }
 
     /// Before 2026-12-14 Qwen4's entry held Gemma's skip default without
@@ -149,7 +171,7 @@ import Testing
         #expect(model.settingsModelKey == "qwen4")
         #expect(model.temperature == 0.7)
         #expect(model.topK == 20)
-        #expect(model.maxContextTokens == 2_048)
+        #expect(model.maxContextTokens == 8_192)
 
         model.updateGenerationSettings(forModelKey: "qwen4") { $0.temperature = 0.9 }
         let saved = MacAppSettingsFileStore.loadOrCreate(forModelDirectory: qwen4, appBuild: nil)

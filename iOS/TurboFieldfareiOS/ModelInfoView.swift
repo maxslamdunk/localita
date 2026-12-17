@@ -88,7 +88,7 @@ struct ModelInfoView: View {
                 + "which about 3 billion work on each word. Most of its layers "
                 + "use linear attention, so it carries a small running state "
                 + "instead of a long cache. It reads text only, and in this "
-                + "version a chat holds up to 2,048 tokens. New here and still "
+                + "version a chat holds up to 8,192 tokens. New here and still "
                 + "being measured."
         default:
             return "Added from a Hugging Face link. Its files have Gemma 4's "

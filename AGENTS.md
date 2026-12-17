@@ -436,7 +436,11 @@ hand.
     changes the output, and the harness's `--expert-skip off` turns it off;
   - Qwen4's GPU keep-alive: off on macOS, on on iOS (since 2026-12-14,
     `Qwen4Engine.defaultGPUKeepAlive`). Output is unchanged; the harness's
-    `--qwen4-no-keepalive` turns it off.
+    `--qwen4-no-keepalive` turns it off;
+  - Qwen4's context: 8,192 in the app since 2026-12-18
+    (`AppModelSettingsProfile.qwen4ContextTokens`, 2,048 before), 2,048 in
+    the harness unless `--qwen4-context` says otherwise. The Mac app does not
+    run Qwen4.
 
   The full list is in `docs/RUNTIME_CONTROLS.md`. Adding a control means
   updating that doc in the same change.
