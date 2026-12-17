@@ -1,0 +1,13 @@
+tokens 4760; dense region [1500, 2000], sparse region [4159, 4759]; copied solution: 63 predictions from p=4696
+1. overlap: mean 0.9492 over 40 layer-positions, min 0.7793 (p=4626 layer=31)
+   p=4159 C=1040 random≈0.492: 0.990 0.986 0.988 0.975 0.973 0.955 0.945 0.936 0.939 0.975
+   p=4626 C=1156 random≈0.443: 0.982 0.980 0.973 0.963 0.953 0.939 0.891 0.779 0.861 0.916
+   p=4696 C=1174 random≈0.436: 0.992 0.986 0.980 0.975 0.949 0.955 0.936 0.930 0.936 0.955
+   p=4758 C=1189 random≈0.431: 0.986 0.979 0.977 0.967 0.918 0.941 0.947 0.920 0.898 0.939
+2. top-1 agreement, dense region: phone-sparse vs ref-sparse 97.40%, phone-dense vs ref-dense 97.40%
+   sparse region: phone-sparse vs ref-sparse 98.33%, phone-dense vs ref-sparse 98.50%, phone-dense vs ref-dense 98.00%, ref-sparse vs ref-dense 99.17%, phone-sparse vs phone-dense 99.17%
+3. mean NLL, dense region: phone-sparse 0.3306, phone-dense 0.3306, ref-sparse 0.3112, ref-dense 0.3112
+3. mean NLL, sparse region: phone-sparse 0.3161, phone-dense 0.3170, ref-sparse 0.3166, ref-dense 0.3045
+   |phone-sparse − ref-sparse|: dense region 0.0194, sparse region 0.0005 (bound 0.0494)
+4. copied solution top-1 = text: phone-sparse 98.4%, phone-dense 98.4%, ref-sparse 98.4%, ref-dense 98.4%
+5. phone arms identical over the dense region (top-1 and NLL as logged): True

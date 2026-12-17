@@ -3,8 +3,78 @@
 Scored against [predictions.md](predictions.md). iPhone 17 (8 GB, iOS 26.6,
 23G71), Release build of `35c418a`, installed over the app; every Qwen4 default,
 `--slots 25` (the app's 16-slot setting on IQ3_XXS experts). Runs go through
-[run.sh](run.sh); logs are in [logs/](logs/). In progress: the teacher-forced
-check and the reference job are not scored yet.
+[run.sh](run.sh); logs are in [logs/](logs/).
+
+## Verdict
+
+| Prediction | Result |
+| --- | --- |
+| 1. Selected blocks overlap the reference's: mean ≥ 0.90, none < 0.75 | **Held**: mean 0.949, min 0.779 (random ≈ 0.43–0.49) |
+| 2. Sparse-region top-1 within 2 points of the dense-region baseline, and not below phone-dense vs reference-sparse | **Missed**: 98.33% against a 97.40% baseline holds; phone-dense agrees with reference-sparse on 98.50%, one position more. The test had no power (below) |
+| 3. Sparse-region NLL gap ≤ dense-region gap + 0.03 | **Held**: 0.0005 against a bound of 0.0494 |
+| 4. ≥ 90% top-1 on the copied solution | **Held**: 98.4% (62 of 63) on all four arms |
+| 5. Controls: same text at 2,048 and 8,192; phone arms identical below 2,051; device suites pass | **Held**, all three |
+| 6. Footprint +0.17 to +0.19 GB at 8,192 | **Missed low** by 8 MB: +0.162 GB |
+
+The selection is the model's: the phone picks 95% of the blocks the
+reference picks. At this length the model's output cannot tell sparse
+attention from dense, on the phone or in the reference, so predictions 2–4
+check that nothing broke rather than that sparsity is right.
+
+## The teacher-forced check
+
+The text: 22 GSM8K test problems with solutions, then problem 1 again (4,760
+tokens; the repeat at 4,626, its solution at 4,696). Scored: positions
+1,500–1,999, dense everywhere, and the last 600 predictions (4,159–4,758),
+sparse. Phone: `--qwen4-teacher teacher.json --qwen4-context 8192 --slots 25`,
+sparse and `--qwen4-dense`, battery 100% on the charger, thermal nominal;
+245 s and 244 s, peak footprint 1.964 and 1.939 GB. Reference: transformers
+5.27.0.dev0 on one H100, BF16 with the app's IQ3_XXS experts dequantized, sparse
+(budget 2,048 tokens) and dense (a budget over every block);
+[jobs/long_reference.py](jobs/long_reference.py),
+[logs/reference-job.log](logs/reference-job.log). Scored by
+[score.py](score.py) ([logs/score.txt](logs/score.txt)).
+
+**Selected blocks** (|phone ∩ reference| / 512, per full layer 3 … 39):
+
+| Position | Complete blocks | Random | Overlap per layer |
+| --- | --- | --- | --- |
+| 4,159 | 1,040 | 0.492 | 0.990 0.986 0.988 0.975 0.973 0.955 0.945 0.936 0.939 0.975 |
+| 4,626 | 1,156 | 0.443 | 0.982 0.980 0.973 0.963 0.953 0.939 0.891 0.779 0.861 0.916 |
+| 4,696 | 1,174 | 0.436 | 0.992 0.986 0.980 0.975 0.949 0.955 0.936 0.930 0.936 0.955 |
+| 4,758 | 1,189 | 0.431 | 0.986 0.979 0.977 0.967 0.918 0.941 0.947 0.920 0.898 0.939 |
+
+Overlap falls with depth, probably because deeper layers' indexer inputs carry more of the
+phone's quantization and FP16 differences, which reorder blocks scored near
+the 512th.
+
+**Top-1 agreement and NLL:**
+
+| | Dense region | Sparse region |
+| --- | --- | --- |
+| Phone-sparse vs reference-sparse, top-1 | 97.40% | 98.33% |
+| Phone-dense vs reference-dense, top-1 | 97.40% | 98.00% |
+| Phone-dense vs reference-sparse, top-1 | — | 98.50% |
+| Reference-sparse vs reference-dense, top-1 | 100% | 99.17% |
+| Phone-sparse vs phone-dense, top-1 | 100% (top-1 and NLL identical as logged) | 99.17% |
+| Mean NLL: phone-sparse / phone-dense | 0.3306 / 0.3306 | 0.3161 / 0.3170 |
+| Mean NLL: reference-sparse / reference-dense | 0.3112 / 0.3112 | 0.3166 / 0.3045 |
+
+**Why prediction 2 could not discriminate.** The reference's two arms
+disagree on top-1 at only 5 of 600 positions (4,174, 4,258, 4,400, 4,428,
+4,587). At all five the phone's two arms pick the same token, and it is
+reference-sparse's at four and reference-dense's at none. Per position, the
+sparse-minus-dense NLL shift has standard deviation 0.10 nats on the phone and
+0.17 in the reference, and the two do not correlate (r = 0.04). So what dense
+attention changes here is below the noise between the two implementations
+(0.019 nats and 2.6 points of top-1 in the dense region), and the top-1 gap of
+one position is that noise. Reference-dense is the outlier in NLL too (0.3045
+against 0.316–0.317 for the other three). Its masked selections come back as
+−1 (`select_topk_indices`), so it does not see future tokens that way; why it
+differs was not looked into.
+
+**The copied solution** (the 63 predictions from 4,696): every arm gets 62
+right.
 
 ## Device kernel suites
 
