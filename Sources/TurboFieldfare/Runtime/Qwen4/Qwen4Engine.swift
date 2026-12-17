@@ -577,6 +577,49 @@ public final class Qwen4Engine: @unchecked Sendable {
         return summary
     }
 
+    // MARK: Teacher forcing
+
+    /// The sparse-attention check's pass over a fixed text
+    /// (`results/validation-results-2026-12-17-qwen4-sparse-attention/`):
+    /// prefill up to each region, then feed the region's tokens one decode at
+    /// a time. Each step logs `tf p=<position> top1=<id> nll=<nats>`, the NLL
+    /// being that of the text's next token. At `selectPositions` each
+    /// full-attention layer also logs `sel p= layer= <512 blocks>`.
+    /// `sparse: false` runs dense attention throughout, the control.
+    public func teacherForce(ids: [Int32], regions: [Range<Int>], selectPositions: Set<Int>,
+                             sparse: Bool, emit: @escaping (String) -> Void) throws {
+        precondition(ids.count <= maxContext, "text longer than the context")
+        runner.reset()
+        runner.sparseAttention = sparse
+        defer {
+            runner.sparseAttention = true
+            runner.debugTap = nil
+        }
+        var position = 0
+        for region in regions.sorted(by: { $0.lowerBound < $1.lowerBound }) {
+            precondition(region.lowerBound >= position && region.upperBound < ids.count, "regions overlap or end the text")
+            if region.lowerBound > position {
+                try runner.prefill(tokens: Array(ids[position..<region.lowerBound]), into: nil)
+            }
+            for p in region {
+                runner.debugTap = selectPositions.contains(p) ? { key, layer, _, values in
+                    guard key == "indexer_sel" else { return }
+                    emit("sel p=\(p) layer=\(layer) " + values.map { String(Int($0)) }.joined(separator: ","))
+                } : nil
+                try runner.decode(token: ids[p], into: logits)
+                let l = readLogits()
+                var best = 0
+                for i in 1..<l.count where l[i] > l[best] { best = i }
+                let top = Double(l[best])
+                var sum = 0.0
+                for v in l { sum += Foundation.exp(Double(v) - top) }
+                let nll = top + Foundation.log(sum) - Double(l[Int(ids[p + 1])])
+                emit(String(format: "tf p=%d top1=%d nll=%.5f", p, best, nll))
+            }
+            position = region.upperBound
+        }
+    }
+
     private func argmax(_ v: [Float]) -> Int {
         var best = 0
         for i in 1..<v.count where v[i] > v[best] { best = i }

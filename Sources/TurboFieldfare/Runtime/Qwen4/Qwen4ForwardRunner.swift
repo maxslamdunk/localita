@@ -54,7 +54,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// GPU work completes, with `tokenCount × width` floats, token-major.
     /// Keys: `ple_out` (X after PLE, layer index), `attn_mix`, `mixer_out`,
     /// `mlp_mix`, `mlp_out`, `layer_out`, `router_idx`, `router_w`,
-    /// `final_hidden`. Setting it adds a wait per block.
+    /// `final_hidden`, and `indexer_sel` (each sparse row's 512 selected
+    /// blocks, full-attention layers only). Setting it adds a wait per block.
     var debugTap: ((_ key: String, _ layer: Int, _ tokenCount: Int, _ values: [Float]) -> Void)?
 
     /// Phase totals since the last `resetTimings()`, nanoseconds.
@@ -177,6 +178,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private let fullAttn: Qwen4FullAttention
     /// Nil while `maxContext` keeps every query dense.
     private let indexer: Qwen4Indexer?
+    /// Off: every query attends to all keys, past 2,051 tokens too, which is
+    /// not the model's attention. A control for the sparse path's checks.
+    var sparseAttention = true
     private let attention: Attention
     private let prefillAttention: PrefillAttention
     private let deltaNet: Qwen4GatedDeltaNet
@@ -529,6 +533,10 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             cb = try flushIfTapped(cb) { tap in tap("attn_mix", layer, T, self.readF16(self.h16, T * Self.hidden)) }
             if layerTypes[layer] {
                 encodeFullAttention(cb, lw, layer: layer, T: T)
+                if indexer != nil, sparseAttention, Qwen4Indexer.isSparse(position: position + T - 1) {
+                    let n = T * Int(Qwen4Indexer.budgetBlocks)
+                    cb = try flushIfTapped(cb) { tap in tap("indexer_sel", layer, T, self.readU32AsFloat(self.idxSel, n)) }
+                }
             } else {
                 encodeDeltaNet(cb, lw, layer: layer, T: T)
             }
@@ -689,7 +697,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                                  kNorm: lw.idxKNorm!.buffer, kNormOffset: lw.idxKNorm!.offset,
                                  blockK: idxBlockK[f], tokenCount: T, startPosition: position)
         }
-        if let indexer, Qwen4Indexer.isSparse(position: position + T - 1) {
+        if let indexer, sparseAttention, Qwen4Indexer.isSparse(position: position + T - 1) {
             let stride = maxContext / Int(Qwen4Indexer.blockSize)
             indexer.encodeScores(commandBuffer: cb, q: idxQ32, blockK: idxBlockK[f], scores: idxScores,
                                  scoreRowStride: stride, tokenCount: T, startPosition: position)

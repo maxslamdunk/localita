@@ -59,6 +59,12 @@ import TurboFieldfareAppCore
 ///   refused. Then the whole chat restored from its record, as a reopened
 ///   chat is, and one more message, which must be refused too.
 ///
+/// - `--qwen4-teacher <file in Documents> [--qwen4-dense]`: the sparse-attention
+///   check. The file is JSON, `{"ids": [...], "regions": [[a, b], ...],
+///   "select": [...]}`; the text is teacher-forced through `regions`
+///   (`Qwen4Engine.teacherForce`). `--qwen4-dense` is the control arm. Use
+///   it with a `--qwen4-context` that holds the text.
+///
 /// Writes `Documents/qwen4-<mode>-<stamp>.log`, which `devicectl` pulls.
 enum Qwen4Harness {
     static var requested: Bool { LaunchArguments.all.contains("--qwen4") }
@@ -111,6 +117,8 @@ enum Qwen4Harness {
             try await chat(context: context, mirror: mirror)
         } else if args.contains("--qwen4-fill") {
             try await fill(context: context, mirror: mirror)
+        } else if let file = value(after: "--qwen4-teacher") {
+            try await teacher(context: context, file: file, mirror: mirror)
         } else {
             try await generate(context: context, mirror: mirror)
         }
@@ -216,6 +224,29 @@ enum Qwen4Harness {
             try engine.layerCheck(dumpDirectory: dumps) { log.write($0) }
         }.value
         log.write("check-done worst=\(summary.worstLayerRel) peak=\(Mem.peak())")
+    }
+
+    static func teacher(context: MetalContext, file: String, mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "teacher", mirror: mirror)
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        guard !file.contains("/"),
+              let root = try JSONSerialization.jsonObject(with: Data(contentsOf: docs.appendingPathComponent(file)))
+                as? [String: Any],
+              let ids = (root["ids"] as? [NSNumber])?.map({ Int32(truncating: $0) }),
+              let regions = (root["regions"] as? [[NSNumber]])?.map({ $0[0].intValue..<$0[1].intValue }) else {
+            log.write("teacher-error malformed \(file)")
+            return
+        }
+        let select = Set(((root["select"] as? [NSNumber]) ?? []).map(\.intValue))
+        let sparse = !LaunchArguments.all.contains("--qwen4-dense")
+        let engine = try load(context: context, log: log)
+        log.write("teacher file=\(file) tokens=\(ids.count) regions=\(regions) sparse=\(sparse)"
+            + " thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())")
+        let t0 = Date()
+        try await Task.detached(priority: .userInitiated) {
+            try engine.teacherForce(ids: ids, regions: regions, selectPositions: select, sparse: sparse) { log.write($0) }
+        }.value
+        log.write(String(format: "teacher-done seconds=%.1f", Date().timeIntervalSince(t0)) + " peak=\(Mem.peak()) mem \(Mem.line())")
     }
 
     static func chat(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
