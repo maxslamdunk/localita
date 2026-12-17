@@ -1,0 +1,18 @@
+#!/bin/bash
+#SBATCH --job-name=q4qsa-ref
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=200G
+#SBATCH --time=00:45:00
+
+# The sparse-attention check's reference: long_reference.py on one H100.
+# WORK is the 2026-12-14 skip-accuracy work dir (its common.sh, venv,
+# transformers build and model), passed with --export; the partition and log
+# path go on the sbatch line.
+set -uo pipefail
+source "$WORK/jobs/common.sh"
+OUT=$WORK/results/qsa-ref-$SLURM_JOB_ID
+cd "$WORK/jobs"
+py "$WORK/jobs/long_reference.py" "$M" "$OUT"
+ls -la "$OUT"
