@@ -62,3 +62,16 @@ There is no Jetsam event for it. The same panic string is in the phone's crash
 logs from 2026-12-05 01:04, 2026-12-05 11:36 and 2026-12-13 20:58
 (`panic-full-*.ips`), all before this change. Its cause is not investigated
 here.
+
+### The rerun: filled to 8,191 tokens
+
+Same command after a cooldown, log stamp 2026-12-17T182750Z. Battery 100%, on
+the charger; thermal nominal → serious. Ten turns, KV 651 → 1,182 → 2,267 →
+3,306 → 4,345 → 5,384 → 6,423 → 7,462 → 7,773 (the model ended its essay) →
+8,191; the eleventh was refused at the cap, `lineage-match=true`. **No kill, no
+panic.** Peak footprint **2.655 GB**; wired 5.25–5.76 GB per turn, once 6.28 GB
+(turn 2). tok/s 8.124 / 6.926 / 6.749 / 6.597 / 6.696 / 6.688 / 6.237 / 5.999 /
+5.422 / 5.140. The text stays coherent to the cap; turn 8 closed the essay
+calling back the yakhchāl, Tudor's ice ships and Midgley from up to ~5,000
+tokens earlier. Footprint grows about 0.105 GB per 1,000 tokens of chat (KV
+20 KiB/token plus the indexer's 0.375 KiB, and the chat's own records).
