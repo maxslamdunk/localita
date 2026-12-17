@@ -20,7 +20,7 @@ for i in $(seq 1 80); do sleep 15; L=$(newest); [ -n "$L" ] && [ "$L" != "$befor
 for i in $(seq 1 720); do
   xcrun devicectl device copy from --device $D --domain-type appDataContainer --domain-identifier $B \
     --source Documents/$L --destination $OUT/$NAME.log >/dev/null 2>&1
-  grep -v " text " $OUT/$NAME.log 2>/dev/null | grep -qE "(done prompt=|fill-done|teacher-done|Error|failed)" && break
+  grep -v " text " $OUT/$NAME.log 2>/dev/null | grep -qE "(done prompt=|fill-done|teacher-done|teacher-error|Error|failed)" && break
   sleep 15
 done
 echo "end $(date -u +%FT%TZ) log=$L"
