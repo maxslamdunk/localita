@@ -27,6 +27,8 @@ struct AttentionSplitGeometry: Sendable, Equatable {
 final class Attention {
     private let ctx: MetalContext
     private let psoGroupedVecFull: MTLComputePipelineState
+    private let psoGroupedVecFull256: MTLComputePipelineState
+    private let psoGroupedVecFull256Indexed: MTLComputePipelineState
     private let psoPartial: MTLComputePipelineState
     private let psoGQAPartial: MTLComputePipelineState
     private let psoCombine: MTLComputePipelineState
@@ -67,6 +69,12 @@ final class Attention {
         self.psoGroupedVecFull = try Self.specializedPipeline(
             context, "attention_decode_full_grouped_vec_partial",
             headDim: 512, numQHeads: 16, numKVHeads: 2)
+        self.psoGroupedVecFull256 = try Self.specializedPipeline(
+            context, "attention_decode_full_grouped_vec_partial_hd256",
+            headDim: 256, numQHeads: 16, numKVHeads: 2)
+        self.psoGroupedVecFull256Indexed = try Self.specializedPipeline(
+            context, "attention_decode_full_grouped_vec_partial_hd256_indexed",
+            headDim: 256, numQHeads: 16, numKVHeads: 2)
         self.psoPartial = try context.pipeline("attention_decode_partial")
         self.psoGQAPartial = try context.pipeline("attention_decode_gqa_swa_partial")
         self.psoCombine = try context.pipeline("attention_decode_combine")
@@ -147,7 +155,7 @@ final class Attention {
         let qPerKV = Int(numQHeads / numKVHeads)
         let useSWAGQAPartial = preferGQASWA && qPerKV <= 2
         let useGroupedVector = forceGroupedVector && !preferGQASWA
-            && headDim == 512 && numQHeads == 16 && numKVHeads == 2
+            && (headDim == 512 || headDim == 256) && numQHeads == 16 && numKVHeads == 2
         let effectiveLength = Int(seqLen) - Int(kvStart)
         let baseChunks = Self.chunkCount(effLen: effectiveLength,
                                          preferGQASWA: useSWAGQAPartial)
@@ -229,6 +237,30 @@ final class Attention {
                     forceGroupedVector: useGroupedVector)
     }
 
+    /// The rows a sparse decode query attends, read in place: K/V are the
+    /// whole caches, and key row `p` of `[0, keyCount)` is the selected
+    /// blocks' (`sel[p / blockSize] * blockSize + p % blockSize`) for
+    /// `p < selectedKeys`, then the tail from `tailStart`. Bit-identical to
+    /// gathering those rows into contiguous scratch and calling `encodeFull`
+    /// with the grouped vector kernel (`Qwen4SparseDecodeAttentionTests`).
+    /// Head dim 256, 16 Q heads over 2 KV heads only (Qwen4).
+    func encodeFullIndexed(commandBuffer: MTLCommandBuffer,
+                           q: MTLBuffer, qOffset: Int = 0,
+                           kCache: MTLBuffer, vCache: MTLBuffer,
+                           out: MTLBuffer, outOffset: Int = 0,
+                           sel: MTLBuffer, keyCount: Int, selectedKeys: Int,
+                           tailStart: Int, blockSize: Int, scale: Float) {
+        precondition(keyCount > 0 && selectedKeys <= keyCount)
+        encodeSplit(commandBuffer: commandBuffer,
+                    q: q, qOffset: qOffset, k: kCache, kOffset: 0,
+                    v: vCache, vOffset: 0, out: out, outOffset: outOffset,
+                    headDim: 256, numQHeads: 16, numKVHeads: 2,
+                    seqLen: UInt32(keyCount), kvStart: 0, scale: scale,
+                    preferGQASWA: false,
+                    forceGroupedVector: true,
+                    indexed: (sel, UInt32(selectedKeys), UInt32(tailStart), UInt32(blockSize)))
+    }
+
 
     /// Two-pass split-KV (Flash-Decoding) dispatch shared by SWA and full
     /// attention — they differ only by `kvStart`. Pass 1 fans the head's
@@ -244,7 +276,9 @@ final class Attention {
                              seqLen: UInt32, kvStart: UInt32, scale: Float,
                              preferGQASWA: Bool,
                              forceGroupedVector: Bool = false,
-                             ringCapacity: UInt32 = 0) {
+                             ringCapacity: UInt32 = 0,
+                             indexed: (sel: MTLBuffer, selectedKeys: UInt32,
+                                       tailStart: UInt32, blockSize: UInt32)? = nil) {
         precondition(Int(numQHeads) <= Self.maxQHeads,
                      "numQHeads \(numQHeads) exceeds split-KV scratch (max \(Self.maxQHeads))")
         precondition(Int(headDim) <= Self.maxHeadDim,
@@ -260,7 +294,12 @@ final class Attention {
         let useSWAGQAPartial = geometry.useSWAGroupedPartial
         let nChunks = geometry.numChunks
         let chunkLen = geometry.chunkLength
-        let partialPSO = geometry.useFullGroupedVectorPartial ? psoGroupedVecFull : partialPipeline(headDim: headDim,
+        precondition(indexed == nil || (geometry.useFullGroupedVectorPartial && headDim == 256),
+                     "indexed attention needs the head-dim-256 grouped vector kernel")
+        let groupedPSO = headDim == 256
+            ? (indexed == nil ? psoGroupedVecFull256 : psoGroupedVecFull256Indexed)
+            : psoGroupedVecFull
+        let partialPSO = geometry.useFullGroupedVectorPartial ? groupedPSO : partialPipeline(headDim: headDim,
                                          numQHeads: numQHeads,
                                          numKVHeads: numKVHeads,
                                          numChunks: nChunks,
@@ -286,6 +325,14 @@ final class Attention {
         p1.setBytes(&cl,  length: MemoryLayout<UInt32>.size, index: 11)
         p1.setBytes(&nc,  length: MemoryLayout<UInt32>.size, index: 12)
         p1.setBytes(&sc,  length: MemoryLayout<Float>.size,  index: 13)
+        if let indexed {
+            var selectedKeys = indexed.selectedKeys, tailStart = indexed.tailStart
+            var blockSize = indexed.blockSize
+            p1.setBuffer(indexed.sel, offset: 0, index: 14)
+            p1.setBytes(&selectedKeys, length: MemoryLayout<UInt32>.size, index: 15)
+            p1.setBytes(&tailStart, length: MemoryLayout<UInt32>.size, index: 16)
+            p1.setBytes(&blockSize, length: MemoryLayout<UInt32>.size, index: 17)
+        }
         let partialGroups = geometry.partialThreadgroups
         p1.dispatchThreadgroups(MTLSize(width: partialGroups, height: 1, depth: 1),
                                 threadsPerThreadgroup: MTLSize(width: tgWidth, height: 1, depth: 1))

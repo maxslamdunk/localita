@@ -298,4 +298,73 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         #expect(RelError.compute(actual: Fp16Buffer.read(out, count: Self.qWidth), reference: ref)
                 < Tolerance.fp16ChainedReduction)
     }
+
+    /// The in-place sparse decode (grouped vector kernel reading the selected
+    /// rows through `sel`) is bit-identical to gathering those rows and
+    /// running the per-Q-head kernel, as before 2026-12-17, so a phone A/B of
+    /// the two is a clean control.
+    @Test(arguments: [2_051, 2_054, 4_097, 8_190])
+    func inPlaceDecodeMatchesGatherBitwise(position: Int) throws {
+        let ctx = try MetalContext()
+        let idx = try Qwen4Indexer(context: ctx)
+        let core = try Attention(context: ctx)
+        let seq = Self.sequence(positions: position + 1, queries: 1, label: "inplace-\(position)")
+        let (selHost, _) = Self.cpuSelection(start: position, tokens: 1, label: "inplace-\(position)")
+        let kCache = Fp16Buffer.make(ctx.device, values: seq.k)!
+        let vCache = Fp16Buffer.make(ctx.device, values: seq.v)!
+        let q = Fp16Buffer.make(ctx.device, values: seq.q)!
+        let sel = selHost.withUnsafeBytes { ctx.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
+        let gK = Fp16Buffer.make(ctx.device, count: Qwen4Indexer.maxSparseKeys * Self.kvWidth)!
+        let gV = Fp16Buffer.make(ctx.device, count: Qwen4Indexer.maxSparseKeys * Self.kvWidth)!
+        let gathered = Fp16Buffer.make(ctx.device, count: Self.qWidth)!
+        let inPlace = Fp16Buffer.make(ctx.device, count: Self.qWidth)!
+
+        let cb = ctx.queue.makeCommandBuffer()!
+        let keys = idx.encodeGatherKV(commandBuffer: cb, kCache: kCache, vCache: vCache,
+                                      gK: gK, gV: gV, sel: sel, position: position)
+        core.encodeFull(commandBuffer: cb, q: q, k: gK, v: gV, out: gathered,
+                        headDim: 256, numQHeads: 16, numKVHeads: 2, seqLen: UInt32(keys),
+                        scale: Qwen4FullAttention.scale, useGroupedVector: false)
+        cb.commit(); cb.waitUntilCompleted()
+        #expect(cb.status == .completed)
+        // A second command buffer: the split-KV scratch is shared.
+        let cb2 = ctx.queue.makeCommandBuffer()!
+        idx.encodeSparseDecodeAttention(commandBuffer: cb2, attention: core, q: q,
+                                        kCache: kCache, vCache: vCache, out: inPlace,
+                                        sel: sel, position: position)
+        cb2.commit(); cb2.waitUntilCompleted()
+        #expect(cb2.status == .completed)
+
+        let a = Fp16Buffer.read(gathered, count: Self.qWidth)
+        let b = Fp16Buffer.read(inPlace, count: Self.qWidth)
+        #expect(a.map { Float16($0).bitPattern } == b.map { Float16($0).bitPattern })
+    }
+
+    /// Qwen4's dense decode on the grouped vector kernel (head dim 256, 16 Q
+    /// heads over 2 KV heads) is bit-identical to the per-Q-head kernel,
+    /// one-key chunks to the context cap.
+    @Test(arguments: [1, 3, 17, 257, 2_051, 8_192])
+    func groupedDenseDecodeMatchesBitwise(seqLen: Int) throws {
+        let ctx = try MetalContext()
+        let core = try Attention(context: ctx)
+        let seq = Self.sequence(positions: seqLen, queries: 1, label: "grouped-\(seqLen)")
+        let k = Fp16Buffer.make(ctx.device, values: seq.k)!
+        let v = Fp16Buffer.make(ctx.device, values: seq.v)!
+        let q = Fp16Buffer.make(ctx.device, values: seq.q)!
+        var outs: [[Float]] = []
+        for grouped in [false, true] {
+            #expect(Attention.splitGeometry(headDim: 256, numQHeads: 16, numKVHeads: 2,
+                                            seqLen: UInt32(seqLen), kvStart: 0, preferGQASWA: false,
+                                            forceGroupedVector: grouped).useFullGroupedVectorPartial == grouped)
+            let out = Fp16Buffer.make(ctx.device, count: Self.qWidth)!
+            let cb = ctx.queue.makeCommandBuffer()!
+            core.encodeFull(commandBuffer: cb, q: q, k: k, v: v, out: out,
+                            headDim: 256, numQHeads: 16, numKVHeads: 2, seqLen: UInt32(seqLen),
+                            scale: Qwen4FullAttention.scale, useGroupedVector: grouped)
+            cb.commit(); cb.waitUntilCompleted()
+            #expect(cb.status == .completed)
+            outs.append(Fp16Buffer.read(out, count: Self.qWidth))
+        }
+        #expect(outs[0].map { Float16($0).bitPattern } == outs[1].map { Float16($0).bitPattern })
+    }
 }

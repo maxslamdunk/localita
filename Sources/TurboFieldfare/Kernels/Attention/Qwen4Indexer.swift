@@ -234,6 +234,23 @@ final class Qwen4Indexer {
     /// Decode at `position` (sparse): copies its selected K/V rows from the
     /// cache to rows `0 ..< count` of `gK`/`gV`, and returns `count`.
     @discardableResult
+    /// Decode attention over the selected keys, read from the caches in place
+    /// (`Attention.encodeFullIndexed`): what `encodeGatherKV` then the grouped
+    /// `encodeFull` compute, bit for bit, without the copy.
+    func encodeSparseDecodeAttention(commandBuffer: MTLCommandBuffer, attention: Attention,
+                                     q: MTLBuffer, kCache: MTLBuffer, vCache: MTLBuffer,
+                                     out: MTLBuffer, sel: MTLBuffer, position: Int) {
+        precondition(Self.isSparse(position: position))
+        let complete = Self.completeBlocks(position: position)
+        attention.encodeFullIndexed(commandBuffer: commandBuffer, q: q,
+                                    kCache: kCache, vCache: vCache, out: out, sel: sel,
+                                    keyCount: Self.sparseKeyCount(position: position),
+                                    selectedKeys: Int(Self.budgetBlocks * Self.blockSize),
+                                    tailStart: complete * Int(Self.blockSize),
+                                    blockSize: Int(Self.blockSize),
+                                    scale: Qwen4FullAttention.scale)
+    }
+
     func encodeGatherKV(commandBuffer: MTLCommandBuffer,
                         kCache: MTLBuffer, vCache: MTLBuffer,
                         gK: MTLBuffer, gV: MTLBuffer, sel: MTLBuffer,

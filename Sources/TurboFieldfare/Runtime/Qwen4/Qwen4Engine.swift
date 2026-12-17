@@ -190,6 +190,22 @@ public final class Qwen4Engine: @unchecked Sendable {
         return (try? Qwen4FormatDetection.detect(manifestData: data)) == .qwen4
     }
 
+    /// The model's sparse attention past position 2,051 (default), or dense
+    /// attention over every key: a control for checks and measurements, not
+    /// the model's attention. No effect when the context stays below 2,052.
+    public var sparseAttention: Bool {
+        get { runner.sparseAttention }
+        set { runner.sparseAttention = newValue }
+    }
+
+    /// Decode attention on the grouped vector kernel, sparse rows read in
+    /// place (default), or the per-Q-head kernel over a gathered copy, as
+    /// before 2026-12-17. Bit-identical output: an A/B control.
+    public var groupedDecodeAttention: Bool {
+        get { runner.groupedDecodeAttention }
+        set { runner.groupedDecodeAttention = newValue }
+    }
+
     /// Profiling only: run each block in its own command buffer and time it
     /// on the GPU. Slows the run; never on in the app.
     public var gpuProfiling: Bool {

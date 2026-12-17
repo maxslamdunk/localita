@@ -181,6 +181,10 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// Off: every query attends to all keys, past 2,051 tokens too, which is
     /// not the model's attention. A control for the sparse path's checks.
     var sparseAttention = true
+    /// Decode attention on the grouped vector kernel, the sparse rows read in
+    /// place (default), or on the per-Q-head kernel over a gathered copy, as
+    /// before 2026-12-17. Bit-identical output; an A/B control.
+    var groupedDecodeAttention = true
     private let attention: Attention
     private let prefillAttention: PrefillAttention
     private let deltaNet: Qwen4GatedDeltaNet
@@ -532,7 +536,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             cb = try section(cb, "hc")
             cb = try flushIfTapped(cb) { tap in tap("attn_mix", layer, T, self.readF16(self.h16, T * Self.hidden)) }
             if layerTypes[layer] {
-                encodeFullAttention(cb, lw, layer: layer, T: T)
+                try encodeFullAttention(&cb, lw, layer: layer, T: T)
                 if indexer != nil, sparseAttention, Qwen4Indexer.isSparse(position: position + T - 1) {
                     let n = T * Int(Qwen4Indexer.budgetBlocks)
                     cb = try flushIfTapped(cb) { tap in tap("indexer_sel", layer, T, self.readU32AsFloat(self.idxSel, n)) }
@@ -677,7 +681,11 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         mm(cb, lw.outProj!, x: core16, y: mixOut16, t: T)
     }
 
-    private func encodeFullAttention(_ cb: MTLCommandBuffer, _ lw: LayerWeights, layer: Int, T: Int) {
+    /// When profiling, the projections, the indexer's steps and attention are
+    /// sections of their own (`fa-qkv`, `idx-prep`, `idx-scores`, `idx-select`,
+    /// `idx-gather`, `fa-attn`); the output gate and projection stay in the
+    /// caller's `full-attn`.
+    private func encodeFullAttention(_ cb: inout MTLCommandBuffer, _ lw: LayerWeights, layer: Int, T: Int) throws {
         let f = fullOrdinal[layer]
         mm(cb, lw.qProj!, x: h16, y: qg16, t: T)
         mm(cb, lw.kProj!, x: h16, y: k16, t: T)
@@ -687,6 +695,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                               kNorm: lw.kNorm!.buffer, kNormOffset: lw.kNorm!.offset,
                               qOut: q16, kCache: kCache[f], vCache: vCache[f],
                               tokenCount: T, startPosition: position)
+        cb = try section(cb, "fa-qkv")
         if let indexer {
             // Raw keys and block keys on every forward: later queries need them.
             mm(cb, lw.idxProj!, x: h16, y: idxQK16, t: T)
@@ -696,16 +705,24 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             indexer.encodeBlocks(commandBuffer: cb, rawK: idxRawK[f],
                                  kNorm: lw.idxKNorm!.buffer, kNormOffset: lw.idxKNorm!.offset,
                                  blockK: idxBlockK[f], tokenCount: T, startPosition: position)
+            cb = try section(cb, "idx-prep")
         }
         if let indexer, sparseAttention, Qwen4Indexer.isSparse(position: position + T - 1) {
             let stride = maxContext / Int(Qwen4Indexer.blockSize)
             indexer.encodeScores(commandBuffer: cb, q: idxQ32, blockK: idxBlockK[f], scores: idxScores,
                                  scoreRowStride: stride, tokenCount: T, startPosition: position)
+            cb = try section(cb, "idx-scores")
             indexer.encodeSelect(commandBuffer: cb, scores: idxScores, scoreRowStride: stride,
                                  sel: idxSel, selCount: idxSelCount, tokenCount: T, startPosition: position)
-            if T == 1 {
+            cb = try section(cb, "idx-select")
+            if T == 1, groupedDecodeAttention {
+                indexer.encodeSparseDecodeAttention(commandBuffer: cb, attention: attention, q: q16,
+                                                    kCache: kCache[f], vCache: vCache[f],
+                                                    out: attnOut16, sel: idxSel, position: position)
+            } else if T == 1 {
                 let keys = indexer.encodeGatherKV(commandBuffer: cb, kCache: kCache[f], vCache: vCache[f],
                                                   gK: idxGK, gV: idxGV, sel: idxSel, position: position)
+                cb = try section(cb, "idx-gather")
                 attention.encodeFull(commandBuffer: cb, q: q16, k: idxGK, v: idxGV, out: attnOut16,
                                      headDim: Qwen4FullAttention.headDim,
                                      numQHeads: Qwen4FullAttention.numQHeads,
@@ -720,8 +737,10 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         } else {
             fullAttn.encodeAttention(commandBuffer: cb, attention: attention, prefillAttention: prefillAttention,
                                      q: q16, kCache: kCache[f], vCache: vCache[f], out: attnOut16,
-                                     tokenCount: T, startPosition: position)
+                                     tokenCount: T, startPosition: position,
+                                     grouped: groupedDecodeAttention)
         }
+        cb = try section(cb, "fa-attn")
         fullAttn.encodeOutputGate(commandBuffer: cb, attn: attnOut16, qg: qg16, out: gated16, tokenCount: T)
         mm(cb, lw.oProj!, x: gated16, y: mixOut16, t: T)
     }

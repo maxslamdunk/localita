@@ -376,6 +376,100 @@ void attention_decode_combine(
     }
 }
 
+// Grouped-vector split-KV partial: one threadgroup per (KV head, chunk), one
+// SIMD-group per Q head of the group (8), each lane holding HD / 32 output
+// components at stride 32. It reproduces attention_decode_partial's
+// arithmetic bit for bit at 256 threads: virtual thread 32g + lane of the
+// exact kernel is SIMD-group g's lane, so the dot product sums the same
+// products in the same order (GroupedAttentionIdentityTests).
+//
+// INDEXED reads key row p of the range through the sparse selection instead
+// of directly: rows [0, selected_keys) are the selected blocks'
+// (sel[p / block_size] * block_size + p % block_size), the rest the tail from
+// tail_start. It attends the same rows, in the same order, as the gathered
+// copy (qwen4_attn_gather_kv) would hold them.
+template <uint HD, bool INDEXED>
+static inline void attn_grouped_vec_partial(
+    device const half*  Q,
+    device const half*  K,
+    device const half*  V,
+    device       float* m_out,
+    device       float* d_out,
+    device       float* o_out,
+    const uint NC, const uint NKV,
+    const uint seq_len, const uint kv_start, const uint chunk_len,
+    const float sc,
+    device const uint* sel, const uint selected_keys, const uint tail_start,
+    const uint block_size,
+    const uint tg_id, const uint simd_lane_id, const uint simd_group_id)
+{
+    constexpr uint kGVQPerKV   = 8;
+    constexpr uint kGVPerLane  = HD / 32;    // components per lane
+    constexpr uint kGVPerThread = HD / 256;  // components per exact-kernel thread
+
+    const uint kv_head = tg_id / NC;
+    const uint chunk   = tg_id % NC;
+    const uint q_head  = kv_head * kGVQPerKV + simd_group_id;
+
+    const uint p_start = kv_start + chunk * chunk_len;
+    uint p_end = p_start + chunk_len;
+    if (p_end > seq_len) { p_end = seq_len; }
+
+    const uint component = simd_lane_id;
+
+    thread float q_reg[kGVPerLane];
+    thread float o_local[kGVPerLane];
+    device const half* Q_row = Q + q_head * HD + component;
+    for (uint i = 0; i < kGVPerLane; ++i) {
+        q_reg[i]   = float(Q_row[32 * i]);
+        o_local[i] = 0.0f;
+    }
+
+    float m_run = -INFINITY;
+    float d_run = 0.0f;
+
+    // An empty chunk (p_start past the range end) skips the loop and writes
+    // (-inf, 0, 0), which the combine weights to zero via e^{-inf}.
+    for (uint p = p_start; p < p_end; ++p) {
+        uint key = p;
+        if (INDEXED) {
+            key = p < selected_keys
+                ? sel[p / block_size] * block_size + p % block_size
+                : tail_start + (p - selected_keys);
+        }
+        const uint kv_base = (key * NKV + kv_head) * HD + component;
+        device const half* K_row = K + kv_base;
+        device const half* V_row = V + kv_base;
+
+        float group_total = 0.0f;
+        for (uint g = 0; g < 8; ++g) {
+            float partial = 0.0f;
+            for (uint j = 0; j < kGVPerThread; ++j) {
+                partial = fma(q_reg[g + 8 * j], float(K_row[32 * (g + 8 * j)]), partial);
+            }
+            // Every lane participates before one lane retains the virtual sum.
+            const float reduced = simd_sum(partial);
+            if (simd_lane_id == g) { group_total = reduced; }
+        }
+        float s = simd_sum(group_total) * sc;
+
+        const float m_new = max(m_run, s);
+        const float alpha = attn_softmax_exp(m_run - m_new);
+        const float p_exp = attn_softmax_exp(s     - m_new);
+        d_run = d_run * alpha + p_exp;
+        for (uint i = 0; i < kGVPerLane; ++i) {
+            // Match production's contraction: round the new weighted value first.
+            o_local[i] = fma(o_local[i], alpha, p_exp * float(V_row[32 * i]));
+        }
+        m_run = m_new;
+    }
+
+    const uint base = q_head * NC + chunk;
+    if (simd_lane_id == 0) { m_out[base] = m_run; d_out[base] = d_run; }
+    device float* o_row = o_out + base * HD + component;
+    for (uint i = 0; i < kGVPerLane; ++i) { o_row[32 * i] = o_local[i]; }
+}
+
 [[kernel, max_total_threads_per_threadgroup(kAttnThreads)]]
 void attention_decode_full_grouped_vec_partial(
     device const half*  Q             [[buffer(0)]],
@@ -396,65 +490,71 @@ void attention_decode_full_grouped_vec_partial(
     uint simd_lane_id    [[thread_index_in_simdgroup]],
     uint simd_group_id   [[simdgroup_index_in_threadgroup]]
 ) {
-    constexpr uint kGVHeadDim  = 512;
-    constexpr uint kGVQPerKV   = 8;
-    constexpr uint kGVPerLane  = kGVHeadDim / 32;   // 16 components per lane
+    attn_grouped_vec_partial<512, false>(
+        Q, K, V, m_out, d_out, o_out,
+        attn_fc_num_chunks(num_chunks), attn_fc_num_kv_heads(num_kv_heads),
+        seq_len, kv_start, chunk_len, attn_fc_scale(scale),
+        nullptr, 0, 0, 1, tg_id, simd_lane_id, simd_group_id);
+}
 
-    const uint NC  = attn_fc_num_chunks(num_chunks);
-    const uint NKV = attn_fc_num_kv_heads(num_kv_heads);
+// Head dim 256 (Qwen4's full attention: 16 Q heads over 2 KV heads).
+[[kernel, max_total_threads_per_threadgroup(kAttnThreads)]]
+void attention_decode_full_grouped_vec_partial_hd256(
+    device const half*  Q             [[buffer(0)]],
+    device const half*  K             [[buffer(1)]],
+    device const half*  V             [[buffer(2)]],
+    device       float* m_out         [[buffer(3)]],
+    device       float* d_out         [[buffer(4)]],
+    device       float* o_out         [[buffer(5)]],
+    constant     uint&  head_dim      [[buffer(6)]],
+    constant     uint&  num_q_heads   [[buffer(7)]],
+    constant     uint&  num_kv_heads  [[buffer(8)]],
+    constant     uint&  seq_len       [[buffer(9)]],
+    constant     uint&  kv_start      [[buffer(10)]],
+    constant     uint&  chunk_len     [[buffer(11)]],
+    constant     uint&  num_chunks    [[buffer(12)]],
+    constant     float& scale         [[buffer(13)]],
+    uint tg_id           [[threadgroup_position_in_grid]],
+    uint simd_lane_id    [[thread_index_in_simdgroup]],
+    uint simd_group_id   [[simdgroup_index_in_threadgroup]]
+) {
+    attn_grouped_vec_partial<256, false>(
+        Q, K, V, m_out, d_out, o_out,
+        attn_fc_num_chunks(num_chunks), attn_fc_num_kv_heads(num_kv_heads),
+        seq_len, kv_start, chunk_len, attn_fc_scale(scale),
+        nullptr, 0, 0, 1, tg_id, simd_lane_id, simd_group_id);
+}
 
-    const uint kv_head = tg_id / NC;
-    const uint chunk   = tg_id % NC;
-    const uint q_head  = kv_head * kGVQPerKV + simd_group_id;
-
-    const uint p_start = kv_start + chunk * chunk_len;
-    uint p_end = p_start + chunk_len;
-    if (p_end > seq_len) { p_end = seq_len; }
-
-    const uint component = simd_lane_id;
-
-    thread float q_reg[kGVPerLane];
-    thread float o_local[kGVPerLane];
-    device const half* Q_row = Q + q_head * kGVHeadDim + component;
-    for (uint i = 0; i < kGVPerLane; ++i) {
-        q_reg[i]   = float(Q_row[32 * i]);
-        o_local[i] = 0.0f;
-    }
-
-    float m_run = -INFINITY;
-    float d_run = 0.0f;
-    const float sc = attn_fc_scale(scale);
-
-    // An empty chunk (p_start past the range end) skips the loop and writes
-    // (-inf, 0, 0), which the combine weights to zero via e^{-inf}.
-    for (uint p = p_start; p < p_end; ++p) {
-        const uint kv_base = (p * NKV + kv_head) * kGVHeadDim + component;
-        device const half* K_row = K + kv_base;
-        device const half* V_row = V + kv_base;
-
-        float group_total = 0.0f;
-        for (uint g = 0; g < 8; ++g) {
-            const float partial = fma(q_reg[g + 8], float(K_row[32 * g + 256]),
-                                      fma(q_reg[g], float(K_row[32 * g]), 0.0f));
-            // Every lane participates before one lane retains the virtual sum.
-            const float reduced = simd_sum(partial);
-            if (simd_lane_id == g) { group_total = reduced; }
-        }
-        float s = simd_sum(group_total) * sc;
-
-        const float m_new = max(m_run, s);
-        const float alpha = attn_softmax_exp(m_run - m_new);
-        const float p_exp = attn_softmax_exp(s     - m_new);
-        d_run = d_run * alpha + p_exp;
-        for (uint i = 0; i < kGVPerLane; ++i) {
-            // Match production's contraction: round the new weighted value first.
-            o_local[i] = fma(o_local[i], alpha, p_exp * float(V_row[32 * i]));
-        }
-        m_run = m_new;
-    }
-
-    const uint base = q_head * NC + chunk;
-    if (simd_lane_id == 0) { m_out[base] = m_run; d_out[base] = d_run; }
-    device float* o_row = o_out + base * kGVHeadDim + component;
-    for (uint i = 0; i < kGVPerLane; ++i) { o_row[32 * i] = o_local[i]; }
+// Head dim 256 through a sparse selection: K and V are the whole caches and
+// seq_len is the selected key count (see attn_grouped_vec_partial).
+[[kernel, max_total_threads_per_threadgroup(kAttnThreads)]]
+void attention_decode_full_grouped_vec_partial_hd256_indexed(
+    device const half*  Q             [[buffer(0)]],
+    device const half*  K             [[buffer(1)]],
+    device const half*  V             [[buffer(2)]],
+    device       float* m_out         [[buffer(3)]],
+    device       float* d_out         [[buffer(4)]],
+    device       float* o_out         [[buffer(5)]],
+    constant     uint&  head_dim      [[buffer(6)]],
+    constant     uint&  num_q_heads   [[buffer(7)]],
+    constant     uint&  num_kv_heads  [[buffer(8)]],
+    constant     uint&  seq_len       [[buffer(9)]],
+    constant     uint&  kv_start      [[buffer(10)]],
+    constant     uint&  chunk_len     [[buffer(11)]],
+    constant     uint&  num_chunks    [[buffer(12)]],
+    constant     float& scale         [[buffer(13)]],
+    device const uint*  sel           [[buffer(14)]],  // selected block ids, ascending
+    constant     uint&  selected_keys [[buffer(15)]],  // selected blocks * block_size
+    constant     uint&  tail_start    [[buffer(16)]],  // first key of the tail
+    constant     uint&  block_size    [[buffer(17)]],
+    uint tg_id           [[threadgroup_position_in_grid]],
+    uint simd_lane_id    [[thread_index_in_simdgroup]],
+    uint simd_group_id   [[simdgroup_index_in_threadgroup]]
+) {
+    attn_grouped_vec_partial<256, true>(
+        Q, K, V, m_out, d_out, o_out,
+        attn_fc_num_chunks(num_chunks), attn_fc_num_kv_heads(num_kv_heads),
+        seq_len, kv_start, chunk_len, attn_fc_scale(scale),
+        sel, selected_keys, tail_start, block_size,
+        tg_id, simd_lane_id, simd_group_id);
 }

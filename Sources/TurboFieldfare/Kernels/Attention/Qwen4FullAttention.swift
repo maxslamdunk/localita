@@ -116,7 +116,8 @@ final class Qwen4FullAttention {
 
     /// Causal GQA over positions `0 ..< startPosition + tokenCount` of the
     /// cache. `T == 1` uses the split-KV decode kernel; `T > 1` the tiled
-    /// prefill kernel. `out` is FP16 `[T, 16, 256]`.
+    /// prefill kernel. `out` is FP16 `[T, 16, 256]`. `grouped` picks the
+    /// grouped vector decode kernel, bit-identical to the other.
     func encodeAttention(commandBuffer: MTLCommandBuffer,
                          attention: Attention,
                          prefillAttention: PrefillAttention?,
@@ -125,7 +126,8 @@ final class Qwen4FullAttention {
                          vCache: MTLBuffer, vCacheOffset: Int = 0,
                          out: MTLBuffer, outOffset: Int = 0,
                          tokenCount: Int,
-                         startPosition: Int) {
+                         startPosition: Int,
+                         grouped: Bool = true) {
         precondition(tokenCount > 0, "tokenCount must be positive")
         if tokenCount == 1 {
             attention.encodeFull(commandBuffer: commandBuffer,
@@ -138,7 +140,7 @@ final class Qwen4FullAttention {
                                  numKVHeads: Self.numKVHeads,
                                  seqLen: UInt32(startPosition + 1),
                                  scale: Self.scale,
-                                 useGroupedVector: false)
+                                 useGroupedVector: grouped)
             return
         }
         guard let prefillAttention else {

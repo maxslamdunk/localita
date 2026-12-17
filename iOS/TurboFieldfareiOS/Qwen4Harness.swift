@@ -45,7 +45,12 @@ import TurboFieldfareAppCore
 ///   Generation logs a `mem` line (footprint and phone-wide wired, free and
 ///   compressor memory) after the warm-up, every 128 tokens and at the end.
 ///   `--qwen4-gpu-profile` adds GPU time per block (a profiling run: its
-///   tok/s is not a speed figure).
+///   tok/s is not a speed figure). `--qwen4-prompt-ids <file in Documents>
+///   [--qwen4-prompt-length N]` replaces the prompt with the file's `ids`
+///   (JSON), raw and repeated to N tokens: a context of a chosen length.
+///   `--qwen4-dense` attends densely past position 2,051 (a control).
+///   `--qwen4-ungrouped-attention` decodes full attention on the per-Q-head
+///   kernel over a gathered copy, as before 2026-12-17 (an A/B control).
 /// - `--qwen4-chat`: the app's conversation path, greedy. Three turns, the
 ///   first cut by its token budget so the second replays the boundary token;
 ///   then the first two turns restored from their record and the third run
@@ -408,7 +413,21 @@ enum Qwen4Harness {
         }
         // The protocol's 1024 new tokens for a case; 256 for a free prompt.
         let maxNew = Int(value(after: "--max-new") ?? "") ?? (caseID == nil ? 256 : 1024)
-        let prompt = try tokenizer.encodeChat(messages, enableThinking: thinking)
+        var prompt = try tokenizer.encodeChat(messages, enableThinking: thinking)
+        if let file = value(after: "--qwen4-prompt-ids") {
+            // Raw token ids, no chat format: a context of a chosen length for
+            // profiling. The file's `ids`, repeated to `--qwen4-prompt-length`.
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            guard !file.contains("/"),
+                  let root = try JSONSerialization.jsonObject(with: Data(contentsOf: docs.appendingPathComponent(file)))
+                    as? [String: Any],
+                  let ids = (root["ids"] as? [NSNumber])?.map({ Int32(truncating: $0) }), !ids.isEmpty else {
+                throw HarnessError.badSetting("--qwen4-prompt-ids \(file)")
+            }
+            let length = Int(value(after: "--qwen4-prompt-length") ?? "") ?? ids.count
+            prompt = (0..<length).map { ids[$0 % ids.count] }
+            log.write("prompt-ids file=\(file) length=\(length)")
+        }
         log.write("prompt tokens=\(prompt.count) thinking=\(thinking) max-new=\(maxNew)"
             + " thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())")
         let engine = try load(context: context, log: log)
@@ -416,6 +435,10 @@ enum Qwen4Harness {
         engine.gpuProfiling = profiling
         engine.oneTokenGEMV = !LaunchArguments.all.contains("--qwen4-no-gemv")
         log.write("one-token-gemv=\(engine.oneTokenGEMV)")
+        engine.sparseAttention = !LaunchArguments.all.contains("--qwen4-dense")
+        engine.groupedDecodeAttention = !LaunchArguments.all.contains("--qwen4-ungrouped-attention")
+        log.write("sparse-attention=\(engine.sparseAttention)"
+            + " grouped-decode-attention=\(engine.groupedDecodeAttention)")
         engine.prefillMatrixUnits = !LaunchArguments.all.contains("--qwen4-no-mpp")
         log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
