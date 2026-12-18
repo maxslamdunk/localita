@@ -1,0 +1,65 @@
+== tokenizer
+ok       GGUF tokenizer model is gpt2 (byte-level BPE): gpt2
+ok       GGUF pre-tokenizer is qwen4: qwen4
+ok       token count is the model's vocabulary (248,320): 248320 tokens, config vocab_size 248320
+ok       token_type count: 248320
+ok       tokenizer.json base vocabulary is ids 0..248,043, dense: 248044 entries
+ok       base vocabulary: GGUF token string == tokenizer.json vocab, entry by entry: 248044/248044 equal
+ok       added tokens: GGUF token string == tokenizer.json added_tokens content: 33/33 equal (ids 248044..248076)
+         ids 248,044..248,319 not in tokenizer.json added_tokens: 243; GGUF names them e.g. ['[PAD248077]', '[PAD248078]', '[PAD248079]'] … [PAD248319]; types [5]
+ok       base vocabulary token_type is 1 (normal): 0 not normal
+MISMATCH added tokens: token_type 3 (control) where special, 4 (user-defined) otherwise: 27/33, differing (id, gguf, expected) [(248060, 3, 4), (248061, 3, 4), (248062, 3, 4), (248063, 3, 4), (248064, 3, 4), (248065, 3, 4)]
+ok       merges: same count and order, entry by entry: GGUF 247587, tokenizer.json 247587
+ok       tokenizer.json ignore_merges (tiktoken whole-piece lookup); GGUF pre 'qwen4' carries it in llama.cpp: True
+== special ids and stopping
+ok       GGUF eos is <|im_end|> 248046: 248046 '<|im_end|>'
+ok       tokenizer_config eos_token is <|im_end|>: <|im_end|>
+ok       runtime stop ids == generation_config eos list: runtime [248046, 248044], generation_config [248046, 248044]
+ok       GGUF eos is among the runtime stop ids
+ok       GGUF padding id == config pad (<|endoftext|> 248044): 248044
+ok       GGUF adds neither BOS nor EOS (runtime prepends nothing)
+ok       PLE eos (n-gram history reset) == config eos 248044: 248044
+ok       PLE image token == config image_token_id: 248056 vs 248056
+== hyperparameters (qwen4exp.* against config.json text_config)
+ok       block_count (40 + 1 MTP): GGUF 41, config 41
+ok       nextn_predict_layers: GGUF 1, config 1
+ok       embedding_length: GGUF 2048, config 2048
+ok       attention.head_count: GGUF 16, config 16
+ok       attention.head_count_kv: GGUF 2, config 2
+ok       attention.key_length: GGUF 256, config 256
+ok       attention.value_length: GGUF 256, config 256
+ok       rope.dimension_count: GGUF 64, config 64
+ok       rope.freq_base: GGUF 10000000.0, config 10000000.0
+ok       rope.dimension_sections: GGUF [11, 11, 10], config [11, 11, 10]
+ok       rms eps: GGUF 1e-06, config 1e-06
+ok       expert_count: GGUF 256, config 256
+ok       expert_used_count: GGUF 8, config 8
+ok       expert_feed_forward_length: GGUF 512, config 512
+ok       expert_shared_feed_forward_length: GGUF 512, config 512
+ok       ssm.conv_kernel: GGUF 4, config 4
+ok       ssm.state_size (key head dim): GGUF 128, config 128
+ok       ssm.group_count (key heads): GGUF 16, config 16
+ok       ssm.time_step_rank (value heads): GGUF 32, config 32
+ok       ssm.inner_size: GGUF 4096, config 4096
+ok       full_attention_interval: GGUF 4, config 4
+ok       recurrent_layers[0:40]: GGUF [True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False], config [True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False, True, True, True, False]
+ok       compress_ratios[0:40]: GGUF [0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4], config [0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4]
+ok       hyper_connection.count: GGUF 4, config 4
+ok       hyper_connection.low_rank: GGUF 256, config 256
+ok       attention.indexer.head_count: GGUF 4, config 4
+ok       attention.indexer.key_length: GGUF 128, config 128
+ok       attention.indexer.top_k (budget): GGUF 2048, config 2048
+ok       ple.layers (0-based): GGUF [1], config [1]
+ok       ple.ngram_size: GGUF 3, config 3
+ok       ple.heads_per_ngram: GGUF 8, config 8
+ok       ple.conv_kernel: GGUF 4, config 4
+ok       embedding_length_per_layer_input (n-gram row): GGUF 128, config 128
+ok       context_length: GGUF 1048576, config 1048576
+== n-gram hash constants (against the runtime's derivation in docs/QWEN4_PORT.md)
+ok       ple.layer_multipliers == runtime m_0..m_2 (seed 1234): GGUF [23703573157769, 20109073645365, 8052911324071], runtime [23703573157769, 20109073645365, 8052911324071]
+ok       ple.head_vocab_sizes == the 16 primes after 9,999,999: [10000019, 10000079, 10000103]… sum 160,003,086
+ok       ple.head_offsets == cumulative head sizes (no per-head padding): [0, 10000019, 20000098, 30000201]…
+         total rows of the 16 heads 160,003,086; the split-2 tensor has 160,003,584 rows (498 trailing pad rows; 160,003,584 = 512 x 312,507)
+== chat template
+         GGUF template 11670 chars, first line '{#- Qwen4 Jinja chat template for compatibility only. Deliberate omissions:'; unsloth chat_template.jinja 11373 chars; identical: False. Not used: the runtime renders turns with Qwen4ChatEncoder, and the references are fed token ids.
+== 1 mismatch(es)
