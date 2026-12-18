@@ -12,6 +12,13 @@ Scored against `predictions.md`. Logs: `slots-24.log`, `slots-32.log`, `slots-40
 
 The predictions are void: neither larger setting reached decode, so no hit rate or tok/s was measured.
 
+**Correction (2026-12-18).** The 32 and 40 rows above matched UTC run stamps against Jetsam reports
+named in local time. Read correctly, 32 slots was killed 51 s in (`proc-thrashing`, 2.62 GB, `rpages`
+159,884) and the phone kernel-panicked 5 minutes later; the 2.12 GB event belongs to the run before it.
+40 slots was killed about 26 s in, for `vm-pageshortage` at 2.88 GB. Neither ran for half an hour. The
+conclusion stands. See `results/validation-results-2026-12-17-qwen4-phone-panics/results.md` and the
+2026-12-18 correction row in `MEASUREMENTS.md`.
+
 ## Why
 
 - `model_weights.bin`, the 8-bit resident projections, the head and the embedding, is **3.03 GB**. It is

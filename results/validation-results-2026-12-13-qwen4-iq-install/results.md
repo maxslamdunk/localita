@@ -60,8 +60,11 @@ The user chose ISTA's experts as Qwen4's only experts, for simplicity. The
 repack no longer downloads or writes the source's affine routed experts, and
 the manifest is version 1.1, without `experts` or `packed_experts/`. The
 runtime loads only `packed_experts_iq/` and fails without it. A fresh install
-is now about 26.8 GB: 14.57 GB repacked, less the 19.49 GB of affine experts,
-plus 12.19 GB of i-quant experts.
+is now about 26.8 GB: the repack without the affine experts, 14.57 GB
+(13.57 GiB; with them it was 34.06 GB, of which they were 19.49 GB, the free
+space their removal gave back below), plus 12.19 GB (11.36 GiB) of i-quant
+experts. *(Corrected 2026-12-18: this sentence first read "14.57 GB repacked,
+less the 19.49 GB of affine experts", which subtracted the experts twice.)*
 
 An install made before then is cleaned up once its i-quant experts are in
 place (`Qwen4AffineExpertRemoval`). The receipt is rewritten for the new
