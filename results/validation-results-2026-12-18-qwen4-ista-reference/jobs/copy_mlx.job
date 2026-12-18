@@ -1,0 +1,18 @@
+#!/bin/bash
+# A fresh copy of the unsloth MLX checkpoint (the resident weights the runtime reads today) in this
+# study's folder, so scratch's age-based cleanup does not take it during the study.
+#SBATCH --job-name=ista-ref-copy
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --time=01:00:00
+set -euo pipefail
+SRC=${SRC:-/scratch/$USER/qwen4-port/models/qwen4-unsloth-mlx4}
+DST=${ME:-/scratch/$USER/qwen4-ista-ref}/dl/unsloth-mlx4
+mkdir -p "$DST"
+for f in "$SRC"/*.json "$SRC"/*.safetensors "$SRC"/*.jinja; do
+    cp "$f" "$DST/"
+    cmp "$f" "$DST/$(basename "$f")"
+done
+ls -l "$DST"
+echo "copy ok"

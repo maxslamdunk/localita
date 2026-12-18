@@ -1,0 +1,18 @@
+#!/bin/bash
+# CPU: ISTA's GGUF tensors against the unsloth MLX tensors the runtime reads today (mapping_check.py),
+# then the tokenizer/config check. Pass NGRAM_CHECK=1 once split 2 is fetched to add the n-gram table.
+#SBATCH --job-name=ista-ref-mapping
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=01:00:00
+set -euo pipefail
+source "${ME:-/scratch/$USER/qwen4-ista-ref}/scripts/jobs/common.sh"
+load_modules "$MODULES_PY"
+export PYTHONPATH="$LLAMA_DIR/gguf-py" OMP_NUM_THREADS=16
+NG=()
+[ "${NGRAM_CHECK:-0}" = 1 ] && NG=(--ngram "$NGRAM")
+"$VENV/bin/python" -u "$ME/scripts/mapping_check.py" --gguf "$ISTA1" --mlx "$MLX" "${NG[@]}" \
+    --out "$ME/results/mapping_check.json"
+"$VENV/bin/python" -I "$ME/scripts/check_tokenizer_config.py" --gguf "$ISTA1" --hf "$ME/dl/unsloth" \
+    > "$ME/results/check_tokenizer_config-output.txt" || true
