@@ -1,0 +1,21 @@
+#!/bin/bash
+# GPU: llama.cpp reference dumps on ISTA's model (both splits) for prompts.json, twice:
+# F32 KV cache without flash attention (the reference), and llama.cpp's defaults (F16 KV, flash
+# attention), whose difference from the first is a floor on llama.cpp's own arithmetic noise.
+#SBATCH --job-name=ista-ref-llama
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=01:00:00
+set -euo pipefail
+source "${ME:-/scratch/$USER/qwen4-ista-ref}/scripts/jobs/common.sh"
+load_modules "$MODULES_RUN"
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+M="$MODEL_DIR/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+for v in "f32 0 llama-f32" "f16 1 llama-f16-fa"; do
+    set -- $v
+    /usr/bin/time -v "$ME/bin/llama_dump" --model "$M" --prompts "$ME/scripts/prompts.json" \
+        --out "$ME/dumps/$3" --kv "$1" --fa "$2" --decode-steps 16 --layers-decode 2
+    du -sh "$ME/dumps/$3"
+done
+echo "llama dumps ok"
