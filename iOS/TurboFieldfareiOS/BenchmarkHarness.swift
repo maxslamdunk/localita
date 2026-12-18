@@ -102,7 +102,21 @@ enum ModelLocation {
            isValidFolderName(saved) {
             return saved
         }
-        return "gemma4.gturbo"
+        return defaultFolderName
+    }
+
+    static let defaultFolderName = "gemma4.gturbo"
+
+    /// The folder the Gemma harness benchmarks. The menu's remembered choice
+    /// can be the Qwen4 folder, which the Gemma path cannot read (its
+    /// tokenizer is not Gemma's), so a plain `--autorun` failed after the user
+    /// had picked Qwen4 in the chat. It now benchmarks the Gemma folder in
+    /// that case, as it did before Qwen4 had a menu entry. `--model-dir` still
+    /// wins, and Qwen4 runs take `--qwen4`.
+    static var gemmaHarnessDirectory: URL {
+        if let pinned = launchArgumentFolderName { return directory(named: pinned) }
+        let name = folderName
+        return directory(named: name == Qwen4DeviceInstall.folderName ? defaultFolderName : name)
     }
 
     private static func isValidFolderName(_ name: String) -> Bool {
@@ -605,7 +619,7 @@ final class Harness: ObservableObject {
             return []
         }
 
-        let modelURL = settings.modelDirectory ?? ModelLocation.directory
+        let modelURL = settings.modelDirectory ?? ModelLocation.gemmaHarnessDirectory
         guard FileManager.default.fileExists(atPath: modelURL.path) else {
             throw HarnessError.modelMissing(modelURL.path)
         }
