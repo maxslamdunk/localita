@@ -211,7 +211,26 @@ with "deliberate omissions". So:
 These files are "what ISTA lacks" in the format our runtime reads. They are
 not a second source of weights.
 
-**Decision point:** the user picks 1a, and confirms 1b and 1c.
+**Decided by the user, 2026-12-18:**
+
+- **1a: the n-gram tables come from ISTA's Q8_0 split.** One source; the
+  unsloth repack code goes.
+- **1b: the embedding as shipped,** BF16.
+- **1c: the router is stored as BF16.** The check over all 40 layers came
+  back clean: 0 of 110 F32 router, shared-expert-gate and conv1d tensors
+  have a value with non-zero low bits
+  (`results/validation-results-2026-12-18-qwen4-ista-f32-narrowing/`), so all
+  three are stored as BF16, losslessly.
+- **Rollback: the old files are deleted right after a verified upgrade,** as
+  `Qwen4AffineExpertRemoval` did.
+- **Quality: the user accepts ISTA's measured quality** (ISTA's model card and
+  our 0.341 from 2026-12-10). No new KLD study. Phase 2 shrinks to proving
+  that our engine computes the same function as ISTA's file, by layer and
+  logit checks against references (Phase 5).
+- **Kernels must be fast on the first try.** Every new kernel gets a written
+  roofline target at Qwen4's shapes before it is written, a micro-benchmark on
+  the Mac and the phone against it, and tests that assert Qwen4's shapes take
+  the fast pipeline. A missing fast path fails loudly instead of degrading.
 
 ### Phase 2: quality gate, before any kernel work
 
