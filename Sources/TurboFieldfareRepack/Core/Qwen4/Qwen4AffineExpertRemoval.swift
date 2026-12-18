@@ -15,7 +15,7 @@ public enum Qwen4AffineExpertRemoval {
     static let receiptFile = "verified-install.json"
 
     /// Returns whether anything changed. Does nothing unless the i-quant
-    /// experts are installed and the directory holds a Qwen4 manifest.
+    /// experts are installed and the directory holds a Qwen4 1.x manifest.
     @discardableResult
     public static func run(modelDirectory: String) throws -> Bool {
         guard Qwen4IQExpertInstall.isInstalled(modelDirectory: modelDirectory) else { return false }
@@ -24,6 +24,10 @@ public enum Qwen4AffineExpertRemoval {
         var changed = false
 
         let manifestData = try readSmall(manifestPath)
+        // A 2.0 install never had affine experts.
+        guard (try? Qwen4FormatDetection.versionMajor(manifestData: manifestData)) != Qwen4FormatV2.versionMajor else {
+            return false
+        }
         let manifest: Qwen4ManifestV1
         do { manifest = try Qwen4ManifestCodec.decode(manifestData) }
         catch { throw RepackError.installStateCorrupt(path: manifestPath, detail: "\(error)") }
