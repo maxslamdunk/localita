@@ -1,0 +1,32 @@
+$ python3 -I gguf_tensor_census.py    (2026-12-18)
+Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf: 15,537,914,144 B, GGUF v3, 911 tensors, header read in 1 range requests
+routed experts                   12.562 GB   IQ3_S 7.613, IQ2_S 1.892, IQ3_XXS 1.028, IQ2_XXS 0.761, IQ2_XS 0.698, Q4_K 0.453, IQ1_M 0.117
+token_embd                        1.017 GB   BF16 1.017
+attention / deltanet proj         0.671 GB   Q5_K 0.300, IQ4_XS 0.187, Q4_K 0.129, BF16 0.042, Q6_K 0.014
+output head                       0.417 GB   Q6_K 0.417
+deltanet (ssm_*)                  0.184 GB   Q5_K 0.092, Q6_K 0.048, IQ4_XS 0.018, Q4_K 0.014, BF16 0.008, F32 0.004
+shared expert                     0.136 GB   Q8_0 0.134, Q4_K 0.002, F32 0.000
+other: hc_attn_down_inject        0.092 GB   Q8_0 0.091, Q4_K 0.001
+other: hc_ffn_down_inject         0.092 GB   Q8_0 0.091, Q4_K 0.001
+other: hc_attn_up                 0.090 GB   Q8_0 0.089, Q4_K 0.001
+other: hc_ffn_up                  0.090 GB   Q8_0 0.089, Q4_K 0.001
+router                            0.086 GB   F32 0.086
+other: ple_key                    0.034 GB   BF16 0.034
+other: q_proj                     0.023 GB   BF16 0.023
+other: ple_value                  0.008 GB   BF16 0.008
+other: k_proj                     0.006 GB   BF16 0.006
+other: eh_proj                    0.005 GB   Q4_K 0.005
+other: output_hc_down.weight      0.004 GB   BF16 0.004
+other: output_hc_up.weight        0.004 GB   BF16 0.004
+norms                             0.003 GB   F32 0.003
+other: hc_head_down               0.001 GB   Q4_K 0.001
+other: hc_head_up                 0.001 GB   Q4_K 0.001
+other: ple_conv1d                 0.000 GB   BF16 0.000
+total                            15.527 GB
+
+Note: these categories include the MTP layer (blk.40, nextn.*), whose Q4_K
+rows are the small Q4_K entries in the hyper-connection and shared-expert
+lines; resident_compare.py excludes it. "q_proj"/"k_proj" here are the
+indexer's. The n-gram tables are not in this file: at the same revision the
+repo's ngram/ folder holds them as Qwen4-35B-A3B-ngram-Q8_0.gguf
+(21,760,487,616 B) and -BF16.gguf (40,960,917,696 B).
