@@ -139,6 +139,10 @@ layer (from [`resident_compare-output.txt`](resident_compare-output.txt)):
   (21.76 GB) or BF16 (40.96 GB), against the 4-bit tables we install
   (~11.5 GB in `ngram.bin`). So `ngram.bin` would still come from unsloth,
   and the tokenizer too.
+  *Corrected 2026-12-18:* the Q8_0 n-gram file is the GGUF's second split
+  (`split.count = 2`, its one tensor the 912th), so ISTA's model is one
+  source; only the tokenizer and config files come from elsewhere. See
+  [`docs/QWEN4_ISTA_MIGRATION.md`](../../docs/QWEN4_ISTA_MIGRATION.md).
 - The uniform 4-bit alternative the user deferred on 2026-12-05
   (`mlx-community/Qwen4-35B-A3B-4bit-text`) would take the 2,437 MB of
   quantized tensors from 8.5 to 4.5 bpw: about **−1.1 GB wired**, not −1.5
@@ -223,8 +227,9 @@ For **memory**, ISTA's file, where our experts already come from, stores the
 other weights about 0.67 GB smaller, at a quality cost already measured as
 tiny. That memory can buy more breathing room against the crashes, or
 about 14 more expert slots for an estimated +8–15% speed. It needs three new
-weight formats and an install change, and it cannot replace the second
-download: the n-gram tables are not in ISTA's file.
+weight formats and an install change. (Corrected the same day: ISTA's file
+does hold the n-gram tables, as its second part, so it could replace the
+second download; see `docs/QWEN4_ISTA_MIGRATION.md`.)
 
 For **speed while generating**, the phone is limited by storage, so most
 fixes give a few percent. The one cheap test worth running first: the
