@@ -34,7 +34,8 @@ enum Qwen4DeltaNetError: Error {
 ///      the 8192 qkv channels, carrying the conv state; L2 norm of each q and
 ///      k head (`x * rsqrt(sum x² + 1e-6)`), then `q *= 1/sqrt(128)`.
 ///   2. `qwen4_deltanet_recurrent`: `beta = sigmoid(b)`,
-///      `g = -exp(A_log) * softplus(a + dt_bias)`, and the gated delta rule
+///      `g = ssm_a * softplus(a + dt_bias)` (`ssm_a = -exp(A_log)`), and the
+///      gated delta rule
 ///      over the FP32 state, sequential in time with the state in registers.
 ///   3. `qwen4_deltanet_gated_norm`: `o = rms(o) * norm.weight * sigmoid(z)`
 ///      per v head, written as FP16.
@@ -56,10 +57,6 @@ final class Qwen4GatedDeltaNet {
     static let convKernelName = "qwen4_deltanet_conv"
     static let recurrentKernelName = "qwen4_deltanet_recurrent"
     static let gatedNormKernelName = "qwen4_deltanet_gated_norm"
-    /// Format 2.0 instantiations: F32 `ssm_a`, `dt_bias` and norm weight, tiled
-    /// value heads (key head j % 16).
-    static let recurrentV2KernelName = "qwen4_deltanet_recurrent_v2"
-    static let gatedNormV2KernelName = "qwen4_deltanet_gated_norm_v2"
 
     /// Shader module name and bundle subdirectory, for `MetalContext`.
     static let shaderModule = "qwen4_deltanet"
@@ -69,11 +66,11 @@ final class Qwen4GatedDeltaNet {
     private let recurrentPSO: MTLComputePipelineState
     private let gatedNormPSO: MTLComputePipelineState
 
-    /// `format` picks the recurrent and gated-norm instantiations: 1.x
-    /// (BF16 `A_log`, grouped heads) or 2.0 (F32 `ssm_a`, tiled heads).
-    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
-        let recurrentName = format == .mlx ? Self.recurrentKernelName : Self.recurrentV2KernelName
-        let gatedNormName = format == .mlx ? Self.gatedNormKernelName : Self.gatedNormV2KernelName
+    /// The kernels take format 2.0's weights: F32 `ssm_a`, `dt_bias` and norm
+    /// weight, value heads in llama.cpp's tiled order (key head j % 16).
+    init(context: MetalContext) throws {
+        let recurrentName = Self.recurrentKernelName
+        let gatedNormName = Self.gatedNormKernelName
         if context.library.functionNames.contains(Self.convKernelName) {
             convPSO = try context.pipeline(Self.convKernelName)
             recurrentPSO = try context.pipeline(recurrentName)
@@ -168,7 +165,7 @@ final class Qwen4GatedDeltaNet {
         enc.setBuffer(scratch.convOut, offset: 0, index: 0)
         enc.setBuffer(a, offset: aOffset, index: 1)
         enc.setBuffer(b, offset: bOffset, index: 2)
-        enc.setBuffer(weights.aLog, offset: weights.aLogOffset, index: 3)
+        enc.setBuffer(weights.ssmA, offset: weights.ssmAOffset, index: 3)
         enc.setBuffer(weights.dtBias, offset: weights.dtBiasOffset, index: 4)
         enc.setBuffer(state.recurrentState,
                       offset: state.recurrentStateOffset(layer: layer), index: 5)
@@ -214,18 +211,18 @@ final class Qwen4GatedDeltaNet {
     }
 }
 
-/// Per-layer BF16 parameters of one Gated DeltaNet layer. Offsets let the
+/// Per-layer parameters of one Gated DeltaNet layer. Offsets let the
 /// caller point into the mmapped `model_weights.bin` buffer.
 ///
-///   convWeight [8192, 4] BF16 (`conv1d.weight` `[8192, 4, 1]`, w[ch, i])
-///   aLog       [32]      BF16
-///   dtBias     [32]      BF16
-///   normWeight [128]     BF16 (`linear_attn.norm.weight`, used as is)
+///   convWeight [8192, 4] BF16 (`ssm_conv1d`, w[ch, i])
+///   ssmA       [32]      F32  (`ssm_a`, already -exp(A_log))
+///   dtBias     [32]      F32
+///   normWeight [128]     F32  (`ssm_norm`, used as is)
 struct Qwen4DeltaNetWeights {
     var convWeight: MTLBuffer
     var convWeightOffset: Int = 0
-    var aLog: MTLBuffer
-    var aLogOffset: Int = 0
+    var ssmA: MTLBuffer
+    var ssmAOffset: Int = 0
     var dtBias: MTLBuffer
     var dtBiasOffset: Int = 0
     var normWeight: MTLBuffer

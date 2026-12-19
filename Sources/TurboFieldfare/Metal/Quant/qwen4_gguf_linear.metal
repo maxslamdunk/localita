@@ -94,9 +94,9 @@ QWEN4_GGUF_GEMV_KERNELS(Qwen4GGUFBF16, bf16)
 #include <MetalPerformancePrimitives/MetalPerformancePrimitives.h>
 using namespace mpp::tensor_ops;
 
-// The prefill matmul: `qwen4_mpp_int8_affine_f16`'s tiling (64 tokens x 64
-// rows per threadgroup, 4 simdgroups) with the weight tile decoded by
-// qwen4_gguf_load_tile. n must be a multiple of QWEN4_GGUF_MPP_KS.
+// The prefill matmul: 64 tokens x 64 rows per threadgroup, 4 simdgroups
+// (the tiling of format 1.x's retired 8-bit matmul), with the weight tile
+// decoded by qwen4_gguf_load_tile. n must be a multiple of QWEN4_GGUF_MPP_KS.
 #ifndef QWEN4_GGUF_MPP_KS
 #define QWEN4_GGUF_MPP_KS 64
 #endif

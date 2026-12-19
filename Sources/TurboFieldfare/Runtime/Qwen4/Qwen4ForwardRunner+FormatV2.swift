@@ -6,14 +6,14 @@ import TurboFieldfareFormat
 /// tensor feeds which block, by GGUF name (docs/QWEN4_ISTA_MIGRATION.md,
 /// Part 1, and results/validation-results-2026-12-18-qwen4-ista-reference/mapping.md).
 ///
-/// - Projections become `Projection.gguf`, read by `Qwen4GGUFLinear`.
+/// - Projections are GGUF-typed matrices (`Projection`), read by `Qwen4GGUFLinear`.
 ///   Fused tensors are split by row range: `attn_qkv_gate` rows 0..<8192 are
 ///   q|k|v (the conv's input) and 8192..<12288 z; `ssm_beta_alpha` rows
 ///   0..<32 are b (beta) and 32..<64 a (alpha).
 /// - Small tensors that fused kernels read as is stay `Tensor`s: F32 norms,
 ///   `ssm_a`, `ssm_dt.bias`; BF16 `ssm_conv1d`, `ple_conv1d` and the router.
 /// - DeltaNet tensors stay in llama.cpp's tiled value-head order, which the
-///   `.gguf` DeltaNet kernels expect.
+///   DeltaNet kernels expect.
 ///
 /// The load fails, loudly, when a tensor is missing or has an unexpected type
 /// or shape, when a projection has no pipeline at T = 1 or T > 1
@@ -50,7 +50,7 @@ extension Qwen4ForwardRunner {
         }
         func proj(_ label: String, _ m: Qwen4Model.GGUFMatrix, tokenCounts: [Int]) -> Projection {
             projections.append((label, m, tokenCounts))
-            return .gguf(m)
+            return m
         }
         func linear(_ name: String, _ rows: Int, _ columns: Int, tokenCounts: [Int]? = nil) throws -> Projection {
             proj(name, try matrix(name, rows, columns), tokenCounts: tokenCounts ?? anyT)
@@ -108,7 +108,7 @@ extension Qwen4ForwardRunner {
                 let dt = try vector(p + "ssm_dt.bias", .f32, dnHeads)
                 let norm = try vector(p + "ssm_norm.weight", .f32, Qwen4DeltaNetDims.headDim)
                 lw.dn = Qwen4DeltaNetWeights(convWeight: conv.buffer, convWeightOffset: conv.offset,
-                                             aLog: ssmA.buffer, aLogOffset: ssmA.offset,
+                                             ssmA: ssmA.buffer, ssmAOffset: ssmA.offset,
                                              dtBias: dt.buffer, dtBiasOffset: dt.offset,
                                              normWeight: norm.buffer, normWeightOffset: norm.offset)
             }
@@ -127,7 +127,7 @@ extension Qwen4ForwardRunner {
                                 downRows: lowrank, tokenCounts: oneT)
         let head = try linear("output.weight", cfg.vocabSize, H, tokenCounts: oneT)
 
-        let unused = Set(model.residentTensorNamesV2).subtracting(used)
+        let unused = Set(model.residentTensorNames).subtracting(used)
         guard unused.isEmpty else {
             throw RunnerError.unexpected("format 2.0 resident tensors left unused: \(unused.sorted().prefix(8))")
         }

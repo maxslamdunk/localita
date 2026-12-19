@@ -20,18 +20,18 @@ struct Qwen4AttnParams: Sendable, Equatable {
     var eps: Float
 }
 
-/// Qwen4 full attention between the 8-bit projections (`qwen4_attention.metal`
+/// Qwen4 full attention between the GGUF projections (`qwen4_attention.metal`
 /// plus the shared attention core).
 ///
 /// ```
-/// GEMVs (integrator)  qg = W_q h (FP16 [T, 8192] = 16 heads × [q 256 | gate 256])
+/// projections        qg = W_q h (FP16 [T, 8192] = 16 heads × [q 256 | gate 256])
 ///                     k  = W_k h (FP16 [T, 512]), v = W_v h (FP16 [T, 512])
 /// encodeQKPrep        q  = rope(rms(q) * q_norm)      -> FP16 [T, 16, 256]
 ///                     K[pos] = rope(rms(k) * k_norm), V[pos] = v  (KV cache)
 /// encodeAttention     Attention.encodeFull (T == 1) or
 ///                     PrefillAttention.encodeCausal (T > 1), scale 1/16
 /// encodeOutputGate    o  = attn * sigmoid(gate)       -> FP16 [T, 4096]
-/// GEMV (integrator)   W_o o
+/// projection         W_o o
 /// ```
 ///
 /// KV cache: two FP16 buffers `[capacity, 2, 256]` (position-major, then kv
@@ -58,9 +58,9 @@ final class Qwen4FullAttention {
     private let psoPrep: MTLComputePipelineState
     private let psoGate: MTLComputePipelineState
 
-    /// `format` picks the q/k norm weights' type: BF16 (1.x) or F32 (2.0).
-    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
-        psoPrep = try context.pipeline(format.kernel("qwen4_attn_qk_prep"))
+    /// The q/k norm weights are F32 (format 2.0).
+    init(context: MetalContext) throws {
+        psoPrep = try context.pipeline("qwen4_attn_qk_prep_f32")
         psoGate = try context.pipeline("qwen4_attn_output_gate")
     }
 

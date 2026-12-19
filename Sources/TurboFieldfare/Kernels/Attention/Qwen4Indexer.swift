@@ -39,7 +39,7 @@ struct Qwen4SparseAttnParams: Sendable, Equatable {
 /// (`qwen4_indexer.metal`, docs/QWEN4_PORT.md).
 ///
 /// ```
-/// GEMV (integrator)  qk = W_idx h         (FP16 [T, 640] = 4 query heads + 1 raw key, × 128)
+/// projections       qk = [W_q h | W_k h]  (FP16 [T, 640] = 4 query heads + 1 raw key, × 128)
 /// encodePrep         q  = rope(rms(q) * qNorm, p) -> FP32 [T, 4, 128]; rawK[p] = raw key (FP16)
 /// encodeBlocks       blockK[b] = rope(rms(mean(rawK[4b ..< 4b + 4])) * kNorm, 4b), FP32
 /// encodeScores       score[t, b] = Σ_h relu(q_h · blockK[b]) / sqrt(128), sparse rows only
@@ -86,10 +86,10 @@ final class Qwen4Indexer {
     private let psoSparse: MTLComputePipelineState
     private let psoGather: MTLComputePipelineState
 
-    /// `format` picks the q/k norm weights' type: BF16 (1.x) or F32 (2.0).
-    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
-        psoPrep = try context.pipeline(format.kernel("qwen4_idx_prep"))
-        psoBlocks = try context.pipeline(format.kernel("qwen4_idx_blocks"))
+    /// The q/k norm weights are F32 (format 2.0).
+    init(context: MetalContext) throws {
+        psoPrep = try context.pipeline("qwen4_idx_prep_f32")
+        psoBlocks = try context.pipeline("qwen4_idx_blocks_f32")
         psoScores = try context.pipeline("qwen4_idx_scores")
         psoSelect = try context.pipeline("qwen4_idx_select")
         psoSparse = try context.pipeline("qwen4_attn_prefill_sparse")

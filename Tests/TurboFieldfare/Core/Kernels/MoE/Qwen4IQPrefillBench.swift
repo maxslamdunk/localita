@@ -146,32 +146,6 @@ struct Qwen4IQPrefillBench {
         #expect((195...235).contains(r.activeExperts))
     }
 
-    /// Floor: Qwen4's resident 8-bit projection on the matrix units
-    /// (`qwen4_mpp_int8_affine_f16`) at a dense shape, m 2048, n 2048, t 1024.
-    @Test func floorQwen4LinearMPP() throws {
-        let lin = try Qwen4Linear(context: context)
-        guard lin.hasMPP else { print("[qwen4-iq-prefill-bench] no MPP"); return }
-        let m = 2048, n = 2048, t = 1024
-        let w = try #require(device.makeBuffer(length: m * n, options: .storageModeShared))
-        let s = try #require(device.makeBuffer(length: m * n / 64 * 2, options: .storageModeShared))
-        let b = try #require(device.makeBuffer(length: m * n / 64 * 2, options: .storageModeShared))
-        memset(s.contents(), 0, s.length); memset(b.contents(), 0, b.length)
-        let x = try #require(device.makeBuffer(length: t * n * 2, options: .storageModeShared))
-        let y = try #require(device.makeBuffer(length: t * m * 2, options: .storageModeShared))
-        var samples: [Double] = []
-        for i in 0..<(Self.repeats + 1) {
-            let cb = try #require(context.queue.makeCommandBuffer())
-            for _ in 0..<8 {
-                lin.encodeMatmul(commandBuffer: cb, weights: w, scales: s, biases: b, x: x, y: y, m: m, n: n, t: t)
-            }
-            cb.commit(); cb.waitUntilCompleted()
-            if i > 0 { samples.append((cb.gpuEndTime - cb.gpuStartTime) / 8) }
-        }
-        let med = Self.median(samples)
-        print(String(format: "[qwen4-iq-prefill-bench] floor qwen4_mpp_int8_affine_f16 device=%@ m=%d n=%d t=%d ms=%.3f TFLOPs=%.3f",
-                     device.name, m, n, t, med * 1e3, 2.0 * Double(m * n * t) / med / 1e12))
-    }
-
     /// The matrix-unit prefill (`qwen4_moe_iq_mpp_*`), one chunk per layer
     /// pair. The simple kernels it replaced measured 543 ms per chunk-layer on
     /// the M1 at this routing (`bench-m1-simple.txt`, commit adf46b4).

@@ -2,24 +2,24 @@
 using namespace metal;
 
 // ============================================================================
-// qwen4_hyper — Qwen4 hyper-connection pieces around the 8-bit mix GEMVs.
+// qwen4_hyper — Qwen4 hyper-connection pieces around the mix projections.
 //
 // The residual X is 4 streams x 2048, FP32, laid out [T, streams, D]. For one
 // hyper-connection (docs/QWEN4_PORT.md, "The forward pass", step 2):
 //
-//   qwen4_hc_norm          n_s = rms(X_s) * hc_norm[s]       -> n (FP16), inv_rms (FP32)
-//   (GEMV, integrator)     d   = W_down · n                  (260 rows, or 256 for the final mixer)
+//   qwen4_hc_norm_f32      n_s = rms(X_s) * hc_norm[s]       -> n (FP16), inv_rms (FP32)
+//   (projection)           d   = W_down · n                  (260 rows, or 256 for the final mixer)
 //   qwen4_hc_down_act      a   = silu(d[0:256] / hc)         -> FP16
-//   (GEMV, integrator)     u   = W_up · a                    (8192 rows)
-//   qwen4_hc_mix           h   = mean_s(sigmoid(u_s) * n_s)  -> FP16 [T, D]
+//   (projection)           u   = W_up · a                    (8192 rows)
+//   qwen4_hc_mix_f32       h   = mean_s(sigmoid(u_s) * n_s)  -> FP16 [T, D]
 //                          inj = 2 * sigmoid(d[256:260] / hc) -> FP32 [T, streams]
 //   (mixer / MoE)          o
 //   qwen4_hc_inject_*      X_s += inj_s * o
 //
 // The mix recomputes n_s from X in FP32 (X * inv_rms * w) rather than reading
 // the FP16 copy made for the GEMV, so only the GEMV input is rounded.
-// Norm weights are already `1 + w` in both formats (BF16 in 1.x, F32 in
-// ISTA's 2.0): plain multiplies.
+// Norm weights are already `1 + w` (F32, as ISTA's GGUF stores them): plain
+// multiplies.
 //
 // Every kernel takes a token count T, so prefill reuses the decode kernels.
 // ============================================================================
@@ -60,12 +60,10 @@ static inline float qwen4_hc_block_sum(float v,
 }
 
 // One threadgroup per (token, stream). Grid: T * streams threadgroups.
-// W is the norm weight's type: bfloat (format 1.x, `qwen4_hc_norm`) or float
-// (format 2.0, ISTA's F32 `hc_*_norm`, `qwen4_hc_norm_f32`).
-template <typename W>
-kernel void qwen4_hc_norm_t(
+// hcNorm is ISTA's F32 `hc_*_norm` (format 2.0).
+kernel void qwen4_hc_norm_f32(
     device const float*  X        [[buffer(0)]],   // [T, streams, D]
-    device const W*      hcNorm   [[buffer(1)]],   // [streams * D]
+    device const float*  hcNorm   [[buffer(1)]],   // [streams * D]
     device       half*   nOut     [[buffer(2)]],   // [T, streams * D]
     device       float*  invRms   [[buffer(3)]],   // [T, streams]
     constant Qwen4HCParams& p     [[buffer(4)]],
@@ -93,15 +91,12 @@ kernel void qwen4_hc_norm_t(
     if (lid == 0) {
         invRms[t * p.streams + s] = inv;
     }
-    device const W* w = hcNorm + s * p.hidden;
+    device const float* w = hcNorm + s * p.hidden;
     device half* n = nOut + rowBase;
     for (uint i = lid; i < p.hidden; i += lsize) {
         n[i] = half(x[i] * inv * float(w[i]));
     }
 }
-
-template [[host_name("qwen4_hc_norm")]] [[kernel]] decltype(qwen4_hc_norm_t<bfloat>) qwen4_hc_norm_t<bfloat>;
-template [[host_name("qwen4_hc_norm_f32")]] [[kernel]] decltype(qwen4_hc_norm_t<float>) qwen4_hc_norm_t<float>;
 
 // a[t, j] = silu(d[t, j] / streams) for j < lowrank. Grid: T * lowrank threads.
 kernel void qwen4_hc_down_act(
@@ -119,11 +114,10 @@ kernel void qwen4_hc_down_act(
 
 // h[t, i] = mean_s(sigmoid(u[t, s*D + i]) * X[t, s, i] * inv_rms[t, s] * w[s*D + i]).
 // Threads i < streams of each token also write inj[t, i] when hasInject != 0.
-// Grid: T * D threads. W as in qwen4_hc_norm_t.
-template <typename W>
-kernel void qwen4_hc_mix_t(
+// Grid: T * D threads. hcNorm as in qwen4_hc_norm_f32.
+kernel void qwen4_hc_mix_f32(
     device const float*  X       [[buffer(0)]],   // [T, streams, D]
-    device const W*      hcNorm  [[buffer(1)]],   // [streams * D]
+    device const float*  hcNorm  [[buffer(1)]],   // [streams * D]
     device const float*  invRms  [[buffer(2)]],   // [T, streams]
     device const half*   up      [[buffer(3)]],   // [T, streams * D]
     device const half*   d       [[buffer(4)]],   // [T, dStride]; read only for inject
@@ -150,9 +144,6 @@ kernel void qwen4_hc_mix_t(
         injOut[t * p.streams + i] = 2.0f * qwen4_hc_sigmoid(v);
     }
 }
-
-template [[host_name("qwen4_hc_mix")]] [[kernel]] decltype(qwen4_hc_mix_t<bfloat>) qwen4_hc_mix_t<bfloat>;
-template [[host_name("qwen4_hc_mix_f32")]] [[kernel]] decltype(qwen4_hc_mix_t<float>) qwen4_hc_mix_t<float>;
 
 // X[t, s, i] += inj[t, s] * o[t, i]. Grid: T * D threads.
 kernel void qwen4_hc_inject_f16(

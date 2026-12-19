@@ -6,8 +6,8 @@ import Foundation
 /// `_build_layer_multipliers`, `_find_nth_prime_after` and the
 /// `_shift_right_ignore_eos` history rule. For each token it gives 16 row ids,
 /// one per n-gram head, **local to that head's table** (the reference's
-/// single-table `head_offsets` are not added; the 4-bit build stores one table
-/// per head).
+/// single-table `head_offsets` are not added; the runtime addresses each
+/// head's table on its own).
 ///
 /// - Heads 0–7 (bigram): `((t0 * m0) ^ (t1 * m1)) % size_h`.
 /// - Heads 8–15 (trigram): `((t0 * m0) ^ (t1 * m1) ^ (t2 * m2)) % size_h`.

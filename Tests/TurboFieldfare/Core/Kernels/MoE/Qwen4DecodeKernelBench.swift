@@ -18,12 +18,6 @@ import TurboFieldfareValidationSupport
 struct Qwen4DecodeKernelBench {
     static let repeats = 5
 
-    struct GEMVSet {
-        let w: MTLBuffer, s: MTLBuffer, b: MTLBuffer
-        let m: Int, n: Int
-        var bytes: Int { m * n + 2 * m * (n / 64) * 2 }
-    }
-
     let context: MetalContext
     let device: MTLDevice
 
@@ -48,14 +42,6 @@ struct Qwen4DecodeKernelBench {
         }
     }
 
-    /// BF16 `value` repeated (scales 2^-7, biases 0).
-    func bf16(_ count: Int, bits: UInt16) throws -> MTLBuffer {
-        try buffer(count * 2) { p, _ in
-            let h = p.bindMemory(to: UInt16.self, capacity: count)
-            for i in 0..<count { h[i] = bits }
-        }
-    }
-
     func halfs(_ count: Int, seed: UInt64) throws -> MTLBuffer {
         try buffer(count * 2) { p, _ in
             var rng = SplitMix64(seed: seed)
@@ -72,16 +58,6 @@ struct Qwen4DecodeKernelBench {
         }
     }
 
-    func gemvSets(m: Int, n: Int, count: Int, seed: UInt64) throws -> [GEMVSet] {
-        try (0..<count).map { i in
-            GEMVSet(w: try randomBytes(m * n, seed: seed &+ UInt64(i)),
-                    s: try bf16(m * (n / 64), bits: 0x3C00),
-                    b: try bf16(m * (n / 64), bits: 0),
-                    m: m, n: n)
-        }
-    }
-
-    /// Median GPU microseconds per iteration.
     func time(_ name: String, iterations: Int, bytesPerIteration: Int = 0,
               _ encode: (MTLCommandBuffer, Int) -> Void) throws -> Double {
         // Warm-up: pipelines, page tables.
@@ -417,45 +393,38 @@ struct Qwen4DecodeKernelBench {
         }
     }
 
-    @Test func gemvs() throws {
-        let linear = try Qwen4Linear(context: context)
-        func run(_ name: String, m: Int, n: Int, sets: Int, iterations: Int) throws {
-            let ws = try gemvSets(m: m, n: n, count: sets, seed: UInt64(m * 31 + n))
-            let x = try halfs(n, seed: 3)
-            let y = try buffer(m * 2)
-            _ = try time(name, iterations: iterations, bytesPerIteration: ws[0].bytes) { cb, i in
-                let s = ws[i % sets]
-                linear.encodeMatmul(commandBuffer: cb, weights: s.w, scales: s.s, biases: s.b,
-                                    x: x, y: y, m: m, n: n, t: 1)
-            }
-        }
-        try run("gemv/hc-down 260x8192", m: 260, n: 8192, sets: 24, iterations: 160)
-        try run("gemv/hc-up 8192x256", m: 8192, n: 256, sets: 24, iterations: 160)
-        try run("gemv/dn-qkv 8192x2048", m: 8192, n: 2048, sets: 8, iterations: 40)
-        try run("gemv/dn-out 2048x4096", m: 2048, n: 4096, sets: 12, iterations: 80)
-        try run("gemv/shared-gate 512x2048", m: 512, n: 2048, sets: 48, iterations: 320)
-    }
-
+    /// The hyper-connection as format 2.0 runs it: F32 norm weights and the
+    /// two Q8_0 mix projections (`Qwen4GGUFLinear`).
     @Test func hyperConnection() throws {
         let hyper = try Qwen4HyperConnection(context: context)
-        let linear = try Qwen4Linear(context: context)
+        let gguf = try Qwen4GGUFLinear(context: context)
         let sets = 24
-        let downs = try gemvSets(m: 260, n: 8192, count: sets, seed: 11)
-        let ups = try gemvSets(m: 8192, n: 256, count: sets, seed: 12)
-        let norm = try bf16(8192, bits: 0x3F80)
+        var rng = SplitMix64(seed: 11)
+        func q8Sets(m: Int, n: Int) throws -> [MTLBuffer] {
+            try (0..<sets).map { _ in
+                let rows = Qwen4GGUFLinearTests.randomRows(.q8_0, rows: m, cols: n, rng: &rng)
+                return try #require(rows.withUnsafeBytes {
+                    device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared)
+                })
+            }
+        }
+        let downs = try q8Sets(m: 260, n: 8192), ups = try q8Sets(m: 8192, n: 256)
+        let norm = try buffer(8192 * 4) { p, _ in
+            let f = p.bindMemory(to: Float.self, capacity: 8192)
+            for i in 0..<8192 { f[i] = 1 }
+        }
         let x = try floats(8192, seed: 13)
         let n16 = try buffer(8192 * 2), invRms = try buffer(16)
         let d16 = try buffer(260 * 2), a16 = try buffer(256 * 2)
         let u16 = try buffer(8192 * 2), h16 = try buffer(2048 * 2), inj = try buffer(16)
-        let bytes = downs[0].bytes + ups[0].bytes
+        let bytes = downs[0].length + ups[0].length
         _ = try time("hc/full (norm, down, act, up, mix)", iterations: 160, bytesPerIteration: bytes) { cb, i in
-            let dw = downs[i % sets], uw = ups[i % sets]
             hyper.encodeNorm(commandBuffer: cb, x: x, hcNorm: norm, n: n16, invRms: invRms, tokenCount: 1)
-            linear.encodeMatmul(commandBuffer: cb, weights: dw.w, scales: dw.s, biases: dw.b,
-                                x: n16, y: d16, m: 260, n: 8192, t: 1)
+            try? gguf.encode(commandBuffer: cb, type: .q8_0, weights: downs[i % sets], x: n16, y: d16,
+                             m: 260, n: 8192, t: 1)
             hyper.encodeDownAct(commandBuffer: cb, d: d16, a: a16, tokenCount: 1, dStride: 260)
-            linear.encodeMatmul(commandBuffer: cb, weights: uw.w, scales: uw.s, biases: uw.b,
-                                x: a16, y: u16, m: 8192, n: 256, t: 1)
+            try? gguf.encode(commandBuffer: cb, type: .q8_0, weights: ups[i % sets], x: a16, y: u16,
+                             m: 8192, n: 256, t: 1)
             hyper.encodeMix(commandBuffer: cb, x: x, hcNorm: norm, invRms: invRms, up: u16, d: d16,
                             h: h16, inject: inj, tokenCount: 1, dStride: 260)
         }

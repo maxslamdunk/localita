@@ -10,9 +10,9 @@ using namespace metal;
 // (dense causal, the existing kernels). Past that it attends to the 512
 // best-scoring blocks plus the tail.
 //
-//   qwen4_idx_prep        per token: 4 query heads rope(rms(q) * qNorm, p)
+//   qwen4_idx_prep_f32    per token: 4 query heads rope(rms(q) * qNorm, p)
 //                         -> FP32; the raw key (5th head) -> rawK[p] (FP16).
-//   qwen4_idx_blocks      per newly complete block b:
+//   qwen4_idx_blocks_f32  per newly complete block b:
 //                         rope(rms(mean(rawK[4b ..< 4b+4])) * kNorm, 4b)
 //                         -> blockK[b] (FP32).
 //   qwen4_idx_scores      score[t, b] = sum_h relu(q_h . blockK[b]) / sqrt(128)
@@ -26,7 +26,7 @@ using namespace metal;
 //                         into contiguous scratch for the split-KV decode
 //                         kernel.
 //
-// RoPE matches qwen4_attn_qk_prep: NeoX pairs (i, i + ropeDims/2) on dims
+// RoPE matches qwen4_attn_qk_prep_f32: NeoX pairs (i, i + ropeDims/2) on dims
 // [0, ropeDims), FP32 angles.
 // ============================================================================
 
@@ -120,12 +120,11 @@ static inline uint qwen4_idx_tg_exclusive_u(uint v, uint lane, uint sg,
 
 // One threadgroup per (token, head), head in [0, numHeads]: heads below
 // numHeads are queries, head numHeads is the raw key. Grid:
-// T * (numHeads + 1) threadgroups, token-major; any width. W is the norm
-// weight's type: bfloat (format 1.x) or float (ISTA's 2.0, `_f32`).
-template <typename W>
-kernel void qwen4_idx_prep_t(
+// T * (numHeads + 1) threadgroups, token-major; any width. qNorm is F32
+// (format 2.0).
+kernel void qwen4_idx_prep_f32(
     device const half*   qk     [[buffer(0)]],   // [T, (numHeads + 1) * headDim]
-    device const W*      qNorm  [[buffer(1)]],   // [headDim]
+    device const float*  qNorm  [[buffer(1)]],   // [headDim]
     device       float*  qOut   [[buffer(2)]],   // [T, numHeads, headDim]
     device       half*   rawK   [[buffer(3)]],   // [capacity, headDim]
     constant Qwen4IndexerParams& p [[buffer(4)]],
@@ -169,15 +168,11 @@ kernel void qwen4_idx_prep_t(
     }
 }
 
-template [[host_name("qwen4_idx_prep")]] [[kernel]] decltype(qwen4_idx_prep_t<bfloat>) qwen4_idx_prep_t<bfloat>;
-template [[host_name("qwen4_idx_prep_f32")]] [[kernel]] decltype(qwen4_idx_prep_t<float>) qwen4_idx_prep_t<float>;
-
 // One threadgroup per block in [firstBlock, firstBlock + blockCount); any
-// width. W as in qwen4_idx_prep_t.
-template <typename W>
-kernel void qwen4_idx_blocks_t(
+// width. kNorm is F32 (format 2.0).
+kernel void qwen4_idx_blocks_f32(
     device const half*   rawK   [[buffer(0)]],   // [capacity, headDim]
-    device const W*      kNorm  [[buffer(1)]],   // [headDim]
+    device const float*  kNorm  [[buffer(1)]],   // [headDim]
     device       float*  blockK [[buffer(2)]],   // [capacity / blockSize, headDim]
     constant Qwen4IndexerParams& p [[buffer(3)]],
     uint tg_id [[threadgroup_position_in_grid]],
@@ -211,9 +206,6 @@ kernel void qwen4_idx_blocks_t(
         dst[i] = qwen4_idx_rope(row, i, p.ropeDims, float(first), p.ropeTheta);
     }
 }
-
-template [[host_name("qwen4_idx_blocks")]] [[kernel]] decltype(qwen4_idx_blocks_t<bfloat>) qwen4_idx_blocks_t<bfloat>;
-template [[host_name("qwen4_idx_blocks_f32")]] [[kernel]] decltype(qwen4_idx_blocks_t<float>) qwen4_idx_blocks_t<float>;
 
 // One SIMD group per (row, block). Grid: (ceil(maxBlocks / simdgroups), T)
 // threadgroups of whole SIMD groups. Dense rows and blocks a row cannot see

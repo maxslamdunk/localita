@@ -2,28 +2,25 @@ import Foundation
 import Metal
 import TurboFieldfareFormat
 
-/// An installed Qwen4 `.gturbo` directory, opened for the runtime
+/// An installed Qwen4 `.gturbo` directory of format 2.0 (ISTA's GGUF,
+/// docs/QWEN4_ISTA_MIGRATION.md), opened for the runtime
 /// (docs/QWEN4_PORT.md, "On-disk layout").
 ///
-/// - `model_weights.bin` is mmapped read-only into one `MTLBuffer`
-///   (`ResidentBuffer`); tensors are found by their source names through
-///   `resident_index.json`. The buffer starts after the embedding table's
-///   weight bytes, which are read a row at a time (`Qwen4EmbeddingRows`).
+/// - `model_weights.bin` is mmapped read-only, whole, into one `MTLBuffer`
+///   (`ResidentBuffer`). Every resident tensor keeps its GGUF type and name
+///   (`blk.N.…`), found through `resident_index.json` (`ggufMatrix`,
+///   `vector`).
+/// - The embedding is `token_embd.bin`, BF16 rows read with `pread`
+///   (`embeddingRows`).
 /// - Routed experts stream from `packed_experts_iq/layer_XX.bin`, ISTA's
 ///   i-quant build (`Qwen4IQExpertSet`), through one `PreadExpertStreamer`
-///   per layer, opened on first use. The only experts since 2026-12-13.
-/// - `ngram.bin` is read with `pread` (`Qwen4NGramTable`).
+///   per layer, opened on first use.
+/// - `ngram.bin` rows are GGUF Q8_0, 136 B, at the manifest's offsets, read
+///   with `pread` (`Qwen4NGramTable`).
 ///
-/// Format 2.0 (ISTA's GGUF, docs/QWEN4_ISTA_MIGRATION.md) differs in three
-/// places, and `format` says which applies:
-///
-/// - every resident tensor keeps its GGUF type and name (`blk.N.…`), and the
-///   whole of `model_weights.bin` is resident (`ggufMatrix`, `vector`);
-/// - the embedding is `token_embd.bin`, BF16 rows read with `pread`
-///   (`embeddingRows`, always set);
-/// - `ngram.bin` rows are GGUF Q8_0, 136 B, at the manifest's offsets.
-///
-/// Nothing here copies a tensor into the heap.
+/// A format 1.x folder (unsloth's MLX build, the install before 2.0) is refused
+/// with `LoadError.formatVersion1`: the app updates it in place
+/// (`Qwen4ISTAInstall`). Nothing here copies a tensor into the heap.
 final class Qwen4Model: @unchecked Sendable {
     /// A tensor inside the resident buffer.
     struct Tensor {
@@ -33,18 +30,7 @@ final class Qwen4Model: @unchecked Sendable {
         let shape: [UInt64]
     }
 
-    /// The embedding table. `gpuTable` is nil when its weight bytes are left
-    /// out of the resident buffer and read through `embeddingRows`.
-    struct Embedding {
-        let gpuTable: Tensor?
-        let scales: Tensor
-        let biases: Tensor
-        let bits: Int
-        let rows: Int
-        let columns: Int
-    }
-
-    /// A GGUF-typed matrix of format 2.0, `rows × columns`, row-major, read by
+    /// A GGUF-typed matrix, `rows × columns`, row-major, read by
     /// `Qwen4GGUFLinear`. A 1-D tensor is one row.
     struct GGUFMatrix {
         let tensor: Tensor
@@ -63,26 +49,17 @@ final class Qwen4Model: @unchecked Sendable {
         }
     }
 
-    /// An affine-quantized matrix: `weight` bytes, BF16 `scales` and `biases`.
-    struct Quantized {
-        let weight: Tensor
-        let scales: Tensor
-        let biases: Tensor
-        let bits: Int
-        /// Output rows.
-        let rows: Int
-        /// Input columns (unpacked values per row).
-        let columns: Int
-    }
-
     enum LoadError: Error, CustomStringConvertible {
         case notQwen4(String)
+        /// A format 1.x install: the runtime no longer reads it.
+        case formatVersion1
         case missingTensor(String)
         case unexpected(String)
 
         var description: String {
             switch self {
             case .notQwen4(let detail): return "not a Qwen4 model directory: \(detail)"
+            case .formatVersion1: return "Qwen4 format 1.x: update the model"
             case .missingTensor(let name): return "resident tensor missing: \(name)"
             case .unexpected(let detail): return "unexpected Qwen4 model layout: \(detail)"
             }
@@ -90,40 +67,28 @@ final class Qwen4Model: @unchecked Sendable {
     }
 
     let directory: URL
-    /// `.mlx` for format 1.x, `.gguf` for 2.0.
-    let format: Qwen4WeightFormat
     /// The manifest's `sourceSnapshotHash`: keys the bundled next-layer guess.
     let sourceSnapshotHash: String?
     let config: Qwen4TextConfigV1
     let resident: ResidentBuffer
-    /// Byte offset in `model_weights.bin` where `resident` starts.
-    let residentStart: UInt64
-    /// Set when the embedding table's weight bytes are outside `resident`;
-    /// always set for format 2.0 (`token_embd.bin`, BF16 rows).
-    let embeddingRows: Qwen4EmbeddingRows?
+    /// `token_embd.bin`, BF16 rows.
+    let embeddingRows: Qwen4EmbeddingRows
     let ngram: Qwen4NGramTable
     let slotCount: Int
     /// The routed experts, in i-quant form.
     let iqExperts: Qwen4IQExpertSet
-    private let tensors: [String: Qwen4ResidentTensorV1]
-    private let tensorsV2: [String: Qwen4ResidentTensorV2]
+    private let tensors: [String: Qwen4ResidentTensorV2]
     private let device: MTLDevice
     private let streamerLock = NSLock()
     private var streamers: [PreadExpertStreamer?]
     /// Every layer's routed-expert reads, summed.
     let ioCounters = ExpertIOCounters()
 
-    static let embeddingWeightName = "model.embed_tokens.weight"
-
-    /// `embeddingOnGPU` keeps the embedding table in the resident buffer, as
-    /// before 2026-12-05; it is there for A/B runs.
-    ///
     /// `slotsAsAffineMemory` reads `slotCount` as a memory budget counted in
     /// the affine slots the model used before 2026-12-13, which the app's
     /// slot setting still counts in: the model then takes as many i-quant
     /// slots as fit in that memory (`iqSlots(sameMemoryAs:…)`).
-    init(directory: URL, context: MetalContext, slotCount: Int, embeddingOnGPU: Bool = false,
-         slotsAsAffineMemory: Bool = false) throws {
+    init(directory: URL, context: MetalContext, slotCount: Int, slotsAsAffineMemory: Bool = false) throws {
         precondition(slotCount >= Qwen4RoutedExperts.maxSlots, "need at least 8 expert slots per layer")
         self.directory = directory
         self.device = context.device
@@ -135,73 +100,38 @@ final class Qwen4Model: @unchecked Sendable {
         }
         let weightsURL = directory.appendingPathComponent(Qwen4FormatV1.residentWeightsFile)
         let indexURL = directory.appendingPathComponent(Qwen4FormatV1.residentIndexFile)
-        if try Qwen4FormatDetection.versionMajor(manifestData: manifestData) == Qwen4FormatV2.versionMajor {
-            let manifest = try Qwen4ManifestCodecV2.decode(manifestData)
-            let indexData = try Self.readSmallFile(indexURL, maximumBytes: Int(Qwen4ResidentIndexCodecV2.maxBytes))
-            let index = try Qwen4ResidentIndexCodecV2.decode(indexData)
-            try Qwen4ManifestCodecV2.crossValidate(manifest: manifest, residentIndex: index)
-            self.format = .gguf
-            self.sourceSnapshotHash = manifest.sourceSnapshotHash
-            self.config = manifest.text
-            self.tensors = [:]
-            self.tensorsV2 = index.byName()
-            self.residentStart = 0
-            self.resident = try ResidentBuffer(fileURL: weightsURL, fileOffset: 0, residentSize: index.size,
-                                               device: context.device)
-            let embedding = manifest.embedding
-            guard embedding.type == .bf16, embedding.dim == UInt64(Qwen4ExpertLayout.hidden) else {
-                throw LoadError.unexpected("embedding is \(embedding.type.rawValue) × \(embedding.dim), expected BF16 × 2048")
-            }
-            self.embeddingRows = try Qwen4EmbeddingRows(
-                fileURL: directory.appendingPathComponent(embedding.file), fileOffset: 0,
-                rows: Int(embedding.rows), rowBytes: Int(embedding.rowBytes))
-            let ngramIndex = manifest.ngram
-            guard ngramIndex.type == .q8_0, ngramIndex.rowBytes == UInt64(Qwen4NGramTable.q8_0RecordBytes) else {
-                throw LoadError.unexpected("ngram rows are \(ngramIndex.type.rawValue), \(ngramIndex.rowBytes) B")
-            }
-            let heads = ngramIndex.heads.sorted { $0.head < $1.head }
-            // Head h's table starts at the manifest's fileOffset (rowOffset × 136),
-            // read as given, never recomputed.
-            self.ngram = try Qwen4NGramTable(
-                url: directory.appendingPathComponent(ngramIndex.file),
-                headSizes: heads.map(\.rows),
-                headByteOffsets: heads.map { Int($0.fileOffset) },
-                rowBytes: Qwen4NGramTable.q8_0RecordBytes)
-        } else {
-            let manifest = try Qwen4ManifestCodec.decode(manifestData)
-            try Qwen4ManifestCodec.validate(manifest)
-            self.format = .mlx
-            self.sourceSnapshotHash = manifest.sourceSnapshotHash
-            self.config = manifest.text
-
-            let indexData = try Self.readSmallFile(indexURL, maximumBytes: Int(Qwen4ResidentIndexCodec.maxBytes))
-            let index = try Qwen4ResidentIndexCodec.decode(indexData)
-            let tensors = index.byName()
-            self.tensors = tensors
-            self.tensorsV2 = [:]
-            var start: UInt64 = 0
-            if !embeddingOnGPU, let table = tensors[Self.embeddingWeightName] {
-                start = Qwen4EmbeddingRows.gpuStart(weightOffset: table.offset, weightSize: table.size,
-                                                    residentSize: index.size,
-                                                    pageSize: UInt64(getpagesize()))
-            }
-            self.residentStart = start
-            self.resident = try ResidentBuffer(fileURL: weightsURL, fileOffset: start,
-                                               residentSize: index.size - start, device: context.device)
-            if start > 0, let table = tensors[Self.embeddingWeightName], let rows = table.shape.first, rows > 0 {
-                self.embeddingRows = try Qwen4EmbeddingRows(fileURL: weightsURL, fileOffset: table.offset,
-                                                            rows: Int(rows), rowBytes: Int(table.size / rows))
-            } else {
-                self.embeddingRows = nil
-            }
-
-            let ngramIndex = manifest.ngram
-            let heads = ngramIndex.heads.sorted { $0.head < $1.head }
-            self.ngram = try Qwen4NGramTable(
-                url: directory.appendingPathComponent(ngramIndex.file),
-                headSizes: heads.map(\.rows),
-                headByteOffsets: heads.map { Int($0.fileOffset) })
+        switch try Qwen4FormatDetection.versionMajor(manifestData: manifestData) {
+        case Qwen4FormatV2.versionMajor: break
+        case Qwen4FormatV1.versionMajor: throw LoadError.formatVersion1
+        case let major: throw LoadError.unexpected("format \(major).x, which this build does not read")
         }
+        let manifest = try Qwen4ManifestCodecV2.decode(manifestData)
+        let indexData = try Self.readSmallFile(indexURL, maximumBytes: Int(Qwen4ResidentIndexCodecV2.maxBytes))
+        let index = try Qwen4ResidentIndexCodecV2.decode(indexData)
+        try Qwen4ManifestCodecV2.crossValidate(manifest: manifest, residentIndex: index)
+        self.sourceSnapshotHash = manifest.sourceSnapshotHash
+        self.config = manifest.text
+        self.tensors = index.byName()
+        self.resident = try ResidentBuffer(fileURL: weightsURL, fileOffset: 0, residentSize: index.size,
+                                           device: context.device)
+        let embedding = manifest.embedding
+        guard embedding.type == .bf16, embedding.dim == UInt64(Qwen4ExpertLayout.hidden) else {
+            throw LoadError.unexpected("embedding is \(embedding.type.rawValue) × \(embedding.dim), expected BF16 × 2048")
+        }
+        self.embeddingRows = try Qwen4EmbeddingRows(
+            fileURL: directory.appendingPathComponent(embedding.file), fileOffset: 0,
+            rows: Int(embedding.rows), rowBytes: Int(embedding.rowBytes))
+        let ngramIndex = manifest.ngram
+        guard ngramIndex.type == .q8_0, ngramIndex.rowBytes == UInt64(Qwen4NGramTable.rowBytes) else {
+            throw LoadError.unexpected("ngram rows are \(ngramIndex.type.rawValue), \(ngramIndex.rowBytes) B")
+        }
+        let heads = ngramIndex.heads.sorted { $0.head < $1.head }
+        // Head h's table starts at the manifest's fileOffset (rowOffset × 136),
+        // read as given, never recomputed.
+        self.ngram = try Qwen4NGramTable(
+            url: directory.appendingPathComponent(ngramIndex.file),
+            headSizes: heads.map(\.rows),
+            headByteOffsets: heads.map { Int($0.fileOffset) })
 
         let iqDirectory = directory.appendingPathComponent(Self.iqExpertsDirectory, isDirectory: true)
         guard FileManager.default.fileExists(
@@ -237,10 +167,9 @@ final class Qwen4Model: @unchecked Sendable {
         guard let scratch = malloc(chunk) else { throw LoadError.unexpected("warm-up scratch") }
         defer { free(scratch) }
         let total = Int(resident.residentSize)
-        let base = off_t(residentStart)
         var done = 0
         while done < total, !isCancelled() {
-            let n = pread(fd, scratch, min(chunk, total - done), base + off_t(done))
+            let n = pread(fd, scratch, min(chunk, total - done), off_t(done))
             if n < 0 {
                 if errno == EINTR { continue }
                 throw ModelError.posixFailed(call: "pread(model_weights.bin)", errno: errno)
@@ -279,24 +208,16 @@ final class Qwen4Model: @unchecked Sendable {
     // MARK: Tensors
 
     func tensor(_ name: String) throws -> Tensor {
-        if format == .gguf {
-            guard let t = tensorsV2[name] else { throw LoadError.missingTensor(name) }
-            return Tensor(buffer: resident.buffer, offset: Int(t.offset), size: Int(t.size), shape: t.shape)
-        }
         guard let t = tensors[name] else { throw LoadError.missingTensor(name) }
-        guard t.offset >= residentStart else {
-            throw LoadError.unexpected("\(name) lies before the resident buffer")
-        }
-        return Tensor(buffer: resident.buffer, offset: Int(t.offset - residentStart), size: Int(t.size),
-                      shape: t.shape)
+        return Tensor(buffer: resident.buffer, offset: Int(t.offset), size: Int(t.size), shape: t.shape)
     }
 
-    func hasTensor(_ name: String) -> Bool { tensors[name] != nil || tensorsV2[name] != nil }
+    func hasTensor(_ name: String) -> Bool { tensors[name] != nil }
 
-    /// Format 2.0: a GGUF-typed matrix, checked against `expected` (its shape,
+    /// A GGUF-typed matrix, checked against `expected` (its shape,
     /// [rows, columns]) and, when given, the allowed types.
     func ggufMatrix(_ name: String, shape expected: [Int], types: Set<Qwen4GGUFTensorType>? = nil) throws -> GGUFMatrix {
-        guard format == .gguf, let entry = tensorsV2[name] else { throw LoadError.missingTensor(name) }
+        guard let entry = tensors[name] else { throw LoadError.missingTensor(name) }
         guard let type = Qwen4GGUFTensorType(rawValue: entry.type.ggmlTypeID) else {
             throw LoadError.unexpected("\(name) is \(entry.type.rawValue), which no GGUF linear reads")
         }
@@ -312,45 +233,18 @@ final class Qwen4Model: @unchecked Sendable {
         return GGUFMatrix(tensor: try tensor(name), type: type, rows: rows, columns: columns)
     }
 
-    /// Format 2.0: a small tensor read as is by a fused kernel (norm weights,
+    /// A small tensor read as is by a fused kernel (norm weights,
     /// `ssm_a`, `dt_bias`, conv weights), checked for type and element count.
     func vector(_ name: String, type expected: Qwen4GGUFType, count: Int) throws -> Tensor {
-        guard format == .gguf, let entry = tensorsV2[name] else { throw LoadError.missingTensor(name) }
+        guard let entry = tensors[name] else { throw LoadError.missingTensor(name) }
         guard entry.type == expected, Int(entry.shape.reduce(1, *)) == count else {
             throw LoadError.unexpected("\(name) is \(entry.type.rawValue) \(entry.shape), expected \(expected.rawValue) × \(count)")
         }
         return try tensor(name)
     }
 
-    /// Every format 2.0 tensor name, for load-time coverage checks.
-    var residentTensorNamesV2: [String] { Array(tensorsV2.keys) }
-
-    /// `base` is the tensor name without `.weight`.
-    func quantized(_ base: String) throws -> Quantized {
-        guard let entry = tensors[base + ".weight"], let bits = entry.bits else {
-            throw LoadError.missingTensor(base + ".weight (quantized)")
-        }
-        let w = try tensor(base + ".weight")
-        let s = try tensor(base + ".scales")
-        let b = try tensor(base + ".biases")
-        guard s.shape.count == 2 else { throw LoadError.unexpected("\(base).scales shape \(s.shape)") }
-        let rows = Int(s.shape[0])
-        let columns = Int(s.shape[1]) * Qwen4Linear.groupSize
-        return Quantized(weight: w, scales: s, biases: b, bits: bits, rows: rows, columns: columns)
-    }
-
-    func embedding() throws -> Embedding {
-        let base = "model.embed_tokens"
-        guard let entry = tensors[Self.embeddingWeightName], let bits = entry.bits else {
-            throw LoadError.missingTensor(Self.embeddingWeightName + " (quantized)")
-        }
-        let s = try tensor(base + ".scales")
-        let b = try tensor(base + ".biases")
-        guard s.shape.count == 2 else { throw LoadError.unexpected("\(base).scales shape \(s.shape)") }
-        let table = embeddingRows == nil ? try tensor(Self.embeddingWeightName) : nil
-        return Embedding(gpuTable: table, scales: s, biases: b, bits: bits, rows: Int(s.shape[0]),
-                         columns: Int(s.shape[1]) * Qwen4Linear.groupSize)
-    }
+    /// Every resident tensor name, for load-time coverage checks.
+    var residentTensorNames: [String] { Array(tensors.keys) }
 
     // MARK: Experts
 

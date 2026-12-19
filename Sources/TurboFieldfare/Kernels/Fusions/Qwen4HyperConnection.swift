@@ -20,9 +20,9 @@ struct Qwen4HCParams: Sendable, Equatable {
 ///
 /// ```
 /// encodeNorm          X, hc_norm           -> n (FP16 [T, 8192]), invRms (FP32 [T, 4])
-/// DequantInt8GEMV     d = W_down · n       (FP16 [T, 260]; 256 for the final mixer)
+/// Qwen4GGUFLinear     d = W_down · n       (FP16 [T, 260]; 256 for the final mixer)
 /// encodeDownAct       d                    -> a = silu(d[:256] / 4)  (FP16 [T, 256])
-/// DequantInt8GEMV     u = W_up · a         (FP16 [T, 8192])
+/// Qwen4GGUFLinear     u = W_up · a         (FP16 [T, 8192])
 /// encodeMix           X, invRms, u, d      -> h (FP16 [T, 2048]), inj (FP32 [T, 4])
 /// (mixer or MoE)      o
 /// encodeInject        X += inj ⊗ o         (o FP16 or FP32 [T, oStride])
@@ -30,7 +30,7 @@ struct Qwen4HCParams: Sendable, Equatable {
 ///
 /// Buffers:
 /// - `x`: the residual, FP32 `[T, streams, hidden]` (`[T, 4, 2048]`).
-/// - `hcNorm`: BF16 `[streams * hidden]`, the folded `1 + w` weight.
+/// - `hcNorm`: F32 `[streams * hidden]`, the folded `1 + w` weight.
 /// - `invRms`: FP32 `[T, streams]`, written by `encodeNorm`, read by `encodeMix`.
 /// - `inject`: FP32 `[T, streams]`, written by `encodeMix`, read by `encodeInject`.
 final class Qwen4HyperConnection {
@@ -50,11 +50,10 @@ final class Qwen4HyperConnection {
     private let psoInjectF32: MTLComputePipelineState
     private let psoBroadcastF16: MTLComputePipelineState
 
-    /// `format` picks the norm weight's type: BF16 (1.x) or F32 (2.0).
-    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
-        psoNorm = try context.pipeline(format.kernel("qwen4_hc_norm"))
+    init(context: MetalContext) throws {
+        psoNorm = try context.pipeline("qwen4_hc_norm_f32")
         psoDownAct = try context.pipeline("qwen4_hc_down_act")
-        psoMix = try context.pipeline(format.kernel("qwen4_hc_mix"))
+        psoMix = try context.pipeline("qwen4_hc_mix_f32")
         psoInjectF16 = try context.pipeline("qwen4_hc_inject_f16")
         psoInjectF32 = try context.pipeline("qwen4_hc_inject_f32")
         psoBroadcastF16 = try context.pipeline("qwen4_hc_broadcast_f16")

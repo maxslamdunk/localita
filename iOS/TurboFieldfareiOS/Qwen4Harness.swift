@@ -6,14 +6,13 @@ import TurboFieldfareAppCore
 /// The Qwen4 port's device harness, reached with `--autorun --qwen4` and one
 /// mode:
 ///
-/// - `--qwen4-install [--qwen4-resume]`: stream and repack the model from
-///   Hugging Face into `<models>/qwen4.gturbo`.
 /// - `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
 ///   install ISTA's i-quant experts (`installIQ`).
 /// - `--qwen4-ista-install --qwen4-folder <name>`: install format 2.0 from
 ///   ISTA's GGUF into `Documents/<name>/qwen4.gturbo` beside the model
-///   (`istaInstall`). The first run mirrors the 1.x model there by hard
-///   links, so the run is the real 1.x upgrade and the model is never written.
+///   (`istaInstall`). The first run mirrors the model there by hard links, so
+///   on a 1.x model the run is the real upgrade, and the model is never
+///   written. The app's own install and update are `Qwen4DeviceInstall`.
 /// - `--qwen4-folder <name>` with any other mode loads or installs
 ///   `Documents/<name>/qwen4.gturbo` instead of the model.
 /// - `--qwen4-check <folder>`: compare every layer against the reference
@@ -22,8 +21,7 @@ import TurboFieldfareAppCore
 ///   one chat turn, greedy, with timings. `--case` takes a frozen
 ///   `real-generation-v1` prompt (short and medium fit v1's 2048-token
 ///   context; long does not) and defaults to 1024 new tokens.
-///   `--qwen4-no-gemv` puts decode's projections back on the T-token matmul
-///   (A/B only). `--qwen4-repeat N` runs the prompt N times on one loaded
+///   `--qwen4-repeat N` runs the prompt N times on one loaded
 ///   model, each from an empty context. `--qwen4-drain A,B,B,A` is the
 ///   battery drain test instead (`drain`), `--qwen4-sustain A,C,C,A` the
 ///   sustained-speed test from a cool start (`sustain`).
@@ -32,8 +30,7 @@ import TurboFieldfareAppCore
 ///   `--qwen4-keepalive-thermal` runs it only below `serious`. `--qwen4-warm none|read|forward`
 ///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
 ///   the default is the app's, `read`).
-///   `--qwen4-no-mpp` puts prefill's projections back on the T-token matmul
-///   (A/B only). `--qwen4-tiled-attention` puts prefill's dense full
+///   `--qwen4-tiled-attention` puts prefill's dense full
 ///   attention back on the scalar tiled kernel (A/B only). `--qwen4-no-overlap` reads, runs and waits prefill's
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
 ///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
@@ -47,8 +44,6 @@ import TurboFieldfareAppCore
 ///   off by default).
 ///   `--slots` is taken literally, unlike the app's setting, which counts
 ///   the memory of the affine slots Qwen4 used before 2026-12-13.
-///   `--qwen4-embed-gpu` keeps the embedding table in the GPU's wired
-///   resident buffer instead of reading its rows from the file (A/B only).
 ///   Generation logs a `mem` line (footprint and phone-wide wired, free and
 ///   compressor memory) after the warm-up, every 128 tokens and at the end.
 ///   `--qwen4-gpu-profile` adds GPU time per block (a profiling run: its
@@ -132,9 +127,7 @@ enum Qwen4Harness {
     static func run(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
         await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true }
         let args = LaunchArguments.all
-        if args.contains("--qwen4-install") {
-            try await install(mirror: mirror)
-        } else if args.contains("--qwen4-iq-install") {
+        if args.contains("--qwen4-iq-install") {
             try await installIQ(mirror: mirror)
         } else if args.contains("--qwen4-ista-install") {
             try await istaInstall(mirror: mirror)
@@ -149,26 +142,6 @@ enum Qwen4Harness {
         } else {
             try await generate(context: context, mirror: mirror)
         }
-    }
-
-    static func install(mirror: @escaping @Sendable (String) -> Void) async throws {
-        let log = Log(mode: "install", mirror: mirror)
-        let target = modelDirectory
-        log.write("install target=\(target.path) free=\(DeviceState.freeSpaceBytes())")
-        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(),
-                                                withIntermediateDirectories: true)
-        let resume = LaunchArguments.all.contains("--qwen4-resume")
-        let started = Date()
-        let lastLine = LastLine()
-        do {
-            try await Qwen4DeviceInstall.install(outputDirectory: target, resume: resume) { event in
-                if lastLine.changed(event) { log.write("progress \(event)") }
-            }
-        } catch {
-            log.write("install-failed \(String(describing: error))")
-            throw error
-        }
-        log.write("install-done seconds=\(Int(Date().timeIntervalSince(started))) free=\(DeviceState.freeSpaceBytes())")
     }
 
     /// `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
@@ -288,11 +261,10 @@ enum Qwen4Harness {
         let slots = Int(value(after: "--slots") ?? "") ?? 24
         let t0 = Date()
         let chunk = Int(value(after: "--qwen4-chunk") ?? "") ?? Qwen4Engine.defaultMaxChunk
-        let embeddingOnGPU = LaunchArguments.all.contains("--qwen4-embed-gpu")
         let maxContext = Int(value(after: "--qwen4-context") ?? "") ?? 2048
         let engine = try Qwen4Engine(modelDirectory: modelDirectory, context: context, slots: slots,
-                                     maxContext: maxContext, maxChunk: chunk, embeddingOnGPU: embeddingOnGPU)
-        log.write("model-loaded slots=\(slots) chunk=\(chunk) context=\(maxContext) embed-gpu=\(embeddingOnGPU) seconds=\(String(format: "%.2f", Date().timeIntervalSince(t0)))"
+                                     maxContext: maxContext, maxChunk: chunk)
+        log.write("model-loaded slots=\(slots) chunk=\(chunk) context=\(maxContext) seconds=\(String(format: "%.2f", Date().timeIntervalSince(t0)))"
             + " footprint=\(Mem.footprint())")
         log.write("model-format=\(engine.formatSummary) folder=\(modelDirectory.deletingLastPathComponent().lastPathComponent)")
         let iq = engine.iqExpertsSummary
@@ -517,14 +489,10 @@ enum Qwen4Harness {
         let engine = try load(context: context, log: log)
         let profiling = LaunchArguments.all.contains("--qwen4-gpu-profile")
         engine.gpuProfiling = profiling
-        engine.oneTokenGEMV = !LaunchArguments.all.contains("--qwen4-no-gemv")
-        log.write("one-token-gemv=\(engine.oneTokenGEMV)")
         engine.sparseAttention = !LaunchArguments.all.contains("--qwen4-dense")
         engine.groupedDecodeAttention = !LaunchArguments.all.contains("--qwen4-ungrouped-attention")
         log.write("sparse-attention=\(engine.sparseAttention)"
             + " grouped-decode-attention=\(engine.groupedDecodeAttention)")
-        engine.prefillMatrixUnits = !LaunchArguments.all.contains("--qwen4-no-mpp")
-        log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
         log.write("prefill-overlap=\(engine.overlapPrefillReads)")
         // The app's default (`Qwen4Engine.defaultGPUKeepAlive`) unless a flag says otherwise.

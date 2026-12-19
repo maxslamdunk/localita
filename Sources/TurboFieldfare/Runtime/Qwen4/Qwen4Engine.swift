@@ -84,9 +84,9 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// scratch (iPhone 17, `results/benchmark-results-2026-12-05-ios-qwen4-prefill-chunk/`).
     public static let defaultMaxChunk = 1024
 
-    /// `embeddingOnGPU` keeps the 508.6 MB embedding table in the GPU's
-    /// (wired) resident buffer, as before 2026-12-05. Off by default: rows are
-    /// read from the file per token (`Qwen4EmbeddingRows`).
+    /// The model must be format 2.0 (ISTA's GGUF resident tensors); a 1.x
+    /// folder throws `Qwen4Model.LoadError.formatVersion1` ("Qwen4 format 1.x:
+    /// update the model").
     ///
     /// The routed experts are ISTA's i-quant ones in `packed_experts_iq/`
     /// (`Qwen4IQExpertSet`); the load fails without them. They replaced the
@@ -99,9 +99,9 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// same memory (16 → 25, 24 → 38). `slotCount` says what was taken.
     public init(modelDirectory: URL, context: MetalContext, slots: Int = 24,
                 maxContext: Int = 2048, maxChunk: Int = Qwen4Engine.defaultMaxChunk,
-                embeddingOnGPU: Bool = false, slotsAsAffineMemory: Bool = false) throws {
+                slotsAsAffineMemory: Bool = false) throws {
         model = try Qwen4Model(directory: modelDirectory, context: context, slotCount: slots,
-                               embeddingOnGPU: embeddingOnGPU, slotsAsAffineMemory: slotsAsAffineMemory)
+                               slotsAsAffineMemory: slotsAsAffineMemory)
         runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
         try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
         runner.gpuKeepAliveMode = Self.defaultGPUKeepAlive
@@ -117,10 +117,10 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// Expert slots per layer, after `slotsAsAffineMemory`.
     public var slotCount: Int { model.slotCount }
 
-    /// The loaded model's format and resident source, for logs: `1.x` (the
-    /// MLX-derived resident tensors) or `2.0` (ISTA's GGUF ones).
+    /// The loaded model's format and resident source, for logs. Always
+    /// `2.0` (ISTA's GGUF resident tensors): the runtime refuses 1.x.
     public var formatSummary: String {
-        "\(model.format == .gguf ? "2.0" : "1.x") source=\(model.sourceSnapshotHash ?? "none")"
+        "2.0 source=\(model.sourceSnapshotHash ?? "none")"
     }
 
     /// The experts' source and per-slot bytes.
@@ -224,20 +224,6 @@ public final class Qwen4Engine: @unchecked Sendable {
     public var gpuProfiling: Bool {
         get { runner.gpuProfile != nil }
         set { runner.gpuProfile = newValue ? Qwen4GPUProfile() : nil }
-    }
-
-    /// Decode's 8-bit projections on the one-token GEMV (default) or the
-    /// T-token matmul, for A/B runs.
-    public var oneTokenGEMV: Bool {
-        get { runner.oneTokenGEMV }
-        set { runner.oneTokenGEMV = newValue }
-    }
-
-    /// Prefill's 8-bit projections on the matrix units (default, where the
-    /// device has them) or the T-token matmul, for A/B runs.
-    public var prefillMatrixUnits: Bool {
-        get { runner.prefillMatrixUnits }
-        set { runner.prefillMatrixUnits = newValue }
     }
 
     /// Prefill's dense full attention on the TensorOps kernel at head_dim 256
