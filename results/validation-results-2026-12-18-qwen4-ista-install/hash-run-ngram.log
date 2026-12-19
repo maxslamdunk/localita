@@ -1,0 +1,182 @@
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @67109056: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @301990080: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @83886272: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @402653376: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @419430592: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @721420480: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @603979968: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @788529344: The read operation timed out
+  ngram.bin: 1.07 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1207959744: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1275068608: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1308623040: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1325400256: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1392509120: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1442840768: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1560281280: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1660944576: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1610612928: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1392509120: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @2197815488: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @1862271168: The read operation timed out
+  ngram.bin: 2.15 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @2499805376: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @2634023104: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3019899072: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3103785152: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3305111744: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3087007936: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3388997824: The read operation timed out
+  ngram.bin: 3.22 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3405775040: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3388997824: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @3556769984: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4026532032: The read operation timed out
+  ngram.bin: 4.29 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4362076352: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4529848512: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4747952320: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4781506752: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4764729536: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4848615616: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4664066240: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4865392832: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @4747952320: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @5234491584: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @5335154880: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @5502927040: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @5335154880: The read operation timed out
+  ngram.bin: 5.37 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6073352384: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6157238464: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6291456192: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6375342272: The read operation timed out
+  ngram.bin: 6.44 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6610223296: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6627000512: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @6509560000: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7314866368: The read operation timed out
+  ngram.bin: 7.52 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7600079040: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7583301824: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7616856256: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7566524608: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7633633472: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @7616856256: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8405385408: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8338276544: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8573157568: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8589934784: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8371830976: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8455717056: The read operation timed out
+  ngram.bin: 8.59 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8657043648: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @8589934784: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9093251264: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9042919616: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9261023424: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9328132288: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9361686720: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9344909504: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9042919616: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9714008256: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9697231040: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9730785472: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9579790528: The read operation timed out
+  ngram.bin: 9.66 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @10217324736: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @9999220928: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @10334765248: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @10619977920: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @10636755136: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @10334765248: The read operation timed out
+  ngram.bin: 10.74 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @11156848832: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @11056185536: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @11291066560: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @11408507072: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @11794383040: The read operation timed out
+  ngram.bin: 11.81 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @11978932416: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @12046041280: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @12129927360: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @12364808384: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @12129927360: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @12834570432: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @12851347648: The read operation timed out
+  ngram.bin: 12.88 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @13052674240: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @13086228672: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @13220446400: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @13807648960: The read operation timed out
+  ngram.bin: 13.96 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14126416064: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14411628736: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14445183168: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14461960384: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14545846464: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14579400896: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14562623680: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14596178112: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @14680064192: The read operation timed out
+  ngram.bin: 15.03 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15116271808: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15133049024: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15166603456: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15049162944: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15367930048: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15502147776: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15485370560: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15703474368: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @15820914880: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16106127552: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16206790848: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16089350336: The read operation timed out
+  ngram.bin: 16.11 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16458449088: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16693330112: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16810770624: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16911433920: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16743661760: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @16961765568: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17062428864: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17062428864: The read operation timed out
+  ngram.bin: 17.18 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17397973184: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17230201024: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17431527616: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17481859264: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17230201024: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @17750294720: The read operation timed out
+  ngram.bin: 18.25 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @18354274496: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @18387828928: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @18337497280: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @18941477056: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19193135296: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @18807259328: The read operation timed out
+  ngram.bin: 19.33 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19411239104: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19428016320: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19461570752: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19511902400: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19579011264: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19612565696: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19696451776: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19612565696: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19998441664: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @19981664448: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20182991040: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20216545472: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20149436608: The read operation timed out
+  ngram.bin: 20.40 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20401094848: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20417872064: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20451426496: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20770193600: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @20753416384: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @21088960704: The read operation timed out
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @21424505024: The read operation timed out
+  ngram.bin: 21.47 / 21.76 GB, 3 MB/s
+  retry ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf @21491613888: The read operation timed out
+{"file": "ngram.bin", "size": 21760487424, "sha256": "3d2a20b504be4f7fe9369e7b22da6a1634496acac504553609aeea327a0d9fa7", "seconds": 6740.0, "source": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf79f095f919c39039aec829d7591813fe9"}

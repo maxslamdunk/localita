@@ -1,0 +1,19 @@
+head  0: rows 10000019 (unsloth 10000019), offset 0, rel RMS 0.083, 0.084, 0.089, 0.084
+head  1: rows 10000079 (unsloth 10000079), offset 10000019, rel RMS 0.094, 0.098, 0.086, 0.093
+head  2: rows 10000103 (unsloth 10000103), offset 20000098, rel RMS 0.094, 0.089, 0.084, 0.082
+head  3: rows 10000121 (unsloth 10000121), offset 30000201, rel RMS 0.072, 0.084, 0.091, 0.094
+head  4: rows 10000139 (unsloth 10000139), offset 40000322, rel RMS 0.095, 0.098, 0.101, 0.088
+head  5: rows 10000141 (unsloth 10000141), offset 50000461, rel RMS 0.086, 0.084, 0.092, 0.088
+head  6: rows 10000169 (unsloth 10000169), offset 60000602, rel RMS 0.092, 0.095, 0.083, 0.095
+head  7: rows 10000189 (unsloth 10000189), offset 70000771, rel RMS 0.086, 0.077, 0.078, 0.092
+head  8: rows 10000223 (unsloth 10000223), offset 80000960, rel RMS 0.094, 0.100, 0.100, 0.087
+head  9: rows 10000229 (unsloth 10000229), offset 90001183, rel RMS 0.090, 0.085, 0.092, 0.089
+head 10: rows 10000247 (unsloth 10000247), offset 100001412, rel RMS 0.106, 0.084, 0.090, 0.090
+head 11: rows 10000253 (unsloth 10000253), offset 110001659, rel RMS 0.087, 0.090, 0.079, 0.092
+head 12: rows 10000261 (unsloth 10000261), offset 120001912, rel RMS 0.093, 0.087, 0.093, 0.083
+head 13: rows 10000271 (unsloth 10000271), offset 130002173, rel RMS 0.094, 0.094, 0.086, 0.094
+head 14: rows 10000303 (unsloth 10000303), offset 140002444, rel RMS 0.094, 0.085, 0.087, 0.076
+head 15: rows 10000339 (unsloth 10000339), offset 150002747, rel RMS 0.086, 0.100, 0.083, 0.091
+rows 160003086..<160003584 (498) past the last table: not zero
+worst rel RMS over 64 rows: 0.106
+python3 -I qwen4_ista_reference.py ngram-check  1.93s user 0.91s system 4% cpu 1:09.53 total
