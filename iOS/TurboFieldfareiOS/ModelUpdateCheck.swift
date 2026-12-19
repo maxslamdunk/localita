@@ -41,16 +41,17 @@ enum ModelUpdateCheck {
             try await waitUntil(seconds: 120) {
                 model.loadState == .notLoaded || model.loadState.isFailed
             }
+            guard model.needsModelDownload else {
+                state("ready")
+                emit("nothing-to-do", "no install or update is owed")
+                return finish(model, restoring: start, emit: emit)
+            }
             model.refreshInstallReadiness()
             try await waitUntil(seconds: 60) {
                 if case .checking = model.installReadiness { return false }
                 return true
             }
             state("ready")
-            guard model.needsModelDownload else {
-                emit("nothing-to-do", "no install or update is owed")
-                return finish(model, restoring: start, emit: emit)
-            }
             guard model.canInstallModel else {
                 emit("fail", "cannot install: readiness=\(model.installReadiness)")
                 return finish(model, restoring: start, emit: emit)
