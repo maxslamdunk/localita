@@ -69,6 +69,25 @@ public enum Qwen4ISTAInstall {
         return .version2
     }
 
+    /// What an installed 2.0 manifest says it was built from.
+    public struct InstalledSource: Sendable, Equatable {
+        public let modelID: String
+        public let revision: String
+        /// `sha256:` and split 1's header hash.
+        public let sourceSnapshotHash: String
+    }
+
+    /// Decodes and validates the folder's 2.0 manifest.
+    public static func installedSource(modelDirectory: String) throws -> InstalledSource {
+        let path = (modelDirectory as NSString).appendingPathComponent(Qwen4FormatV2.manifestFile)
+        let manifest: Qwen4ManifestV2
+        do { manifest = try Qwen4ManifestCodecV2.decode(try readSmall(path)) }
+        catch let error as RepackError { throw error }
+        catch { throw RepackError.installStateCorrupt(path: path, detail: "\(error)") }
+        return InstalledSource(modelID: manifest.modelID, revision: manifest.sourceRevision,
+                               sourceSnapshotHash: manifest.sourceSnapshotHash)
+    }
+
     /// Bytes still to be written, plus the scratch a run needs beside them:
     /// what the disk check asks for, before its reserve.
     public static func requiredBytes(modelDirectory: String, source: Qwen4ISTASource = .pinned,
