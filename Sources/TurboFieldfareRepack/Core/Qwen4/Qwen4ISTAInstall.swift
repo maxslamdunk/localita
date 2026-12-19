@@ -92,16 +92,18 @@ public enum Qwen4ISTAInstall {
     /// what the disk check asks for, before its reserve.
     public static func requiredBytes(modelDirectory: String, source: Qwen4ISTASource = .pinned,
                                      iqSource: Qwen4IQExpertSource = .ista,
+                                     onlyOutputs: [String]? = nil,
                                      windowBytes: UInt64 = defaultWindowBytes) throws -> UInt64 {
         let paths = try RemoteInstallPaths(outputDirectory: modelDirectory)
         if installedState(modelDirectory: paths.finalDirectory) == .version2 { return 0 }
         let staging = try stagingIsOurs(paths.partialDirectory) ? paths.partialDirectory : nil
         var bytes: UInt64 = 0
-        for output in source.outputs {
+        for output in source.outputs where onlyOutputs?.contains(output.path) ?? true {
             if let staging, finished(output, in: staging) { continue }
             bytes += output.size
         }
         bytes += source.smallFileBytes + source.splits[0].dataOffset + 2 * windowBytes
+        if onlyOutputs != nil { return bytes }
         // A 1.x install's experts are hard-linked, which takes no room; the
         // expert install still checks for its staging.
         if !Qwen4IQExpertInstall.isInstalled(modelDirectory: paths.finalDirectory) {
@@ -184,7 +186,7 @@ public enum Qwen4ISTAInstall {
             throw RepackError.configurationInvalid(detail: "ISTA install: unknown output in \(onlyOutputs ?? [])")
         }
         let need = try requiredBytes(modelDirectory: final, source: source, iqSource: iqSource,
-                                     windowBytes: windowBytes)
+                                     onlyOutputs: onlyOutputs, windowBytes: windowBytes)
         let disk = try DiskSpaceChecker.assess(path: staging, bytes: need, reserveBytes: reserveBytes)
         progress(.checkingDisk(disk))
         guard disk.canInstall else {
