@@ -1,0 +1,19 @@
+[qwen4-iq-prefill-bench] floor qwen4_mpp_int8_affine_f16 device=Apple M1 m=2048 n=2048 t=1024 ms=7.790 TFLOPs=1.103
+✔ Test floorQwen4LinearMPP() passed after 0.718 seconds.
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=105.68 min=104.89 max=106.24 useful_TFLOPs=0.488
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=102.50 min=102.10 max=103.21 useful_TFLOPs=0.503
+[qwen4-iq-prefill-bench] mpp IQ2_XXS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=101.44 min=101.16 max=101.86 useful_TFLOPs=0.508
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=107.23 min=105.36 max=109.52 useful_TFLOPs=0.481
+[qwen4-iq-prefill-bench] mpp IQ3_XXS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=116.02 min=114.78 max=118.90 useful_TFLOPs=0.444
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=124.18 min=122.16 max=126.14 useful_TFLOPs=0.415
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=132.76 min=132.11 max=135.68 useful_TFLOPs=0.388
+[qwen4-iq-prefill-bench] mpp IQ1_M/IQ2_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=144.30 min=137.12 max=145.72 useful_TFLOPs=0.357
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=159.18 min=155.82 max=163.96 useful_TFLOPs=0.324
+[qwen4-iq-prefill-bench] mpp IQ2_XXS/IQ2_XS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=172.67 min=170.93 max=177.37 useful_TFLOPs=0.298
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=186.71 min=183.27 max=188.30 useful_TFLOPs=0.276
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=197.96 min=194.95 max=199.62 useful_TFLOPs=0.260
+[qwen4-iq-prefill-bench] mpp IQ3_XXS/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=184.41 min=181.79 max=187.51 useful_TFLOPs=0.279
+[qwen4-iq-prefill-bench] mpp layer-weighted ms_per_chunk_layer=118.01 useful_TFLOPs=0.437
+✔ Test mppPrefillChunk() passed after 10.724 seconds.
+✔ Suite Qwen4IQPrefillBench passed after 11.442 seconds.
+✔ Test run with 2 tests in 1 suite passed after 11.442 seconds.

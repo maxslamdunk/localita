@@ -1,0 +1,21 @@
+[qwen4-iq-prefill-bench] routing pairs=8192 active=217 tiles=28 pairTiles16=650 pairTiles32=411 pairTiles64=296
+✔ Test routingMatchesThePhone() passed after 0.406 seconds.
+[qwen4-iq-prefill-bench] floor qwen4_mpp_int8_affine_f16 device=Apple M1 m=2048 n=2048 t=1024 ms=7.720 TFLOPs=1.113
+✔ Test floorQwen4LinearMPP() passed after 0.271 seconds.
+[qwen4-iq-prefill-bench] simple IQ3_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=563.40 min=561.18 max=563.58 useful_TFLOPs=0.091
+[qwen4-iq-prefill-bench] simple IQ2_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=539.75 min=534.65 max=539.80 useful_TFLOPs=0.095
+[qwen4-iq-prefill-bench] simple IQ2_XXS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=524.69 min=521.55 max=526.55 useful_TFLOPs=0.098
+[qwen4-iq-prefill-bench] simple IQ2_S/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=504.64 min=503.45 max=506.12 useful_TFLOPs=0.102
+[qwen4-iq-prefill-bench] simple IQ3_XXS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=543.06 min=541.01 max=551.79 useful_TFLOPs=0.095
+[qwen4-iq-prefill-bench] simple IQ2_XS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=530.50 min=528.47 max=531.91 useful_TFLOPs=0.097
+[qwen4-iq-prefill-bench] simple IQ2_S/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=527.19 min=526.46 max=528.78 useful_TFLOPs=0.098
+[qwen4-iq-prefill-bench] simple IQ1_M/IQ2_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=556.02 min=550.75 max=562.91 useful_TFLOPs=0.093
+[qwen4-iq-prefill-bench] simple IQ2_XS/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=516.35 min=512.87 max=517.48 useful_TFLOPs=0.100
+[qwen4-iq-prefill-bench] simple IQ2_XXS/IQ2_XS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=500.46 min=496.49 max=501.37 useful_TFLOPs=0.103
+[qwen4-iq-prefill-bench] simple IQ2_XS/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=492.69 min=492.40 max=492.90 useful_TFLOPs=0.105
+[qwen4-iq-prefill-bench] simple IQ3_S/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=552.20 min=549.50 max=552.81 useful_TFLOPs=0.093
+[qwen4-iq-prefill-bench] simple IQ3_XXS/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=505.07 min=503.36 max=510.44 useful_TFLOPs=0.102
+[qwen4-iq-prefill-bench] simple layer-weighted ms_per_chunk_layer=542.72 useful_TFLOPs=0.095
+✔ Test simplePrefillChunk() passed after 29.848 seconds.
+✔ Suite Qwen4IQPrefillBench passed after 30.526 seconds.
+✔ Test run with 3 tests in 1 suite passed after 30.526 seconds.

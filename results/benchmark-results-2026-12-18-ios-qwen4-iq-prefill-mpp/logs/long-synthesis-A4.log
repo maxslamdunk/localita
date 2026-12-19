@@ -1,0 +1,63 @@
+[    0.39] case=long-synthesis sha256=b12e4a71493ad151d7a85b91e878ba784b116ef65de9fcb1b1b1c05198b537b8
+[    0.40] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=35%/unplugged
+[    0.45] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.05 footprint=120915008
+[    0.45] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.45] one-token-gemv=true
+[    0.45] sparse-attention=true grouped-decode-attention=true
+[    0.45] prefill-matrix-units=true
+[    0.45] prefill-overlap=true
+[    0.45] gpu-keepalive=on
+[    0.45] early-read per-layer=2
+[    0.45] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.45] expert-skip=off
+[    1.91] warm mode=read bytes=2522972160 seconds=1.46
+[    1.91] mem footprint=121766976 peak=126124976 available=6320683968 sys-free=743 sys-wired=1655 sys-compressor=397 sys-filebacked=4252 compressions=21943627 decompressions=17070973
+[   73.04] text "## Technical Assessment: TurboFieldfare\n\n"
+[   75.50] text "**Core Constraint.** The project targets Apple Silicon Macs with only 8 GB of unified"
+[   79.64] text " memory. The full Gemma 4 26B-A4B checkpoint is ~14.3 GB on disk, far exceeding available"
+[   81.67] text " RAM. The solution is a streaming architecture: a small resident subset stays in memory"
+[   83.47] text " while expert weights are fetched from SSD on demand, keeping the working set near"
+[   84.21] text " 2 GB.\n\n"
+[   87.38] text "**Resident vs. Streamed Data.** At runtime, the system keeps roughly 1.35 GB of shared"
+[   89.04] mem tokens=128 footprint=1861570648 peak=1893535808 available=4580880296 sys-free=100 sys-wired=5645 sys-compressor=523 sys-filebacked=794 compressions=22698464 decompressions=17744058
+[   89.69] text " weights (attention layers, router, shared expert) plus the FP16 KV cache permanently"
+[   92.46] text " in RAM. The routed experts—each quantized to 4-bit with group-64 affine packing—"
+[   94.92] text "live on disk. For every token, the router selects the top-8 experts out of many candidates"
+[   97.65] text " per layer. A 16-slot LFU cache per layer tracks recently used experts; misses trigger"
+[   99.74] text " parallel `pread` calls into Metal-visible buffers. The shared-expert branch computes"
+[  101.49] text " on Metal while those disk reads overlap, then outputs are combined.\n\n"
+[  104.10] text "**Prefill vs. Decode.** During prompt prefill, tokens are processed in chunks of up"
+[  105.73] mem tokens=256 footprint=1875906648 peak=1893535808 available=4566544296 sys-free=92 sys-wired=5716 sys-compressor=498 sys-filebacked=818 compressions=22698464 decompressions=17747013
+[  106.50] text " to 128. Because multiple rows share the same layer, a single expert fetch serves"
+[  108.81] text " all rows in the chunk, amortizing I/O cost. Decode generates one token at a time"
+[  110.87] text ", so every expert miss is a fresh disk read with no reuse across rows. This makes"
+[  112.87] text " decode far more sensitive to storage latency and cache hit rate than prefill.\n\n"
+[  113.99] text "**Benchmark Interpretation Caveats.**\n\n"
+[  118.42] text "- Reported decode speeds (5–6 tok/s on M2, 32–36 tok/s on M5 Pro) depend heavily on"
+[  120.50] text " SSD throughput, page-cache warmth, prompt length, and generation length. A cold-cache"
+[  121.87] text " run will be slower than a warm-cache run.\n"
+[  122.27] mem tokens=384 footprint=1890275416 peak=1893535808 available=4552175528 sys-free=63 sys-wired=5717 sys-compressor=495 sys-filebacked=787 compressions=22698464 decompressions=17747375
+[  125.39] text "- The expert cache hit rate varies with prompt content and conversation history; benchmarks"
+[  127.17] text " on short prompts may overstate steady-state performance.\n"
+[  129.59] text "- Results are hardware-specific. The 8 GB M2 Air is the validated floor; higher-R"
+[  131.24] text "AM machines benefit from larger OS page caches without code changes.\n"
+[  134.59] text "- The runtime is model-specific (Gemma 4 26B-A4B only). Numbers do not generalize"
+[  135.75] text " to other architectures or quantization schemes.\n\n"
+[  137.31] text "**Three Practical Rules for Evaluating Future Changes.**\n\n"
+[  139.21] text "1. **Measure cache hit rate alongside throughput.** A speed improvement that comes"
+[  140.59] mem tokens=512 footprint=1904103536 peak=1904103536 available=4538347408 sys-free=61 sys-wired=5658 sys-compressor=495 sys-filebacked=758 compressions=22698639 decompressions=17747591
+[  140.98] text " from a larger resident footprint may simply shift the constraint from I/O to memory"
+[  142.70] text " pressure. Always report resident bytes and expert-cache hit ratio together with tok"
+[  143.18] text "/s.\n\n"
+[  145.57] text "2. **Control for page-cache state.** Run benchmarks both cold (after purging caches"
+[  147.87] text ") and warm (after a prior identical run). The delta reveals how much of the gain is"
+[  149.00] text " real kernel work versus OS-level caching.\n\n"
+[  151.60] text "3. **Profile prefill and decode separately.** A change that helps prefill (e.g., larger"
+[  153.43] text " chunk size) may hurt decode if it increases per-token memory or delays expert eviction"
+[  155.37] text ". Treat them as independent optimization axes with different bottlenecks."
+[  155.37] done prompt=2951 prefill_s=69.92 generated=628 decode_s=83.54 tok_s=7.518 io_s=34.37 cb1wait_s=36.09 hit=0.6607 peak=1918079088 thermal=nominal
+[  155.37] mem end footprint=1918079088 peak=1918079088 available=4524371856 sys-free=66 sys-wired=5726 sys-compressor=494 sys-filebacked=762 compressions=22698778 decompressions=17747875
+[  155.37] prefill io_s=24.64 gpu_wait_s=38.86 experts=25857 missed=25857
+[  155.37] expert-io decode_bytes_per_token_mib=154.32 prefill_mib=29243.8 early_reads=48984 used=30375 precision=0.620
+[  155.37] storage reads=86789 read_s=114.70 busy_s=71.83 busy_share=0.860 mean_read_ms=1.322
+[  155.37] gpu-keepalive windows=25120 links=63965 last_ran_out=3230 gated_tokens=0

@@ -187,6 +187,10 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_hyper",
         "qwen4_moe",
         "qwen4_moe_iq",
+        // After qwen4_moe_iq, whose codebooks it reads.
+        "qwen4_gguf_loader",
+        // After the loader, whose decoders it calls.
+        "qwen4_moe_iq_mpp",
         "qwen4_ple",
         "qwen4_linear",
         "gpu_keepalive",
@@ -208,6 +212,8 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_hyper": "Metal/Fusions",
         "qwen4_moe": "Metal/MoE",
         "qwen4_moe_iq": "Metal/MoE",
+        "qwen4_moe_iq_mpp": "Metal/MoE",
+        "qwen4_gguf_loader": "Metal/Quant",
         "qwen4_ple": "Metal/Primitives",
         "qwen4_linear": "Metal/Quant",
         "rmsnorm": "Metal/Primitives",
@@ -219,7 +225,8 @@ public final class MetalContext: @unchecked Sendable {
         "vision_resize": "Metal/Vision",
     ]
 
-    private static func shaderURL(module: String) -> URL? {
+    /// Internal so kernel benchmarks can compile tile-shape variants of a module.
+    static func shaderURL(module: String) -> URL? {
         guard let subdirectory = shaderSubdirectories[module] else { return nil }
         return Bundle.module.url(forResource: module, withExtension: "metal",
                                  subdirectory: subdirectory)

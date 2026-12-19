@@ -1,0 +1,23 @@
+[qwen4-iq-prefill-bench] routing pairs=8192 active=217 tiles=28 pairTiles16=650 pairTiles32=411 pairTiles64=296
+[qwen4-iq-prefill-bench] floor qwen4_mpp_int8_affine_f16 device=Apple A19 GPU m=2048 n=2048 t=1024 ms=3.089 TFLOPs=2.781
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ3_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=44.76 min=33.59 max=52.03 useful_TFLOPs=1.151
+[qwen4-iq-prefill-bench] variant ks=64 down_ks=64 down_rows=32 device=Apple A19 GPU gate_up_ms=20.61 (1.667 TFLOPs) down_ms=12.35 (1.392 TFLOPs) total_ms=32.95
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ3_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=32.80 min=32.53 max=40.03 useful_TFLOPs=1.571
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=64 down_rows=32 device=Apple A19 GPU gate_up_ms=24.81 (1.385 TFLOPs) down_ms=15.37 (1.117 TFLOPs) total_ms=40.18
+[qwen4-iq-prefill-bench] mpp IQ2_XXS/IQ3_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=31.45 min=30.32 max=38.51 useful_TFLOPs=1.639
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=32 down_rows=32 device=Apple A19 GPU gate_up_ms=21.24 (1.618 TFLOPs) down_ms=16.40 (1.048 TFLOPs) total_ms=37.63
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ3_XXS device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=32.53 min=31.57 max=40.03 useful_TFLOPs=1.585
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=32 down_rows=64 device=Apple A19 GPU gate_up_ms=24.40 (1.408 TFLOPs) down_ms=14.77 (1.163 TFLOPs) total_ms=39.17
+[qwen4-iq-prefill-bench] mpp IQ3_XXS/IQ3_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=32.17 min=32.14 max=32.71 useful_TFLOPs=1.602
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ3_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=51.01 min=49.61 max=51.61 useful_TFLOPs=1.010
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=64 down_rows=64 device=Apple A19 GPU gate_up_ms=27.61 (1.244 TFLOPs) down_ms=18.84 (0.912 TFLOPs) total_ms=46.45
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ2_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=32.21 min=31.81 max=39.41 useful_TFLOPs=1.600
+[qwen4-iq-prefill-bench] variant ks=64 down_ks=32 down_rows=64 device=Apple A19 GPU gate_up_ms=24.90 (1.380 TFLOPs) down_ms=14.92 (1.151 TFLOPs) total_ms=39.82
+[qwen4-iq-prefill-bench] mpp IQ1_M/IQ2_XXS device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=32.49 min=28.72 max=38.76 useful_TFLOPs=1.586
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ2_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=30.06 min=29.93 max=30.13 useful_TFLOPs=1.715
+[qwen4-iq-prefill-bench] mpp IQ2_XXS/IQ2_XS device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=29.94 min=28.27 max=37.77 useful_TFLOPs=1.721
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ3_XXS device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=31.58 min=30.11 max=39.30 useful_TFLOPs=1.632
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ2_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=32.39 min=32.39 max=32.44 useful_TFLOPs=1.591
+[qwen4-iq-prefill-bench] mpp IQ3_XXS/IQ3_XXS device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=31.83 min=31.18 max=38.73 useful_TFLOPs=1.619
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ3_S device=Apple A19 GPU pairs=8192 experts=217 tiles=28 ms=33.55 min=33.46 max=38.95 useful_TFLOPs=1.536
+[qwen4-iq-prefill-bench] mpp layer-weighted ms_per_chunk_layer=38.37 useful_TFLOPs=1.343
