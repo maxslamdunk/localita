@@ -17,5 +17,12 @@
     "sourceSnapshotHash": "sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05",
     "file": "qwen4-35b-a3b.bin",
     "sha256": "86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41"
+  },
+  {
+    "modelID": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "format": "qwen4",
+    "sourceSnapshotHash": "sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645",
+    "file": "qwen4-35b-a3b.bin",
+    "sha256": "86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41"
   }
 ]

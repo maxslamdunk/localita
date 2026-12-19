@@ -79,8 +79,8 @@ enum Qwen4GGUFLinearError: Error, CustomStringConvertible {
 /// when `n < 512`); more than one takes the matrix units
 /// (`qwen4_gguf_mpp_<s>`). There is no slower fallback: a missing pipeline,
 /// a device without tensor ops (for t > 1) or a shape the kernels cannot
-/// take throws. Not wired into `Qwen4ForwardRunner` yet (ISTA migration
-/// Phase 5).
+/// take throws. `Qwen4ForwardRunner` runs every format 2.0 projection here
+/// and checks each one's selection at load.
 final class Qwen4GGUFLinear {
     /// Columns per K step of the matrix-unit kernel (`QWEN4_GGUF_MPP_KS`).
     static let mppK = 64
