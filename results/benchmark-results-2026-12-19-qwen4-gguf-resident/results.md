@@ -72,8 +72,18 @@ Qwen4GGUFLinearBench` at `df2faa7`, with no other GPU work on the Mac and a
 - **The weak shape is one of the smallest.** At 0.13–0.16 ms per product, a
   fixed cost per dispatch counts for more against half the floor's bytes. Even
   there, every K-quant is as fast as the 8-bit floor or faster in absolute
-  time (1.00–1.36×). The fixed-cost explanation is a hypothesis: the bench did
-  not separate it.
+  time (1.00–1.36×).
+- **A probe supports the fixed cost, and shows the small shapes are noisy**
+  (`bench-m1-size-probe.txt`, GEMV only, with the bench's shape list
+  temporarily replaced). It reran K = 4096 at M = 2048, 4096 and 8192:
+  - The ratio rose with M: Q5_K 0.87 / 0.90 / 0.94, Q4_K 0.60 → 0.80 at 8192,
+    IQ4_XS 0.82 → 0.98.
+  - The same 2048 × 4096 shapes moved by up to 0.2 between the two runs: Q5_K
+    0.67 → 0.87, IQ4_XS 0.68 → 0.82.
+
+  So the M1's small-shape ratios are within its noise of the target. Q4_K is
+  the consistent laggard at 0.60–0.62. Its decode does the most work per byte
+  (6-bit scale/min unpacking per 32 values).
 - **BF16** is 16 bits per weight. It is slower than the 8-bit floor in
   absolute time, as its bytes say, while matching its GB/s.
 
