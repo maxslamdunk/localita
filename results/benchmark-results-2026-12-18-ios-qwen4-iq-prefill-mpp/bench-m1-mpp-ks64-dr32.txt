@@ -1,0 +1,15 @@
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=104.77 min=104.72 max=104.93 useful_TFLOPs=0.492
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=102.22 min=102.19 max=102.34 useful_TFLOPs=0.504
+[qwen4-iq-prefill-bench] mpp IQ2_XXS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=101.28 min=101.27 max=101.33 useful_TFLOPs=0.509
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=134.92 min=104.32 max=145.70 useful_TFLOPs=0.382
+[qwen4-iq-prefill-bench] mpp IQ3_XXS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=101.64 min=101.59 max=101.73 useful_TFLOPs=0.507
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=102.10 min=102.07 max=102.12 useful_TFLOPs=0.505
+[qwen4-iq-prefill-bench] mpp IQ2_S/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=102.78 min=102.68 max=102.85 useful_TFLOPs=0.501
+[qwen4-iq-prefill-bench] mpp IQ1_M/IQ2_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=98.28 min=98.11 max=98.90 useful_TFLOPs=0.524
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=100.00 min=99.99 max=100.08 useful_TFLOPs=0.515
+[qwen4-iq-prefill-bench] mpp IQ2_XXS/IQ2_XS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=100.35 min=100.21 max=100.42 useful_TFLOPs=0.514
+[qwen4-iq-prefill-bench] mpp IQ2_XS/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=99.75 min=99.73 max=99.81 useful_TFLOPs=0.517
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ2_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=103.89 min=103.86 max=103.94 useful_TFLOPs=0.496
+[qwen4-iq-prefill-bench] mpp IQ3_XXS/IQ3_XXS device=Apple M1 pairs=8192 experts=217 tiles=28 ms=100.53 min=100.40 max=100.55 useful_TFLOPs=0.513
+[qwen4-iq-prefill-bench] mpp IQ3_S/IQ3_S device=Apple M1 pairs=8192 experts=217 tiles=28 ms=104.70 min=104.69 max=104.74 useful_TFLOPs=0.492
+[qwen4-iq-prefill-bench] mpp layer-weighted ms_per_chunk_layer=104.57 useful_TFLOPs=0.493

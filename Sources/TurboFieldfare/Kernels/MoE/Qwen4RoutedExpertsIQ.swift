@@ -112,26 +112,49 @@ public struct Qwen4MoEIQOffsets: Equatable {
 /// `d % 1024 == 0`, `f % 256 == 0` for phase 1 and `f == 512` for phase 2,
 /// every part offset even (blocks are 2-byte aligned; the kernels read nothing
 /// wider than `ushort`), each blob at offset 0 of its slot buffer.
+///
+/// Prefill (many tokens a tile) runs on the matrix units, `encodePrefill`.
 final class Qwen4RoutedExpertsIQ {
     static let maxSlots = 8
     static let downRowLength = 512
     static let downRowsPerThreadgroup = 8
 
     private enum Kernel: String, CaseIterable {
-        case phase1, phase1_subset, phase2, prefill_phase1, prefill_phase2
+        case phase1, phase1_subset, phase2
     }
 
     private let context: MetalContext
     private let argumentEncoder: MTLArgumentEncoder
+    /// The prefill pipelines by function name, all twelve or none.
+    private let prefillPipelines: [String: MTLComputePipelineState]
+    /// Why `prefillPipelines` is empty, if it is.
+    let prefillUnavailableReason: String?
 
-    /// Builds all 30 pipelines into the context's cache, so a later lookup
-    /// cannot fail.
+    /// Builds the 18 decode pipelines into the context's cache, so a later
+    /// lookup cannot fail, and the 12 prefill pipelines if this device has
+    /// MSL 4 tensor ops. Without them, decode works and every prefill call
+    /// throws `Qwen4IQPrefillError.matrixUnitsUnavailable`: there is no
+    /// slower prefill to fall back to.
     init(context: MetalContext) throws {
         self.context = context
         for type in Qwen4IQExpertType.allCases {
             for kernel in Kernel.allCases {
                 _ = try context.pipeline(Self.name(kernel, type))
             }
+        }
+        let names = Qwen4IQExpertType.allCases.flatMap {
+            [Self.prefillGateUpName($0), Self.prefillDownName($0)]
+        }
+        let missing = names.filter { !context.library.functionNames.contains($0) }
+        if missing.isEmpty {
+            var built: [String: MTLComputePipelineState] = [:]
+            for name in names { built[name] = try context.pipeline(name) }
+            prefillPipelines = built
+            prefillUnavailableReason = nil
+        } else {
+            prefillPipelines = [:]
+            prefillUnavailableReason = "\(context.device.name) has no MSL 4 tensor ops "
+                + "(missing \(missing.joined(separator: ", ")))"
         }
         let name = "qwen4_moe_iq_phase1_iq3xxs"
         guard let function = context.library.makeFunction(name: name) else {
@@ -298,76 +321,210 @@ final class Qwen4RoutedExpertsIQ {
 
     // MARK: Prefill
 
-    /// Multi-token routed experts for one tile of up to 8 experts, with the
-    /// assignment lists of `Qwen4RoutedExperts.encodePrefill` (slot-major;
-    /// `y` is accumulated into in a fixed order). The simple version: every
-    /// row is decoded again per token, about one decode GEMV per token and
-    /// expert. `f` is 512.
-    func encodePrefill(commandBuffer: MTLCommandBuffer, blob: Qwen4IQExpertBlob,
-                       routedArgBuffer: MTLBuffer, routedArgOffset: Int = 0,
-                       routedBlobs: [MTLBuffer],
-                       x: MTLBuffer, xOffset: Int = 0,
-                       acts: MTLBuffer, actsOffset: Int = 0,
-                       slotStart: MTLBuffer, slotCount: MTLBuffer,
-                       assignToken: MTLBuffer, assignWeight: MTLBuffer,
-                       assignmentCount: Int,
-                       maxSlotCount: UInt32,
-                       y: MTLBuffer, yOffset: Int = 0,
-                       d: UInt32 = UInt32(Qwen4ExpertLayout.hidden)) {
-        guard maxSlotCount > 0 else { return }
-        let f = UInt32(Self.downRowLength)
-        let offsets = Qwen4MoEIQOffsets(blob)
-        precondition(routedBlobs.count == Self.maxSlots)
-        validatePhase1(offsets: offsets, d: d, f: f, xOffset: xOffset, actsOffset: actsOffset, acts: acts)
-        precondition(actsOffset % 16 == 0 && acts.length - actsOffset >= assignmentCount * Int(f) * 4)
-        precondition(slotStart.length >= 32 && slotCount.length >= 32)
-        precondition(assignToken.length >= assignmentCount * 4
-                     && assignWeight.length >= assignmentCount * 4)
-        precondition(yOffset % 4 == 0)
-        var o = offsets, dd = d, ff = f, maxCount = maxSlotCount
+    /// Pairs per pair-tile (`kQwen4IQMppPairs`).
+    static let prefillPairsPerTile = 32
+    /// Gate/up rows a threadgroup, and the activation scale block.
+    static let prefillGateUpRows = 64
+    /// Output rows a down threadgroup: must equal `QWEN4_IQ_MPP_DOWN_ROWS`.
+    static let prefillDownRows = 64
 
-        if let encoder = commandBuffer.makeComputeCommandEncoder() {
-            encoder.setComputePipelineState(pipeline(.prefill_phase1, blob.gateUp))
-            encoder.setBuffer(routedArgBuffer, offset: routedArgOffset, index: 0)
-            for b in routedBlobs { encoder.useResource(b, usage: .read) }
-            encoder.setBytes(&o, length: MemoryLayout<Qwen4MoEIQOffsets>.stride, index: 1)
-            encoder.setBuffer(x, offset: xOffset, index: 2)
-            encoder.setBuffer(acts, offset: actsOffset, index: 3)
-            encoder.setBuffer(slotStart, offset: 0, index: 4)
-            encoder.setBuffer(slotCount, offset: 0, index: 5)
-            encoder.setBuffer(assignToken, offset: 0, index: 6)
-            encoder.setBytes(&dd, length: 4, index: 7)
-            encoder.setBytes(&ff, length: 4, index: 8)
-            encoder.dispatchThreadgroups(
-                MTLSize(width: (Int(f) + 7) / 8, height: Self.maxSlots, depth: 1),
-                threadsPerThreadgroup: MTLSize(width: 256, height: 1, depth: 1))
-            encoder.endEncoding()
-        }
-        if let encoder = commandBuffer.makeComputeCommandEncoder() {
-            encoder.setComputePipelineState(pipeline(.prefill_phase2, blob.down))
-            encoder.setBuffer(routedArgBuffer, offset: routedArgOffset, index: 0)
-            for b in routedBlobs { encoder.useResource(b, usage: .read) }
-            encoder.setBytes(&o, length: MemoryLayout<Qwen4MoEIQOffsets>.stride, index: 1)
-            encoder.setBuffer(acts, offset: actsOffset, index: 2)
-            encoder.setBuffer(slotStart, offset: 0, index: 3)
-            encoder.setBuffer(slotCount, offset: 0, index: 4)
-            encoder.setBuffer(assignToken, offset: 0, index: 5)
-            encoder.setBuffer(assignWeight, offset: 0, index: 6)
-            encoder.setBuffer(y, offset: yOffset, index: 7)
-            encoder.setBytes(&dd, length: 4, index: 8)
-            encoder.setBytes(&maxCount, length: 4, index: 9)
-            encoder.dispatchThreadgroups(
-                MTLSize(width: Int(d), height: 1, depth: 1),
-                threadsPerThreadgroup: MTLSize(width: 256, height: 1, depth: 1))
-            encoder.endEncoding()
+    static func prefillGateUpName(_ type: Qwen4IQExpertType) -> String {
+        "qwen4_moe_iq_mpp_gate_up_\(type.kernelSuffix)"
+    }
+
+    static func prefillDownName(_ type: Qwen4IQExpertType) -> String {
+        "qwen4_moe_iq_mpp_down_\(type.kernelSuffix)"
+    }
+
+    /// Whether this device can prefill at all.
+    var prefillAvailable: Bool { prefillUnavailableReason == nil }
+
+    /// Throws unless the matrix-unit prefill pipelines exist on this device.
+    func requirePrefill() throws {
+        if let reason = prefillUnavailableReason {
+            throw Qwen4IQPrefillError.matrixUnitsUnavailable(reason)
         }
     }
 
+    /// The prefill pipelines a layer of this blob layout runs, by function
+    /// name. Throws if they do not exist (no fallback).
+    func prefillSelection(for blob: Qwen4IQExpertBlob) throws
+        -> (gateUp: String, down: String) {
+        let names = (gateUp: Self.prefillGateUpName(blob.gateUp), down: Self.prefillDownName(blob.down))
+        try requirePrefill()
+        guard prefillPipelines[names.gateUp] != nil, prefillPipelines[names.down] != nil else {
+            throw Qwen4IQPrefillError.matrixUnitsUnavailable("no \(names.gateUp) / \(names.down)")
+        }
+        return names
+    }
+
+    /// Bytes of the activation buffer prefill needs for `maxAssignments`
+    /// pairs: FP16 activations `[A, f]`, then FP32 scales `[A, f / 64]`.
+    static func prefillActsBytes(maxAssignments: Int, f: Int = downRowLength) -> Int {
+        maxAssignments * f * 2 + maxAssignments * (f / prefillGateUpRows) * 4
+    }
+
+    /// Routed experts over many tokens for one tile of up to 8 experts, on
+    /// the matrix units (`qwen4_moe_iq_mpp.metal`):
+    ///
+    ///     y[tok] += sum over the tile's pairs (tok, w, slot) of
+    ///               w * down_slot . (silu(gate_slot . x[tok]) * (up_slot . x[tok]))
+    ///
+    /// `x16` is FP16 `[T, d]`; `y` FP32 `[T, d]`, added to in slot order
+    /// (deterministic). `lists` holds the tile's pairs, filled by the caller.
+    /// `acts` takes `prefillActsBytes(maxAssignments: lists.maxAssignments)`.
+    /// Throws if this device cannot run the kernels or the shape is not one
+    /// they cover; never falls back.
+    func encodePrefill(commandBuffer: MTLCommandBuffer, blob: Qwen4IQExpertBlob,
+                       routedArgBuffer: MTLBuffer, routedArgOffset: Int = 0,
+                       routedBlobs: [MTLBuffer],
+                       x16: MTLBuffer, xOffset: Int = 0,
+                       lists: Qwen4IQPrefillLists,
+                       acts: MTLBuffer, actsOffset: Int = 0,
+                       y: MTLBuffer, yOffset: Int = 0,
+                       d: UInt32 = UInt32(Qwen4ExpertLayout.hidden)) throws {
+        let names = try prefillSelection(for: blob)
+        guard lists.tileCount > 0 else { return }
+        let f = Self.downRowLength
+        let offsets = Qwen4MoEIQOffsets(blob)
+        let D = Int(d)
+        guard D % 256 == 0, D % Self.prefillDownRows == 0, D > 0 else {
+            throw Qwen4IQPrefillError.unsupportedShape("d = \(D) (needs a multiple of 256)")
+        }
+        guard offsets.gateOff % 2 == 0, offsets.upOff % 2 == 0, offsets.downOff % 2 == 0 else {
+            throw Qwen4IQPrefillError.unsupportedShape("odd part offset \(offsets)")
+        }
+        guard routedBlobs.count == Self.maxSlots else {
+            throw Qwen4IQPrefillError.unsupportedShape("\(routedBlobs.count) blobs (needs 8)")
+        }
+        let scalesOffset = actsOffset + lists.maxAssignments * f * 2
+        guard xOffset % 16 == 0, actsOffset % 16 == 0, yOffset % 4 == 0,
+              acts.length - actsOffset >= Self.prefillActsBytes(maxAssignments: lists.maxAssignments),
+              y.length - yOffset >= D * 4 else {
+            throw Qwen4IQPrefillError.unsupportedShape("misaligned or short buffer")
+        }
+        guard let gateUp = prefillPipelines[names.gateUp], let down = prefillPipelines[names.down],
+              let encoder = commandBuffer.makeComputeCommandEncoder() else {
+            throw Qwen4IQPrefillError.matrixUnitsUnavailable("no encoder")
+        }
+        var o = offsets
+        var p = (UInt32(D), UInt32(f), UInt32(lists.tileCount), UInt32(0))
+        encoder.setBuffer(routedArgBuffer, offset: routedArgOffset, index: 0)
+        for b in routedBlobs { encoder.useResource(b, usage: .read) }
+        encoder.setBytes(&o, length: MemoryLayout<Qwen4MoEIQOffsets>.stride, index: 1)
+
+        encoder.setComputePipelineState(gateUp)
+        encoder.setBuffer(x16, offset: xOffset, index: 2)
+        encoder.setBuffer(acts, offset: actsOffset, index: 3)
+        encoder.setBuffer(acts, offset: scalesOffset, index: 4)
+        encoder.setBuffer(lists.tiles, offset: 0, index: 5)
+        encoder.setBuffer(lists.assignToken, offset: 0, index: 6)
+        encoder.setBytes(&p, length: 16, index: 7)
+        encoder.dispatchThreadgroups(
+            MTLSize(width: f / Self.prefillGateUpRows, height: lists.tileCount, depth: 1),
+            threadsPerThreadgroup: MTLSize(width: 128, height: 1, depth: 1))
+
+        // A serial encoder: the down dispatch starts after gate/up finishes.
+        encoder.setComputePipelineState(down)
+        encoder.setBuffer(acts, offset: actsOffset, index: 2)
+        encoder.setBuffer(acts, offset: scalesOffset, index: 3)
+        encoder.setBuffer(lists.tiles, offset: 0, index: 4)
+        encoder.setBuffer(lists.assignToken, offset: 0, index: 5)
+        encoder.setBuffer(lists.assignWeight, offset: 0, index: 6)
+        encoder.setBuffer(y, offset: yOffset, index: 7)
+        encoder.setBytes(&p, length: 16, index: 8)
+        encoder.dispatchThreadgroups(
+            MTLSize(width: D / Self.prefillDownRows, height: 1, depth: 1),
+            threadsPerThreadgroup: MTLSize(width: 128, height: 1, depth: 1))
+        encoder.endEncoding()
+    }
     private func validatePhase1(offsets: Qwen4MoEIQOffsets, d: UInt32, f: UInt32,
                                 xOffset: Int, actsOffset: Int, acts: MTLBuffer) {
         precondition(d % 1024 == 0 && f % 256 == 0)
         precondition(offsets.gateOff % 2 == 0 && offsets.upOff % 2 == 0)
         precondition(xOffset % 16 == 0 && actsOffset % 4 == 0)
         precondition(acts.length - actsOffset >= Self.maxSlots * Int(f) * 4)
+    }
+}
+
+enum Qwen4IQPrefillError: Error, CustomStringConvertible {
+    /// This device cannot run the matrix-unit prefill kernels.
+    case matrixUnitsUnavailable(String)
+    /// A shape or buffer the kernels do not cover.
+    case unsupportedShape(String)
+
+    var description: String {
+        switch self {
+        case .matrixUnitsUnavailable(let why):
+            "Qwen4 routed prefill needs the matrix-unit kernels: \(why)"
+        case .unsupportedShape(let why):
+            "Qwen4 routed prefill does not cover this: \(why)"
+        }
+    }
+}
+
+/// The lists one prefill tile's kernels read: the tile's (token, weight)
+/// pairs slot-major, and the pair-tiles of at most 32 pairs each slot's are
+/// cut into (`Qwen4IQMppTile`). Shared storage, rewritten by `fill`; the
+/// caller must not rewrite them while a command buffer that reads them is in
+/// flight.
+final class Qwen4IQPrefillLists {
+    let maxAssignments: Int
+    let assignToken: MTLBuffer
+    let assignWeight: MTLBuffer
+    let tiles: MTLBuffer
+    private(set) var assignmentCount = 0
+    private(set) var tileCount = 0
+
+    /// Pair-tiles for `assignments` pairs over at most 8 slots, at most.
+    static func maxTiles(assignments: Int) -> Int {
+        assignments / Qwen4RoutedExpertsIQ.prefillPairsPerTile + Qwen4RoutedExpertsIQ.maxSlots
+    }
+
+    init(device: MTLDevice, maxAssignments: Int) throws {
+        precondition(maxAssignments > 0)
+        self.maxAssignments = maxAssignments
+        guard let at = device.makeBuffer(length: maxAssignments * 4, options: .storageModeShared),
+              let aw = device.makeBuffer(length: maxAssignments * 4, options: .storageModeShared),
+              let t = device.makeBuffer(length: Self.maxTiles(assignments: maxAssignments) * 16,
+                                        options: .storageModeShared) else {
+            throw MetalError.noDevice
+        }
+        assignToken = at
+        assignWeight = aw
+        tiles = t
+    }
+
+    /// Slot `s` (< 8) takes `slots[s]`'s pairs, in order. A token may appear
+    /// at most once per slot.
+    func fill(slots: [[(token: UInt32, weight: Float)]]) {
+        precondition(slots.count <= Qwen4RoutedExpertsIQ.maxSlots)
+        let total = slots.reduce(0) { $0 + $1.count }
+        precondition(total <= maxAssignments, "\(total) pairs > \(maxAssignments)")
+        let at = assignToken.contents().bindMemory(to: UInt32.self, capacity: maxAssignments)
+        let aw = assignWeight.contents().bindMemory(to: Float.self, capacity: maxAssignments)
+        let tl = tiles.contents().bindMemory(to: UInt32.self,
+                                             capacity: Self.maxTiles(assignments: maxAssignments) * 4)
+        let p = Qwen4RoutedExpertsIQ.prefillPairsPerTile
+        var row = 0, tile = 0
+        for (slot, list) in slots.enumerated() {
+            var start = row
+            for entry in list {
+                at[row] = entry.token
+                aw[row] = entry.weight
+                row += 1
+            }
+            while start < row {
+                let count = min(p, row - start)
+                tl[4 * tile] = UInt32(slot)
+                tl[4 * tile + 1] = UInt32(start)
+                tl[4 * tile + 2] = UInt32(count)
+                tl[4 * tile + 3] = 0
+                tile += 1
+                start += count
+            }
+        }
+        assignmentCount = row
+        tileCount = tile
     }
 }

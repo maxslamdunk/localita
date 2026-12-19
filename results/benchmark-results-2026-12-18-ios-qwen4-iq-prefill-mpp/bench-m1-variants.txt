@@ -1,0 +1,6 @@
+[qwen4-iq-prefill-bench] variant ks=64 down_ks=64 down_rows=32 device=Apple M1 gate_up_ms=76.03 (0.452 TFLOPs) down_ms=35.08 (0.490 TFLOPs) total_ms=111.10
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=64 down_rows=32 device=Apple M1 gate_up_ms=61.42 (0.559 TFLOPs) down_ms=35.44 (0.485 TFLOPs) total_ms=96.86
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=32 down_rows=32 device=Apple M1 gate_up_ms=60.42 (0.569 TFLOPs) down_ms=42.53 (0.404 TFLOPs) total_ms=102.95
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=32 down_rows=64 device=Apple M1 gate_up_ms=59.17 (0.581 TFLOPs) down_ms=32.84 (0.523 TFLOPs) total_ms=92.01
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=64 down_rows=64 device=Apple M1 gate_up_ms=58.60 (0.586 TFLOPs) down_ms=41.01 (0.419 TFLOPs) total_ms=99.61
+[qwen4-iq-prefill-bench] variant ks=64 down_ks=32 down_rows=64 device=Apple M1 gate_up_ms=71.73 (0.479 TFLOPs) down_ms=31.99 (0.537 TFLOPs) total_ms=103.72

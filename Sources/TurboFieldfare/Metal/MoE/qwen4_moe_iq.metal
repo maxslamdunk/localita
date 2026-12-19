@@ -3,8 +3,9 @@ using namespace metal;
 
 // Qwen4 routed experts in GGUF i-quant formats (ISTA's GSQ-RCO builds; see
 // docs/QWEN4_PORT.md). Per block type: decode phase 1 (gate/up + SiLU), phase 1
-// over a subset of slots, phase 2 (down + weighted reduce), and simple prefill
-// versions of both phases. A layer's gate and up share a type; its down may differ.
+// over a subset of slots, and phase 2 (down + weighted reduce). Prefill is in
+// qwen4_moe_iq_mpp.metal, on the matrix units. A layer's gate and up share a
+// type; its down may differ.
 //
 // Every name starts with `qwen4_moe_iq_` / `qwen4_iq_` / `Qwen4MoEIQ`: all
 // runtime .metal sources are concatenated into one library. No function
@@ -1427,91 +1428,10 @@ static inline void qwen4_iq_phase2(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Prefill: T tokens, a tile of up to 8 experts (one per slot), tokens grouped
-// by expert, with the assignment lists of qwen4_moe_prefill_* (qwen4_moe.metal):
-// slot_start[s], slot_count[s], assign_token[a], assign_weight[a]. These are
-// the simple versions: each row is decoded again for every token (from cache),
-// so they cost about one decode GEMV per token and expert.
-// ---------------------------------------------------------------------------
-
-// acts[a, f] = silu(gate_s[f] . x[tok(a)]) * (up_s[f] . x[tok(a)]).
-// Grid (ceil(F / 8), 8) threadgroups of 256; one simdgroup per f row.
-template <typename T>
-static inline void qwen4_iq_prefill_phase1(
-    device const Qwen4MoEIQRoutedBlobs& routed, constant Qwen4MoEIQOffsets& offs,
-    device const float* x, device float* acts,
-    device const uint* slot_start, device const uint* slot_count, device const uint* assign_token,
-    uint D, uint F, uint2 tg, uint sg_idx, uint lane
-) {
-    const uint f = tg.x * 8u + sg_idx;
-    const uint slot = tg.y;
-    if (f >= F || slot >= kQwen4MoEIQMaxSlots) return;
-    const uint count = slot_count[slot];
-    const uint start = slot_start[slot];
-    const uint row_bytes = (D / 256u) * T::kBlock;
-    device const uint8_t* base = routed.blob[slot];
-    device const uint8_t* g_row = base + offs.gate_off + f * row_bytes;
-    device const uint8_t* u_row = base + offs.up_off + f * row_bytes;
-    for (uint i = 0; i < count; ++i) {
-        const uint a = start + i;
-        const float v = qwen4_iq_gate_up_silu<T>(g_row, u_row, x + assign_token[a] * D, D, lane);
-        if (lane == 0) acts[a * F + f] = v;
-    }
-}
-
-// y[tok, d] += sum over slots s holding tok of w * (down_s[d] . acts[a]).
-// One threadgroup per output d, one simdgroup per slot; tokens in batches of
-// 64, added to y slot by slot in a fixed order, as qwen4_moe_prefill_phase2_down5.
-constant constexpr uint kQwen4MoEIQPrefillBatch = 64;
-
-template <typename T>
-static inline void qwen4_iq_prefill_phase2(
-    device const Qwen4MoEIQRoutedBlobs& routed, constant Qwen4MoEIQOffsets& offs,
-    device const float* acts,
-    device const uint* slot_start, device const uint* slot_count,
-    device const uint* assign_token, device const float* assign_weight,
-    device float* y, uint D, uint max_count, uint d, uint tid, uint sg_idx, uint lane,
-    threadgroup float (*vals)[kQwen4MoEIQPrefillBatch]
-) {
-    if (d >= D) return;
-    const uint slot = sg_idx;
-    const uint count = slot_count[slot];
-    const uint start = slot_start[slot];
-    const uint b = lane >> 4, k = (lane >> 1) & 7u, h = lane & 1u;
-    constexpr uint row_bytes = (kQwen4MoEIQDownF / 256u) * T::kBlock;
-    device const uint8_t* blk = routed.blob[slot] + offs.down_off + d * row_bytes + b * T::kBlock;
-    for (uint batch = 0; batch < max_count; batch += kQwen4MoEIQPrefillBatch) {
-        const uint n = count > batch ? min(count - batch, kQwen4MoEIQPrefillBatch) : 0u;
-        for (uint i = 0; i < n; ++i) {
-            const uint a = start + batch + i;
-            device const float4* av =
-                (device const float4*)(acts + a * kQwen4MoEIQDownF + b * 256u + k * 32u + h * 16u);
-            float4 ar[4];
-            for (uint j = 0; j < 4u; ++j) ar[j] = av[j];
-            const float v = simd_sum(T::half_dot(blk, k, h, ar));
-            if (lane == 0) vals[slot][i] = assign_weight[a] * v;
-        }
-        threadgroup_barrier(mem_flags::mem_threadgroup);
-        for (uint sl = 0; sl < kQwen4MoEIQMaxSlots; ++sl) {
-            const uint c = slot_count[sl];
-            const uint m = c > batch ? min(c - batch, kQwen4MoEIQPrefillBatch) : 0u;
-            if (tid < m) {
-                const uint a = slot_start[sl] + batch + tid;
-                device float* dst = y + assign_token[a] * D + d;
-                *dst = *dst + vals[sl][tid];
-            }
-            threadgroup_barrier(mem_flags::mem_device);
-        }
-    }
-}
-
 // Per type T (suffix S):
 //   qwen4_moe_iq_phase1_S: all slots; grid ceil(slot_count * F / 8) threadgroups of 256.
 //   qwen4_moe_iq_phase1_subset_S: active_slots[i] < 8 names the slot; grid ceil(active_count * F / 8).
 //   qwen4_moe_iq_phase2_S: grid ceil(D / 8) threadgroups of 256; F must be 512.
-//   qwen4_moe_iq_prefill_phase1_S: grid (ceil(F / 8), 8) threadgroups of 256.
-//   qwen4_moe_iq_prefill_phase2_S: grid D threadgroups of 256; F must be 512.
 #define QWEN4_MOE_IQ_KERNELS(T, S)                                                              \
 kernel void qwen4_moe_iq_phase1_##S(                                                            \
     device const Qwen4MoEIQRoutedBlobs& routed [[buffer(0)]],                                   \
@@ -1560,41 +1480,6 @@ kernel void qwen4_moe_iq_phase2_##S(                                            
     threadgroup float partial[kQwen4MoEIQDownRows * kQwen4MoEIQMaxSlots];                       \
     qwen4_iq_phase2<T>(routed, offs, acts, routing_w, y, D, accumulate, tg_idx, sg_idx, lane,   \
                        partial);                                                                \
-}                                                                                               \
-kernel void qwen4_moe_iq_prefill_phase1_##S(                                                    \
-    device const Qwen4MoEIQRoutedBlobs& routed [[buffer(0)]],                                   \
-    constant Qwen4MoEIQOffsets& offs [[buffer(1)]],                                             \
-    device const float* x [[buffer(2)]],                                                        \
-    device float* acts [[buffer(3)]],                                                           \
-    device const uint* slot_start [[buffer(4)]],                                                \
-    device const uint* slot_count [[buffer(5)]],                                                \
-    device const uint* assign_token [[buffer(6)]],                                              \
-    constant uint& D [[buffer(7)]],                                                             \
-    constant uint& F [[buffer(8)]],                                                             \
-    uint2 tg [[threadgroup_position_in_grid]],                                                  \
-    uint sg_idx [[simdgroup_index_in_threadgroup]],                                             \
-    uint lane [[thread_index_in_simdgroup]]) {                                                  \
-    qwen4_iq_prefill_phase1<T>(routed, offs, x, acts, slot_start, slot_count, assign_token,     \
-                               D, F, tg, sg_idx, lane);                                         \
-}                                                                                               \
-kernel void qwen4_moe_iq_prefill_phase2_##S(                                                    \
-    device const Qwen4MoEIQRoutedBlobs& routed [[buffer(0)]],                                   \
-    constant Qwen4MoEIQOffsets& offs [[buffer(1)]],                                             \
-    device const float* acts [[buffer(2)]],                                                     \
-    device const uint* slot_start [[buffer(3)]],                                                \
-    device const uint* slot_count [[buffer(4)]],                                                \
-    device const uint* assign_token [[buffer(5)]],                                              \
-    device const float* assign_weight [[buffer(6)]],                                            \
-    device float* y [[buffer(7)]],                                                              \
-    constant uint& D [[buffer(8)]],                                                             \
-    constant uint& max_count [[buffer(9)]],                                                     \
-    uint d [[threadgroup_position_in_grid]],                                                    \
-    uint tid [[thread_index_in_threadgroup]],                                                   \
-    uint sg_idx [[simdgroup_index_in_threadgroup]],                                             \
-    uint lane [[thread_index_in_simdgroup]]) {                                                  \
-    threadgroup float vals[kQwen4MoEIQMaxSlots][kQwen4MoEIQPrefillBatch];                       \
-    qwen4_iq_prefill_phase2<T>(routed, offs, acts, slot_start, slot_count, assign_token,        \
-                               assign_weight, y, D, max_count, d, tid, sg_idx, lane, vals);     \
 }
 
 QWEN4_MOE_IQ_KERNELS(Qwen4IQ2XXS, iq2xxs)

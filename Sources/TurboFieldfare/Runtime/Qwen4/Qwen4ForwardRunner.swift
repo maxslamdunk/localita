@@ -227,7 +227,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// Layer L+1's router logits over layer L's router input (early read).
     private let guessLogits: MTLBuffer
     private let sg16, su16, sAct16, sd16, sGate16: MTLBuffer
-    private let acts, routeW, slotStart, slotCount, assignToken, assignWeight: MTLBuffer
+    private let acts, routeW: MTLBuffer
+    private let prefillLists: Qwen4IQPrefillLists
     private let layerArgBuffers: [MTLBuffer]
     private let prefillArgBuffer: MTLBuffer
     private let pleRows, pleE16, pleKey16, pleValue16, pleCoef: MTLBuffer
@@ -283,6 +284,11 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         ple = try Qwen4PLE(context: context)
         router = try Qwen4Router(context: context)
         routedIQ = try Qwen4RoutedExpertsIQ(context: context)
+        // Prefill has one path, on the matrix units: refuse the model here,
+        // loudly, rather than at the first prompt.
+        for layer in 0..<model.config.numLayers {
+            _ = try routedIQ.prefillSelection(for: model.iqBlob(layer: layer))
+        }
         keepAlive = try GPUKeepAliveChain(context: context)
 
         guard cfg.hiddenSize == Self.hidden, cfg.hyperConnectionCount == Self.streams,
@@ -433,12 +439,11 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         sAct16 = try buf(T * Self.moeIntermediate * f16, "sAct16")
         sd16 = try buf(T * Self.hidden * f16, "sd16")
         sGate16 = try buf(T * f16, "sGate16")
-        acts = try buf(max(T * Self.topK, Qwen4RoutedExperts.maxSlots) * Self.moeIntermediate * f32, "acts")
+        // Decode: FP32 [8, F]. Prefill: FP16 [T * 8, F] and its block scales.
+        acts = try buf(max(Qwen4RoutedExperts.maxSlots * Self.moeIntermediate * f32,
+                           Qwen4RoutedExpertsIQ.prefillActsBytes(maxAssignments: T * Self.topK)), "acts")
         routeW = try buf(Self.topK * f32, "routeW")
-        slotStart = try buf(32, "slotStart")
-        slotCount = try buf(32, "slotCount")
-        assignToken = try buf(T * Self.topK * 4, "assignToken")
-        assignWeight = try buf(T * Self.topK * f32, "assignWeight")
+        prefillLists = try Qwen4IQPrefillLists(device: device, maxAssignments: T * Self.topK)
         let argLen = routedIQ.argumentBufferLength
         layerArgBuffers = try (0..<cfg.numLayers).map { try buf(argLen, "arg \($0)") }
         prefillArgBuffer = try buf(argLen, "prefill arg")
@@ -868,32 +873,13 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                 inFlight = nil
             }
 
-            let ss = slotStart.contents().bindMemory(to: UInt32.self, capacity: 8)
-            let sc = slotCount.contents().bindMemory(to: UInt32.self, capacity: 8)
-            let at = assignToken.contents().bindMemory(to: UInt32.self, capacity: T * Self.topK)
-            let aw = assignWeight.contents().bindMemory(to: Float.self, capacity: T * Self.topK)
-            var row = 0
-            var maxCount = 0
-            for s in 0..<Qwen4RoutedExperts.maxSlots {
-                ss[s] = UInt32(row)
-                guard s < plan.experts.count else { sc[s] = 0; continue }
-                let list = byExpert[plan.experts[s]] ?? []
-                sc[s] = UInt32(list.count)
-                maxCount = max(maxCount, list.count)
-                for entry in list {
-                    at[row] = entry.token
-                    aw[row] = entry.weight
-                    row += 1
-                }
-            }
+            prefillLists.fill(slots: plan.experts.map { byExpert[$0] ?? [] })
             var buffers = blobs.map(\.buffer)
             while buffers.count < Qwen4RoutedExperts.maxSlots { buffers.append(buffers[0]) }
             routedIQ.encodeRoutedArgumentBuffer(prefillArgBuffer, routedBlobs: buffers)
-            routedIQ.encodePrefill(commandBuffer: cb, blob: model.iqBlob(layer: layer),
-                                   routedArgBuffer: prefillArgBuffer, routedBlobs: buffers, x: h32, acts: acts,
-                                   slotStart: slotStart, slotCount: slotCount,
-                                   assignToken: assignToken, assignWeight: assignWeight,
-                                   assignmentCount: row, maxSlotCount: UInt32(maxCount), y: y32)
+            try routedIQ.encodePrefill(commandBuffer: cb, blob: model.iqBlob(layer: layer),
+                                       routedArgBuffer: prefillArgBuffer, routedBlobs: buffers,
+                                       x16: h16, lists: prefillLists, acts: acts, y: y32)
             // The lists and the argument buffer are rewritten next tile, and
             // the tile's slots may be evicted: wait before reusing them.
             profile(cb, "routed")

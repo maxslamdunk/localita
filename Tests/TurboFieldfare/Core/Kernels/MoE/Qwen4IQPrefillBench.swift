@@ -25,6 +25,7 @@ struct Qwen4IQPrefillBench {
     static let d = 2048, f = 512, experts = 256, topK = 8, tokens = 1024
     static let distinctBlobs = 32
     static let repeats = 3
+    static let pauseSeconds = Double(ProcessInfo.processInfo.environment["QWEN4_BENCH_PAUSE"] ?? "") ?? 3
     static let flopsPerPair = 3.0 * 2.0 * Double(f) * Double(d)
 
     /// The 13 (gate/up, down) pairs ISTA's 40 layers use, with their layer
@@ -171,51 +172,141 @@ struct Qwen4IQPrefillBench {
                      device.name, m, n, t, med * 1e3, 2.0 * Double(m * n * t) / med / 1e12))
     }
 
-    /// Today's routed prefill kernels (`qwen4_moe_iq_prefill_phase1/2_*`), one
-    /// chunk per layer pair.
-    @Test func simplePrefillChunk() throws {
+    /// The matrix-unit prefill (`qwen4_moe_iq_mpp_*`), one chunk per layer
+    /// pair. The simple kernels it replaced measured 543 ms per chunk-layer on
+    /// the M1 at this routing (`bench-m1-simple.txt`, commit adf46b4).
+    @Test func mppPrefillChunk() throws {
         let routing = Self.routing(tokens: Self.tokens, sigma: 2, seed: 0x51_0001)
         let kernel = try Qwen4RoutedExpertsIQ(context: context)
+        try kernel.requirePrefill()
         var rng = SplitMix64(seed: 0x51_0002)
-        let xs = (0..<(Self.tokens * Self.d)).map { _ in rng.uniform(-1, 1) }
-        let x32 = try Qwen4RoutedExpertsIQTests.makeBuffer(device, floats: xs)
+        let xs = (0..<(Self.tokens * Self.d)).map { _ in Float16(rng.uniform(-1, 1)) }
+        let x16 = try #require(Fp16Buffer.make(device, halves: xs))
         let y = try #require(device.makeBuffer(length: Self.tokens * Self.d * 4, options: .storageModePrivate))
-        let maxPairs = routing.tiles.map { $0.reduce(0) { $0 + $1.count } }.max()!
-        let acts = try #require(device.makeBuffer(length: maxPairs * Self.f * 4, options: .storageModePrivate))
-        let ss = try #require(device.makeBuffer(length: 32, options: .storageModeShared))
-        let sc = try #require(device.makeBuffer(length: 32, options: .storageModeShared))
-        let at = try #require(device.makeBuffer(length: Self.tokens * Self.topK * 4, options: .storageModeShared))
-        let aw = try #require(device.makeBuffer(length: Self.tokens * Self.topK * 4, options: .storageModeShared))
+        let maxA = Self.tokens * Self.topK
+        let lists = try Qwen4IQPrefillLists(device: device, maxAssignments: maxA)
+        let acts = try #require(device.makeBuffer(
+            length: Qwen4RoutedExpertsIQ.prefillActsBytes(maxAssignments: maxA), options: .storageModePrivate))
         let arg = try #require(device.makeBuffer(length: kernel.argumentBufferLength, options: .storageModeShared))
         var weightedSeconds = 0.0
-        for (gu, dn, layers) in Self.layerPairs {
+        // The first pair again at the end, and a pause before each pair: on
+        // the fanless M1 Air, sustained load throttles the GPU within seconds.
+        let order = Self.layerPairs + [(Self.layerPairs[0].0, Self.layerPairs[0].1, 0)]
+        for (gu, dn, layers) in order {
+            Thread.sleep(forTimeInterval: Self.pauseSeconds)
             let layout = try Qwen4IQExpertBlob(gateUp: gu, down: dn, hiddenSize: Self.d, intermediateSize: Self.f)
             let blobs = try makeBlobs(layout, seed: 0x51_0003)
             let seconds = try timeChunk(routing) { cb, tile in
-                let slots = routing.tiles[tile]
-                var row = 0, maxCount = 0
-                for s in 0..<8 {
-                    ss.contents().storeBytes(of: UInt32(row), toByteOffset: s * 4, as: UInt32.self)
-                    let list = s < slots.count ? slots[s] : []
-                    sc.contents().storeBytes(of: UInt32(list.count), toByteOffset: s * 4, as: UInt32.self)
-                    maxCount = max(maxCount, list.count)
-                    for e in list {
-                        at.contents().storeBytes(of: e.token, toByteOffset: row * 4, as: UInt32.self)
-                        aw.contents().storeBytes(of: e.weight, toByteOffset: row * 4, as: Float.self)
-                        row += 1
-                    }
-                }
+                lists.fill(slots: routing.tiles[tile])
                 let buffers = (0..<8).map { blobs[(tile * 8 + $0) % blobs.count] }
                 kernel.encodeRoutedArgumentBuffer(arg, routedBlobs: buffers)
-                kernel.encodePrefill(commandBuffer: cb, blob: layout, routedArgBuffer: arg, routedBlobs: buffers,
-                                     x: x32, acts: acts, slotStart: ss, slotCount: sc,
-                                     assignToken: at, assignWeight: aw, assignmentCount: row,
-                                     maxSlotCount: UInt32(maxCount), y: y)
+                try kernel.encodePrefill(commandBuffer: cb, blob: layout, routedArgBuffer: arg,
+                                         routedBlobs: buffers, x16: x16, lists: lists, acts: acts, y: y)
             }
-            report("simple \(gu.ggmlName)/\(dn.ggmlName)", routing: routing, seconds: seconds)
+            report("mpp \(gu.ggmlName)/\(dn.ggmlName)", routing: routing, seconds: seconds)
             weightedSeconds += Self.median(seconds) * Double(layers) / 40
         }
-        print(String(format: "[qwen4-iq-prefill-bench] simple layer-weighted ms_per_chunk_layer=%.2f useful_TFLOPs=%.3f",
+        print(String(format: "[qwen4-iq-prefill-bench] mpp layer-weighted ms_per_chunk_layer=%.2f useful_TFLOPs=%.3f",
                      weightedSeconds * 1e3, Double(routing.pairs) * Self.flopsPerPair / weightedSeconds / 1e12))
+    }
+}
+
+/// Tile-shape variants of the matrix-unit prefill (`QWEN4_IQ_MPP_KS`,
+/// `QWEN4_IQ_MPP_DOWN_ROWS`), compiled into a private library, with gate/up
+/// and down timed in separate command buffers. IQ3_S / IQ3_S, ISTA's most
+/// common layer. Profiling only.
+@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["QWEN4_KERNEL_BENCH"] != nil))
+struct Qwen4IQPrefillVariantBench {
+    typealias Bench = Qwen4IQPrefillBench
+
+    @Test(arguments: [(64, 64, 32), (32, 64, 32), (32, 32, 32), (32, 32, 64), (32, 64, 64), (64, 32, 64)])
+    func variant(shape: (ks: Int, downKS: Int, downRows: Int)) throws {
+        let context = try MetalContext()
+        let device = context.device
+        var source = ""
+        for module in ["qwen4_moe_iq", "qwen4_gguf_loader", "qwen4_moe_iq_mpp"] {
+            let url = try #require(MetalContext.shaderURL(module: module))
+            source += try String(contentsOf: url, encoding: .utf8) + "\n"
+        }
+        let opts = MTLCompileOptions()
+        opts.languageVersion = .version4_0
+        opts.preprocessorMacros = ["QWEN4_IQ_MPP_KS": NSNumber(value: shape.ks),
+                                   "QWEN4_IQ_MPP_DOWN_KS": NSNumber(value: shape.downKS),
+                                   "QWEN4_IQ_MPP_DOWN_ROWS": NSNumber(value: shape.downRows)]
+        let library = try device.makeLibrary(source: source, options: opts)
+        func pso(_ name: String) throws -> MTLComputePipelineState {
+            try device.makeComputePipelineState(function: try #require(library.makeFunction(name: name)))
+        }
+        let gateUp = try pso("qwen4_moe_iq_mpp_gate_up_iq3s"), down = try pso("qwen4_moe_iq_mpp_down_iq3s")
+
+        let bench = try Bench()
+        let routing = Bench.routing(tokens: Bench.tokens, sigma: 2, seed: 0x51_0001)
+        let kernel = try Qwen4RoutedExpertsIQ(context: context)
+        var rng = SplitMix64(seed: 0x51_0002)
+        let xs = (0..<(Bench.tokens * Bench.d)).map { _ in Float16(rng.uniform(-1, 1)) }
+        let x16 = try #require(Fp16Buffer.make(device, halves: xs))
+        let y = try #require(device.makeBuffer(length: Bench.tokens * Bench.d * 4, options: .storageModePrivate))
+        let maxA = Bench.tokens * Bench.topK
+        let lists = try Qwen4IQPrefillLists(device: device, maxAssignments: maxA)
+        let acts = try #require(device.makeBuffer(
+            length: Qwen4RoutedExpertsIQ.prefillActsBytes(maxAssignments: maxA), options: .storageModePrivate))
+        let arg = try #require(device.makeBuffer(length: kernel.argumentBufferLength, options: .storageModeShared))
+        let layout = try Qwen4IQExpertBlob(gateUp: .iq3s, down: .iq3s, hiddenSize: Bench.d, intermediateSize: Bench.f)
+        let blobs = try bench.makeBlobs(layout, seed: 0x51_0003)
+        var o = Qwen4MoEIQOffsets(layout)
+        let scalesOffset = maxA * Bench.f * 2
+        Thread.sleep(forTimeInterval: Bench.pauseSeconds)
+        var gateUpTotals: [Double] = [], downTotals: [Double] = []
+        for _ in 0..<(Bench.repeats + 1) {
+            var gu = 0.0, dn = 0.0
+            for tile in routing.tiles.indices {
+                lists.fill(slots: routing.tiles[tile])
+                let buffers = (0..<8).map { blobs[(tile * 8 + $0) % blobs.count] }
+                kernel.encodeRoutedArgumentBuffer(arg, routedBlobs: buffers)
+                var p = (UInt32(Bench.d), UInt32(Bench.f), UInt32(lists.tileCount), UInt32(0))
+                for stage in 0..<2 {
+                    let cb = try #require(context.queue.makeCommandBuffer())
+                    let enc = try #require(cb.makeComputeCommandEncoder())
+                    enc.setBuffer(arg, offset: 0, index: 0)
+                    for b in buffers { enc.useResource(b, usage: .read) }
+                    enc.setBytes(&o, length: MemoryLayout<Qwen4MoEIQOffsets>.stride, index: 1)
+                    if stage == 0 {
+                        enc.setComputePipelineState(gateUp)
+                        enc.setBuffer(x16, offset: 0, index: 2)
+                        enc.setBuffer(acts, offset: 0, index: 3)
+                        enc.setBuffer(acts, offset: scalesOffset, index: 4)
+                        enc.setBuffer(lists.tiles, offset: 0, index: 5)
+                        enc.setBuffer(lists.assignToken, offset: 0, index: 6)
+                        enc.setBytes(&p, length: 16, index: 7)
+                        enc.dispatchThreadgroups(MTLSize(width: Bench.f / 64, height: lists.tileCount, depth: 1),
+                                                 threadsPerThreadgroup: MTLSize(width: 128, height: 1, depth: 1))
+                    } else {
+                        enc.setComputePipelineState(down)
+                        enc.setBuffer(acts, offset: 0, index: 2)
+                        enc.setBuffer(acts, offset: scalesOffset, index: 3)
+                        enc.setBuffer(lists.tiles, offset: 0, index: 4)
+                        enc.setBuffer(lists.assignToken, offset: 0, index: 5)
+                        enc.setBuffer(lists.assignWeight, offset: 0, index: 6)
+                        enc.setBuffer(y, offset: 0, index: 7)
+                        enc.setBytes(&p, length: 16, index: 8)
+                        enc.dispatchThreadgroups(MTLSize(width: Bench.d / shape.downRows, height: 1, depth: 1),
+                                                 threadsPerThreadgroup: MTLSize(width: 128, height: 1, depth: 1))
+                    }
+                    enc.endEncoding()
+                    cb.commit()
+                    cb.waitUntilCompleted()
+                    #expect(cb.error == nil)
+                    if stage == 0 { gu += cb.gpuEndTime - cb.gpuStartTime } else { dn += cb.gpuEndTime - cb.gpuStartTime }
+                }
+            }
+            gateUpTotals.append(gu)
+            downTotals.append(dn)
+        }
+        let g = Bench.median(Array(gateUpTotals.dropFirst())), d = Bench.median(Array(downTotals.dropFirst()))
+        let pairs = Double(routing.pairs)
+        print(String(format: "[qwen4-iq-prefill-bench] variant ks=%d down_ks=%d down_rows=%d device=%@ gate_up_ms=%.2f (%.3f TFLOPs) down_ms=%.2f (%.3f TFLOPs) total_ms=%.2f",
+                     shape.ks, shape.downKS, shape.downRows, device.name,
+                     g * 1e3, pairs * 4.0 * Double(Bench.f * Bench.d) / g / 1e12,
+                     d * 1e3, pairs * 2.0 * Double(Bench.f * Bench.d) / d / 1e12, (g + d) * 1e3))
     }
 }
