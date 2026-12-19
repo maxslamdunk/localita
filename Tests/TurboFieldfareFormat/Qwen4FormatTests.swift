@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TurboFieldfareFormat
 
-private enum Qwen4FormatFixture {
+enum Qwen4FormatFixture {
     static let sha = String(repeating: "ab", count: 32)
 
     /// The text fields of `unsloth/Qwen4-35B-A3B-MLX-4bit`'s `config.json`.

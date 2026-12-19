@@ -1,0 +1,18 @@
+head  0: rows 10000019 (unsloth 10000019), offset 0, rel RMS 0.083, 0.084, 0.089, 0.084, padding zero False
+head  1: rows 10000079 (unsloth 10000079), offset 10000064, rel RMS 1.334, 1.454, 1.505, 1.435, padding zero False
+head  2: rows 10000103 (unsloth 10000103), offset 20000192, rel RMS 1.366, 1.432, 1.333, 1.496, padding zero False
+head  3: rows 10000121 (unsloth 10000121), offset 30000320, rel RMS 1.374, 1.362, 1.399, 1.476, padding zero False
+head  4: rows 10000139 (unsloth 10000139), offset 40000448, rel RMS 1.286, 1.548, 1.427, 1.399, padding zero False
+head  5: rows 10000141 (unsloth 10000141), offset 50000640, rel RMS 1.332, 1.279, 1.275, 1.243, padding zero False
+head  6: rows 10000169 (unsloth 10000169), offset 60000832, rel RMS 1.298, 1.320, 1.295, 1.407, padding zero False
+head  7: rows 10000189 (unsloth 10000189), offset 70001024, rel RMS 1.414, 1.461, 1.461, 1.437, padding zero False
+head  8: rows 10000223 (unsloth 10000223), offset 80001216, rel RMS 1.488, 1.273, 1.497, 1.305, padding zero False
+head  9: rows 10000229 (unsloth 10000229), offset 90001472, rel RMS 1.364, 1.373, 1.354, 1.465, padding zero False
+head 10: rows 10000247 (unsloth 10000247), offset 100001728, rel RMS 1.324, 1.417, 1.463, 1.574, padding zero False
+head 11: rows 10000253 (unsloth 10000253), offset 110001984, rel RMS 1.466, 1.301, 1.402, 1.434, padding zero False
+head 12: rows 10000261 (unsloth 10000261), offset 120002240, rel RMS 1.550, 1.843, 1.404, 1.542, padding zero False
+head 13: rows 10000271 (unsloth 10000271), offset 130002560, rel RMS 1.433, 1.303, 1.232, 1.427, padding zero False
+head 14: rows 10000303 (unsloth 10000303), offset 140002880, rel RMS 1.366, 1.385, 1.321, 1.464, padding zero False
+head 15: rows 10000339 (unsloth 10000339), offset 150003200, rel RMS 1.443, 1.392, 1.372, 1.005, padding zero False
+worst rel RMS over 64 rows: 1.843
+python3 -I qwen4_ista_reference.py ngram-check  2.28s user 1.05s system 3% cpu 1:27.17 total

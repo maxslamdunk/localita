@@ -23,6 +23,7 @@ Usage:
   TurboFieldfareRepack --discard-partial
                        --vision-output <model.vision.gturbo>
   TurboFieldfareRepack --qwen4-iq-experts <qwen4.gturbo> [--iq-layers <n,n,...>]
+  TurboFieldfareRepack --qwen4-ista <qwen4.gturbo> [--ista-files <file,file,...>]
   TurboFieldfareRepack --help
 
 The installer streams a supported Gemma 4 checkpoint from Hugging Face and
@@ -40,6 +41,12 @@ Qwen4 model's packed_experts_iq/, streamed by range from a pinned GGUF and
 checked against pinned SHA-256s (11.36 GiB). --iq-layers writes only those
 layers into the partial folder and stops there: a check against the real
 source without the whole download.
+
+--qwen4-ista installs Qwen4 as a .gturbo 2.0 from ISTA's GGUF (both splits,
+by range, every file checked against its pinned SHA-256), fresh or over a 1.x
+install, which it replaces once the new one is complete. --ista-files writes
+only those weight files (model_weights.bin, token_embd.bin, ngram.bin) and
+resident_index.json into the partial folder and stops there.
 
 The optional image companion pack installs beside an existing text model and
 is bound to it. Without the pack the text runtime is unchanged; image input is
@@ -62,6 +69,8 @@ private struct Arguments {
     var checkSource: String?
     var qwen4IQExperts: String?
     var iqLayers: [Int]?
+    var qwen4ISTA: String?
+    var istaFiles: [String]?
 
     static func parse(_ values: [String]) throws -> Arguments {
         var parsed = Arguments()
@@ -112,6 +121,16 @@ private struct Arguments {
                 guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
                 parsed.qwen4IQExperts = values[index + 1]
                 index += 2
+            case "--qwen4-ista":
+                guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
+                parsed.qwen4ISTA = values[index + 1]
+                index += 2
+            case "--ista-files":
+                guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
+                let files = values[index + 1].split(separator: ",").map(String.init)
+                guard !files.isEmpty else { throw ParseError.invalidMode("--ista-files takes file,file,...") }
+                parsed.istaFiles = files
+                index += 2
             case "--iq-layers":
                 guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
                 let layers = values[index + 1].split(separator: ",").compactMap { Int($0) }
@@ -149,6 +168,10 @@ private struct Arguments {
             }
         }
 
+        if parsed.qwen4ISTA != nil || parsed.istaFiles != nil {
+            guard parsed.qwen4ISTA != nil else { throw ParseError.missingRequired("--qwen4-ista") }
+            return parsed
+        }
         if parsed.qwen4IQExperts != nil || parsed.iqLayers != nil {
             guard parsed.qwen4IQExperts != nil else { throw ParseError.missingRequired("--qwen4-iq-experts") }
             return parsed
@@ -359,6 +382,27 @@ private func runQwen4IQExperts(modelDirectory: String, layers: [Int]?) async -> 
     }
 }
 
+private func runQwen4ISTA(modelDirectory: String, files: [String]?) async -> Int32 {
+    do {
+        let started = Date()
+        let progress = InstallProgressReporter()
+        let result = try await Qwen4ISTAInstall.run(
+            modelDirectory: modelDirectory, onlyOutputs: files,
+            token: ProcessInfo.processInfo.environment["HF_TOKEN"],
+            progress: { progress($0) })
+        let seconds = Date().timeIntervalSince(started)
+        print("Qwen4 2.0: wrote \(result.outputsWritten.joined(separator: ", ")), \(result.bytesDownloaded) bytes, "
+              + "\(String(format: "%.1f", seconds)) s"
+              + (result.outputsWritten.isEmpty ? "" : "; each matched its pinned SHA-256"))
+        print(result.directory.map { "Installed \($0)" + (result.upgraded ? ", replacing a 1.x install" : "") }
+              ?? "Partial folder kept; the install is not finished")
+        return 0
+    } catch {
+        printError("Qwen4 2.0 install failed: \(error)")
+        return 1
+    }
+}
+
 private func checkSource(_ value: String) async -> Int32 {
     let parts = value.split(separator: "@", maxSplits: 1).map(String.init)
     do {
@@ -400,6 +444,10 @@ private func run(_ values: [String]) async -> Int32 {
 
     if let source = arguments.checkSource {
         return await checkSource(source)
+    }
+
+    if let model = arguments.qwen4ISTA {
+        return await runQwen4ISTA(modelDirectory: model, files: arguments.istaFiles)
     }
 
     if let model = arguments.qwen4IQExperts {

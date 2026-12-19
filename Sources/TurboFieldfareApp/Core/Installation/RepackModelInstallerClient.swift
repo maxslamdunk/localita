@@ -74,7 +74,14 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
     /// (`Qwen4IQExpertInstall`). A folder whose repacked model is complete
     /// skips straight to them, so an install made before they were the
     /// default downloads only them. Progress runs over both as one total.
-    static func qwen4(descriptor: AppModelInstallDescriptor) -> RepackModelInstallerClient {
+    ///
+    /// With `formatV2` (the switch, `qwen4InstallsFormatV2`), the 2.0
+    /// installer instead: fresh, or the upgrade of a 1.x install, built
+    /// beside it and swapped in (`Qwen4ISTAInstall`).
+    static func qwen4(descriptor: AppModelInstallDescriptor,
+                      formatV2: Bool = AppModelInstallDescriptor.qwen4InstallsFormatV2)
+        -> RepackModelInstallerClient {
+        if formatV2 { return qwen4FormatV2(descriptor: descriptor) }
         let iqBytes = Qwen4IQExpertSource.ista.totalFileBytes
         return RepackModelInstallerClient(
             descriptor: descriptor,
@@ -151,6 +158,45 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
                                                   requiredBytes: requirement.requiredBytes,
                                                   availableBytes: requirement.availableBytes)
             })
+    }
+
+    /// The 2.0 installer. Its progress already runs over the weight files
+    /// and the experts as one total; its disk check counts only what is left
+    /// to write, and asks for nothing when a 1.x install's experts can be
+    /// linked.
+    static func qwen4FormatV2(descriptor: AppModelInstallDescriptor) -> RepackModelInstallerClient {
+        RepackModelInstallerClient(
+            descriptor: descriptor,
+            runInstall: { outputDirectory, allowsExpensiveNetwork, progress in
+                let session = RemoteDownloadSession(policy: RemoteDownloadSessionPolicy(
+                    allowsExpensiveNetworkAccess: allowsExpensiveNetwork))
+                let result = try await Qwen4ISTAInstall.run(
+                    modelDirectory: outputDirectory.standardizedFileURL.path,
+                    token: ProcessInfo.processInfo.environment["HF_TOKEN"],
+                    downloadSession: session,
+                    reserveBytes: descriptor.reserveBytes,
+                    progress: progress)
+                return URL(fileURLWithPath: result.directory ?? outputDirectory.path).standardizedFileURL
+            },
+            runDiscard: { outputDirectory in
+                try Qwen4ISTAInstall.discardPartial(modelDirectory: outputDirectory.path)
+            },
+            checkRequirement: { outputDirectory in
+                try qwen4FormatV2Requirement(outputDirectory: outputDirectory, descriptor: descriptor)
+            })
+    }
+
+    static func qwen4FormatV2Requirement(outputDirectory: URL, descriptor: AppModelInstallDescriptor,
+                                         source: Qwen4ISTASource = .pinned,
+                                         iqSource: Qwen4IQExpertSource = .ista) throws
+        -> AppModelInstallRequirement {
+        let bytes = try Qwen4ISTAInstall.requiredBytes(modelDirectory: outputDirectory.path, source: source,
+                                                       iqSource: iqSource)
+        let requirement = try DiskSpaceChecker.assess(path: outputDirectory.path, bytes: bytes,
+                                                      reserveBytes: bytes == 0 ? 0 : descriptor.reserveBytes)
+        return AppModelInstallRequirement(probePath: requirement.path,
+                                          requiredBytes: requirement.requiredBytes,
+                                          availableBytes: requirement.availableBytes)
     }
 
     /// For tests that do not care which networks the download may use.

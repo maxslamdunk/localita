@@ -38,10 +38,14 @@ public enum AppModelInstallationProbe {
     ///   platform: `swift test` is macOS-only, so an iOS-only default would go
     ///   entirely unasserted — the same blind spot that let a hardcoded slot
     ///   count silently override `productionExpertCacheSlots`.
+    /// - Parameter qwen4FormatV2: defaults to the switch
+    ///   (`AppModelInstallDescriptor.qwen4InstallsFormatV2`); exposed so a
+    ///   test can drive both branches.
     public static func status(
         at directory: URL,
         descriptor: AppModelInstallDescriptor = .default,
-        requiringReceiptDirectoryPath: Bool = receiptBindsDirectoryPath
+        requiringReceiptDirectoryPath: Bool = receiptBindsDirectoryPath,
+        qwen4FormatV2: Bool = AppModelInstallDescriptor.qwen4InstallsFormatV2
     ) -> AppModelInstallationStatus {
         let directory = directory.standardizedFileURL
         let manifestURL = directory.appendingPathComponent("manifest.json")
@@ -49,6 +53,10 @@ public enum AppModelInstallationProbe {
             return .missing
         }
 
+        if descriptor.isQwen4, qwen4FormatV2 {
+            return qwen4V2Status(at: directory, manifestURL: manifestURL,
+                                 requiringReceiptDirectoryPath: requiringReceiptDirectoryPath)
+        }
         if descriptor.isQwen4 {
             return qwen4Status(at: directory, manifestURL: manifestURL, descriptor: descriptor,
                                requiringReceiptDirectoryPath: requiringReceiptDirectoryPath)
@@ -90,6 +98,47 @@ public enum AppModelInstallationProbe {
         guard base == .complete else { return base }
         return Qwen4IQExpertInstall.isInstalled(modelDirectory: directory.path)
             ? .complete : .partial("Its faster experts are not downloaded yet.")
+    }
+
+    /// What the reason says when a 1.x install waits for its upgrade to 2.0.
+    public static let qwen4UpgradeReason =
+        "A one-time update to Qwen4's new format is ready. It downloads about 24.7 GB."
+
+    /// With the 2.0 switch on: complete only as a 2.0 folder from the pinned
+    /// ISTA source, bound to its receipt, with the i-quant experts. A 1.x
+    /// install reads as part-downloaded until its upgrade swaps in.
+    private static func qwen4V2Status(
+        at directory: URL,
+        manifestURL: URL,
+        requiringReceiptDirectoryPath: Bool
+    ) -> AppModelInstallationStatus {
+        switch Qwen4ISTAInstall.installedState(modelDirectory: directory.path) {
+        case .absent:
+            return .missing
+        case .version1:
+            return .partial(qwen4UpgradeReason)
+        case .unrecognized:
+            return .partial("The Qwen4 folder is not a complete install.")
+        case .version2:
+            break
+        }
+        do {
+            let manifest = try Qwen4ISTAInstall.installedSource(modelDirectory: directory.path)
+            guard manifest.sourceSnapshotHash == "sha256:" + Qwen4ISTASource.pinned.headerSHA256,
+                  manifest.revision == Qwen4ISTASource.pinned.revision else {
+                return .partial("installed checkpoint does not match Qwen4 35B-A3B")
+            }
+            let receipt = try VerifiedInstallReceiptReader.load(directoryURL: directory)
+            let manifestHash = try Sha256Verifier.hashFile(at: manifestURL, chunkBytes: 65_536)
+            try VerifiedInstallReceiptReader.validateManifestBinding(
+                receipt,
+                directoryURL: directory,
+                manifestSha256: manifestHash,
+                requiringDirectoryPath: requiringReceiptDirectoryPath)
+            return .complete
+        } catch {
+            return .partial("\(error)")
+        }
     }
 
     /// Whether the repacked model itself, without the i-quant experts, is

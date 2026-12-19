@@ -84,13 +84,16 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     /// install check compares the digest, not the commit. Then ISTA's
     /// i-quant experts (`Qwen4IQExpertInstall`), the default since
     /// 2026-12-13, which the sizes include.
+    ///
+    /// With `qwen4InstallsFormatV2` on, the install is format 2.0 from ISTA's
+    /// GGUF instead (`Qwen4ISTAInstall`), and the sizes are its.
     public static let qwen4 = AppModelInstallDescriptor(
         displayName: "Qwen4 35B-A3B",
         repoID: Qwen4SupportedSource.unslothRepoID,
         revision: Qwen4SupportedSource.unslothRevision,
         sourceIndexSHA256: "2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05",
-        approximateDownloadBytes: qwen4RepackBytes + Qwen4IQExpertSource.ista.totalFileBytes,
-        installedBytes: qwen4RepackBytes + Qwen4IQExpertSource.ista.totalFileBytes,
+        approximateDownloadBytes: qwen4InstalledBytes(formatV2: qwen4InstallsFormatV2),
+        installedBytes: qwen4InstalledBytes(formatV2: qwen4InstallsFormatV2),
         rangeStagingBytes: 2 * UInt64(RemoteChunkPolicy.defaultBytes),
         reserveBytes: SupportedModelSource.reserveBytes,
         key: qwen4Key,
@@ -102,6 +105,22 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     /// ISTA's i-quant ones (`Qwen4IQExpertSource`). The files of the
     /// iPhone 17's install, less `packed_experts/`.
     public static let qwen4RepackBytes: UInt64 = 14_572_479_487
+
+    /// **The format 2.0 switch.** On, the app installs Qwen4 as a `.gturbo`
+    /// 2.0 from ISTA's GGUF (`Qwen4ISTAInstall`), upgrades a 1.x install to
+    /// it, and counts only a 2.0 folder as installed. Off until the runtime
+    /// reads 2.0 (`docs/QWEN4_ISTA_MIGRATION.md`, Phase 5): today's runtime
+    /// refuses a 2.0 manifest, so turning this on alone would leave Qwen4
+    /// unloadable.
+    public static let qwen4InstallsFormatV2 = false
+
+    /// The whole Qwen4 folder: the repacked model (1.x) or the three weight
+    /// files and the small ones (2.0), plus the i-quant experts.
+    public static func qwen4InstalledBytes(formatV2: Bool) -> UInt64 {
+        let ista = Qwen4ISTASource.pinned
+        return (formatV2 ? ista.outputBytes + ista.smallFileBytes : qwen4RepackBytes)
+            + Qwen4IQExpertSource.ista.totalFileBytes
+    }
 
     /// The stem of `Qwen4DeviceInstall.folderName`.
     public static let qwen4Key = "qwen4"
@@ -136,8 +155,9 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
 
     /// The text model a manifest or a stored conversation names by its
     /// `modelID`, which the installer sets to the source repository.
+    /// A 2.0 Qwen4 manifest names ISTA's repository, which is Qwen4 too.
     public static func textModel(modelID: String) -> AppModelInstallDescriptor? {
-        textModels.first { $0.repoID == modelID }
+        textModels.first { $0.repoID == modelID || ($0.isQwen4 && modelID == Qwen4ISTASource.pinned.repoID) }
     }
 
     /// The name an answer is labelled with: the short name of a model this

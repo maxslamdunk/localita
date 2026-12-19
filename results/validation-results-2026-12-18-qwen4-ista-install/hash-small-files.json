@@ -1,0 +1,25 @@
+{
+ "files": {
+  "chat_template.jinja": {
+   "sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+   "size": 11373
+  },
+  "config.json": {
+   "sha256": "e4a5ebceb7b280fb0764719db5306e6fcd6ef6f77da5a93f02de6dc91b781322",
+   "size": 151076
+  },
+  "generation_config.json": {
+   "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+   "size": 201
+  },
+  "tokenizer.json": {
+   "sha256": "56ca6598031f546fdcc96fe408ca07831404490b236b4b4c82c7e3e0f8bd8308",
+   "size": 19989317
+  },
+  "tokenizer_config.json": {
+   "sha256": "735c2ffaa43a7a16faa800778ed933b21f5166a046e3739910ad53dd116102fb",
+   "size": 2679
+  }
+ },
+ "source": "unsloth/Qwen4-35B-A3B-MLX-4bit@f8a506500fc92edbc677b9155bf561745b85d942"
+}

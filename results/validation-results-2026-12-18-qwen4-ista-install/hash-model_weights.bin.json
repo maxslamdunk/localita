@@ -1,0 +1,7 @@
+{
+ "file": "model_weights.bin",
+ "size": 1873690624,
+ "sha256": "e78bd805cd7e196daeff3552440d4cc86c66f643fb4bcbe9942148c100f2b6d2",
+ "seconds": 3068.8,
+ "source": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf79f095f919c39039aec829d7591813fe9"
+}
