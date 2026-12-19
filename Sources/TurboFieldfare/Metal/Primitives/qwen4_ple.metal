@@ -2,20 +2,20 @@
 using namespace metal;
 
 // ============================================================================
-// qwen4_ple — the Qwen4 n-gram PLE (layer 1) around its two 8-bit GEMVs
+// qwen4_ple — the Qwen4 n-gram PLE (layer 1) around its two projections
 // (docs/QWEN4_PORT.md, "n-gram PLE").
 //
 //   (CPU)                  hash token history -> 16 row ids per token, copy
-//                          each 72 B record (64 B 4-bit weights | 2 BF16
-//                          scales | 2 BF16 biases) into `rows` [T, 16, 72 B]
-//   qwen4_ple_dequant_rows e = concat_h dequant4(rows[t, h])   -> FP16 [T, 2048]
-//   (GEMVs, integrator)    key = W_key e (FP16 [T, 8192]), value = W_value e (FP16 [T, 2048])
-//   qwen4_ple_gate         per (t, s): kn = rms(key_s) * norm_key_s,
+//                          each 136 B Q8_0 row into `rows` [T, 16, 136 B]
+//   qwen4_ple_dequant_rows_q8_0
+//                          e = concat_h dequant(rows[t, h])    -> FP16 [T, 2048]
+//   (projections)          key = W_key e (FP16 [T, 8192]), value = W_value e (FP16 [T, 2048])
+//   qwen4_ple_gate_f32     per (t, s): kn = rms(key_s) * norm_key_s,
 //                          qn = rms(X_s) * norm_query_s,
 //                          g = dot(kn, qn) / sqrt(D), g = sign(g) sqrt(max(|g|, 1e-6)),
 //                          sg = sigmoid(g); and the rms factor of gv_s = sg * value:
 //                          ginv = rsqrt(mean(gv_s^2) + eps).  -> coef [T, streams, 2] FP32
-//   qwen4_ple_conv_add     per channel ch = s*D + i, over the T tokens in order:
+//   qwen4_ple_conv_add_f32 per channel ch = s*D + i, over the T tokens in order:
 //                          gv = sg * value[i], gvn = gv * ginv * norm_conv[ch],
 //                          c = silu(sum_k w[ch, k] * gvn[t - dil * (K - 1 - k)]),
 //                          X[t, ch] += gv + c; then the conv state keeps the last
@@ -33,7 +33,7 @@ struct Qwen4PLEParams {
     uint streams;      // 4
     uint heads;        // 16 n-gram heads
     uint headDim;      // 128 values per head
-    uint recordBytes;  // 72
+    uint recordBytes;  // 136 (one Q8_0 row)
     uint keyStride;    // elements between tokens in key (8192)
     uint valueStride;  // elements between tokens in value (2048)
     uint kernelSize;   // 4
@@ -47,33 +47,6 @@ constant constexpr uint kQwen4PLEMaxState = 16;   // (kernelSize - 1) * dilation
 
 static inline float qwen4_ple_sigmoid(float x) {
     return 1.0f / (1.0f + precise::exp(-x));
-}
-
-// e[t, h*headDim + j] = q * scale[g] + bias[g], g = j / 64.
-// 4-bit values are MLX-packed: value j is the (j & 1) nibble (low first) of
-// byte j / 2. Grid: T * heads * headDim threads.
-kernel void qwen4_ple_dequant_rows(
-    device const uchar* rows [[buffer(0)]],   // [T, heads, recordBytes]
-    device       half*  eOut [[buffer(1)]],   // [T, heads * headDim]
-    constant Qwen4PLEParams& p [[buffer(2)]],
-    uint gid [[thread_position_in_grid]])
-{
-    const uint width = p.heads * p.headDim;
-    const uint t = gid / width;
-    const uint c = gid % width;
-    if (t >= p.tokenCount) return;
-    const uint h = c / p.headDim;
-    const uint j = c % p.headDim;
-    device const uchar* rec = rows + (t * p.heads + h) * p.recordBytes;
-    const uint weightBytes = p.headDim / 2u;
-    const uint groups = p.headDim / 64u;
-    // Records are 72 B, so the BF16 fields stay 2-byte aligned.
-    device const bfloat* scales = (device const bfloat*)(rec + weightBytes);
-    device const bfloat* biases = scales + groups;
-    const uchar b = rec[j >> 1];
-    const uint q = (j & 1u) ? uint(b >> 4) : uint(b & 0x0F);
-    const uint g = j / 64u;
-    eOut[t * width + c] = half(fma(float(q), float(scales[g]), float(biases[g])));
 }
 
 // Format 2.0 (ISTA): each row is GGUF Q8_0, headDim / 32 blocks of
@@ -107,15 +80,13 @@ kernel void qwen4_ple_dequant_rows_q8_0(
 }
 
 // One threadgroup per (token, stream). Grid: T * streams threadgroups.
-// W is the norm weights' type: bfloat (format 1.x) or float (ISTA's 2.0,
-// `qwen4_ple_gate_f32`).
-template <typename W>
-kernel void qwen4_ple_gate_t(
+// The norm weights are F32, as ISTA's GGUF stores them (format 2.0).
+kernel void qwen4_ple_gate_f32(
     device const half*   key       [[buffer(0)]],   // [T, keyStride]; stream s at s * D
     device const half*   value     [[buffer(1)]],   // [T, valueStride]
     device const float*  X         [[buffer(2)]],   // [T, streams, D]
-    device const W*      normKey   [[buffer(3)]],   // [streams * D]
-    device const W*      normQuery [[buffer(4)]],   // [streams * D]
+    device const float*  normKey   [[buffer(3)]],   // [streams * D]
+    device const float*  normQuery [[buffer(4)]],   // [streams * D]
     device       float*  coef      [[buffer(5)]],   // [T, streams, 2] = (sigmoid(gate), ginv)
     constant Qwen4PLEParams& p     [[buffer(6)]],
     uint tg_id         [[threadgroup_position_in_grid]],
@@ -133,8 +104,8 @@ kernel void qwen4_ple_gate_t(
     device const half*  k = key + t * p.keyStride + s * D;
     device const half*  v = value + t * p.valueStride;
     device const float* x = X + (t * p.streams + s) * D;
-    device const W* nk = normKey + s * D;
-    device const W* nq = normQuery + s * D;
+    device const float* nk = normKey + s * D;
+    device const float* nq = normQuery + s * D;
 
     // (sum k^2, sum x^2, sum (k nk)(x nq), sum v^2)
     float4 acc = float4(0.0f);
@@ -164,18 +135,13 @@ kernel void qwen4_ple_gate_t(
     coef[(t * p.streams + s) * 2u + 1u] = ginv;
 }
 
-template [[host_name("qwen4_ple_gate")]] [[kernel]] decltype(qwen4_ple_gate_t<bfloat>) qwen4_ple_gate_t<bfloat>;
-template [[host_name("qwen4_ple_gate_f32")]] [[kernel]] decltype(qwen4_ple_gate_t<float>) qwen4_ple_gate_t<float>;
-
 // One thread per channel (streams * D threads). Walks the T tokens in order,
 // so prefill and decode share it and the state update needs no second pass.
-// W is `norm_conv`'s type, as in qwen4_ple_gate_t; the conv weight is BF16
-// in both formats.
-template <typename W>
-kernel void qwen4_ple_conv_add_t(
+// `norm_conv` is F32, as in qwen4_ple_gate_f32; the conv weight is BF16.
+kernel void qwen4_ple_conv_add_f32(
     device const half*   value    [[buffer(0)]],   // [T, valueStride]
     device const float*  coef     [[buffer(1)]],   // [T, streams, 2]
-    device const W*      normConv [[buffer(2)]],   // [streams * D]
+    device const float*  normConv [[buffer(2)]],   // [streams * D]
     device const bfloat* convW    [[buffer(3)]],   // [streams * D, kernelSize] (mlx [C, K, 1])
     device       float*  state    [[buffer(4)]],   // [(K-1)*dil, streams * D], slot 0 oldest
     device       float*  X        [[buffer(5)]],   // [T, streams, D]
@@ -231,8 +197,3 @@ kernel void qwen4_ple_conv_add_t(
         state[j * C + ch] = in;
     }
 }
-
-template [[host_name("qwen4_ple_conv_add")]] [[kernel]]
-decltype(qwen4_ple_conv_add_t<bfloat>) qwen4_ple_conv_add_t<bfloat>;
-template [[host_name("qwen4_ple_conv_add_f32")]] [[kernel]]
-decltype(qwen4_ple_conv_add_t<float>) qwen4_ple_conv_add_t<float>;

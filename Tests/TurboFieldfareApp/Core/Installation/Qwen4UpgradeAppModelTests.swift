@@ -3,10 +3,11 @@ import Testing
 import TurboFieldfareRepackCore
 @testable import TurboFieldfareAppCore
 
-/// The app over a complete Qwen4 1.x install once format 2.0 is the default:
-/// the model stays installed and loadable, the update is offered, and no
-/// stop, failure or short disk takes the 1.x model away. The installer's own
-/// crash safety, at every step, is in `Qwen4ISTAInstallTests`.
+/// The app over a complete Qwen4 1.x install, which the runtime refuses
+/// since 2026-12-19: the model is not installed and does not load, the
+/// update is offered as what finishes it, and no stop, failure or short disk
+/// takes the 1.x folder away. The installer's own crash safety, at every
+/// step, is in `Qwen4ISTAInstallTests`.
 @MainActor
 @Suite struct Qwen4UpgradeAppModelTests {
     static func model(_ folder: URL, installer: MockModelInstallerClient) -> AppModel {
@@ -21,13 +22,14 @@ import TurboFieldfareRepackCore
         Issue.record("timed out waiting for condition")
     }
 
-    @Test func version1RunsAndOffersTheUpdate() throws {
+    @Test func version1NeedsTheUpdate() throws {
         let folder = try makeCompleteQwen4Version1Install("offer")
         defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
         let model = Self.model(folder, installer: MockModelInstallerClient(descriptor: .qwen4))
 
-        #expect(model.isModelInstalled && !model.requiresModelInstallation)
-        #expect(model.canLoadModel)
+        #expect(!model.isModelInstalled && model.requiresModelInstallation)
+        #expect(!model.canLoadModel)
+        #expect(model.installationStatus == .partial(AppModelInstallationProbe.qwen4UpgradeReason))
         #expect(model.modelUpgradeReason == AppModelInstallationProbe.qwen4UpgradeReason)
         #expect(model.needsModelDownload)
         #expect(model.canInstallModel)
@@ -53,25 +55,11 @@ import TurboFieldfareRepackCore
         model.installModel()
         #expect(installer.allowsExpensiveNetwork.isEmpty, "the installer was not started")
         #expect(model.installState == .idle)
-        #expect(model.isModelInstalled && model.canLoadModel)
+        #expect(model.modelUpgradeReason != nil)
         #expect(try FileManager.default.subpathsOfDirectory(atPath: folder.path).sorted() == before)
     }
 
-    @Test func theUpdateWaitsForTheModelToUnload() throws {
-        let folder = try makeCompleteQwen4Version1Install("loaded")
-        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
-        let installer = MockModelInstallerClient(descriptor: .qwen4)
-        let model = Self.model(folder, installer: installer)
-        model.loadState = .ready(modelDirectory: folder, loadSeconds: 0)
-
-        #expect(!model.canInstallModel)
-        model.installModel()
-        #expect(installer.allowsExpensiveNetwork.isEmpty)
-        model.loadState = .notLoaded
-        #expect(model.canInstallModel)
-    }
-
-    @Test func aStoppedUpdateLeavesVersion1Loadable() async throws {
+    @Test func aStoppedUpdateLeavesTheUpdateOffered() async throws {
         let folder = try makeCompleteQwen4Version1Install("stopped")
         defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
         let installer = MockModelInstallerClient(
@@ -84,18 +72,16 @@ import TurboFieldfareRepackCore
             if case .copyingPayload = model.installState { return true }
             return false
         }
-        // While it downloads, the model stays installed but does not load:
-        // the update will swap its folder.
-        #expect(model.isModelInstalled && !model.canLoadModel)
+        #expect(!model.isModelInstalled && !model.canLoadModel)
         #expect(model.installDownloadedBytes == 1 << 30 && model.installTotalBytes == 24 << 30)
 
         model.cancelInstall()
         try await Self.waitUntil { model.installState == .cancelled }
-        #expect(model.isModelInstalled && model.canLoadModel)
+        #expect(!model.canLoadModel)
         #expect(model.modelUpgradeReason != nil && model.canInstallModel)
     }
 
-    @Test func aFailedUpdateLeavesVersion1Loadable() async throws {
+    @Test func aFailedUpdateLeavesTheUpdateOffered() async throws {
         let folder = try makeCompleteQwen4Version1Install("failed")
         defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
         let installer = MockModelInstallerClient(
@@ -109,8 +95,8 @@ import TurboFieldfareRepackCore
             default: return false
             }
         }
-        #expect(model.isModelInstalled && model.canLoadModel)
-        #expect(model.modelUpgradeReason != nil)
+        #expect(!model.canLoadModel)
+        #expect(model.modelUpgradeReason != nil && model.needsModelDownload)
     }
 
     /// The update reports itself finished only once the folder is 2.0: an
@@ -129,6 +115,6 @@ import TurboFieldfareRepackCore
             }
         }
         if case .installed = model.installState { Issue.record("a 1.x folder read as an update") }
-        #expect(model.isModelInstalled && model.canLoadModel)
+        #expect(!model.isModelInstalled && model.modelUpgradeReason != nil)
     }
 }

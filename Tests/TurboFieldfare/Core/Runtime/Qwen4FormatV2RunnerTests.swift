@@ -68,6 +68,32 @@ import TurboFieldfareValidationSupport
         }
     }
 
+    /// A format 1.x folder is refused at load with a message that says to
+    /// update it, and a major version this build does not know is refused
+    /// too: neither falls back to reading it some other way.
+    @Test(arguments: [1, 3])
+    func loadRefusesOtherFormatVersions(major: Int) throws {
+        let fixture = try Fixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appendingPathComponent(Qwen4FormatV2.manifestFile)
+        var manifest = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        manifest["versionMajor"] = major
+        try JSONSerialization.data(withJSONObject: manifest).write(to: url)
+        let context = try MetalContext()
+        do {
+            _ = try Qwen4Engine(modelDirectory: fixture.directory, context: context, slots: 16, maxContext: 64)
+            Issue.record("a \(major).x folder loaded")
+        } catch let error as Qwen4Model.LoadError {
+            if major == 1 {
+                guard case .formatVersion1 = error else { Issue.record("\(error)"); return }
+                #expect("\(error)" == "Qwen4 format 1.x: update the model")
+            } else {
+                guard case .unexpected = error else { Issue.record("\(error)"); return }
+                #expect("\(error)".contains("format \(major).x"))
+            }
+        }
+    }
+
     /// The load lists every projection of a 2.0 model with the token counts
     /// it runs at, and refuses a model whose tensor list it does not use up.
     @Test func loadChecksEveryProjectionAndUsesEveryTensor() throws {
@@ -75,7 +101,6 @@ import TurboFieldfareValidationSupport
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let context = try MetalContext()
         let model = try Qwen4Model(directory: fixture.directory, context: context, slotCount: 16)
-        #expect(model.format == .gguf)
         let full = fixture.config.layerTypes.map { $0 == "full_attention" }
         let gguf = try Qwen4GGUFLinear(context: context)
         let v2 = try Qwen4ForwardRunner.loadWeightsV2(model: model, layerTypes: full, maxChunk: 16, gguf: gguf)
@@ -241,7 +266,7 @@ import TurboFieldfareValidationSupport
         let logits = try #require(context.device.makeBuffer(length: vocab * 2, options: .storageModeShared))
 
         // BF16 embedding rows come back byte for byte.
-        let rows = try #require(model.embeddingRows)
+        let rows = model.embeddingRows
         var row = [UInt8](repeating: 0, count: 2 * 4096)
         try row.withUnsafeMutableBytes { try rows.read(tokens: [7, 499], into: $0.baseAddress!) }
         #expect(Array(row[0..<4096]) == Array(f.embedding[(7 * 4096)..<(8 * 4096)]))
@@ -416,9 +441,8 @@ import TurboFieldfareValidationSupport
         try Data(bytes).write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
         let table = try Qwen4NGramTable(url: url, headSizes: headSizes,
-                                        headByteOffsets: rowOffsets.map { Int($0) * 136 },
-                                        rowBytes: Qwen4NGramTable.q8_0RecordBytes)
-        #expect(table.rowBytes == 136)
+                                        headByteOffsets: rowOffsets.map { Int($0) * 136 })
+        #expect(Qwen4NGramTable.rowBytes == 136)
         let ids: [UInt32] = [4, 0, 3, 1, 2, 2]          // two tokens of three heads
         var out = [UInt8](repeating: 0, count: ids.count * 136)
         try out.withUnsafeMutableBytes { try table.gather(ids: ids, into: $0.baseAddress!) }

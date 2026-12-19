@@ -3,25 +3,6 @@ import Foundation
 @testable import TurboFieldfare
 
 @Suite struct Qwen4EmbeddingRowsTests {
-    @Test func gpuBufferStartsAfterAPageAlignedLeadingTable() {
-        #expect(Qwen4EmbeddingRows.gpuStart(weightOffset: 0, weightSize: 32_768,
-                                            residentSize: 100_000, pageSize: 16_384) == 32_768)
-    }
-
-    @Test func tableStaysInTheGPUBufferWhenItCannotBeCutOff() {
-        // Not at the start of the file.
-        #expect(Qwen4EmbeddingRows.gpuStart(weightOffset: 16_384, weightSize: 32_768,
-                                            residentSize: 100_000, pageSize: 16_384) == 0)
-        // Ends inside a page.
-        #expect(Qwen4EmbeddingRows.gpuStart(weightOffset: 0, weightSize: 32_000,
-                                            residentSize: 100_000, pageSize: 16_384) == 0)
-        // Nothing would be left for the buffer.
-        #expect(Qwen4EmbeddingRows.gpuStart(weightOffset: 0, weightSize: 32_768,
-                                            residentSize: 32_768, pageSize: 16_384) == 0)
-        #expect(Qwen4EmbeddingRows.gpuStart(weightOffset: 0, weightSize: 0,
-                                            residentSize: 100_000, pageSize: 16_384) == 0)
-    }
-
     /// A file of `rows` rows of `rowBytes`, row r filled with byte r + 1, after
     /// `lead` bytes of 0xEE.
     private func makeTable(rows: Int, rowBytes: Int, lead: Int) throws -> URL {

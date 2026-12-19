@@ -11,38 +11,12 @@ public enum Qwen4PLERef {
     public static let streams = 4
     public static let heads = 16
     public static let headDim = 128
-    public static let recordBytes = 72
     public static let kernelSize = 4
     public static let dilation = 3
     public static let stateLength = (kernelSize - 1) * dilation
     public static let eps: Double = 1e-6
 
     static func sigmoid(_ x: Double) -> Double { 1 / (1 + Foundation.exp(-x)) }
-
-    /// One 72 B record -> 128 floats.
-    public static func dequantRecord(_ record: [UInt8]) -> [Float] {
-        precondition(record.count == recordBytes)
-        func bf16(_ offset: Int) -> Float {
-            Quantization.bf16ToFloat(UInt16(record[offset]) | (UInt16(record[offset + 1]) << 8))
-        }
-        let scales = [bf16(64), bf16(66)]
-        let biases = [bf16(68), bf16(70)]
-        return (0..<headDim).map { j in
-            let b = record[j / 2]
-            let q = (j % 2 == 0) ? Float(b & 0x0F) : Float(b >> 4)
-            return q * scales[j / 64] + biases[j / 64]
-        }
-    }
-
-    /// Builds a 72 B record from 128 values via `Quantization.quantizeInt4Affine`.
-    public static func makeRecord(_ values: [Float]) -> [UInt8] {
-        precondition(values.count == headDim)
-        let row = Quantization.quantizeInt4Affine(values)
-        var out = row.packed
-        for s in row.scales { out += [UInt8(s & 0xFF), UInt8(s >> 8)] }
-        for b in row.biases { out += [UInt8(b & 0xFF), UInt8(b >> 8)] }
-        return out
-    }
 
     /// PLE output added to `x` for `T` tokens.
     /// - `key`: `[T, streams*hidden]` (the key GEMV output, before its norm)

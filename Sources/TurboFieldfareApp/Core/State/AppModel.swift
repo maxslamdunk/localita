@@ -133,11 +133,12 @@ public final class AppModel {
     public private(set) var visionInstallETAText: String?
     public private(set) var installReadiness: AppModelInstallReadiness = .checking
     public internal(set) var installationStatus: AppModelInstallationStatus
-    /// The update an installed model waits for, worded for the install card:
+    /// The update a downloaded model waits for, worded for the install card:
     /// today only a Qwen4 1.x install's update to format 2.0
-    /// (`AppModelInstallationProbe.pendingUpgrade`). The model stays
-    /// installed and loadable meanwhile; it is unloaded while the update
-    /// downloads, and runs as before if the update stops.
+    /// (`AppModelInstallationProbe.pendingUpgrade`). The runtime no longer
+    /// reads 1.x, so the model is not installed until the update is done
+    /// (`installationStatus` is part-downloaded, with this as its reason);
+    /// its conversations stay listed.
     public internal(set) var modelUpgradeReason: String?
     public private(set) var modelStorageMetrics: AppModelStorageMetrics?
     public private(set) var modelStorageMetricsError: String?

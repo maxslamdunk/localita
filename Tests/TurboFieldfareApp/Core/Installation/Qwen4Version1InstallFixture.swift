@@ -31,8 +31,10 @@ func makeCompleteQwen4Version1Install(_ tag: String) throws -> URL {
         "tokenizer/tokenizer_config.json": .init(size: 0, sha256: sha),
     ]
     let manifest = Qwen4ManifestV1(
-        modelID: AppModelInstallDescriptor.qwen4.repoID, sourceRevision: nil,
-        sourceSnapshotHash: "sha256:" + AppModelInstallDescriptor.qwen4.sourceIndexSHA256,
+        modelID: Qwen4SupportedSource.unslothRepoID, sourceRevision: nil,
+        // The digest of unsloth's `model.safetensors.index.json`, which 1.x
+        // installs record.
+        sourceSnapshotHash: "sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05",
         text: text, quantization: Qwen4QuantizationV1(groupSize: 64), experts: nil, ngram: ngram,
         files: files)
     let manifestData = try Qwen4ManifestCodec.encode(manifest)

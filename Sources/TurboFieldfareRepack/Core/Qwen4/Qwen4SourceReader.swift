@@ -1,6 +1,13 @@
 import Darwin
 import Foundation
 
+/// A byte range of one source file that a job needs staged.
+struct Qwen4SourceRange: Sendable, Hashable {
+    let shard: String
+    let offset: UInt64
+    let length: UInt64
+}
+
 /// Source ranges made readable for one job. `read` is bounded by the range
 /// it names; the job copies from here through a fixed scratch buffer.
 final class Qwen4StagedRanges {
@@ -38,59 +45,11 @@ final class Qwen4StagedRanges {
     }
 }
 
-/// Where a Qwen4 repack reads source bytes from: shard files on this
-/// machine, or byte ranges of the Hugging Face files staged to a temporary
-/// file beside the output.
-protocol Qwen4SourceReader: AnyObject {
-    /// Stages `ranges`; `progress` gets the bytes fetched so far for this call.
-    func stage(_ ranges: [Qwen4SourceRange],
-               progress: @escaping @Sendable (UInt64) -> Void) async throws -> Qwen4StagedRanges
-}
-
-/// Reads shards in a local checkpoint directory with `pread`. Shards are
-/// opened once, with `F_NOCACHE`, so a 35 GB pass does not fill the page
-/// cache.
-final class Qwen4LocalSourceReader: Qwen4SourceReader {
-    private let directory: String
-    private var descriptors: [String: Int32] = [:]
-
-    init(directory: String) {
-        self.directory = directory
-    }
-
-    deinit { descriptors.values.forEach { close($0) } }
-
-    func stage(_ ranges: [Qwen4SourceRange],
-               progress: @escaping @Sendable (UInt64) -> Void) async throws -> Qwen4StagedRanges {
-        var locations: [Qwen4StagedRanges.Location] = []
-        for range in ranges {
-            let path = (directory as NSString).appendingPathComponent(range.shard)
-            let fd: Int32
-            if let existing = descriptors[range.shard] {
-                fd = existing
-            } else {
-                // Hugging Face cache snapshots are symlinks into `blobs/`.
-                fd = try Posix.openRead(path)
-                _ = fcntl(fd, F_NOCACHE, 1)
-                descriptors[range.shard] = fd
-            }
-            let size = try Posix.fileSize(fd: fd, path: path)
-            guard range.offset <= size, range.length <= size - range.offset else {
-                throw RepackError.safetensorsTensorOutOfRange(
-                    path: path, name: "range", end: range.offset &+ range.length, fileSize: size)
-            }
-            locations.append(.init(fd: fd, path: path, offset: range.offset, length: range.length))
-        }
-        progress(ranges.reduce(0) { $0 + $1.length })
-        return Qwen4StagedRanges(locations: locations, cleanup: {})
-    }
-}
-
 /// Downloads each job's ranges from Hugging Face into temporary files in
 /// `stagingDirectory`, as the Gemma installer does: the source checkpoint is
 /// never on disk, only one job's window of it. Ranges of the same shard
 /// closer than `coalesceGapBytes` are fetched as one request.
-final class Qwen4RemoteSourceReader: Qwen4SourceReader {
+final class Qwen4RemoteSourceReader {
     private let remote: HuggingFaceRemoteSource
     private let files: [String: RemoteFileInfo]
     private let stagingDirectory: String

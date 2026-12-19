@@ -628,6 +628,20 @@ charging:
 
 ### Phase 8: cleanup
 
+**Implemented 2026-12-19.** The runtime reads only format 2.0: the 8-bit
+resident path, its kernels and tests, the BF16-norm and grouped-head DeltaNet
+variants, the 4-bit n-gram decode and the embedding's GPU path are gone, with
+the harness's `--qwen4-install`, `--qwen4-embed-gpu`, `--qwen4-no-gemv` and
+`--qwen4-no-mpp`. A 1.x folder is refused at load ("Qwen4 format 1.x: update
+the model"), and the app reads it, complete or not, as part-downloaded with
+the update as its reason, so it never loads; the update (`Qwen4ISTAInstall`)
+stays, and its conversations stay listed. The unsloth repack, its install
+client, the `qwen4InstallsFormatV2` switch and the affine-expert removal are
+gone, and Qwen4's descriptor names ISTA's repository, revision and header
+digest. The device suites are still to run on the phone.
+
+The plan, as written before it:
+
 Once Phase 7 holds, remove:
 
 - the 8-bit resident path: `Qwen4Linear`'s 8-bit kernels and their tests;

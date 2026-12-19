@@ -138,16 +138,16 @@ struct ModelInfoView: View {
     private var sourceSection: some View {
         Section {
             LabeledContent("Repository") {
-                Text(descriptor.weightsRepoID)
+                Text(descriptor.repoID)
                     .textSelection(.enabled)
                     .multilineTextAlignment(.trailing)
             }
             LabeledContent("Revision") {
-                Text(String(descriptor.weightsRevision.prefix(7)))
+                Text(String(descriptor.revision.prefix(7)))
                     .monospaced()
                     .textSelection(.enabled)
             }
-            if let url = URL(string: "https://huggingface.co/\(descriptor.weightsRepoID)") {
+            if let url = URL(string: "https://huggingface.co/\(descriptor.repoID)") {
                 Link(destination: url) {
                     Label("Open on Hugging Face", systemImage: "arrow.up.right.square")
                 }
@@ -209,7 +209,7 @@ struct ModelInfoView: View {
         /// metadata header, already split into fields.
         static func fetch(_ descriptor: AppModelInstallDescriptor) async -> CardState {
             guard let url = URL(string: "https://huggingface.co/api/models/"
-                                + "\(descriptor.weightsRepoID)/revision/\(descriptor.weightsRevision)"),
+                                + "\(descriptor.repoID)/revision/\(descriptor.revision)"),
                   let (data, response) = try? await URLSession.shared.data(from: url),
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]

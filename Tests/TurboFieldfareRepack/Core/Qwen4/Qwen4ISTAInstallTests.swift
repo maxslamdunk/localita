@@ -31,20 +31,15 @@ import Testing
             reserveBytes: reserve, audit: RepackAudit(), progress: progress, stop: stop)
     }
 
-    /// A repacked 1.x install of the synthetic checkpoint, with the i-quant
-    /// experts, as the phone holds today.
+    /// A 1.x install with the i-quant experts, as phones held it before the
+    /// update.
     static func version1Install(in root: String) async throws -> String {
-        let source = root + "/source", model = root + "/qwen4.gturbo"
-        try FileManager.default.createDirectory(atPath: source, withIntermediateDirectories: true)
-        var checkpoint = Qwen4SyntheticCheckpoint()
-        try checkpoint.write(to: source)
-        _ = try await Qwen4Repack.runLocal(sourceDirectory: source, options: Qwen4RepackOptions(
-            outputDir: model, modelID: "test/qwen4-tiny", tileBytes: 4096, minFreeReserveBytes: 0))
+        let model = root + "/qwen4.gturbo"
+        try Qwen4Version1Fixture.write(to: model)
         _ = try await Qwen4IQExpertInstall.run(
             modelDirectory: model, source: Qwen4IQExpertInstallTests.source(), downloadSession: fakeHFSession(),
             baseURL: URL(string: "https://hf.test")!, retryPolicy: RemoteRetryPolicy(attempts: 0, baseDelayNs: 0),
             concurrentRequests: 3)
-        try FileManager.default.removeItem(atPath: source)
         #expect(Qwen4ISTAInstall.installedState(modelDirectory: model) == .version1)
         return model
     }
@@ -218,8 +213,6 @@ import Testing
         #expect(FakeHFURLProtocol.requestCounts.isEmpty)
         #expect(try Qwen4ISTAInstall.requiredBytes(modelDirectory: model, source: Qwen4ISTAFixture().source(),
                                                    iqSource: Qwen4IQExpertInstallTests.source()) == 0)
-        // The affine-expert removal leaves a 2.0 folder alone.
-        #expect(try Qwen4AffineExpertRemoval.run(modelDirectory: model) == false)
     }
 
     @Test func lowBitsInANarrowedTensorFailLoudly() async throws {

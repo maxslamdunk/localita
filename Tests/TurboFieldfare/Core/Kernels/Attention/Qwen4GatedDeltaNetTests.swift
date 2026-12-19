@@ -7,9 +7,18 @@ import TurboFieldfareValidationSupport
 /// Compares the `qwen4_deltanet_*` kernels (via `Qwen4GatedDeltaNet`) against
 /// `Qwen4DeltaNetRef`, the FP32 transcription of transformers'
 /// `torch_recurrent_gated_delta_rule` plus conv, L2 norm, beta/g and the gated
-/// norm. Inputs are FP16 and weights BF16 on both sides, so the only
-/// differences are the kernel's reduction order, its `sᵀq + delta·(k·q)`
+/// norm. Inputs are FP16 and weights BF16-representable on both sides, so the
+/// only differences are the kernel's reduction order, its `sᵀq + delta·(k·q)`
 /// output identity, fast-math exp/rsqrt, and the FP16 output rounding.
+///
+/// The kernels take format 2.0's layout (ISTA's GGUF): value heads in
+/// llama.cpp's tiled order, F32 `ssm_a = -exp(A_log)`, `dt_bias` and norm.
+/// The reference is in transformers' grouped order, so the harness tiles
+/// every value-head input and weight on the way in and untiles outputs and
+/// state on the way out. GGUF value head n is transformers value head
+/// `(n % 16) * 2 + n / 16`, and reads key head `n % 16`
+/// (docs/QWEN4_ISTA_MIGRATION.md, Part 1); a kernel that paired heads the
+/// grouped way would fail every reference comparison here.
 @Suite(.serialized) struct Qwen4GatedDeltaNetTests {
 
     /// Named tolerances for this suite.
@@ -22,6 +31,37 @@ import TurboFieldfareValidationSupport
     }
 
     typealias Ref = Qwen4DeltaNetRef
+
+    // MARK: - Tiled value-head order
+
+    /// Grouped (transformers) value head of tiled (GGUF) value head n.
+    static func grouped(_ n: Int) -> Int { (n % 16) * 2 + n / 16 }
+
+    /// Rows of `width` per value head, per token, from grouped to tiled.
+    static func tile<T>(_ x: [T], tokens: Int, width: Int, base: Int = 0, stride: Int) -> [T] {
+        var out = x
+        for t in 0..<tokens {
+            for n in 0..<Ref.numValueHeads {
+                let src = t * stride + base + grouped(n) * width
+                let dst = t * stride + base + n * width
+                for i in 0..<width { out[dst + i] = x[src + i] }
+            }
+        }
+        return out
+    }
+
+    /// The inverse of `tile`.
+    static func untile<T>(_ x: [T], tokens: Int, width: Int, base: Int = 0, stride: Int) -> [T] {
+        var out = x
+        for t in 0..<tokens {
+            for n in 0..<Ref.numValueHeads {
+                let src = t * stride + base + n * width
+                let dst = t * stride + base + grouped(n) * width
+                for i in 0..<width { out[dst + i] = x[src + i] }
+            }
+        }
+        return out
+    }
 
     // MARK: - Fixtures
 
@@ -84,6 +124,7 @@ import TurboFieldfareValidationSupport
     /// GPU side: one wrapper, inputs uploaded once, runs any token range
     /// `[start, start + count)` through buffer offsets.
     final class Harness {
+        typealias Outer = Qwen4GatedDeltaNetTests
         let ctx: MetalContext
         let kernel: Qwen4GatedDeltaNet
         let state: Qwen4DeltaNetState
@@ -100,17 +141,24 @@ import TurboFieldfareValidationSupport
             scratch = try Qwen4DeltaNetScratch(device: ctx.device, maxTokens: maxTokens)
             self.layer = layer
             let dev = ctx.device
-            qkv = Fp16Buffer.make(dev, halves: inputs.qkv)!
-            z = Fp16Buffer.make(dev, halves: inputs.z)!
-            a = Fp16Buffer.make(dev, halves: inputs.a)!
-            b = Fp16Buffer.make(dev, halves: inputs.b)!
-            out = Fp16Buffer.make(dev, count: inputs.tokens * Ref.valueDim)!
-            func bf16(_ bits: [UInt16]) -> MTLBuffer {
-                bits.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress!, length: $0.count,
-                                                      options: .storageModeShared)! }
+            let T = inputs.tokens, K = Ref.keyDim, D = Ref.headDim
+            qkv = Fp16Buffer.make(dev, halves: Outer.tile(inputs.qkv, tokens: T, width: D, base: 2 * K,
+                                                    stride: Ref.qkvDim))!
+            z = Fp16Buffer.make(dev, halves: Outer.tile(inputs.z, tokens: T, width: D, stride: Ref.valueDim))!
+            a = Fp16Buffer.make(dev, halves: Outer.tile(inputs.a, tokens: T, width: 1, stride: Ref.numValueHeads))!
+            b = Fp16Buffer.make(dev, halves: Outer.tile(inputs.b, tokens: T, width: 1, stride: Ref.numValueHeads))!
+            out = Fp16Buffer.make(dev, count: T * Ref.valueDim)!
+            func bytes<E>(_ v: [E]) -> MTLBuffer {
+                v.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress!, length: $0.count,
+                                                   options: .storageModeShared)! }
             }
-            weights = Qwen4DeltaNetWeights(convWeight: bf16(w.conv), aLog: bf16(w.aLog),
-                                           dtBias: bf16(w.dtBias), normWeight: bf16(w.norm))
+            // Conv weight [8192, 4]: v channels 4096 + 128 n + i, four taps each.
+            let conv = Outer.tile(w.conv, tokens: 1, width: D * Ref.convKernel, base: 2 * K * Ref.convKernel,
+                            stride: Ref.qkvDim * Ref.convKernel)
+            let ssmA = (0..<Ref.numValueHeads).map { -exp(Quantization.bf16ToFloat(w.aLog[Outer.grouped($0)])) }
+            let dt = (0..<Ref.numValueHeads).map { Quantization.bf16ToFloat(w.dtBias[Outer.grouped($0)]) }
+            weights = Qwen4DeltaNetWeights(convWeight: bytes(conv), ssmA: bytes(ssmA), dtBias: bytes(dt),
+                                           normWeight: bytes(w.norm.map(Quantization.bf16ToFloat)))
         }
 
         /// Runs tokens `[start, start + count)` in one encode and waits.
@@ -129,20 +177,32 @@ import TurboFieldfareValidationSupport
             #expect(cb.status == .completed, "command buffer: \(cb.status.rawValue) \(String(describing: cb.error))")
         }
 
-        func output(tokens: Int) -> [Float] { Fp16Buffer.read(out, count: tokens * Ref.valueDim) }
+        /// Outputs and state below are in grouped order, as the reference.
+        func output(tokens: Int) -> [Float] {
+            Outer.untile(Fp16Buffer.read(out, count: tokens * Ref.valueDim), tokens: tokens, width: Ref.headDim,
+                   stride: Ref.valueDim)
+        }
 
         /// Core output of the most recent encode, `count` tokens.
-        func core(count: Int) -> [Float] { Self.readFloats(scratch.coreOut, offset: 0, count: count * Ref.valueDim) }
+        func core(count: Int) -> [Float] {
+            Outer.untile(Self.readFloats(scratch.coreOut, offset: 0, count: count * Ref.valueDim),
+                   tokens: count, width: Ref.headDim, stride: Ref.valueDim)
+        }
 
         func convState(layer l: Int? = nil) -> [Float] {
             let base = state.convState.contents() + state.convStateOffset(layer: l ?? layer)
             let p = base.bindMemory(to: Float16.self, capacity: Ref.convHistory * Ref.qkvDim)
-            return (0..<(Ref.convHistory * Ref.qkvDim)).map { Float(p[$0]) }
+            let raw = (0..<(Ref.convHistory * Ref.qkvDim)).map { Float(p[$0]) }
+            return Outer.untile(raw, tokens: Ref.convHistory, width: Ref.headDim, base: 2 * Ref.keyDim,
+                          stride: Ref.qkvDim)
         }
 
         func recurrentState(layer l: Int? = nil) -> [Float] {
-            Self.readFloats(state.recurrentState, offset: state.recurrentStateOffset(layer: l ?? layer),
-                            count: Ref.numValueHeads * Ref.headDim * Ref.headDim)
+            let width = Ref.headDim * Ref.headDim
+            return Outer.untile(Self.readFloats(state.recurrentState,
+                                          offset: state.recurrentStateOffset(layer: l ?? layer),
+                                          count: Ref.numValueHeads * width),
+                          tokens: 1, width: width, stride: Ref.numValueHeads * width)
         }
 
         static func readFloats(_ buf: MTLBuffer, offset: Int, count: Int) -> [Float] {

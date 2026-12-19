@@ -66,105 +66,12 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
         self.checkRequirement = checkRequirement
     }
 
-    /// Qwen4's installer: its own repacker over the same install paths, lock
-    /// and partial folder as Gemma's, so discard is shared. A resumed install
-    /// asks for the whole size again, since its checkpoint is not Gemma's.
-    ///
-    /// Then ISTA's i-quant experts into the model folder
-    /// (`Qwen4IQExpertInstall`). A folder whose repacked model is complete
-    /// skips straight to them, so an install made before they were the
-    /// default downloads only them. Progress runs over both as one total.
-    ///
-    /// With `formatV2` (the switch, `qwen4InstallsFormatV2`), the 2.0
-    /// installer instead: fresh, or the upgrade of a 1.x install, built
-    /// beside it and swapped in (`Qwen4ISTAInstall`).
-    static func qwen4(descriptor: AppModelInstallDescriptor,
-                      formatV2: Bool = AppModelInstallDescriptor.qwen4InstallsFormatV2)
-        -> RepackModelInstallerClient {
-        if formatV2 { return qwen4FormatV2(descriptor: descriptor) }
-        let iqBytes = Qwen4IQExpertSource.ista.totalFileBytes
-        return RepackModelInstallerClient(
-            descriptor: descriptor,
-            runInstall: { outputDirectory, allowsExpensiveNetwork, progress in
-                let session = RemoteDownloadSession(policy: RemoteDownloadSessionPolicy(
-                    allowsExpensiveNetworkAccess: allowsExpensiveNetwork))
-                let token = ProcessInfo.processInfo.environment["HF_TOKEN"]
-                var modelDirectory = outputDirectory.standardizedFileURL
-                // What the repack stage reported as its total, so the experts
-                // continue the same bar.
-                let repackTotal = ByteTotal(AppModelInstallDescriptor.qwen4RepackBytes)
-                // Finishes a removal of the affine experts that stopped
-                // between rewriting the receipt and the manifest, which
-                // would otherwise read as an unfinished repack.
-                try Qwen4AffineExpertRemoval.run(modelDirectory: modelDirectory.path)
-                if !AppModelInstallationProbe.qwen4BaseIsComplete(at: modelDirectory, descriptor: descriptor) {
-                    let paths = try RemoteInstallPaths(outputDirectory: outputDirectory.path)
-                    let resume = FileManager.default.fileExists(atPath: paths.checkpointFile)
-                    let options = Qwen4RepackOptions(
-                        outputDir: outputDirectory.path,
-                        modelID: descriptor.repoID,
-                        minFreeReserveBytes: descriptor.reserveBytes,
-                        overwrite: true,
-                        resume: resume)
-                    let result = try await Qwen4Repack.runRemote(
-                        repoID: descriptor.repoID,
-                        revision: descriptor.revision,
-                        token: token,
-                        options: options,
-                        downloadSession: session,
-                        progress: { event in
-                            if case .copyingPayload(let reused, let downloaded, let total) = event {
-                                repackTotal.set(total)
-                                progress(.copyingPayload(reusedBytes: reused, downloadedThisRunBytes: downloaded,
-                                                         totalBytes: total + iqBytes))
-                            } else {
-                                progress(event)
-                            }
-                        })
-                    modelDirectory = URL(fileURLWithPath: result.outputDir).standardizedFileURL
-                }
-                _ = try await Qwen4IQExpertInstall.run(
-                    modelDirectory: modelDirectory.path,
-                    token: token,
-                    downloadSession: session,
-                    progress: { event in
-                        if case .copyingPayload(let reused, let downloaded, let total) = event {
-                            let before = repackTotal.value
-                            progress(.copyingPayload(reusedBytes: before + reused, downloadedThisRunBytes: downloaded,
-                                                     totalBytes: before + total))
-                        } else {
-                            progress(event)
-                        }
-                    })
-                return modelDirectory
-            },
-            runDiscard: { outputDirectory in
-                try RemoteStreamingRepacker.discardPartial(outputDirectory: outputDirectory.path)
-                if FileManager.default.fileExists(atPath: outputDirectory.path) {
-                    try Qwen4IQExpertInstall.discardPartial(modelDirectory: outputDirectory.path)
-                }
-            },
-            checkRequirement: { outputDirectory in
-                // A complete repacked model needs only the experts' room.
-                let bytes = AppModelInstallationProbe.qwen4BaseIsComplete(at: outputDirectory, descriptor: descriptor)
-                    ? Qwen4IQExpertInstall.remainingBytes(modelDirectory: outputDirectory.path)
-                        + Qwen4IQExpertInstall.stagingBytes()
-                    : descriptor.installedBytes + descriptor.rangeStagingBytes
-                let requirement = try DiskSpaceChecker.assess(
-                    path: outputDirectory.path,
-                    bytes: bytes,
-                    reserveBytes: descriptor.reserveBytes)
-                return AppModelInstallRequirement(probePath: requirement.path,
-                                                  requiredBytes: requirement.requiredBytes,
-                                                  availableBytes: requirement.availableBytes)
-            })
-    }
-
-    /// The 2.0 installer. Its progress already runs over the weight files
-    /// and the experts as one total; its disk check counts only what is left
-    /// to write, and asks for nothing when a 1.x install's experts can be
-    /// linked.
-    static func qwen4FormatV2(descriptor: AppModelInstallDescriptor) -> RepackModelInstallerClient {
+    /// Qwen4's installer: a `.gturbo` 2.0 from ISTA's pinned GGUF with its
+    /// i-quant experts (`Qwen4ISTAInstall`), fresh, or the update of a 1.x
+    /// install, built beside it and swapped in. Its progress runs over the
+    /// weight files and the experts as one total; its disk check counts only
+    /// what is left to write, and leaves out experts a 1.x install can link.
+    static func qwen4(descriptor: AppModelInstallDescriptor) -> RepackModelInstallerClient {
         RepackModelInstallerClient(
             descriptor: descriptor,
             runInstall: { outputDirectory, allowsExpensiveNetwork, progress in
@@ -182,11 +89,11 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
                 try Qwen4ISTAInstall.discardPartial(modelDirectory: outputDirectory.path)
             },
             checkRequirement: { outputDirectory in
-                try qwen4FormatV2Requirement(outputDirectory: outputDirectory, descriptor: descriptor)
+                try qwen4Requirement(outputDirectory: outputDirectory, descriptor: descriptor)
             })
     }
 
-    static func qwen4FormatV2Requirement(outputDirectory: URL, descriptor: AppModelInstallDescriptor,
+    static func qwen4Requirement(outputDirectory: URL, descriptor: AppModelInstallDescriptor,
                                          source: Qwen4ISTASource = .pinned,
                                          iqSource: Qwen4IQExpertSource = .ista) throws
         -> AppModelInstallRequirement {
@@ -321,13 +228,4 @@ public final class RepackModelInstallerClient: AppModelInstallerClient, Sendable
             return .finalizing
         }
     }
-}
-
-/// A byte count one install stage sets and a later one reads.
-private final class ByteTotal: @unchecked Sendable {
-    private let lock = NSLock()
-    private var bytes: UInt64
-    init(_ bytes: UInt64) { self.bytes = bytes }
-    var value: UInt64 { lock.lock(); defer { lock.unlock() }; return bytes }
-    func set(_ value: UInt64) { lock.lock(); bytes = value; lock.unlock() }
 }

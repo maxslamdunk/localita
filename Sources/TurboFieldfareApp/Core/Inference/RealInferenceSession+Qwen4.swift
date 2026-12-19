@@ -1,6 +1,5 @@
 import Foundation
 import TurboFieldfare
-import TurboFieldfareRepackCore
 
 /// The loaded Qwen4 model and its one conversation. Owned by
 /// `RealInferenceSession`, which holds either this or the Gemma objects,
@@ -85,10 +84,6 @@ extension RealInferenceSession {
             let configuration = try key.options.resolvedRuntimeConfiguration(forceLogitsHead: false)
             let context = try sharedMetalContext()
             onState(.loading(.preparingRunner))
-            // An install from before 2026-12-13 still holds the affine
-            // experts nothing reads now (18.13 GiB): remove them. A failure
-            // leaves them for the next load, and the model loads either way.
-            _ = try? Qwen4AffineExpertRemoval.run(modelDirectory: key.directory.path)
             // The slot setting counts the memory of the former affine slots:
             // 16 of those hold 25 of today's experts.
             let engine = try Qwen4Engine(modelDirectory: key.directory, context: context,

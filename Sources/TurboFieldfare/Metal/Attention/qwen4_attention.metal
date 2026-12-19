@@ -5,8 +5,8 @@ using namespace metal;
 // qwen4_attention — the Qwen4 full-attention pieces around the shared
 // attention core (docs/QWEN4_PORT.md, "Full attention").
 //
-//   qwen4_attn_qk_prep      per head: split q from q_proj's [q 256 | gate 256]
-//                           pairs, RMS-norm q and k with their BF16 weights,
+//   qwen4_attn_qk_prep_f32  per head: split q from q_proj's [q 256 | gate 256]
+//                           pairs, RMS-norm q and k with their F32 weights,
 //                           partial NeoX RoPE on dims [0, ropeDims) with pairs
 //                           (i, i + ropeDims/2), write q (FP16, contiguous)
 //                           and append k (normed, roped) and v (raw) to the KV
@@ -47,15 +47,13 @@ static inline float qwen4_attn_sigmoid(float x) {
 // One threadgroup per (token, head) with head in [0, numQHeads + numKVHeads):
 // heads below numQHeads are q heads, the rest kv heads. Grid:
 // T * (numQHeads + numKVHeads) threadgroups, token-major; any width.
-// W is the norm weights' type: bfloat (format 1.x, `qwen4_attn_qk_prep`) or
-// float (ISTA's 2.0, `qwen4_attn_qk_prep_f32`).
-template <typename W>
-kernel void qwen4_attn_qk_prep_t(
+// The norm weights are F32, as ISTA's GGUF stores them (format 2.0).
+kernel void qwen4_attn_qk_prep_f32(
     device const half*   qg      [[buffer(0)]],   // [T, numQHeads, 2 * headDim]
     device const half*   kIn     [[buffer(1)]],   // [T, numKVHeads, headDim]
     device const half*   vIn     [[buffer(2)]],   // [T, numKVHeads, headDim]
-    device const W*      qNorm   [[buffer(3)]],   // [headDim]
-    device const W*      kNorm   [[buffer(4)]],   // [headDim]
+    device const float*  qNorm   [[buffer(3)]],   // [headDim]
+    device const float*  kNorm   [[buffer(4)]],   // [headDim]
     device       half*   qOut    [[buffer(5)]],   // [T, numQHeads, headDim]
     device       half*   kCache  [[buffer(6)]],   // [capacity, numKVHeads, headDim]
     device       half*   vCache  [[buffer(7)]],   // [capacity, numKVHeads, headDim]
@@ -95,7 +93,7 @@ kernel void qwen4_attn_qk_prep_t(
     for (uint g = 0; g < simdgroups; ++g) { sumSq += scratch[g]; }
     const float inv = rsqrt(sumSq / float(HD) + p.eps);
 
-    device const W* w = isQ ? qNorm : kNorm;
+    device const float* w = isQ ? qNorm : kNorm;
     for (uint i = lid; i < HD; i += lsize) {
         row[i] = row[i] * inv * float(w[i]);
     }
@@ -132,11 +130,6 @@ kernel void qwen4_attn_qk_prep_t(
         }
     }
 }
-
-template [[host_name("qwen4_attn_qk_prep")]] [[kernel]]
-decltype(qwen4_attn_qk_prep_t<bfloat>) qwen4_attn_qk_prep_t<bfloat>;
-template [[host_name("qwen4_attn_qk_prep_f32")]] [[kernel]]
-decltype(qwen4_attn_qk_prep_t<float>) qwen4_attn_qk_prep_t<float>;
 
 // out[t, h*HD + i] = attn[t, h*HD + i] * sigmoid(qg[t, h*2HD + HD + i]).
 // Grid: T * numQHeads * headDim threads.

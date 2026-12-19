@@ -108,9 +108,6 @@ public enum Qwen4IQExpertInstall {
     /// `layers` limits the run to some layers (a check against the real
     /// source without fetching all of it): those files are written into the
     /// partial folder and kept, and the set is not finished.
-    ///
-    /// Once the set is in place, an install from before 2026-12-13 loses its
-    /// affine experts (`Qwen4AffineExpertRemoval`).
     public static func run(
         modelDirectory: String,
         source: Qwen4IQExpertSource = .ista,
@@ -126,7 +123,6 @@ public enum Qwen4IQExpertInstall {
         try validate(source)
         let final = finalDirectory(modelDirectory: modelDirectory)
         if isInstalled(modelDirectory: modelDirectory) {
-            try Qwen4AffineExpertRemoval.run(modelDirectory: modelDirectory)
             return Result(directory: final, layersWritten: 0, layersReused: source.layers.count, bytesDownloaded: 0)
         }
         let lock = try InstallLock.acquire(outputDirectory: final)
@@ -204,7 +200,6 @@ public enum Qwen4IQExpertInstall {
         try Posix.atomicWrite(try layoutJSON(source), to: layoutPath, durableIn: paths.partialDirectory)
         try Posix.rename(from: paths.partialDirectory, to: final)
         try Posix.fsyncDirectory(paths.parentDirectory)
-        try Qwen4AffineExpertRemoval.run(modelDirectory: modelDirectory)
         return Result(directory: final, layersWritten: pending.count, layersReused: reused,
                       bytesDownloaded: downloaded)
     }

@@ -94,12 +94,12 @@ import TurboFieldfareValidationSupport
                            38843, 2842238, 9881160, 8436952, 2081626, 2732969, 5661938, 9102263])
     }
 
-    /// Gathers 72 B records from a small table file, packed and with padded
+    /// Gathers 136 B Q8_0 rows from a small table file, packed and with padded
     /// head offsets.
     @Test(arguments: [false, true])
     func tableGatherCopiesRecords(padded: Bool) throws {
         let sizes: [UInt64] = [5, 7, 3]
-        let record = Qwen4NGramTable.recordBytes
+        let record = Qwen4NGramTable.rowBytes
         let offsets: [Int] = padded
             ? [16, 16 + 5 * record + 40, 16 + 12 * record + 80]
             : Qwen4NGramTable.packedOffsets(headSizes: sizes)
@@ -128,7 +128,7 @@ import TurboFieldfareValidationSupport
             .appendingPathComponent("qwen4-ngram-short-\(UUID().uuidString).bin")
         try Data(count: 100).write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
-        #expect(throws: Qwen4NGramTable.TableError.tooSmall(expected: 144, actual: 100)) {
+        #expect(throws: Qwen4NGramTable.TableError.tooSmall(expected: 272, actual: 100)) {
             _ = try Qwen4NGramTable(url: url, headSizes: [2])
         }
     }

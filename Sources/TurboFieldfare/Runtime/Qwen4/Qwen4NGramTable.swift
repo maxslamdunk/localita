@@ -3,26 +3,19 @@ import Foundation
 /// The Qwen4 n-gram tables (`ngram.bin`) and the CPU row gather that feeds
 /// `Qwen4PLE.encodeDequantRows`.
 ///
-/// Each row is one 72 B record: 64 B of 4-bit weights (128 values, MLX
-/// packing, low nibble first) | 2 BF16 scales | 2 BF16 biases. Head `h`'s
-/// table holds `headSizes[h]` records starting at `headByteOffsets[h]`; by
-/// default the tables are packed back to back in head order.
-///
-/// Format 2.0 (ISTA) rows are GGUF Q8_0, 136 B (`rowBytes`), and head `h`'s
-/// table starts at the manifest's `fileOffset` (its `rowOffset` × 136; the
-/// runtime never computes it).
+/// Each row is GGUF Q8_0, 136 B (`rowBytes`): 128 values in 4 blocks of an
+/// FP16 scale and 32 int8 values. Head `h`'s table holds `headSizes[h]` rows
+/// starting at `headByteOffsets[h]`: the manifest's `fileOffset` (its
+/// `rowOffset` × 136; the runtime never computes it), or by default the
+/// tables packed back to back in head order.
 ///
 /// Records are read with `pread`, never mapped: the file is ~11.5 GB, and
 /// without the extended-virtual-addressing entitlement an iOS app may not be
-/// able to map that much address space. A decode token reads 16 records
-/// (1,152 B), so the syscalls are cheap; the file cache keeps repeated rows.
+/// able to map that much address space. A decode token reads 16 rows
+/// (2,176 B), so the syscalls are cheap; the file cache keeps repeated rows.
 public final class Qwen4NGramTable: @unchecked Sendable {
-    public static let recordBytes = 72
-    /// Format 2.0 (ISTA): a GGUF Q8_0 row of 128 values, 4 blocks of 34 B.
-    public static let q8_0RecordBytes = 136
-
-    /// Bytes per row: `recordBytes` (1.x) or `q8_0RecordBytes` (2.0).
-    public let rowBytes: Int
+    /// A GGUF Q8_0 row of 128 values, 4 blocks of 34 B.
+    public static let rowBytes = 136
 
     public let headSizes: [UInt64]
     public let headByteOffsets: [Int]
@@ -36,7 +29,7 @@ public final class Qwen4NGramTable: @unchecked Sendable {
     }
 
     /// Back-to-back layout: `offset_h = rowBytes * sum_{j < h} size_j`.
-    public static func packedOffsets(headSizes: [UInt64], rowBytes: Int = recordBytes) -> [Int] {
+    public static func packedOffsets(headSizes: [UInt64]) -> [Int] {
         var offsets: [Int] = []
         var running = 0
         for size in headSizes {
@@ -46,10 +39,9 @@ public final class Qwen4NGramTable: @unchecked Sendable {
         return offsets
     }
 
-    public init(url: URL, headSizes: [UInt64], headByteOffsets: [Int]? = nil,
-                rowBytes: Int = Qwen4NGramTable.recordBytes) throws {
-        precondition(rowBytes > 0 && rowBytes % 2 == 0, "rows are whole 16-bit words")
-        let offsets = headByteOffsets ?? Self.packedOffsets(headSizes: headSizes, rowBytes: rowBytes)
+    public init(url: URL, headSizes: [UInt64], headByteOffsets: [Int]? = nil) throws {
+        let rowBytes = Self.rowBytes
+        let offsets = headByteOffsets ?? Self.packedOffsets(headSizes: headSizes)
         precondition(offsets.count == headSizes.count, "one offset per head")
         var needed = 0
         for (size, offset) in zip(headSizes, offsets) {
@@ -72,20 +64,20 @@ public final class Qwen4NGramTable: @unchecked Sendable {
         self.byteCount = length
         self.headSizes = headSizes
         self.headByteOffsets = offsets
-        self.rowBytes = rowBytes
     }
 
     deinit {
         close(fd)
     }
 
-    /// Copies the record of each id into `destination`, in order:
-    /// `ids[t * heads + h]` is head `h`'s row for token `t`, and its record
+    /// Copies the row of each id into `destination`, in order:
+    /// `ids[t * heads + h]` is head `h`'s row for token `t`, and it
     /// lands at `destination + (t * heads + h) * rowBytes`. `ids.count` must be a
     /// multiple of the head count.
     public func gather(ids: UnsafeBufferPointer<UInt32>, into destination: UnsafeMutableRawPointer) throws {
         let heads = headSizes.count
         precondition(ids.count % heads == 0, "ids must hold whole tokens")
+        let rowBytes = Self.rowBytes
         for index in 0..<ids.count {
             let h = index % heads
             let row = UInt64(ids[index])

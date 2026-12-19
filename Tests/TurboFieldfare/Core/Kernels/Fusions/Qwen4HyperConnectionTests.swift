@@ -31,20 +31,21 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
     static let D = 2048, S = 4, R = 256, W = 8192
 
     /// Norm, down activation, mix (with and without inject) and inject, each
-    /// fed the same inputs as the reference, for T tokens.
+    /// fed the same inputs as the reference, for T tokens. The `hc_*_norm`
+    /// weight is F32 (format 2.0), holding BF16-representable values here.
     @Test(arguments: [1, 3])
     func piecewiseKernelsMatchReference(tokens: Int) throws {
         let ctx = try MetalContext()
         let hc = try Qwen4HyperConnection(context: ctx)
         var rng = SeedTree(0x4C01).key("qwen4-hc-piecewise-\(tokens)")
         let x = (0..<(tokens * Self.W)).map { _ in rng.uniform(-2, 2) }
-        let (wBits, w) = bf16Weights(&rng, Self.W, 0.5, 1.5)
+        let (_, w) = bf16Weights(&rng, Self.W, 0.5, 1.5)
         let d = halfRounded((0..<(tokens * 260)).map { _ in rng.uniform(-6, 6) })
         let up = halfRounded((0..<(tokens * Self.W)).map { _ in rng.uniform(-4, 4) })
         let o = halfRounded((0..<(tokens * Self.D)).map { _ in rng.uniform(-3, 3) })
 
         let xBuf = floatBuffer(ctx.device, x)
-        let wBuf = bf16Buffer(ctx.device, wBits)
+        let wBuf = floatBuffer(ctx.device, w)
         let nBuf = Fp16Buffer.make(ctx.device, count: tokens * Self.W)!
         let invBuf = floatBuffer(ctx.device, count: tokens * Self.S)
         let dBuf = Fp16Buffer.make(ctx.device, values: d)!
@@ -99,22 +100,20 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         }
     }
 
-    /// Format 2.0's F32 `hc_*_norm`: `qwen4_hc_norm_f32` and `qwen4_hc_mix_f32`
-    /// give the BF16 kernels' output bit for bit on BF16-representable
-    /// weights, and match the reference on arbitrary F32 weights.
+    /// `qwen4_hc_norm_f32` and `qwen4_hc_mix_f32` on arbitrary F32 weights,
+    /// not only BF16-representable ones, against the reference.
     @Test(arguments: [1, 5])
-    func f32NormWeightsMatchBF16AndReference(tokens: Int) throws {
+    func f32NormWeightsMatchReference(tokens: Int) throws {
         let ctx = try MetalContext()
-        let hc16 = try Qwen4HyperConnection(context: ctx)
-        let hc32 = try Qwen4HyperConnection(context: ctx, format: .gguf)
+        let hc = try Qwen4HyperConnection(context: ctx)
         var rng = SeedTree(0x4C02).key("qwen4-hc-f32-\(tokens)")
         let x = (0..<(tokens * Self.W)).map { _ in rng.uniform(-2, 2) }
-        let (wBits, w) = bf16Weights(&rng, Self.W, 0.5, 1.5)
+        _ = bf16Weights(&rng, Self.W, 0.5, 1.5)  // keeps the seeded stream as before
         let wF32 = (0..<Self.W).map { _ in rng.uniform(0.5, 1.5) }
         let d = halfRounded((0..<(tokens * 260)).map { _ in rng.uniform(-6, 6) })
         let up = halfRounded((0..<(tokens * Self.W)).map { _ in rng.uniform(-4, 4) })
 
-        func run(_ hc: Qwen4HyperConnection, _ weight: MTLBuffer) -> (n: [UInt16], h: [UInt16], inj: [Float]) {
+        func run(_ weight: MTLBuffer) -> (n: [UInt16], h: [UInt16], inj: [Float]) {
             let xBuf = floatBuffer(ctx.device, x)
             let nBuf = Fp16Buffer.make(ctx.device, count: tokens * Self.W)!
             let invBuf = floatBuffer(ctx.device, count: tokens * Self.S)
@@ -130,13 +129,7 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
                     Fp16Buffer.readHalf(hBuf, count: tokens * Self.D).map(\.bitPattern),
                     readFloats(injBuf, count: tokens * Self.S))
         }
-        let a = run(hc16, bf16Buffer(ctx.device, wBits))
-        let b = run(hc32, floatBuffer(ctx.device, w))
-        #expect(a.n == b.n)
-        #expect(a.h == b.h)
-        #expect(a.inj == b.inj)
-
-        let c = run(hc32, floatBuffer(ctx.device, wF32))
+        let c = run(floatBuffer(ctx.device, wF32))
         let (nRef, _) = Qwen4HyperConnectionRef.norm(x: x, weight: wF32, tokens: tokens)
         let (hRef, injRef) = Qwen4HyperConnectionRef.mix(n: nRef, up: up, d: d, tokens: tokens, dRows: 260)
         #expect(RelError.compute(actual: c.n.map { Float(Float16(bitPattern: $0)) }, reference: nRef)
@@ -163,8 +156,8 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         #expect(readFloats(xBuf, count: tokens * Self.W) == expected)
     }
 
-    /// The whole hyper-connection with the real 8-bit GEMV between the
-    /// kernels: norm → W_down (260 × 8192) → act → W_up (8192 × 256) → mix,
+    /// The whole hyper-connection with an 8-bit GEMV (Gemma's) between the
+    /// kernels, standing in for the GGUF projections: norm → W_down (260 × 8192) → act → W_up (8192 × 256) → mix,
     /// against the dense FP64 reference on the dequantized weights. Also the
     /// final mixer (256 rows, no inject).
     @Test(arguments: [false, true])
@@ -189,10 +182,10 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         let down = quantized(rows: dRows, cols: Self.W, amplitude: 0.04)
         let upW = quantized(rows: Self.W, cols: Self.R, amplitude: 0.25)
         let x = (0..<Self.W).map { _ in rng.uniform(-3, 3) }
-        let (normBits, norm) = bf16Weights(&rng, Self.W, 0.5, 1.5)
+        let (_, norm) = bf16Weights(&rng, Self.W, 0.5, 1.5)
 
         let xBuf = floatBuffer(ctx.device, x)
-        let normBuf = bf16Buffer(ctx.device, normBits)
+        let normBuf = floatBuffer(ctx.device, norm)
         let nBuf = Fp16Buffer.make(ctx.device, count: Self.W)!
         let invBuf = floatBuffer(ctx.device, count: Self.S)
         let dBuf = Fp16Buffer.make(ctx.device, count: dRows)!
