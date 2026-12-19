@@ -115,6 +115,24 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     /// removes that path and this switch.
     public static let qwen4InstallsFormatV2 = true
 
+    /// What the update of a 1.x install to 2.0 downloads: the three weight
+    /// files and the small ones. The experts are kept (hard-linked).
+    public static var qwen4UpgradeDownloadBytes: UInt64 {
+        Qwen4ISTASource.pinned.outputBytes + Qwen4ISTASource.pinned.smallFileBytes
+    }
+
+    /// The repository and revision the weights download from, for the info
+    /// sheet: ISTA's GGUF for Qwen4 in format 2.0, else `repoID` and
+    /// `revision`. Qwen4's `repoID` stays unsloth's, which the 1.x probe and
+    /// the 2.0 small files use.
+    public var weightsRepoID: String {
+        isQwen4 && Self.qwen4InstallsFormatV2 ? Qwen4ISTASource.pinned.repoID : repoID
+    }
+
+    public var weightsRevision: String {
+        isQwen4 && Self.qwen4InstallsFormatV2 ? Qwen4ISTASource.pinned.revision : revision
+    }
+
     /// The whole Qwen4 folder: the repacked model (1.x) or the three weight
     /// files and the small ones (2.0), plus the i-quant experts.
     public static func qwen4InstalledBytes(formatV2: Bool) -> UInt64 {

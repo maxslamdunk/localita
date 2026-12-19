@@ -83,7 +83,8 @@ struct ModelInfoView: View {
                 + "model of its own and uses Gemma 4's image pack. Tested on this "
                 + "iPhone, with photos too."
         case AppModelInstallDescriptor.qwen4Key:
-            return "Alibaba's Qwen4 35B-A3B, converted to MLX 4-bit by Unsloth. "
+            return "Alibaba's Qwen4 35B-A3B, quantized by ISTA-DASLab in their "
+                + "GSQ-RCO GGUF release. "
                 + "It is a mixture of experts: 35 billion parameters in all, of "
                 + "which about 3 billion work on each word. Most of its layers "
                 + "use linear attention, so it carries a small running state "
@@ -137,16 +138,16 @@ struct ModelInfoView: View {
     private var sourceSection: some View {
         Section {
             LabeledContent("Repository") {
-                Text(descriptor.repoID)
+                Text(descriptor.weightsRepoID)
                     .textSelection(.enabled)
                     .multilineTextAlignment(.trailing)
             }
             LabeledContent("Revision") {
-                Text(String(descriptor.revision.prefix(7)))
+                Text(String(descriptor.weightsRevision.prefix(7)))
                     .monospaced()
                     .textSelection(.enabled)
             }
-            if let url = URL(string: "https://huggingface.co/\(descriptor.repoID)") {
+            if let url = URL(string: "https://huggingface.co/\(descriptor.weightsRepoID)") {
                 Link(destination: url) {
                     Label("Open on Hugging Face", systemImage: "arrow.up.right.square")
                 }
@@ -208,7 +209,7 @@ struct ModelInfoView: View {
         /// metadata header, already split into fields.
         static func fetch(_ descriptor: AppModelInstallDescriptor) async -> CardState {
             guard let url = URL(string: "https://huggingface.co/api/models/"
-                                + "\(descriptor.repoID)/revision/\(descriptor.revision)"),
+                                + "\(descriptor.weightsRepoID)/revision/\(descriptor.weightsRevision)"),
                   let (data, response) = try? await URLSession.shared.data(from: url),
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]

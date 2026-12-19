@@ -130,7 +130,7 @@ enum BackgroundDownload {
 
     private static func wantsDownload(_ model: AppModel) -> Bool {
         UserDefaults.standard.string(forKey: intentKey) == ModelLocation.folderName
-            && model.requiresModelInstallation
+            && model.needsModelDownload
     }
 
     // MARK: - The continued-processing task
@@ -188,7 +188,7 @@ enum BackgroundDownload {
             model.installModel(allowsExpensiveNetwork: network.allowsMobileData)
         }
         guard model.isInstallingModel else {
-            finishTask(success: model.isModelInstalled)
+            finishTask(success: !model.needsModelDownload)
             return
         }
         watch(model, network: network)
@@ -310,7 +310,9 @@ enum BackgroundDownload {
     }
 
     private static func ended(_ model: AppModel) {
-        if model.isModelInstalled {
+        // Installed, and not waiting for an update: a paused update leaves
+        // the model installed.
+        if !model.needsModelDownload {
             UserDefaults.standard.removeObject(forKey: intentKey)
             lastFraction = nil
             record("installed")
@@ -359,7 +361,7 @@ enum BackgroundDownload {
     // MARK: - Text
 
     private static func title(_ model: AppModel) -> String {
-        "Downloading \(model.installDescriptor.shortName)"
+        "\(model.isModelInstalled ? "Updating" : "Downloading") \(model.installDescriptor.shortName)"
     }
 
     private static func subtitle(_ model: AppModel, network: DownloadNetwork) -> String {

@@ -120,6 +120,16 @@ import TurboFieldfareRepackCore
         #expect((24_600_000_000...24_800_000_000).contains(ista.outputBytes + ista.smallFileBytes))
     }
 
+    @Test func theInfoSheetNamesISTAsRepositoryAndTheUpdateSize() {
+        let ista = Qwen4ISTASource.pinned
+        #expect(AppModelInstallDescriptor.qwen4.weightsRepoID == ista.repoID)
+        #expect(AppModelInstallDescriptor.qwen4.weightsRevision == ista.revision)
+        #expect(AppModelInstallDescriptor.default.weightsRepoID == AppModelInstallDescriptor.default.repoID)
+        #expect(AppModelInstallDescriptor.qwen4UpgradeDownloadBytes == ista.outputBytes + ista.smallFileBytes)
+        #expect(AppModelInstallationProbe.qwen4UpgradeReason.contains(
+            "about \(String(format: "%.1f", Double(AppModelInstallDescriptor.qwen4UpgradeDownloadBytes) / 1e9)) GB"))
+    }
+
     @Test func aVersion2ManifestNamesQwen4() {
         let found = AppModelInstallDescriptor.textModel(modelID: Qwen4ISTASource.pinned.repoID)
         #expect(found?.key == (AppModelInstallDescriptor.offersQwen4 ? "qwen4" : nil))

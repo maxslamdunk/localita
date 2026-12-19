@@ -101,8 +101,11 @@ public enum AppModelInstallationProbe {
     }
 
     /// What the reason says when a 1.x install waits for its upgrade to 2.0.
+    /// The size is the pinned ISTA files' (24.7 GB on 2026-12-19).
     public static let qwen4UpgradeReason =
-        "A one-time update to Qwen4's new format is ready. It downloads about 24.7 GB."
+        "A one-time update to Qwen4's new format is ready. It downloads about "
+        + String(format: "%.1f", Double(AppModelInstallDescriptor.qwen4UpgradeDownloadBytes) / 1e9)
+        + " GB."
 
     /// The update a usable install waits for, if any: with the 2.0 switch on,
     /// a Qwen4 folder in format 1.x. It stays installed and loadable
