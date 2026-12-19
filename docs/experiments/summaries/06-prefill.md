@@ -1,5 +1,53 @@
 # Prefill experiments
 
+<a id="pf-21"></a>
+### PF-21: Qwen4 i-quant routed prefill on the matrix units (iPhone 17)
+
+- **Hypothesis:** Qwen4's routed prefill ran "simple" kernels that decode
+  each i-quant row again for every token, 34.5 of 56.4 GPU-seconds on the
+  long prompt. Decoding a tile of blocks to half once, then `matmul2d`, as
+  [PF-19](#pf-19) did for Gemma, should take most of that off.
+- **Variants tested:** one tile loader per i-quant type (IQ1_M to IQ3_S,
+  `decode16`), feeding `qwen4_moe_iq_mpp_*`; KS = 32, DOWN_KS = 32, DR = 64
+  after a sweep on the A19. Two builds installed over each other, long and
+  medium A B B A.
+- **Evidence:** long prefill 62.74 / 69.92 → 46.76 / 46.44 s (**−25.5%**),
+  `gpu_wait` 36.9 / 38.9 → 20.7 s, reads and decode unchanged. Prefill bytes
+  −0.15% (long), +0.05% (medium). Medium was confounded by `serious` thermal
+  in both B runs.
+- **What changed the conclusion:** the "identical prefill bytes" control
+  missed. B writes routed outputs in FP16, which moves later layers' routing
+  by a few experts.
+- **Final disposition:** Production; the simple kernels were deleted
+  (`results/benchmark-results-2026-12-18-ios-qwen4-iq-prefill-mpp/`).
+- **Lesson:** Prefill bytes are exact only while the numerics are. A kernel
+  that rounds differently changes routing, so the control becomes "within a
+  fraction of a percent", with the text checked for a plausible divergence.
+
+<a id="pf-22"></a>
+### PF-22: Qwen4 dense prefill attention on TensorOps at head dim 256 (iPhone 17)
+
+- **Hypothesis:** Qwen4's dense full-attention prefill (10 layers, head dim
+  256, 16/2 heads) ran the scalar tiled kernel, because the TensorOps
+  selector accepted only Gemma's 512/16/2 at scale 1.0. The `matmul2d`
+  kernel (8 query heads × 64 keys per step), templated on head dim, should
+  cut `fa-attn` from 13.5 to 6–9 s on the long prompt.
+- **Variants tested:** one binary with a runtime switch
+  (`--qwen4-tiled-attention`), long A B B A plus a profiling pair. Medium (one
+  438-token chunk, ~0.3 s of attention) was skipped on purpose.
+- **Evidence:** long prefill **−4.3 s (−9.3%)**, `fa-attn` GPU 12.17 →
+  8.10 s, every other GPU phase unchanged to the millisecond. Prefill bytes
+  +0.10%. Layer check unchanged.
+- **What changed the conclusion:** the saving was at the low end, because
+  the long prompt's third chunk runs past 2,051 positions on the sparse
+  kernel, which this change leaves alone. Inferred, not split by chunk: that
+  chunk is now 6.7–7.6 s of the remaining 8.1 s.
+- **Final disposition:** Production, both platforms; the iOS path is
+  explicit and fails loudly without the pipeline
+  (`results/benchmark-results-2026-12-19-ios-qwen4-prefill-attention-tensorops/`).
+- **Lesson:** On a hybrid dense/sparse prompt, size an attention change by
+  the dense share of the time, not by the kernel's own speedup.
+
 [Previous: Attention and KV cache](05-attention-and-kv-cache.md) |
 [Experiment inventory](../EXPERIMENT_INVENTORY.md) |
 [Optimization journey](../../OPTIMIZATION_JOURNEY.md) |
