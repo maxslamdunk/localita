@@ -298,9 +298,22 @@ import Testing
         FakeHFURLProtocol.requestCounts = [:]
         FakeHFURLProtocol.requestedRanges = [:]
 
-        let result = try await Self.run(model)
+        let events = Mutex<[ModelInstallProgress]>([])
+        let result = try await Self.run(model, progress: { event in events.withLock { $0.append(event) } })
 
         #expect(result.upgraded && result.directory == model)
+        // The progress total is what the update downloads: the linked experts
+        // are not in it, and it neither moves nor jumps at the expert step.
+        let payload = events.withLock { list in
+            list.compactMap { event -> (UInt64, UInt64, UInt64)? in
+                if case .copyingPayload(let r, let d, let t) = event { return (r, d, t) } else { return nil }
+            }
+        }
+        let outputBytes = Qwen4ISTAFixture().source().outputBytes
+        #expect(!payload.isEmpty)
+        #expect(payload.allSatisfy { $0.2 == outputBytes })
+        #expect(payload.allSatisfy { $0.0 + $0.1 <= $0.2 })
+        if let last = payload.last { #expect(last.0 + last.1 == outputBytes) }
         try Self.expectVersion2(model)
         // The experts were linked, not fetched again, and are the same file.
         #expect(FakeHFURLProtocol.requestedRanges[Qwen4IQExpertInstallTests.file] == nil)

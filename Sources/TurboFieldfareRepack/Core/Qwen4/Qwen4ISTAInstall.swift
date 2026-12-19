@@ -240,7 +240,13 @@ public enum Qwen4ISTAInstall {
         let iqTotal = iqSource.totalFileBytes
         let includeIQ = onlyOutputs == nil
         let outputTotal = outputs.reduce(UInt64(0)) { $0 + $1.size }
-        let total = outputTotal + (includeIQ ? iqTotal : 0)
+        // Expert bytes that will not be fetched, a 1.x install's linked
+        // experts above all, are left out of the progress total, so the bar
+        // runs over what is downloaded (about 24.7 GB on the phone, the size
+        // the update announces) instead of jumping at the expert step.
+        let iqHeld = includeIQ ? iqBytesHeld(final: final, staging: staging, state: state, source: iqSource) : 0
+        let fullTotal = outputTotal + (includeIQ ? iqTotal : 0)
+        let total = fullTotal - iqHeld
         var reused = outputs.filter { finished($0, in: staging) }.reduce(UInt64(0)) { $0 + $1.size }
         progress(.planning(downloadBytes: total - reused, outputBytes: total))
         var downloaded: UInt64 = 0
@@ -297,8 +303,13 @@ public enum Qwen4ISTAInstall {
             baseURL: baseURL, retryPolicy: retryPolicy, concurrentRequests: concurrentRequests, audit: audit,
             progress: { event in
                 if case .copyingPayload(let r, let d, _) = event {
-                    progress(.copyingPayload(reusedBytes: outputsDone + r, downloadedThisRunBytes: outputsFetched + d,
-                                             totalBytes: total))
+                    // r counts the linked experts; credit back what the total
+                    // left out. A file that could not be linked after all is
+                    // fetched, and the total grows by it.
+                    let credited = min(iqHeld, r)
+                    progress(.copyingPayload(reusedBytes: outputsDone + r - credited,
+                                             downloadedThisRunBytes: outputsFetched + d,
+                                             totalBytes: fullTotal - credited))
                 } else if case .checkingDisk = event {
                 } else {
                     progress(event)
@@ -562,6 +573,26 @@ public enum Qwen4ISTAInstall {
             index += 4
         }
         return nil
+    }
+
+    /// I-quant layer-file bytes this install will not fetch: those its
+    /// partial folder already holds, plus, for a 1.x install whose experts
+    /// are in place, every finished layer file that `linkIQExperts` links.
+    static func iqBytesHeld(final: String, staging: String, state: InstalledState,
+                            source: Qwen4IQExpertSource) -> UInt64 {
+        if Qwen4IQExpertInstall.isInstalled(modelDirectory: staging) { return source.totalFileBytes }
+        let partial = try? RemoteInstallPaths(
+            outputDirectory: Qwen4IQExpertInstall.finalDirectory(modelDirectory: staging)).partialDirectory
+        let linkable = (state == .version1 || state == .unrecognized)
+            && Qwen4IQExpertInstall.isInstalled(modelDirectory: final)
+        let old = Qwen4IQExpertInstall.finalDirectory(modelDirectory: final)
+        var held: UInt64 = 0
+        for layer in source.layers {
+            let staged = partial.map { Qwen4IQExpertInstall.finished(layer, source: source, in: $0) } ?? false
+            let fromOld = linkable && Qwen4IQExpertInstall.finished(layer, source: source, in: old)
+            if staged || fromOld { held += source.fileBytes(layer) }
+        }
+        return held
     }
 
     /// Hard-links a 1.x install's finished i-quant layer files into the
