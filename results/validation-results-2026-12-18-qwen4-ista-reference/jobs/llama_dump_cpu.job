@@ -1,0 +1,18 @@
+#!/bin/bash
+# CPU: the same llama.cpp reference dump as llama_dump.job (F32 KV, no flash attention), from the
+# CPU-only build. That build is native to the newer CPU nodes and dies with SIGILL on older ones.
+# Its difference from the GPU dump is another view of llama.cpp's own arithmetic noise.
+#SBATCH --job-name=ista-ref-llama-cpu
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=64
+#SBATCH --time=02:00:00
+set -euo pipefail
+source "${ME:-/scratch/$USER/qwen4-ista-ref}/scripts/jobs/common.sh"
+load_modules "$MODULES_PY"
+M="$MODEL_DIR/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+/usr/bin/time -v "$ME/bin/llama_dump_cpu" --model "$M" --prompts "$ME/scripts/prompts.json" \
+    --out "$ME/dumps/llama-cpu-f32" --kv f32 --fa 0 --ngl 0 --threads 64 --decode-steps 16 --layers-decode 2
+ls "$ME/dumps/llama-cpu-f32"/*/manifest.json   # /usr/bin/time hides a crash: fail here instead
+du -sh "$ME/dumps/llama-cpu-f32"
+echo "llama cpu dump ok"

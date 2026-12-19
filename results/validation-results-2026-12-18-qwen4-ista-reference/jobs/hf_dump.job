@@ -1,0 +1,19 @@
+#!/bin/bash
+# CPU: the FP32 transformers reference (the 2026-12-04 port's reference_dump.py, unchanged) for
+# prompts.json: unsloth MLX resident weights dequantized to FP32, MLX 4/5-bit experts.
+# Runs in the quant study's venv (torch 2.11 CPU, transformers 5.26.0, which has qwen4_moe); the
+# 12-04 dumps used transformers 5.27.0.dev0 in a container.
+# The 12-04 runs took ~7 min to build and 10-18 min per prefill on 64 cores, ~2.2 min per decode step.
+#SBATCH --job-name=ista-ref-hf
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=64
+#SBATCH --time=08:00:00
+set -euo pipefail
+source "${ME:-/scratch/$USER/qwen4-ista-ref}/scripts/jobs/common.sh"
+load_modules "$MODULES_PY"
+export OMP_NUM_THREADS=64
+"$VENV/bin/python" -u "$ME/scripts/reference_dump.py" --model "$ME/dl/unsloth-mlx4" --out "$ME/dumps/hf" \
+    --prompts "$ME/scripts/prompts.json" --decode-steps 16 --threads 64
+du -sh "$ME/dumps/hf"
+echo "hf dump ok"

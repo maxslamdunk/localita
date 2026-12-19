@@ -16,6 +16,7 @@ for v in "f32 0 llama-f32" "f16 1 llama-f16-fa"; do
     set -- $v
     /usr/bin/time -v "$ME/bin/llama_dump" --model "$M" --prompts "$ME/scripts/prompts.json" \
         --out "$ME/dumps/$3" --kv "$1" --fa "$2" --decode-steps 16 --layers-decode 2
+    ls "$ME/dumps/$3"/*/manifest.json   # /usr/bin/time hides a crash: fail here instead
     du -sh "$ME/dumps/$3"
 done
 echo "llama dumps ok"

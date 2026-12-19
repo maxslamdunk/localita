@@ -15,7 +15,7 @@
 //   ffn_moe_topk-L                          router_idx.L          [T, 8]     unordered (as f32, like the HF dump)
 //   ffn_moe_weights_norm-L                  router_w.L            [T, 8]     same order as router_idx
 //   ffn_out-L                               mlp_out.L             [T, 2048]  routed + gated shared expert
-//   l_last-0 + ple_gated_value-1 + ple_conv_out-1  ple_out.1      [T, 8192]  (llama.cpp leaves the sum unnamed)
+//   ple_gated_value-1 + ple_conv_out-1      ple_out.1             [T, 8192]  the PLE delta, as the HF hook records it
 //   indexer_sel-L                           not kept (prompts here are under the 2,051-token budget)
 //   result_norm                             final_hidden          [T, 2048]
 //
@@ -25,7 +25,7 @@
 // Run:
 //   llama_dump --model <split 1, split 2 linked beside it> --prompts prompts.json --out <dir>
 //       [--decode-steps 16] [--layers-decode 2] [--full-logit-stride 16] [--kv f32|f16] [--fa 0|1]
-//       [--ngl 999] [--case name]
+//       [--ngl 999] [--threads N] [--case name]
 // prompts.json: {"case": {"ids": [...], ...}, ...} (the "ids" of each entry are read; nothing else).
 
 #include "llama.h"
@@ -217,7 +217,7 @@ static bool eval_cb(ggml_tensor * t, bool ask, void * ud) {
 
 struct Args {
     std::string model, prompts, out, only;
-    int decode_steps = 16, layers_decode = 2, stride = 16, ngl = 999, fa = 0, ctx = 4096;
+    int decode_steps = 16, layers_decode = 2, stride = 16, ngl = 999, fa = 0, ctx = 4096, threads = 0;
     std::string kv = "f32";
 };
 
@@ -234,14 +234,14 @@ static void write_layers(Writer & w, Capture & cap, const std::string & prefix, 
         }
         w.f32(prefix + key, c.v, shape_of(c));
     }
-    // ple_out at the PLE layer: its input (previous layer's output) + gated value + conv output
+    // ple_out at the PLE layer: what the PLE block adds to the residual (gated value + conv output),
+    // as in reference_dump.py, whose hook records the module output; the layer check adds layer_out.(L-1)
     for (int L = 1; L < n_layer; L++) {
         auto g = cap.got.find("ple_gated." + std::to_string(L));
         auto cv = cap.got.find("ple_conv." + std::to_string(L));
-        auto prev = cap.got.find("layer_out." + std::to_string(L - 1));
-        if (g == cap.got.end() || cv == cap.got.end() || prev == cap.got.end()) continue;
-        std::vector<float> s(prev->second.v.size());
-        for (size_t i = 0; i < s.size(); i++) s[i] = prev->second.v[i] + g->second.v[i] + cv->second.v[i];
+        if (g == cap.got.end() || cv == cap.got.end()) continue;
+        std::vector<float> s(g->second.v.size());
+        for (size_t i = 0; i < s.size(); i++) s[i] = g->second.v[i] + cv->second.v[i];
         w.f32(prefix + "ple_out." + std::to_string(L), s, {T, (int64_t) s.size() / T});
     }
 }
@@ -271,6 +271,7 @@ int main(int argc, char ** argv) {
         else if (s == "--fa") a.fa = std::stoi(next());
         else if (s == "--kv") a.kv = next();
         else if (s == "--ctx") a.ctx = std::stoi(next());
+        else if (s == "--threads") a.threads = std::stoi(next());
         else { fprintf(stderr, "unknown argument %s\n", s.c_str()); return 1; }
     }
     if (a.model.empty() || a.prompts.empty() || a.out.empty()) {
@@ -311,6 +312,7 @@ int main(int argc, char ** argv) {
         cp.cb_eval = eval_cb;
         cp.cb_eval_user_data = &cap;
         cp.no_perf = true;
+        if (a.threads > 0) cp.n_threads = cp.n_threads_batch = a.threads;
         llama_context * ctx = llama_init_from_model(model, cp);
         if (!ctx) { fprintf(stderr, "context failed\n"); return 1; }
 
