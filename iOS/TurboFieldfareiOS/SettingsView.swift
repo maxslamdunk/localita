@@ -230,7 +230,7 @@ struct SettingsView: View {
             Text(deletionMessage(descriptor))
         }
         .confirmationDialog(
-            "Download \(pendingDownload.map { MetricFormat.storage($0.approximateDownloadBytes) } ?? "the model") over mobile data?",
+            "Download \(pendingDownload.map { MetricFormat.storage(downloadBytes($0)) } ?? "the model") over mobile data?",
             isPresented: Binding(get: { pendingDownload != nil },
                                  set: { if !$0 { pendingDownload = nil } }),
             titleVisibility: .visible,
@@ -240,8 +240,9 @@ struct SettingsView: View {
             Button("Wait for Wi-Fi") { download(descriptor, allowingMobileData: false) }
             Button("Not Now", role: .cancel) {}
         } message: { descriptor in
-            Text("This iPhone is not on Wi-Fi. \(descriptor.shortName) is "
-                 + "\(MetricFormat.storage(descriptor.approximateDownloadBytes)), which "
+            Text("This iPhone is not on Wi-Fi. \(descriptor.shortName)"
+                 + "\(upgrade(descriptor) == nil ? "" : "'s update") is "
+                 + "\(MetricFormat.storage(downloadBytes(descriptor))), which "
                  + "can use up most data plans.")
         }
     }
@@ -758,11 +759,34 @@ struct SettingsView: View {
         descriptor == model.installDescriptor && model.isInstallingModel
     }
 
+    /// The update a downloaded model waits for (Qwen4 1.x to format 2.0),
+    /// if any. The model stays downloaded and usable until it is done.
+    private func upgrade(_ descriptor: AppModelInstallDescriptor) -> String? {
+        if descriptor == model.installDescriptor { return model.modelUpgradeReason }
+        guard descriptor.isQwen4, ChatSession.isInstalled(descriptor, current: model) else { return nil }
+        return AppModelInstallationProbe.pendingUpgrade(
+            at: ModelLocation.directory(named: descriptor.directoryName), descriptor: descriptor)
+    }
+
+    /// What tapping download fetches: the update, or the whole model.
+    private func downloadBytes(_ descriptor: AppModelInstallDescriptor) -> UInt64 {
+        upgrade(descriptor) == nil ? descriptor.approximateDownloadBytes
+            : AppModelInstallDescriptor.qwen4UpgradeDownloadBytes
+    }
+
+    /// Whether the update has a part-downloaded copy beside the model.
+    private func hasPartialUpgrade(_ descriptor: AppModelInstallDescriptor) -> Bool {
+        let folder = ModelLocation.directory(named: descriptor.directoryName).path
+        return FileManager.default.fileExists(atPath: folder + ".partial")
+            || FileManager.default.fileExists(atPath: folder + ".resume.json")
+    }
+
     /// Icons rather than words on the right, as the App Store does it: the
     /// info button, then download, or the progress ring that cancels it.
     /// Delete is a swipe here and a button in the info sheet.
     private func modelRow(_ descriptor: AppModelInstallDescriptor) -> some View {
         let state = stored(descriptor)
+        let offersUpdate = state == .installed && upgrade(descriptor) != nil
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -784,17 +808,19 @@ struct SettingsView: View {
                     }
                     .disabled(!model.canCancelInstall)
                     .accessibilityLabel("Stop download")
-                } else if state != .installed {
+                } else if state != .installed || offersUpdate {
                     Button { requestDownload(descriptor) } label: {
                         Image(systemName: "arrow.down.circle")
                     }
                     .disabled(!canDownload(descriptor))
-                    .accessibilityLabel(state == .partial ? "Resume download" : "Download")
+                    .accessibilityLabel(offersUpdate
+                                        ? (hasPartialUpgrade(descriptor) ? "Resume update" : "Download update")
+                                        : state == .partial ? "Resume download" : "Download")
                 }
             }
             .font(.title2)
             .buttonStyle(.borderless)
-            if descriptor == model.installDescriptor, state != .installed {
+            if descriptor == model.installDescriptor, state != .installed || offersUpdate {
                 downloadStatus
             }
         }
@@ -812,7 +838,7 @@ struct SettingsView: View {
     private func info(_ descriptor: AppModelInstallDescriptor) -> some View {
         let state = stored(descriptor)
         let storedLabel = switch state {
-        case .installed: "Downloaded"
+        case .installed: upgrade(descriptor) == nil ? "Downloaded" : "Downloaded, update available"
         case .partial: "Part-downloaded"
         case .none: "Not downloaded"
         }
@@ -832,6 +858,9 @@ struct SettingsView: View {
         var parts: [String] = []
         if descriptor.isCommunity { parts.append("Community") }
         switch state {
+        case .installed where upgrade(descriptor) != nil:
+            // The size is 2.0's; the model on the phone is still 1.x.
+            parts.append(hasPartialUpgrade(descriptor) ? "Update part-downloaded" : "Update available")
         case .installed: parts.append(MetricFormat.storage(descriptor.installedBytes))
         case .partial: parts.append("Part-downloaded")
         case .none:
@@ -887,6 +916,10 @@ struct SettingsView: View {
         }
         if case .failed(let message) = model.installReadiness { return (message, .red) }
         if case .cancelled = model.installState { return ("Download paused.", .secondary) }
+        if let reason = model.modelUpgradeReason {
+            return (reason + " \(model.installDescriptor.shortName) keeps working until it is done; "
+                    + "it is unloaded while the update downloads.", .secondary)
+        }
         // The probe's reason is the only account of a model that is present
         // but unusable.
         if case .partial(let reason) = model.installationStatus,
@@ -903,7 +936,15 @@ struct SettingsView: View {
     private func canDownload(_ descriptor: AppModelInstallDescriptor) -> Bool {
         guard !model.isInstallingModel, !model.isRunning, !model.loadState.isLoading,
               model.canSelectModel else { return false }
-        if descriptor == model.installDescriptor { return model.canInstallModel }
+        if descriptor == model.installDescriptor {
+            // An update unloads the model first (`start`), so a loaded model
+            // does not disable it.
+            if model.modelUpgradeReason != nil, model.loadState.isReady,
+               case .ready = model.installReadiness {
+                return model.canUnloadModel
+            }
+            return model.canInstallModel
+        }
         return !model.loadState.isReady || model.canUnloadModel
     }
 
@@ -1006,7 +1047,8 @@ struct SettingsView: View {
     /// Pack activation, discard and removal rename files the loaded runtime
     /// maps (`canBeginVisionCompanionOperation`), and the benchmark loads a
     /// second copy of the model. A download switches the app to another
-    /// model, and `installModel` refuses while one is unloading. Deleting the
+    /// model, or updates the one in memory, and `installModel` refuses while
+    /// one is unloading. Deleting the
     /// model in memory, or the one whose image pack it reads, removes files
     /// it maps. Each unloads the chat model first.
     private enum UnloadedStep {
@@ -1020,7 +1062,8 @@ struct SettingsView: View {
         case .deleteModel(let descriptor):
             descriptor == model.installDescriptor || model.hostsCurrentImagePack(descriptor)
         case .download(let descriptor, _):
-            descriptor != model.installDescriptor
+            // An update swaps the folder the loaded model reads.
+            descriptor != model.installDescriptor || model.modelUpgradeReason != nil
         case .activateVision, .discardVision, .removeVision, .openHarness:
             true
         }

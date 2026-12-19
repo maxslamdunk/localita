@@ -189,11 +189,15 @@ after `ngram.bin` resumes without refetching the jobs already done.
 
 **`AppModelInstallDescriptor.qwen4InstallsFormatV2`**
 (`Sources/TurboFieldfareApp/Core/Installation/AppModelInstallDescriptor.swift`)
-is `false`. With it on:
+was `false` here. It is `true` since 2026-12-19 (Phase 6), with one change
+to the first point below: a complete 1.x install reads as `.complete` and
+stays loadable, and `AppModelInstallationProbe.pendingUpgrade` offers the
+update beside it. With it on:
 
-- The probe counts only a bound 2.0 folder from the pinned source, with its
-  experts, as installed. A 1.x install reads as `.partial` with
-  `qwen4UpgradeReason`, which the iOS download note shows.
+- The probe counts a bound 2.0 folder from the pinned source, with its
+  experts, as installed, and a complete 1.x install until its update. A 1.x
+  install that is not complete reads as `.partial` with `qwen4UpgradeReason`,
+  which the iOS download note shows.
 - The install card runs `Qwen4ISTAInstall`, with progress in bytes over the
   weight files and the experts as one total. The card's ETA works from that.
 - The disk check (`checkInstallRequirement`) asks for what is left to

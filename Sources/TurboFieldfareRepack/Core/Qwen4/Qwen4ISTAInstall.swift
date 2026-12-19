@@ -168,6 +168,8 @@ public enum Qwen4ISTAInstall {
         if state == .version2 {
             try removeIfPresent(staging)
             try removeIfPresent(paths.checkpointFile)
+            // An install made before the scratch was cleared left it inside.
+            try removeLeftovers(in: final)
             return Result(directory: final, outputsWritten: [], upgraded: false, bytesDownloaded: 0)
         }
         if onlyOutputs == nil, try Posix.entryKind(staging) == .directory,
@@ -225,7 +227,7 @@ public enum Qwen4ISTAInstall {
             }
             infos[split.file] = info
         }
-        let readerStaging = (staging as NSString).appendingPathComponent(".ista-staging")
+        let readerStaging = (staging as NSString).appendingPathComponent(readerStagingDirectory)
         defer { try? FileManager.default.removeItem(atPath: readerStaging) }
         let reader = Qwen4RemoteSourceReader(remote: remote.pinned(commit: source.revision), files: infos,
                                              stagingDirectory: readerStaging,
@@ -263,6 +265,10 @@ public enum Qwen4ISTAInstall {
             written.append(pinned.path)
             try stop("output:\(pinned.path)")
         }
+        // The reader's scratch is done with: removed here, inside the partial
+        // folder, rather than by the `defer`, which runs after the swap and
+        // would look for it at the partial path, where the old install is.
+        try removeIfPresent(readerStaging)
 
         // 4. The resident index.
         let indexData: Data
@@ -276,7 +282,11 @@ public enum Qwen4ISTAInstall {
         }
 
         // 5. The i-quant experts.
+        // Not when the partial folder already holds them: a rerun after a
+        // stop past this step would link a second set into a partial expert
+        // folder that nothing then finishes or removes.
         if state == .version1 || state == .unrecognized,
+           !Qwen4IQExpertInstall.isInstalled(modelDirectory: staging),
            Qwen4IQExpertInstall.isInstalled(modelDirectory: final) {
             try linkIQExperts(from: final, into: staging, source: iqSource)
             try stop("iq-linked")
@@ -321,6 +331,7 @@ public enum Qwen4ISTAInstall {
     static func promote(paths: RemoteInstallPaths, replacing state: InstalledState,
                         written: [String], downloaded: UInt64, stop: StopHook) throws -> Result {
         let final = paths.finalDirectory, staging = paths.partialDirectory
+        try removeLeftovers(in: staging, expertLock: true)
         try removeIfPresent((staging as NSString).appendingPathComponent(checkpointFile))
         try Posix.fsyncDirectory(staging)
         try stop("checkpoint-removed")
@@ -622,6 +633,37 @@ public enum Qwen4ISTAInstall {
         var file: String?
         var jobsDone: Int
         var bytesWritten: UInt64
+    }
+
+    /// The range reader's scratch folder, inside the partial folder while
+    /// the weight files are written.
+    static let readerStagingDirectory = ".ista-staging"
+
+    /// Scratch a finished folder must not carry: the reader's staging and any
+    /// weight file's `.part`. A stop can leave either behind in a partial
+    /// folder that is otherwise complete, and an install made before the
+    /// reader's staging was cleared left it in the model folder.
+    ///
+    /// `expertLock` also removes the expert install's lock file, which that
+    /// install leaves beside its folder, and, once the experts are in place,
+    /// its partial folder and checkpoint. Only in the partial folder, under
+    /// this install's lock, where no expert install can be running.
+    static func removeLeftovers(in directory: String, expertLock: Bool = false) throws {
+        try removeIfPresent((directory as NSString).appendingPathComponent(readerStagingDirectory))
+        for output in [Qwen4FormatV2.residentWeightsFile, Qwen4FormatV2.embeddingFile, Qwen4FormatV2.ngramFile] {
+            try removeIfPresent((directory as NSString).appendingPathComponent(output + ".part"))
+        }
+        if expertLock {
+            let experts = try RemoteInstallPaths(
+                outputDirectory: Qwen4IQExpertInstall.finalDirectory(modelDirectory: directory))
+            try removeIfPresent(experts.lockFile)
+            // Once the experts are in place, their install's partial folder
+            // and checkpoint are scratch too.
+            if Qwen4IQExpertInstall.isInstalled(modelDirectory: directory) {
+                try removeIfPresent(experts.partialDirectory)
+                try removeIfPresent(experts.checkpointFile)
+            }
+        }
     }
 
     static func stagingIsOurs(_ staging: String) throws -> Bool {

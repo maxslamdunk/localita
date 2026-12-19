@@ -96,6 +96,25 @@ import Testing
         // Nothing the 1.x layout had is left.
         #expect(!FileManager.default.fileExists(atPath: model + "/packed_experts"))
         #expect(!FileManager.default.fileExists(atPath: model + "/" + Qwen4ISTAInstall.checkpointFile))
+        try expectNoLeftovers(model)
+    }
+
+    /// What a finished folder holds, and nothing else: no reader staging, no
+    /// `.part`, no partial or checkpoint of the expert install, no hidden
+    /// scratch anywhere under it.
+    static func expectNoLeftovers(_ model: String) throws {
+        let top = Set(try FileManager.default.contentsOfDirectory(atPath: model))
+        #expect(top == ["manifest.json", "verified-install.json", "resident_index.json", "model_weights.bin",
+                        "token_embd.bin", "ngram.bin", "tokenizer", "packed_experts_iq"], "\(top.sorted())")
+        #expect(!top.contains(Qwen4ISTAInstall.readerStagingDirectory))
+        let enumerator = FileManager.default.enumerator(atPath: model)
+        while let path = enumerator?.nextObject() as? String {
+            let name = (path as NSString).lastPathComponent
+            #expect(!name.hasPrefix(".") && !name.hasSuffix(".part") && !name.hasSuffix(".partial")
+                    && !name.hasSuffix(".resume.json") && !name.hasSuffix(".lock"), "left over: \(path)")
+        }
+        #expect(!FileManager.default.fileExists(atPath: model + "/packed_experts_iq.partial"))
+        #expect(!FileManager.default.fileExists(atPath: model + "/packed_experts_iq.resume.json"))
     }
 
     // MARK: - Plan
@@ -342,6 +361,76 @@ import Testing
             }
             try FileManager.default.removeItem(atPath: directory)
         }
+    }
+
+    @Test func aFinishedInstallLeavesNoStagingBehind() async throws {
+        let root = try Self.root()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+        let model = root + "/qwen4.gturbo"
+        _ = try await Self.run(model)
+        try Self.expectNoLeftovers(model)
+        #expect(!FileManager.default.fileExists(atPath: model + "/" + Qwen4ISTAInstall.readerStagingDirectory))
+
+        // A folder installed before the fix carries the reader's staging,
+        // empty; a rerun clears it without fetching anything.
+        try FileManager.default.createDirectory(
+            atPath: model + "/" + Qwen4ISTAInstall.readerStagingDirectory, withIntermediateDirectories: true)
+        FakeHFURLProtocol.requestCounts = [:]
+        let again = try await Self.run(model)
+        #expect(again.outputsWritten.isEmpty && FakeHFURLProtocol.requestCounts.isEmpty)
+        try Self.expectVersion2(model)
+    }
+
+    @Test func aFinishedPartialFolderWithScratchIsCleanedBeforeTheSwap() async throws {
+        let root = try Self.root()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+        let model = try await Self.version1Install(in: root)
+        let before = try Self.snapshot(model)
+        // Stopped after the manifest, then scratch a crash could leave beside
+        // it: the reader's staging with a staged range, and a stray `.part`.
+        await #expect(throws: Stop.self) {
+            _ = try await Self.run(model, stop: { if $0 == "manifest" { throw Stop() } })
+        }
+        #expect(try Self.snapshot(model) == before)
+        let staging = model + ".partial/" + Qwen4ISTAInstall.readerStagingDirectory
+        try FileManager.default.createDirectory(atPath: staging, withIntermediateDirectories: true)
+        try Data([1, 2, 3]).write(to: URL(fileURLWithPath: staging + "/range-0"))
+        try Data([4]).write(to: URL(fileURLWithPath: model + ".partial/ngram.bin.part"))
+        FakeHFURLProtocol.requestCounts = [:]
+        let result = try await Self.run(model)
+        #expect(result.upgraded && FakeHFURLProtocol.requestCounts.isEmpty)
+        try Self.expectVersion2(model)
+    }
+
+    /// A stop while the old install is being deleted, after the swap: the
+    /// old folder at the partial path is half gone, and holds no checkpoint.
+    /// The next run sees the new model in place and finishes the deletion.
+    @Test func aStopWhileDeletingTheOldFilesIsFinishedByTheNextRun() async throws {
+        let root = try Self.root()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+        let model = try await Self.version1Install(in: root)
+        let experts = try Self.snapshot(model + "/packed_experts_iq").filter { $0.key.hasSuffix(".bin") }
+        #expect(!experts.isEmpty)
+        await #expect(throws: Stop.self) {
+            _ = try await Self.run(model, stop: { if $0 == "swapped" { throw Stop() } })
+        }
+        let old = model + ".partial"
+        #expect(Qwen4ISTAInstall.installedState(modelDirectory: old) == .version1)
+        // Part of the deletion happened: the manifest and the resident file
+        // are gone, the n-gram tables and the experts are not.
+        try FileManager.default.removeItem(atPath: old + "/manifest.json")
+        try FileManager.default.removeItem(atPath: old + "/model_weights.bin")
+        #expect(FileManager.default.fileExists(atPath: old + "/ngram.bin"))
+        #expect(Qwen4ISTAInstall.installedState(modelDirectory: model) == .version2)
+
+        FakeHFURLProtocol.requestCounts = [:]
+        let result = try await Self.run(model)
+        #expect(result.directory == model && result.outputsWritten.isEmpty)
+        #expect(FakeHFURLProtocol.requestCounts.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: old))
+        try Self.expectVersion2(model)
+        // The experts the new folder links survived the old folder's deletion.
+        #expect(try Self.snapshot(model + "/packed_experts_iq").filter { $0.key.hasSuffix(".bin") } == experts)
     }
 
     @Test func shortDiskChangesNothing() async throws {

@@ -502,7 +502,24 @@ both formats in one binary; 1.x runs the code it ran before.
 
 ### Phase 6: install
 
-**Implemented 2026-12-18, behind `qwen4InstallsFormatV2` (off):**
+**Implemented, and the default since 2026-12-19.** `qwen4InstallsFormatV2`
+is on: new installs are 2.0. A complete 1.x install stays installed and
+loadable, and Settings offers it the update (about 24.7 GB) with bytes and an
+ETA. Step 5's "part-downloaded until the swap" became "Update available" or
+"Update part-downloaded" on a model that still runs, because 1.x must stay
+usable until the swap. The update starts with the model unloaded, and nothing
+loads while it runs, because the swap replaces the folder the runtime maps.
+Stopped or failed, 1.x loads as before and the next start resumes without
+fetching finished jobs again. A finished folder now carries no scratch: the
+empty `.ista-staging`, stray `.part` files and the expert install's lock are
+removed before the swap, and a rerun over a finished folder clears them. A
+rerun after a stop between the experts' link and the manifest no longer links
+a second copy of the experts. Tests cover a stop at each step, including
+between receipt and manifest and while the old files are deleted. The 1.x
+install path and the switch stay until Phase 8. The real upgrade on the phone
+is still to run.
+
+**Implemented 2026-12-18, behind `qwen4InstallsFormatV2` (then off):**
 `Qwen4ISTAInstall` in `Sources/TurboFieldfareRepack/Core/Qwen4/`, the app's
 upgrade card, and the repack CLI's `--qwen4-ista <dir> [--ista-files a,b]`.
 The pinned hashes come from an independent Python relayout; the Swift
