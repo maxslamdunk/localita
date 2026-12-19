@@ -1,0 +1,68 @@
+[    0.32] case=long-synthesis sha256=b12e4a71493ad151d7a85b91e878ba784b116ef65de9fcb1b1b1c05198b537b8
+[    0.32] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=70%/charging
+[    0.55] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.23 footprint=121603160
+[    0.56] model-format=1.x source=sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05 folder=TurboFieldfare
+[    0.56] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.56] prefill-tensorops-attention=true
+[    0.56] one-token-gemv=true
+[    0.56] sparse-attention=true grouped-decode-attention=true
+[    0.56] prefill-matrix-units=true
+[    0.56] prefill-overlap=true
+[    0.56] gpu-keepalive=on
+[    0.56] early-read per-layer=2
+[    0.56] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.56] expert-skip=off
+[    2.01] warm mode=read bytes=2522972160 seconds=1.46
+[    2.01] mem footprint=122684504 peak=126550984 available=6319766440 sys-free=256 sys-wired=2068 sys-compressor=612 sys-filebacked=3311 compressions=29047565 decompressions=22745368
+[   49.51] text "## Technical Assessment: TurboFieldfare\n\n"
+[   51.94] text "**Core Constraint.** The project targets Apple Silicon Macs with only 8 GB of unified"
+[   55.65] text " memory. Gemma 4 26B-A4B has 26 billion total parameters and occupies roughly 14."
+[   58.15] text "3 GB on disk in 4-bit quantized form. Loading the full model is impossible within"
+[   59.99] text " that budget, so the runtime must partition the model into a resident portion that"
+[   61.93] text " stays in RAM and a streamed portion that is fetched from SSD on demand.\n\n"
+[   64.54] text "**Resident vs. Streamed Split.** The runtime keeps approximately 2 GB in memory at"
+[   65.30] mem tokens=128 footprint=1853968448 peak=1885327424 available=4588482496 sys-free=88 sys-wired=5813 sys-compressor=624 sys-filebacked=865 compressions=29392194 decompressions=23007406
+[   66.54] text " all times. This includes the shared-expert weights (which every token activates),"
+[   69.49] text " the attention and router weights, and the FP16 KV cache for up to 4K context. The"
+[   71.50] text " routed experts—the bulk of the model\'s parameters—are not resident. Instead, each"
+[   73.49] text " transformer layer\'s router selects the top-8 experts per token, and the runtime reads"
+[   75.37] text " only those expert weights from disk via parallel `pread` calls into Metal-visible"
+[   77.65] text " buffers. A 16-slot LFU cache per layer absorbs repeated expert accesses across nearby"
+[   78.72] text " tokens, reducing redundant I/O.\n\n"
+[   81.50] text "**Prefill vs. Decode Asymmetry.** During prompt prefill, the runtime processes chunks"
+[   82.28] mem tokens=256 footprint=1868124248 peak=1885327424 available=4574326696 sys-free=101 sys-wired=5495 sys-compressor=615 sys-filebacked=821 compressions=29401735 decompressions=23017514
+[   84.89] text " of up to 128 tokens together. Because multiple tokens in a chunk often route to the"
+[   86.83] text " same experts, a single disk read can serve several rows of the chunk, amortizing"
+[   89.71] text " I/O cost and improving throughput. During autoregressive decode, each new token is"
+[   91.71] text " processed individually. The router picks experts for that single token, so cache"
+[   93.11] text " hit rates depend on temporal locality across consecutive tokens rather than intra"
+[   94.89] text "-chunk reuse. Decode is therefore more sensitive to cache behavior and SSD latency"
+[   99.25] text ", which explains why decode throughput (5–6 tok/s on M2, 32–36 tok/s on M5) is the"
+[  100.67] mem tokens=384 footprint=1882820696 peak=1885327424 available=4559630248 sys-free=97 sys-wired=5527 sys-compressor=612 sys-filebacked=786 compressions=29404479 decompressions=23020190
+[  101.57] text " headline metric and varies so widely across hardware.\n\n"
+[  103.68] text "**Benchmark Interpretation Caveats.** Published numbers are reference points, not"
+[  105.35] text " ceilings. Prompt length changes prefill cost; generation length changes how much"
+[  107.02] text " decode dominates; OS page-cache state determines whether expert reads hit RAM or"
+[  108.65] text " SSD; and hardware memory bandwidth directly limits both compute and streaming. The"
+[  112.05] text " project validates on an 8 GB M2 Air but also reports results on a 24 GB M5 Pro, so"
+[  114.06] text " cross-device comparisons are not apples-to-apples. The runtime is model-specific"
+[  117.31] text " (Gemma 4 26B-A4B only), so results do not generalize to other architectures.\n\n"
+[  118.02] mem tokens=512 footprint=1896353904 peak=1896353904 available=4546097040 sys-free=70 sys-wired=5715 sys-compressor=639 sys-filebacked=820 compressions=29411793 decompressions=23022655
+[  118.87] text "**Three Practical Rules for Evaluating Future Changes.**\n\n"
+[  121.53] text "1. **Control for cache state.** Before measuring, flush or warm the page cache consistently"
+[  123.73] text " and confirm `memory_pressure` shows adequate free memory. A single cold-cache run"
+[  125.33] text " can misrepresent steady-state performance by a large margin.\n\n"
+[  127.85] text "2. **Report prefill and decode separately.** A change that speeds up expert streaming"
+[  130.42] text " helps decode but may not affect prefill, and vice versa. Bundling them into one number"
+[  131.64] text " hides the actual bottleneck being addressed.\n\n"
+[  133.63] text "3. **Track resident memory, not just throughput.** Any optimization that increases"
+[  136.42] mem tokens=640 footprint=1909690480 peak=1909690480 available=4532760464 sys-free=50 sys-wired=5908 sys-compressor=836 sys-filebacked=663 compressions=29614929 decompressions=23193943
+[  136.54] text " the resident footprint (e.g., a larger expert cache or bigger KV buffer) may improve"
+[  139.32] text " speed on high-RAM machines while breaking the 8 GB target. Always verify peak RSS"
+[  141.33] text " stays within budget before accepting a throughput gain."
+[  141.33] done prompt=2951 prefill_s=46.11 generated=668 decode_s=93.19 tok_s=7.168 io_s=38.48 cb1wait_s=39.86 hit=0.6633 peak=1915998320 thermal=serious
+[  141.33] mem end footprint=1915998320 peak=1915998320 available=4526452624 sys-free=53 sys-wired=6069 sys-compressor=782 sys-filebacked=543 compressions=29698722 decompressions=23270839
+[  141.33] prefill io_s=21.85 gpu_wait_s=19.55 experts=25843 missed=25843
+[  141.33] expert-io decode_bytes_per_token_mib=153.66 prefill_mib=29230.3 early_reads=52104 used=32205 precision=0.618
+[  141.33] storage reads=91868 read_s=127.77 busy_s=79.61 busy_share=0.854 mean_read_ms=1.391
+[  141.33] gpu-keepalive windows=26720 links=70334 last_ran_out=4154 gated_tokens=0

@@ -1,0 +1,105 @@
+start 2026-12-19T18:46:52Z long-synthesis-A1: --case long-synthesis --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-19T18:49:17Z log=qwen4-generate-2026-12-19T184653Z.log
+[    0.56] model-format=1.x source=sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05 folder=TurboFieldfare
+[    2.01] warm mode=read bytes=2522972160 seconds=1.46
+[  141.33] done prompt=2951 prefill_s=46.11 generated=668 decode_s=93.19 tok_s=7.168 io_s=38.48 cb1wait_s=39.86 hit=0.6633 peak=1915998320 thermal=serious
+[  141.33] prefill io_s=21.85 gpu_wait_s=19.55 experts=25843 missed=25843
+[  141.33] expert-io decode_bytes_per_token_mib=153.66 prefill_mib=29230.3 early_reads=52104 used=32205 precision=0.618
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+text-sha long-synthesis-A1 e8d2efc20453a3aa
+thermal above nominal: 300 s cooldown
+start 2026-12-19T18:54:24Z long-synthesis-B2: --case long-synthesis --qwen4-context 8192 --slots 25 --max-new 1024 --qwen4-folder qwen4-v2
+end 2026-12-19T18:56:51Z log=qwen4-generate-2026-12-19T185424Z.log
+[    0.33] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=80%/charging
+[    0.55] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=qwen4-v2
+[    1.65] warm mode=read bytes=1873690624 seconds=1.10
+[  141.63] done prompt=2951 prefill_s=45.78 generated=616 decode_s=94.18 tok_s=6.540 io_s=43.94 cb1wait_s=33.60 hit=0.6651 peak=1906298944 thermal=serious
+[  141.63] prefill io_s=22.69 gpu_wait_s=18.39 experts=25872 missed=25872
+[  141.63] expert-io decode_bytes_per_token_mib=153.29 prefill_mib=29267.5 early_reads=48048 used=29549 precision=0.615
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+text-sha long-synthesis-B2 e1cedb8cb36706aa
+thermal above nominal: 300 s cooldown
+start 2026-12-19T19:01:57Z long-synthesis-B3: --case long-synthesis --qwen4-context 8192 --slots 25 --max-new 1024 --qwen4-folder qwen4-v2
+end 2026-12-19T19:04:07Z log=qwen4-generate-2026-12-19T190159Z.log
+[    0.33] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=85%/charging
+[    0.55] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=qwen4-v2
+[    1.61] warm mode=read bytes=1873690624 seconds=1.06
+[  125.41] done prompt=2951 prefill_s=41.67 generated=616 decode_s=82.13 tok_s=7.500 io_s=38.42 cb1wait_s=30.40 hit=0.6651 peak=1906626624 thermal=fair
+[  125.41] prefill io_s=21.23 gpu_wait_s=16.02 experts=25872 missed=25872
+[  125.41] expert-io decode_bytes_per_token_mib=153.29 prefill_mib=29267.5 early_reads=48048 used=29549 precision=0.615
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+text-sha long-synthesis-B3 e1cedb8cb36706aa
+thermal above nominal: 300 s cooldown
+start 2026-12-19T19:09:12Z long-synthesis-A4: --case long-synthesis --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-19T19:11:57Z log=qwen4-generate-2026-12-19T190913Z.log
+[    0.54] model-format=1.x source=sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05 folder=TurboFieldfare
+[    1.98] warm mode=read bytes=2522972160 seconds=1.44
+[  149.44] done prompt=2951 prefill_s=44.96 generated=668 decode_s=102.50 tok_s=6.517 io_s=41.85 cb1wait_s=43.56 hit=0.6633 peak=1915211864 thermal=serious
+[  149.44] prefill io_s=21.26 gpu_wait_s=19.22 experts=25843 missed=25843
+[  149.44] expert-io decode_bytes_per_token_mib=153.66 prefill_mib=29230.3 early_reads=52104 used=32205 precision=0.618
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+text-sha long-synthesis-A4 e8d2efc20453a3aa
+thermal above nominal: 300 s cooldown
+start 2026-12-19T19:17:04Z short-explanation-A1: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-19T19:18:35Z log=qwen4-generate-2026-12-19T191705Z.log
+[    0.37] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=95%/charging
+[    0.73] model-format=1.x source=sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05 folder=TurboFieldfare
+[    2.38] warm mode=read bytes=2522972160 seconds=1.65
+[   75.61] done prompt=74 prefill_s=7.90 generated=545 decode_s=65.32 tok_s=8.343 io_s=23.43 cb1wait_s=30.11 hit=0.7216 peak=1872924760 thermal=fair
+[   75.61] prefill io_s=3.97 gpu_wait_s=3.68 experts=4595 missed=4595
+[   75.61] expert-io decode_bytes_per_token_mib=139.02 prefill_mib=5192.4 early_reads=42510 used=22921 precision=0.539
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+text-sha short-explanation-A1 8ee111b21ca7a185
+thermal above nominal: 300 s cooldown
+start 2026-12-19T19:23:40Z short-explanation-B2: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024 --qwen4-folder qwen4-v2
+end 2026-12-19T19:24:56Z log=qwen4-generate-2026-12-19T192342Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=95%/charging
+[    0.55] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=qwen4-v2
+[    1.60] warm mode=read bytes=1873690624 seconds=1.05
+[   67.43] done prompt=74 prefill_s=4.90 generated=533 decode_s=60.92 tok_s=8.749 io_s=25.24 cb1wait_s=24.32 hit=0.7208 peak=1882837032 thermal=nominal
+[   67.43] prefill io_s=3.81 gpu_wait_s=0.90 experts=4599 missed=4599
+[   67.43] expert-io decode_bytes_per_token_mib=138.80 prefill_mib=5196.6 early_reads=41574 used=22635 precision=0.544
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+text-sha short-explanation-B2 613c43db67b4f6fe
+start 2026-12-19T19:25:33Z short-explanation-B3: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024 --qwen4-folder qwen4-v2
+end 2026-12-19T19:26:48Z log=qwen4-generate-2026-12-19T192535Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=95%/charging
+[    0.37] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=qwen4-v2
+[    1.25] warm mode=read bytes=1873690624 seconds=0.88
+[   68.50] done prompt=74 prefill_s=4.74 generated=533 decode_s=62.51 tok_s=8.527 io_s=25.99 cb1wait_s=24.30 hit=0.7208 peak=1881788456 thermal=fair
+[   68.50] prefill io_s=3.78 gpu_wait_s=0.80 experts=4599 missed=4599
+[   68.50] expert-io decode_bytes_per_token_mib=138.80 prefill_mib=5196.6 early_reads=41574 used=22635 precision=0.544
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+text-sha short-explanation-B3 613c43db67b4f6fe
+thermal above nominal: 300 s cooldown
+start 2026-12-19T19:31:54Z short-explanation-A4: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-19T19:33:28Z log=qwen4-generate-2026-12-19T193156Z.log
+[    0.32] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=95%/charging
+[    0.54] model-format=1.x source=sha256:2658f58b233ca512783b07a54e22af12074ddd416cf1630949bfca20b8686d05 folder=TurboFieldfare
+[    1.97] warm mode=read bytes=2522972160 seconds=1.44
+[   76.89] done prompt=74 prefill_s=7.50 generated=545 decode_s=67.41 tok_s=8.084 io_s=24.78 cb1wait_s=29.82 hit=0.7216 peak=1872875608 thermal=nominal
+[   76.90] prefill io_s=3.86 gpu_wait_s=3.43 experts=4595 missed=4595
+[   76.90] expert-io decode_bytes_per_token_mib=139.02 prefill_mib=5192.4 early_reads=42510 used=22921 precision=0.539
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+text-sha short-explanation-A4 8ee111b21ca7a185
