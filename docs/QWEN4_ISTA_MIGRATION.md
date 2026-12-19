@@ -94,8 +94,9 @@ in MB. From
     same numbers as our BF16 router, at twice the bytes (+42 MB).
   - `ssm_conv1d` is also BF16 widened.
   - The norm weights and `ssm_a` have non-zero low bits. The converter
-    computed them in F32 (`ssm_a` is −exp(A_log), and norms may carry a
-    shift), so they are not plain copies of the source.
+    computed them in F32, so they are not plain copies of the source. Norms
+    store `1 + w` in F32, as MLX does, except `ssm_norm`, which is unshifted.
+    `ssm_a` is −exp(A_log), measured to 2e-8 (`results/validation-results-2026-12-18-qwen4-ista-reference/mapping.md`).
   - K, V, the indexer and PLE are BF16, the unquantized originals, where ours
     are 8-bit.
 - **The embedding is BF16 in ISTA's file: 1,017 MB, against our 8-bit
@@ -207,6 +208,14 @@ with "deliberate omissions". So:
   entry by entry with `tokenizer.json`'s vocab, merges and added tokens.
   Also check `config.json`'s hyperparameters against the GGUF's `qwen4exp.*`
   keys. Any mismatch stops the migration until it is understood.
+- **Verified 2026-12-18:** all 248,044 base tokens, 33 added tokens and
+  247,587 merges agree in order, as do the pre-tokenizer, EOS 248,046, pad
+  248,044 and the hyperparameters, PLE and n-gram hash constants included.
+  One difference, harmless to us: ids 248,060–248,065 (FIM and repo tokens)
+  are type 3 (control) in the GGUF where `tokenizer.json` implies 4. It only
+  changes how llama.cpp parses its own text; our runtime tokenizes from
+  `tokenizer.json`, and the references are fed ids
+  (`results/validation-results-2026-12-18-qwen4-ista-reference/results.md`).
 
 These files are "what ISTA lacks" in the format our runtime reads. They are
 not a second source of weights.
@@ -248,8 +257,12 @@ not a second source of weights.
   first. A result above about 0.35 would reopen 1a.
 - **A reference that comes free with "proper":** once our runtime reads
   ISTA's bytes as they are, llama.cpp on the same GGUF computes the same
-  model, up to float reordering. So llama.cpp becomes a near-exact end-to-end
-  reference for the whole runtime:
+  model. It does not compute it to float reordering, as this plan first said:
+  llama.cpp rounds the activation vector before most matmuls (Q8_K for K and
+  IQ weights, Q8_0 for Q8_0, BF16 for BF16), and its own CPU and GPU builds
+  differ by 1.6e-2 at layer 0 and 0.13–0.21 at layer 39. So it is a
+  tolerance-level reference, with the tolerances in
+  `results/validation-results-2026-12-18-qwen4-ista-reference/results.md` (Phase 5). It still checks the whole runtime:
   - per-layer dumps through llama.cpp's eval callback;
   - logits on the `real-generation-v1` prompts;
   - greedy text over a few hundred tokens.
@@ -281,6 +294,23 @@ Runs alongside Phases 3 and 4.
 - **Semantic transforms:** `ssm_a` is stored as −exp(A_log), and some norms
   were computed in F32. The runner reads them as GGUF means them; the layer
   check (Phase 5) confirms it.
+- **Implemented 2026-12-18, behind `qwen4InstallsFormatV2` (off).** The
+  contract is `Sources/TurboFieldfareFormat/Qwen4FormatV2.swift`; the
+  results are in `results/validation-results-2026-12-18-qwen4-ista-install/`. Facts that differ from
+  this plan's estimates:
+  - `model_weights.bin` is 1,873,690,624 B (760 tensors), not about 1.92 GB.
+    `token_embd` is a separate BF16 `token_embd.bin` (1,017,118,720 B).
+  - The router, the shared-expert gate and `ssm_conv1d` (110 tensors) are
+    narrowed from F32 to BF16; non-zero low bits fail the install.
+  - The n-gram tables in split 2 (data offset 192) are packed from row 0:
+    table h starts at the sum of the primes before it, not on 64-row
+    boundaries. The tensor has 498 rows past the last table, rounded up to a
+    multiple of 512; they are not zero, and nothing addresses them. The
+    manifest records each table's `rowOffset`; the runtime takes it from
+    there rather than working it out.
+  - The layout check is done: almost every family maps as is, but the 32
+    DeltaNet value heads are stored in llama.cpp's tiled order (see Phase 5),
+    in `results/validation-results-2026-12-18-qwen4-ista-reference/mapping.md`.
 - **The version goes from 1.1 to 2.0.** The Gemma magic stays, so old tools
   refuse the directory cleanly. `ngram.bin` either becomes a byte-for-byte
   copy of the Q8_0 tensor (1a ISTA) or keeps its 72 B records (1a unsloth).
@@ -348,13 +378,34 @@ can start on day one.
 ### Phase 5: runtime
 
 - **Wire the runner by tensor type** instead of `Qwen4Linear`'s 8-bit-only
-  path. The fused `attn_qkv_gate` and `ssm_beta_alpha` take row sub-ranges,
-  and `ssm_a` and the norms are read as GGUF stores them.
+  path. The fused `attn_qkv_gate` ([q; k; v; z]) and `ssm_beta_alpha` ([b; a],
+  beta first) take row sub-ranges, and `ssm_a` and the norms are read as GGUF
+  stores them:
+  - **Tiled value-head order.** GGUF value head n is MLX head
+    `(n % 16) * 2 + n / 16`, so it reads key head `n % 16`. This covers the v
+    and z rows of `attn_qkv_gate`, both halves of `ssm_beta_alpha`, `ssm_a`,
+    `ssm_dt.bias`, the v channels of `ssm_conv1d`, and the columns of
+    `ssm_out`. Those columns cannot be un-permuted byte for byte (128-column
+    chunks fall inside 256-value super-blocks), so the runtime runs in tiled
+    order: `kh = j / 2` in `qwen4_dn_recurrent` becomes `j % 16`.
+  - **F32 `ssm_a`** in place of BF16 `a_log`: `g = ssm_a[j] * softplus(a + dt_bias)`.
+  - **n-gram rows:** row i of table h is GGUF row `rowOffset[h] + i`, from
+    the manifest.
 - **Layer by layer against references:**
   - the harness's layer-check mode against the existing fp32 dumps, where
     drift should stay of the quantization's order;
-  - against llama.cpp's per-layer dumps of the same GGUF (Phase 2), where
-    agreement should be near float-reordering level.
+  - against llama.cpp's per-layer dumps of the same GGUF (Phase 2), at the
+    tolerances in `results/validation-results-2026-12-18-qwen4-ista-reference/results.md`: layer 0
+    `attn_mix` ≤ 3e-3, layers 0–2 ≤ 4e-2, router overlap ≥ 0.97 on layers
+    0–2, layer 39 ≤ ~0.35 rising smoothly, prefill top-1 ≥ 85%,
+    teacher-forced decode top-1 ≥ 13/16. A bug looks like a step at one key,
+    not a high worst layer. The reference is `llama-cpu-f32` (CPU, F32 KV, no
+    flash attention); its dumps feed the harness's `--qwen4-check` as they
+    are. They sit in the cluster's scratch until about 2027-01-02, and one
+    case (short) is copied to the Mac's gitignored `scratch/`. Run the same
+    check on today's build as the baseline. Past 2,051 tokens llama.cpp runs
+    its own block selection, which was not checked against the model's
+    code; both reference prompts are below it.
 
   A disagreement with llama.cpp but not with fp32 points at our mapping. A
   disagreement with both points at a kernel.
@@ -369,6 +420,16 @@ can start on day one.
 Effort: 1–2 days, mostly comparison runs on the Mac and the cluster.
 
 ### Phase 6: install
+
+**Implemented 2026-12-18, behind `qwen4InstallsFormatV2` (off):**
+`Qwen4ISTAInstall` in `Sources/TurboFieldfareRepack/Core/Qwen4/`, the app's
+upgrade card, and the repack CLI's `--qwen4-ista <dir> [--ista-files a,b]`.
+The pinned hashes come from an independent Python relayout; the Swift
+installer reproduced `model_weights.bin` and `token_embd.bin` byte for byte,
+and `ngram.bin`'s pin rests on the Python run alone (the Mac lacked the disk).
+The real upgrade on the phone waits for Phase 5; the steps are in
+`results/validation-results-2026-12-18-qwen4-ista-install/results.md`. The
+phone had 59.6 GB free on 2026-12-18.
 
 **Fresh install.** One range installer, generalised from `Qwen4IQExpertInstall`,
 which already range-reads the pinned GGUF and checks each output file against a

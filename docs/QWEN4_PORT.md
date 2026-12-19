@@ -237,6 +237,12 @@ last two token ids across decode steps.
   Byte-for-byte relayout; nothing is requantized.
 - `tokenizer/`: `tokenizer.json`, `tokenizer_config.json`, `chat_template.jinja`.
 
+Format 2.0 (2026-12-18, written only behind `qwen4InstallsFormatV2`, off, and not
+yet read by the runtime) takes every resident tensor from ISTA's GGUF at its own
+block types, and `ngram.bin` as split 2's Q8_0 tensor byte for byte. The contract
+is `Sources/TurboFieldfareFormat/Qwen4FormatV2.swift`; the plan is
+[`QWEN4_ISTA_MIGRATION.md`](QWEN4_ISTA_MIGRATION.md).
+
 ## v1 limitations, to fix later
 
 As of 2026-12-05, on the iPhone 17 (8 GB). Each item says why it is so and what lifting it takes.
