@@ -61,6 +61,13 @@ The measures used instead:
 - **Prefill bytes: within ±2%,** for the same reason (one 2.0 run: 29,267.5
   against 29,230.3 MiB).
 - **Fitted-guess precision: 0.60–0.63** (one 2.0 run: 0.615; 1.x 0.618–0.622).
+- **Arm A's text is byte-identical to today's 1.x text.** Phase 5 keeps
+  1.x's kernels and arithmetic (the new `_v2` instantiations are separate;
+  `-exp(A) * s` equals `-(A * s)` exactly). So long A must log text SHA
+  `e8d2efc20453a3aa` (668 tokens), as both TensorOps B runs did on
+  `d4b6283` (`results/benchmark-results-2026-12-19-ios-qwen4-prefill-attention-tensorops/`),
+  with prefill 29,230.3 MiB and hit rate 0.6633. A different SHA means the
+  merge changed the 1.x path, and the A/B stops until that is understood.
 - **Generated text: changes.** The weights change. Correctness is Phase 5's
   layer check, not this.
 - `model-format=` matches the arm on every run.
