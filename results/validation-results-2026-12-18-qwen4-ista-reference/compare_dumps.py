@@ -17,6 +17,10 @@ The first dump of each pair is the candidate, the second the reference. Per prom
   at every position where both carry a full row (logits_last, logits_rows, decode0/1.logits), and
   the first position where the greedy continuations part.
 
+Decode step N feeds generated token N, so it is compared only while both dumps fed the same tokens:
+N below the length of the common greedy prefix. A dump teacher-forced with the reference's
+generated ids (as the harness's `--qwen4-check` does) compares at every step.
+
 layer_out is compared both as stored (4 HC streams, stream-major) and as the mean of the streams,
 which does not depend on stream order.
 """
@@ -67,8 +71,8 @@ def kl(ref_logits, cand_logits) -> float:
     return float((np.exp(lp) * (lp - lq)).sum())
 
 
-def full_rows(d: Dump) -> dict:
-    """Prefill position (or 'dN' for decode step N) -> full logit row."""
+def full_rows(d: Dump, n_decode: int) -> dict:
+    """Prefill position (or 'dN' for decode step N < n_decode) -> full logit row."""
     out = {}
     T = int(d.get("input_ids").size)
     if d.has("prefill.logits_rows"):
@@ -76,7 +80,7 @@ def full_rows(d: Dump) -> dict:
             out[int(p)] = row
     if d.has("prefill.logits_last"):
         out[T - 1] = d.get("prefill.logits_last")
-    for s in range(8):
+    for s in range(min(8, n_decode)):
         if d.has(f"decode{s}.logits"):
             out[f"d{s}"] = d.get(f"decode{s}.logits")
     return out
@@ -125,7 +129,19 @@ def compare(c: Dump, r: Dump, label: str) -> dict:
     T = int(ids_c.size)
     n_layer = 1 + max([int(k.split(".")[-1]) for k in c.arrays if k.startswith("prefill.layer_out.")] + [-1])
     res = {"tokens": T}
+    # decode step N is comparable only while both fed the same tokens (see the module docstring)
+    n_decode = 8
+    if c.has("decode.generated_ids") and r.has("decode.generated_ids"):
+        a, b = c.get("decode.generated_ids"), r.get("decode.generated_ids")
+        n = min(a.size, b.size)
+        diff = [i for i in range(n) if a[i] != b[i]]
+        n_decode = diff[0] if diff else n
+        res["greedy_same_prefix"], res["greedy_compared"] = n_decode, n
     for phase in ("prefill", "decode0", "decode1"):
+        if phase != "prefill" and int(phase[-1]) >= n_decode:
+            if c.has(f"{phase}.layer_out.0") and r.has(f"{phase}.layer_out.0"):
+                print(f"  {label} {phase}: skipped, the greedy continuations part at token {n_decode}")
+            continue
         rows = compare_phase(c, r, phase, T if phase == "prefill" else 1, max(n_layer, 1))
         if not rows:
             continue
@@ -149,7 +165,7 @@ def compare(c: Dump, r: Dump, label: str) -> dict:
             lg["prefill_top20_overlap"] = float(np.mean([len(set(x) & set(y)) / 20 for x, y in zip(a, b)]))
         else:  # the runtime keeps the last position only
             lg["last_top1"] = bool(a[-1, 0] == b[-1, 0])
-    fc, fr = full_rows(c), full_rows(r)
+    fc, fr = full_rows(c, n_decode), full_rows(r, n_decode)
     both = [k for k in fr if k in fc]
     if both:
         kls = {str(k): kl(fr[k], fc[k]) for k in both}
@@ -159,18 +175,12 @@ def compare(c: Dump, r: Dump, label: str) -> dict:
         lg["kl_by_position"] = kls
         lg["full_row_top1"] = float(np.mean([int(np.argmax(fr[k]) == np.argmax(fc[k])) for k in both]))
         lg["logit_rel_last"] = rel(fc[T - 1], fr[T - 1]) if (T - 1) in both else None
-    if c.has("decode.generated_ids") and r.has("decode.generated_ids"):
-        a, b = c.get("decode.generated_ids"), r.get("decode.generated_ids")
-        n = min(a.size, b.size)
-        diff = [i for i in range(n) if a[i] != b[i]]
-        lg["greedy_same_prefix"] = diff[0] if diff else n
-        lg["greedy_compared"] = n
+    if "greedy_same_prefix" in res:
+        lg["greedy_same_prefix"], lg["greedy_compared"] = res["greedy_same_prefix"], res["greedy_compared"]
     if c.has("decode.top20_ids") and r.has("decode.top20_ids"):
         a, b = c.get("decode.top20_ids").reshape(-1, 20), r.get("decode.top20_ids").reshape(-1, 20)
-        n = min(len(a), len(b))
-        # only meaningful while both were fed the same tokens: up to the first greedy split
-        k = lg.get("greedy_same_prefix", n)
-        k = min(n, k + 1)
+        # step N's top-1 predicts token N + 1; steps below the common prefix were fed the same tokens
+        k = min(len(a), len(b), n_decode)
         if k:
             lg["decode_top1_until_split"] = float((a[:k, 0] == b[:k, 0]).mean())
             lg["decode_top1_until_split_n"] = int(k)
