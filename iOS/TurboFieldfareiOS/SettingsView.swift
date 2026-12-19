@@ -760,10 +760,10 @@ struct SettingsView: View {
     }
 
     /// The update a downloaded model waits for (Qwen4 1.x to format 2.0),
-    /// if any. The model stays downloaded and usable until it is done.
+    /// if any. The model cannot run until it is done.
     private func upgrade(_ descriptor: AppModelInstallDescriptor) -> String? {
         if descriptor == model.installDescriptor { return model.modelUpgradeReason }
-        guard descriptor.isQwen4, ChatSession.isInstalled(descriptor, current: model) else { return nil }
+        guard descriptor.isQwen4 else { return nil }
         return AppModelInstallationProbe.pendingUpgrade(
             at: ModelLocation.directory(named: descriptor.directoryName), descriptor: descriptor)
     }
@@ -786,7 +786,9 @@ struct SettingsView: View {
     /// Delete is a swipe here and a button in the info sheet.
     private func modelRow(_ descriptor: AppModelInstallDescriptor) -> some View {
         let state = stored(descriptor)
-        let offersUpdate = state == .installed && upgrade(descriptor) != nil
+        // A 1.x Qwen4 folder is stored as part-downloaded (it cannot run);
+        // the update is what finishes it.
+        let offersUpdate = state != .none && upgrade(descriptor) != nil
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -838,7 +840,8 @@ struct SettingsView: View {
     private func info(_ descriptor: AppModelInstallDescriptor) -> some View {
         let state = stored(descriptor)
         let storedLabel = switch state {
-        case .installed: upgrade(descriptor) == nil ? "Downloaded" : "Downloaded, update available"
+        case _ where state != .none && upgrade(descriptor) != nil: "Downloaded, needs the update"
+        case .installed: "Downloaded"
         case .partial: "Part-downloaded"
         case .none: "Not downloaded"
         }
@@ -858,9 +861,9 @@ struct SettingsView: View {
         var parts: [String] = []
         if descriptor.isCommunity { parts.append("Community") }
         switch state {
-        case .installed where upgrade(descriptor) != nil:
-            // The size is 2.0's; the model on the phone is still 1.x.
-            parts.append(hasPartialUpgrade(descriptor) ? "Update part-downloaded" : "Update available")
+        case _ where state != .none && upgrade(descriptor) != nil:
+            // The model on the phone is 1.x, which cannot run until updated.
+            parts.append(hasPartialUpgrade(descriptor) ? "Update part-downloaded" : "Update needed")
         case .installed: parts.append(MetricFormat.storage(descriptor.installedBytes))
         case .partial: parts.append("Part-downloaded")
         case .none:
@@ -917,8 +920,7 @@ struct SettingsView: View {
         if case .failed(let message) = model.installReadiness { return (message, .red) }
         if case .cancelled = model.installState { return ("Download paused.", .secondary) }
         if let reason = model.modelUpgradeReason {
-            return (reason + " \(model.installDescriptor.shortName) keeps working until it is done; "
-                    + "it is unloaded while the update downloads.", .secondary)
+            return (reason, .secondary)
         }
         // The probe's reason is the only account of a model that is present
         // but unusable.

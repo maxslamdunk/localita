@@ -208,15 +208,6 @@ package struct Qwen4ManifestV1: Codable, Equatable, Sendable {
         guard let experts else { return [] }
         return [Qwen4FormatV1.layoutFile] + (0..<experts.numLayers).map(Qwen4FormatV1.layerFilePath)
     }
-
-    /// This manifest without the affine experts: what a 1.0 install becomes
-    /// once they are removed.
-    package func removingAffineExperts() -> Qwen4ManifestV1 {
-        Qwen4ManifestV1(modelID: modelID, sourceRevision: sourceRevision,
-                        sourceSnapshotHash: sourceSnapshotHash, text: text, quantization: quantization,
-                        experts: nil, ngram: ngram,
-                        files: files.filter { !$0.key.hasPrefix(Qwen4FormatV1.packedExpertsDirectory + "/") })
-    }
 }
 
 package enum Qwen4ManifestCodec {

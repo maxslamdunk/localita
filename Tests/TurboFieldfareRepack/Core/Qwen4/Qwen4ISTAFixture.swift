@@ -27,7 +27,7 @@ struct Qwen4ISTAFixture {
     }
 
     static func bytes(_ seed: String, _ count: Int) -> Data {
-        Qwen4SyntheticCheckpoint.bytes(seed: seed, count: count)
+        Qwen4FixtureData.bytes(seed: seed, count: count)
     }
 
     /// F32 values whose low halves are zero: BF16 values widened.
@@ -139,9 +139,9 @@ struct Qwen4ISTAFixture {
     }
 
     static let smallFiles: [String: Data] = [
-        "tokenizer.json": Qwen4SyntheticCheckpoint.tokenizerJSON,
-        "tokenizer_config.json": Qwen4SyntheticCheckpoint.tokenizerConfigJSON,
-        "chat_template.jinja": Qwen4SyntheticCheckpoint.chatTemplate,
+        "tokenizer.json": Qwen4FixtureData.tokenizerJSON,
+        "tokenizer_config.json": Qwen4FixtureData.tokenizerConfigJSON,
+        "chat_template.jinja": Qwen4FixtureData.chatTemplate,
         "config.json": config(),
         "generation_config.json": Data(#"{"temperature":0.7}"#.utf8),
     ]

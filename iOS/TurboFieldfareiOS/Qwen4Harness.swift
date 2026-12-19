@@ -12,7 +12,8 @@ import TurboFieldfareAppCore
 ///   ISTA's GGUF into `Documents/<name>/qwen4.gturbo` beside the model
 ///   (`istaInstall`). The first run mirrors the model there by hard links, so
 ///   on a 1.x model the run is the real upgrade, and the model is never
-///   written. The app's own install and update are `Qwen4DeviceInstall`.
+///   written. The app installs and updates through the same installer
+///   (`RepackModelInstallerClient.qwen4`).
 /// - `--qwen4-folder <name>` with any other mode loads or installs
 ///   `Documents/<name>/qwen4.gturbo` instead of the model.
 /// - `--qwen4-check <folder>`: compare every layer against the reference
