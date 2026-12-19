@@ -193,6 +193,34 @@ import TurboFieldfareValidationSupport
         }
     }
 
+    /// Format 2.0: BF16 embedding rows (`token_embd.bin`, read with pread),
+    /// widened into every stream. Exact. The rows start 2 bytes in, the
+    /// smallest offset the wrapper allows.
+    @Test(arguments: [1, 5])
+    func embedBF16FillsEveryStream(tokens: Int) throws {
+        let (d, streams) = (2048, 4)
+        let ctx = try MetalContext()
+        let lin = try Qwen4Linear(context: ctx)
+        var rng = SeedTree(0x5A4).key("qwen4-embed-bf16-\(tokens)")
+        let bits = (0..<(tokens * d)).map { _ in Quantization.bf16Bits(rng.uniform(-0.2, 0.2)) }
+        let padded: [UInt16] = [0x7FC0] + bits
+        let rows = ctx.device.makeBuffer(bytes: padded, length: padded.count * 2, options: .storageModeShared)!
+        let xBuf = ctx.device.makeBuffer(length: tokens * streams * d * 4, options: .storageModeShared)!
+        Self.run(ctx) { cb in
+            lin.encodeEmbedBF16(commandBuffer: cb, rows: rows, rowsOffset: 2, x: xBuf, t: tokens, d: d,
+                                streams: streams)
+        }
+        let x = Array(UnsafeBufferPointer(start: xBuf.contents().bindMemory(to: Float.self,
+                                                                             capacity: tokens * streams * d),
+                                          count: tokens * streams * d))
+        var want = [Float]()
+        for t in 0..<tokens {
+            let row = bits[(t * d)..<((t + 1) * d)].map(Quantization.bf16ToFloat)
+            for _ in 0..<streams { want += row }
+        }
+        #expect(x == want)
+    }
+
     @Test func glueKernels() throws {
         let (t, d) = (3, 2048)
         let ctx = try MetalContext()

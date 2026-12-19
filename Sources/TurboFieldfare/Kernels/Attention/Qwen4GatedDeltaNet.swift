@@ -56,6 +56,10 @@ final class Qwen4GatedDeltaNet {
     static let convKernelName = "qwen4_deltanet_conv"
     static let recurrentKernelName = "qwen4_deltanet_recurrent"
     static let gatedNormKernelName = "qwen4_deltanet_gated_norm"
+    /// Format 2.0 instantiations: F32 `ssm_a`, `dt_bias` and norm weight, tiled
+    /// value heads (key head j % 16).
+    static let recurrentV2KernelName = "qwen4_deltanet_recurrent_v2"
+    static let gatedNormV2KernelName = "qwen4_deltanet_gated_norm_v2"
 
     /// Shader module name and bundle subdirectory, for `MetalContext`.
     static let shaderModule = "qwen4_deltanet"
@@ -65,11 +69,15 @@ final class Qwen4GatedDeltaNet {
     private let recurrentPSO: MTLComputePipelineState
     private let gatedNormPSO: MTLComputePipelineState
 
-    init(context: MetalContext) throws {
+    /// `format` picks the recurrent and gated-norm instantiations: 1.x
+    /// (BF16 `A_log`, grouped heads) or 2.0 (F32 `ssm_a`, tiled heads).
+    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
+        let recurrentName = format == .mlx ? Self.recurrentKernelName : Self.recurrentV2KernelName
+        let gatedNormName = format == .mlx ? Self.gatedNormKernelName : Self.gatedNormV2KernelName
         if context.library.functionNames.contains(Self.convKernelName) {
             convPSO = try context.pipeline(Self.convKernelName)
-            recurrentPSO = try context.pipeline(Self.recurrentKernelName)
-            gatedNormPSO = try context.pipeline(Self.gatedNormKernelName)
+            recurrentPSO = try context.pipeline(recurrentName)
+            gatedNormPSO = try context.pipeline(gatedNormName)
         } else {
             // Transitional: `MetalContext.shaderModules` does not list
             // `qwen4_deltanet` yet, so compile the module on its own. Once the
@@ -83,8 +91,8 @@ final class Qwen4GatedDeltaNet {
                 return try context.device.makeComputePipelineState(function: fn)
             }
             convPSO = try make(Self.convKernelName)
-            recurrentPSO = try make(Self.recurrentKernelName)
-            gatedNormPSO = try make(Self.gatedNormKernelName)
+            recurrentPSO = try make(recurrentName)
+            gatedNormPSO = try make(gatedNormName)
         }
         for pso in [convPSO, recurrentPSO, gatedNormPSO] {
             // simd_shuffle / simd_sum layouts assume 32-lane simdgroups and

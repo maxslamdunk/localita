@@ -92,6 +92,44 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         }
     }
 
+    /// Format 2.0's F32 `attn_{q,k}_norm`: `qwen4_attn_qk_prep_f32` gives the
+    /// BF16 kernel's q and K/V rows bit for bit on the same values.
+    @Test func f32NormsMatchBF16Bitwise() throws {
+        let ctx = try MetalContext()
+        let tokens = 4, start = 777
+        let inp = Self.makeInputs(tokens: tokens, label: "qwen4-attn-prep-f32")
+        let capacity = start + tokens
+        func run(_ format: Qwen4WeightFormat) throws -> (q: [Float16], k: [Float16], v: [Float16]) {
+            let attn = try Qwen4FullAttention(context: ctx, format: format)
+            let qOut = Fp16Buffer.make(ctx.device, count: tokens * Self.qWidth)!
+            let kCache = Fp16Buffer.make(ctx.device, count: capacity * Self.kvWidth)!
+            let vCache = Fp16Buffer.make(ctx.device, count: capacity * Self.kvWidth)!
+            func norm(_ bits: [UInt16]) -> MTLBuffer {
+                if format == .mlx { return bf16Buffer(ctx.device, bits) }
+                return bits.map(Quantization.bf16ToFloat).withUnsafeBytes {
+                    ctx.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared)!
+                }
+            }
+            let cb = ctx.queue.makeCommandBuffer()!
+            attn.encodeQKPrep(commandBuffer: cb, qg: Fp16Buffer.make(ctx.device, values: inp.qg)!,
+                              k: Fp16Buffer.make(ctx.device, values: inp.k)!,
+                              v: Fp16Buffer.make(ctx.device, values: inp.v)!,
+                              qNorm: norm(inp.qNormBits), kNorm: norm(inp.kNormBits),
+                              qOut: qOut, kCache: kCache, vCache: vCache,
+                              tokenCount: tokens, startPosition: start)
+            cb.commit(); cb.waitUntilCompleted()
+            #expect(cb.status == .completed)
+            return (Fp16Buffer.readHalf(qOut, count: tokens * Self.qWidth),
+                    Fp16Buffer.readHalf(kCache, count: capacity * Self.kvWidth),
+                    Fp16Buffer.readHalf(vCache, count: capacity * Self.kvWidth))
+        }
+        let a = try run(.mlx), b = try run(.gguf)
+        #expect(a.q.map(\.bitPattern) == b.q.map(\.bitPattern))
+        #expect(a.k.map(\.bitPattern) == b.k.map(\.bitPattern))
+        #expect(a.v.map(\.bitPattern) == b.v.map(\.bitPattern))
+        #expect(a.q.contains { $0 != 0 })
+    }
+
     /// End to end over a sequence: prefill positions 0..<prefill in one
     /// T > 1 call (PrefillAttention), then decode steps one token at a time
     /// (split-KV Attention). Every query row's gated output is compared with

@@ -86,9 +86,10 @@ final class Qwen4Indexer {
     private let psoSparse: MTLComputePipelineState
     private let psoGather: MTLComputePipelineState
 
-    init(context: MetalContext) throws {
-        psoPrep = try context.pipeline("qwen4_idx_prep")
-        psoBlocks = try context.pipeline("qwen4_idx_blocks")
+    /// `format` picks the q/k norm weights' type: BF16 (1.x) or F32 (2.0).
+    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
+        psoPrep = try context.pipeline(format.kernel("qwen4_idx_prep"))
+        psoBlocks = try context.pipeline(format.kernel("qwen4_idx_blocks"))
         psoScores = try context.pipeline("qwen4_idx_scores")
         psoSelect = try context.pipeline("qwen4_idx_select")
         psoSparse = try context.pipeline("qwen4_attn_prefill_sparse")

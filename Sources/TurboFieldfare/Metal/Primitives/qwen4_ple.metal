@@ -76,13 +76,46 @@ kernel void qwen4_ple_dequant_rows(
     eOut[t * width + c] = half(fma(float(q), float(scales[g]), float(biases[g])));
 }
 
+// Format 2.0 (ISTA): each row is GGUF Q8_0, headDim / 32 blocks of
+// d (FP16) | qs[32] (int8), 136 B for 128 values, as `ngram.bin` stores it.
+// e[t, h*headDim + j] = d * qs[j], decoded by qwen4_gguf_loader.metal's
+// Qwen4GGUFQ8_0 (exact in FP32, rounded once to FP16). Rows are 136 B, so
+// every block stays 2-byte aligned. One thread per 16 values. Grid:
+// T * heads * headDim / 16 threads. recordBytes is the row's 136.
+kernel void qwen4_ple_dequant_rows_q8_0(
+    device const uchar* rows [[buffer(0)]],   // [T, heads, recordBytes]
+    device       half*  eOut [[buffer(1)]],   // [T, heads * headDim]
+    constant Qwen4PLEParams& p [[buffer(2)]],
+    uint gid [[thread_position_in_grid]])
+{
+    const uint width = p.heads * p.headDim;
+    const uint chunksPerHead = p.headDim / 16u;
+    const uint t = gid / (p.heads * chunksPerHead);
+    if (t >= p.tokenCount) return;
+    const uint h = (gid / chunksPerHead) % p.heads;
+    const uint c = gid % chunksPerHead;   // 16-value chunk within the head
+    device const uchar* row = rows + (t * p.heads + h) * p.recordBytes;
+    float4 v[4];
+    Qwen4GGUFQ8_0::decode16(row + (c / 2u) * Qwen4GGUFQ8_0::kBytes, c % 2u, v);
+    device half* out = eOut + t * width + h * p.headDim + c * 16u;
+    for (uint i = 0; i < 4u; ++i) {
+        out[4u * i + 0u] = half(v[i].x);
+        out[4u * i + 1u] = half(v[i].y);
+        out[4u * i + 2u] = half(v[i].z);
+        out[4u * i + 3u] = half(v[i].w);
+    }
+}
+
 // One threadgroup per (token, stream). Grid: T * streams threadgroups.
-kernel void qwen4_ple_gate(
+// W is the norm weights' type: bfloat (format 1.x) or float (ISTA's 2.0,
+// `qwen4_ple_gate_f32`).
+template <typename W>
+kernel void qwen4_ple_gate_t(
     device const half*   key       [[buffer(0)]],   // [T, keyStride]; stream s at s * D
     device const half*   value     [[buffer(1)]],   // [T, valueStride]
     device const float*  X         [[buffer(2)]],   // [T, streams, D]
-    device const bfloat* normKey   [[buffer(3)]],   // [streams * D]
-    device const bfloat* normQuery [[buffer(4)]],   // [streams * D]
+    device const W*      normKey   [[buffer(3)]],   // [streams * D]
+    device const W*      normQuery [[buffer(4)]],   // [streams * D]
     device       float*  coef      [[buffer(5)]],   // [T, streams, 2] = (sigmoid(gate), ginv)
     constant Qwen4PLEParams& p     [[buffer(6)]],
     uint tg_id         [[threadgroup_position_in_grid]],
@@ -100,8 +133,8 @@ kernel void qwen4_ple_gate(
     device const half*  k = key + t * p.keyStride + s * D;
     device const half*  v = value + t * p.valueStride;
     device const float* x = X + (t * p.streams + s) * D;
-    device const bfloat* nk = normKey + s * D;
-    device const bfloat* nq = normQuery + s * D;
+    device const W* nk = normKey + s * D;
+    device const W* nq = normQuery + s * D;
 
     // (sum k^2, sum x^2, sum (k nk)(x nq), sum v^2)
     float4 acc = float4(0.0f);
@@ -131,12 +164,18 @@ kernel void qwen4_ple_gate(
     coef[(t * p.streams + s) * 2u + 1u] = ginv;
 }
 
+template [[host_name("qwen4_ple_gate")]] [[kernel]] decltype(qwen4_ple_gate_t<bfloat>) qwen4_ple_gate_t<bfloat>;
+template [[host_name("qwen4_ple_gate_f32")]] [[kernel]] decltype(qwen4_ple_gate_t<float>) qwen4_ple_gate_t<float>;
+
 // One thread per channel (streams * D threads). Walks the T tokens in order,
 // so prefill and decode share it and the state update needs no second pass.
-kernel void qwen4_ple_conv_add(
+// W is `norm_conv`'s type, as in qwen4_ple_gate_t; the conv weight is BF16
+// in both formats.
+template <typename W>
+kernel void qwen4_ple_conv_add_t(
     device const half*   value    [[buffer(0)]],   // [T, valueStride]
     device const float*  coef     [[buffer(1)]],   // [T, streams, 2]
-    device const bfloat* normConv [[buffer(2)]],   // [streams * D]
+    device const W*      normConv [[buffer(2)]],   // [streams * D]
     device const bfloat* convW    [[buffer(3)]],   // [streams * D, kernelSize] (mlx [C, K, 1])
     device       float*  state    [[buffer(4)]],   // [(K-1)*dil, streams * D], slot 0 oldest
     device       float*  X        [[buffer(5)]],   // [T, streams, D]
@@ -192,3 +231,8 @@ kernel void qwen4_ple_conv_add(
         state[j * C + ch] = in;
     }
 }
+
+template [[host_name("qwen4_ple_conv_add")]] [[kernel]]
+decltype(qwen4_ple_conv_add_t<bfloat>) qwen4_ple_conv_add_t<bfloat>;
+template [[host_name("qwen4_ple_conv_add_f32")]] [[kernel]]
+decltype(qwen4_ple_conv_add_t<float>) qwen4_ple_conv_add_t<float>;

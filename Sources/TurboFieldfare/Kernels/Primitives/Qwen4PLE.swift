@@ -40,6 +40,8 @@ final class Qwen4PLE {
     static let heads: UInt32 = 16
     static let headDim: UInt32 = 128
     static let recordBytes: UInt32 = 72
+    /// Format 2.0: one GGUF Q8_0 row of 128 values (4 blocks of 34 B).
+    static let q8_0RecordBytes: UInt32 = 136
     static let kernelSize: UInt32 = 4
     static let dilation: UInt32 = 3
     static let stateLength: Int = Int((kernelSize - 1) * dilation)
@@ -48,42 +50,51 @@ final class Qwen4PLE {
     static let eps: Float = 1e-6
     static let gateFloor: Float = 1e-6
 
+    let format: Qwen4WeightFormat
+    /// Bytes per n-gram row for this format: 72 (1.x) or 136 (2.0).
+    var rowBytes: Int { Int(format == .mlx ? Self.recordBytes : Self.q8_0RecordBytes) }
     private let psoDequant: MTLComputePipelineState
     private let psoGate: MTLComputePipelineState
     private let psoConv: MTLComputePipelineState
 
-    init(context: MetalContext) throws {
-        psoDequant = try context.pipeline("qwen4_ple_dequant_rows")
-        psoGate = try context.pipeline("qwen4_ple_gate")
-        psoConv = try context.pipeline("qwen4_ple_conv_add")
+    /// `format` picks the n-gram row decoder (1.x 72 B 4-bit records, 2.0
+    /// 136 B Q8_0 rows) and the PLE norm weights' type (BF16 or F32).
+    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
+        self.format = format
+        psoDequant = try context.pipeline(format.kernel("qwen4_ple_dequant_rows", suffix: "_q8_0"))
+        psoGate = try context.pipeline(format.kernel("qwen4_ple_gate"))
+        psoConv = try context.pipeline(format.kernel("qwen4_ple_conv_add"))
     }
 
-    private static func params(tokenCount: Int,
-                               keyStride: UInt32 = streams * hidden,
-                               valueStride: UInt32 = hidden) -> Qwen4PLEParams {
+    private func params(tokenCount: Int,
+                        keyStride: UInt32 = Qwen4PLE.streams * Qwen4PLE.hidden,
+                        valueStride: UInt32 = Qwen4PLE.hidden) -> Qwen4PLEParams {
         precondition(tokenCount > 0, "tokenCount must be positive")
-        return Qwen4PLEParams(tokenCount: UInt32(tokenCount), hidden: hidden, streams: streams,
-                              heads: heads, headDim: headDim, recordBytes: recordBytes,
+        return Qwen4PLEParams(tokenCount: UInt32(tokenCount), hidden: Self.hidden, streams: Self.streams,
+                              heads: Self.heads, headDim: Self.headDim, recordBytes: UInt32(rowBytes),
                               keyStride: keyStride, valueStride: valueStride,
-                              kernelSize: kernelSize, dilation: dilation,
-                              eps: eps, gateFloor: gateFloor)
+                              kernelSize: Self.kernelSize, dilation: Self.dilation,
+                              eps: Self.eps, gateFloor: Self.gateFloor)
     }
 
-    /// `rows` holds `T * 16` records of 72 B, token-major; `rowsOffset` must
-    /// be 2-byte aligned (the BF16 fields are read as `bfloat`).
+    /// `rows` holds `T * 16` records of `rowBytes` (72 B 4-bit records in
+    /// 1.x, 136 B Q8_0 rows in 2.0), token-major; `rowsOffset` must be 2-byte
+    /// aligned (the 16-bit fields are read as such).
     func encodeDequantRows(commandBuffer: MTLCommandBuffer,
                            rows: MTLBuffer, rowsOffset: Int = 0,
                            e: MTLBuffer, eOffset: Int = 0,
                            tokenCount: Int) {
         precondition(rowsOffset % 2 == 0, "rows must be 2-byte aligned")
-        var p = Self.params(tokenCount: tokenCount)
+        var p = params(tokenCount: tokenCount)
         guard let enc = commandBuffer.makeComputeCommandEncoder() else { return }
         enc.setComputePipelineState(psoDequant)
         enc.setBuffer(rows, offset: rowsOffset, index: 0)
         enc.setBuffer(e, offset: eOffset, index: 1)
         enc.setBytes(&p, length: MemoryLayout<Qwen4PLEParams>.stride, index: 2)
+        // 1.x: one thread per value; 2.0: one per 16 values (a Q8_0 half block).
+        let perThread = format == .mlx ? 1 : 16
         Qwen4HCAttnPLEDispatch.threads(enc, psoDequant,
-                                            count: tokenCount * Int(Self.heads * Self.headDim))
+                                            count: tokenCount * Int(Self.heads * Self.headDim) / perThread)
         enc.endEncoding()
     }
 
@@ -97,7 +108,7 @@ final class Qwen4PLE {
                     normQuery: MTLBuffer, normQueryOffset: Int = 0,
                     coef: MTLBuffer, coefOffset: Int = 0,
                     tokenCount: Int) {
-        var p = Self.params(tokenCount: tokenCount)
+        var p = params(tokenCount: tokenCount)
         guard let enc = commandBuffer.makeComputeCommandEncoder() else { return }
         enc.setComputePipelineState(psoGate)
         enc.setBuffer(key, offset: keyOffset, index: 0)
@@ -124,7 +135,7 @@ final class Qwen4PLE {
                        tokenCount: Int) {
         precondition(convState.length - convStateOffset >= Self.convStateBytes,
                      "conv state needs \(Self.convStateBytes) bytes")
-        var p = Self.params(tokenCount: tokenCount)
+        var p = params(tokenCount: tokenCount)
         guard let enc = commandBuffer.makeComputeCommandEncoder() else { return }
         enc.setComputePipelineState(psoConv)
         enc.setBuffer(value, offset: valueOffset, index: 0)

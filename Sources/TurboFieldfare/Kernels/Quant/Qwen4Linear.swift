@@ -33,6 +33,7 @@ final class Qwen4Linear {
     private let psoMatmul: MTLComputePipelineState
     private let psoGemv: MTLComputePipelineState
     private let psoEmbed: MTLComputePipelineState
+    private let psoEmbedBF16: MTLComputePipelineState
     private let psoWiden: MTLComputePipelineState
     private let psoSiluMul: MTLComputePipelineState
     private let psoSharedAdd: MTLComputePipelineState
@@ -41,6 +42,7 @@ final class Qwen4Linear {
         psoMatmul = try context.pipeline("qwen4_int8_mm_f16")
         psoGemv = try context.pipeline("qwen4_int8_gemv_f16")
         psoEmbed = try context.pipeline("qwen4_embed_int8_streams")
+        psoEmbedBF16 = try context.pipeline("qwen4_embed_bf16_streams")
         psoWiden = try context.pipeline("qwen4_f16_to_f32")
         psoSiluMul = try context.pipeline("qwen4_silu_mul_f16")
         psoSharedAdd = try context.pipeline("qwen4_shared_add")
@@ -129,6 +131,25 @@ final class Qwen4Linear {
         enc.setBuffer(x, offset: xOffset, index: 4)
         enc.setBytes(&p, length: MemoryLayout<Qwen4LinearParams>.stride, index: 5)
         Self.threads(enc, psoEmbed, t * d)
+        enc.endEncoding()
+    }
+
+    /// Format 2.0: `X[t, s, :] = rows[t, :]` widened from BF16, for each of
+    /// `streams` streams. `rows` holds the `t` tokens' embedding rows, BF16
+    /// `[t, d]`, in token order (read from `token_embd.bin`); its offset must
+    /// be even. `X` FP32 `[t, streams, d]`. Exact.
+    func encodeEmbedBF16(commandBuffer: MTLCommandBuffer,
+                         rows: MTLBuffer, rowsOffset: Int = 0,
+                         x: MTLBuffer, xOffset: Int = 0,
+                         t: Int, d: Int = 2048, streams: Int = 4) {
+        precondition(rowsOffset % 2 == 0 && t > 0)
+        var p = Qwen4LinearParams(m: UInt32(streams), n: UInt32(d), t: UInt32(t), xStride: 0, yStride: 0)
+        guard let enc = commandBuffer.makeComputeCommandEncoder() else { return }
+        enc.setComputePipelineState(psoEmbedBF16)
+        enc.setBuffer(rows, offset: rowsOffset, index: 0)
+        enc.setBuffer(x, offset: xOffset, index: 1)
+        enc.setBytes(&p, length: MemoryLayout<Qwen4LinearParams>.stride, index: 2)
+        Self.threads(enc, psoEmbedBF16, t * d)
         enc.endEncoding()
     }
 
