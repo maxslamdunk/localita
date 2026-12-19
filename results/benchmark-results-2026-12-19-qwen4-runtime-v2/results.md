@@ -61,3 +61,13 @@ forward. Worst relative L2 error per block, bound 5e-3:
 Router top-8 sets match where the logits separate (≥ 1e-3), weights within
 2e-3. Reading DeltaNet in 1.x's grouped order instead gives an error above
 0.2, so the test sees the head order.
+
+## Device kernel suites (iPhone 17, Apple10)
+
+`xcodebuild test-without-building` (Debug, built at `2e5d68f`'s code), 2026-12-19,
+plugged in: **284 tests in 76 suites passed**, 444 s. They include Phase 4b's
+`Qwen4GGUFLinearTests` and `GGUFIQReferenceTests`, and this phase's changed or
+new suites: `Qwen4DeltaNetTiledTests`, `Qwen4PLETests`,
+`Qwen4HyperConnectionTests`, `Qwen4FullAttentionTests`, `Qwen4IndexerTests`,
+`Qwen4LinearTests`. The benches skip without `QWEN4_KERNEL_BENCH`. Summary:
+`logs/device-kernel-suites.log`.
