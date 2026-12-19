@@ -117,6 +117,12 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// Expert slots per layer, after `slotsAsAffineMemory`.
     public var slotCount: Int { model.slotCount }
 
+    /// The loaded model's format and resident source, for logs: `1.x` (the
+    /// MLX-derived resident tensors) or `2.0` (ISTA's GGUF ones).
+    public var formatSummary: String {
+        "\(model.format == .gguf ? "2.0" : "1.x") source=\(model.sourceSnapshotHash ?? "none")"
+    }
+
     /// The experts' source and per-slot bytes.
     public var iqExpertsSummary: (source: String, strideSum: UInt64) {
         (model.iqExperts.source, model.iqExperts.strideSum)

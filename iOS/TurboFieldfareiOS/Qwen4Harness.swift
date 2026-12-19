@@ -294,6 +294,7 @@ enum Qwen4Harness {
                                      maxContext: maxContext, maxChunk: chunk, embeddingOnGPU: embeddingOnGPU)
         log.write("model-loaded slots=\(slots) chunk=\(chunk) context=\(maxContext) embed-gpu=\(embeddingOnGPU) seconds=\(String(format: "%.2f", Date().timeIntervalSince(t0)))"
             + " footprint=\(Mem.footprint())")
+        log.write("model-format=\(engine.formatSummary) folder=\(modelDirectory.deletingLastPathComponent().lastPathComponent)")
         let iq = engine.iqExpertsSummary
         log.write("iq-experts source=\(iq.source) slot-bytes-all-layers=\(iq.strideSum)")
         // Here rather than in `generate`, so the layer check takes it too.
