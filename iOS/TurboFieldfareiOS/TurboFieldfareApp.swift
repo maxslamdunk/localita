@@ -31,6 +31,8 @@ struct TurboFieldfareiOSApp: App {
                         .task {
                             if ModelSwitchCheck.isRequested {
                                 await ModelSwitchCheck.run(model)
+                            } else if ModelUpdateCheck.isRequested {
+                                await ModelUpdateCheck.run(model)
                             } else if BackgroundGenerationCheck.isRequested {
                                 await BackgroundGenerationCheck.run(model)
                             } else if ContextFillCheck.isRequested {
