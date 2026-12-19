@@ -1,0 +1,63 @@
+start 2026-12-19T19:36:53Z prof-short-A: --case short-explanation --qwen4-gpu-profile --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-19T19:38:24Z log=qwen4-generate-2026-12-19T193654Z.log
+[   81.22]   prefill routed s=0.700 ms_per_forward=699.758 buffers=632
+[   81.22]   prefill deltanet s=0.205 ms_per_forward=205.108 buffers=30
+[   81.22]   prefill hc s=0.106 ms_per_forward=106.460 buffers=80
+[   81.22]   prefill shared s=0.077 ms_per_forward=76.730 buffers=40
+[   81.22]   prefill router s=0.062 ms_per_forward=61.591 buffers=40
+[   81.22]   prefill fa-qkv s=0.037 ms_per_forward=37.067 buffers=10
+[   81.22]   prefill full-attn s=0.018 ms_per_forward=18.218 buffers=10
+[   81.22]   prefill head s=0.010 ms_per_forward=9.991 buffers=1
+[   81.22]   prefill ple s=0.009 ms_per_forward=9.301 buffers=1
+[   81.22]   prefill idx-prep s=0.004 ms_per_forward=3.903 buffers=10
+[   81.22]   prefill fa-attn s=0.002 ms_per_forward=1.864 buffers=10
+[   81.22]   prefill embed s=0.001 ms_per_forward=0.505 buffers=1
+[   81.22] [gpu-time decode profiled] total_s=36.532 per_forward_ms=67.03
+[   81.22]   decode deltanet s=12.770 ms_per_forward=23.432 buffers=16350
+[   81.22]   decode routed s=7.092 ms_per_forward=13.013 buffers=21800
+[   81.22]   decode head s=5.272 ms_per_forward=9.673 buffers=545
+[   81.22]   decode hc s=4.629 ms_per_forward=8.493 buffers=43600
+[   81.22]   decode fa-qkv s=2.260 ms_per_forward=4.147 buffers=5450
+[   81.22]   decode shared s=1.655 ms_per_forward=3.036 buffers=21800
+[   81.22]   decode router s=1.125 ms_per_forward=2.064 buffers=21800
+[   81.22]   decode full-attn s=0.992 ms_per_forward=1.821 buffers=5450
+[   81.22]   decode ple s=0.318 ms_per_forward=0.584 buffers=545
+[   81.22]   decode fa-attn s=0.215 ms_per_forward=0.395 buffers=5450
+[   81.22]   decode idx-prep s=0.202 ms_per_forward=0.370 buffers=5450
+[   81.22]   decode embed s=0.002 ms_per_forward=0.003 buffers=545
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+start 2026-12-19T19:42:29Z prof-short-B: --case short-explanation --qwen4-gpu-profile --qwen4-context 8192 --slots 25 --max-new 1024 --qwen4-folder qwen4-v2
+end 2026-12-19T19:44:05Z log=qwen4-generate-2026-12-19T194230Z.log
+[   83.39]   prefill routed s=0.780 ms_per_forward=779.796 buffers=631
+[   83.39]   prefill deltanet s=0.209 ms_per_forward=209.303 buffers=30
+[   83.39]   prefill hc s=0.092 ms_per_forward=91.629 buffers=80
+[   83.39]   prefill shared s=0.077 ms_per_forward=76.666 buffers=40
+[   83.39]   prefill router s=0.065 ms_per_forward=65.264 buffers=40
+[   83.39]   prefill fa-qkv s=0.033 ms_per_forward=33.233 buffers=10
+[   83.39]   prefill full-attn s=0.016 ms_per_forward=15.971 buffers=10
+[   83.39]   prefill head s=0.013 ms_per_forward=12.606 buffers=1
+[   83.39]   prefill ple s=0.007 ms_per_forward=7.412 buffers=1
+[   83.39]   prefill idx-prep s=0.004 ms_per_forward=3.732 buffers=10
+[   83.39]   prefill fa-attn s=0.002 ms_per_forward=2.063 buffers=10
+[   83.39]   prefill embed s=0.000 ms_per_forward=0.150 buffers=1
+[   83.39] [gpu-time decode profiled] total_s=37.614 per_forward_ms=70.57
+[   83.39]   decode deltanet s=10.450 ms_per_forward=19.606 buffers=15990
+[   83.39]   decode routed s=9.135 ms_per_forward=17.138 buffers=21320
+[   83.39]   decode hc s=5.846 ms_per_forward=10.967 buffers=42640
+[   83.39]   decode head s=4.513 ms_per_forward=8.467 buffers=533
+[   83.39]   decode fa-qkv s=2.092 ms_per_forward=3.924 buffers=5330
+[   83.39]   decode shared s=1.951 ms_per_forward=3.660 buffers=21320
+[   83.39]   decode router s=1.439 ms_per_forward=2.699 buffers=21320
+[   83.39]   decode full-attn s=0.827 ms_per_forward=1.552 buffers=5330
+[   83.39]   decode ple s=0.639 ms_per_forward=1.199 buffers=533
+[   83.39]   decode idx-prep s=0.427 ms_per_forward=0.800 buffers=5330
+[   83.39]   decode fa-attn s=0.295 ms_per_forward=0.554 buffers=5330
+[   83.39]   decode embed s=0.002 ms_per_forward=0.004 buffers=533
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
+done

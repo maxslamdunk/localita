@@ -1,0 +1,92 @@
+[    0.31] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.32] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/charging
+[    0.54] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.23 footprint=121259072
+[    0.55] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=qwen4-v2
+[    0.55] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.55] prefill-tensorops-attention=true
+[    0.55] one-token-gemv=true
+[    0.55] sparse-attention=true grouped-decode-attention=true
+[    0.55] prefill-matrix-units=true
+[    0.55] prefill-overlap=true
+[    0.55] gpu-keepalive=on
+[    0.55] early-read per-layer=2
+[    0.55] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.55] expert-skip=off
+[    1.61] warm mode=read bytes=1873690624 seconds=1.07
+[    1.61] mem footprint=122258496 peak=125862808 available=6320192448 sys-free=42 sys-wired=2809 sys-compressor=394 sys-filebacked=3335 compressions=32915082 decompressions=26171824
+[    8.84] text "**How Coastal Wetlands Reduce Flood Damage**\n\n"
+[   11.71] text "Coastal wetlands—salt marshes, mangrove forests, and similar ecosystems along shore"
+[   13.86] text "lines—act as natural buffers between open water and inland communities. Their flood"
+[   15.87] text "-reducing capacity comes from several physical mechanisms working together.\n\n"
+[   16.64] text "**Physical mechanisms**\n\n"
+[   19.27] text "When a storm surge pushes water inland, wetland vegetation creates drag. Dense stands"
+[   22.00] text " of marsh grasses, mangrove roots, and shrubs slow the flow, converting the kinetic"
+[   24.15] text " energy of moving water into friction. This means less water arrives at inland structures"
+[   26.17] mem tokens=128 footprint=1827475472 peak=1827475472 available=4614975472 sys-free=90 sys-wired=5797 sys-compressor=602 sys-filebacked=835 compressions=33128109 decompressions=26317719
+[   26.17] text " with destructive force. Simultaneously, the shallow, vegetated terrain causes water"
+[   28.03] text " to spread out laterally rather than concentrating in a narrow channel, reducing peak"
+[   30.03] text " water depth. Wetland soils also absorb and temporarily store water like a giant sponge"
+[   32.32] text ". A single acre of healthy marsh can hold thousands of gallons of floodwater, releasing"
+[   34.25] text " it gradually after the surge passes. The combined effect is a measurable drop in"
+[   36.04] text " flood height and velocity by the time water reaches developed areas behind the wet"
+[   36.59] text "land.\n\n"
+[   37.73] text "**Two important limits**\n\n"
+[   40.94] text "First, wetland effectiveness depends on width and condition. A narrow or degraded"
+[   42.81] text " marsh strip provides far less attenuation than a broad, healthy one. Studies consistently"
+[   44.32] mem tokens=256 footprint=1842745360 peak=1842745360 available=4599705584 sys-free=87 sys-wired=6014 sys-compressor=739 sys-filebacked=695 compressions=33230410 decompressions=26401552
+[   44.45] text " show that surge reduction becomes meaningful only when wetlands are several hundred"
+[   46.56] text " meters wide or more. Fragmentation, sediment starvation, or conversion to open water"
+[   47.63] text " sharply diminishes the protective function.\n\n"
+[   49.51] text "Second, wetlands cannot compensate for extreme events beyond their design capacity"
+[   51.54] text ". During a major hurricane or a surge that far exceeds historical norms, even extensive"
+[   53.59] text " wetlands may be overwhelmed. Their water-storage capacity has a ceiling, and once"
+[   55.46] text " saturated or submerged under very deep water, the buffering effect plateaus. Climate"
+[   57.37] text " change is pushing storm surges and sea levels toward conditions that can exceed this"
+[   58.07] text " ceiling more frequently.\n\n"
+[   60.73] text "**Risk reduction versus complete protection**\n\n"
+[   62.84] mem tokens=384 footprint=1857753128 peak=1857753128 available=4584697816 sys-free=86 sys-wired=5277 sys-compressor=512 sys-filebacked=1473 compressions=33309381 decompressions=26490663
+[   63.21] text "This distinction matters for policy and planning. A wetland that reduces a 2-meter"
+[   65.71] text " surge to 1.5 meters is performing genuine risk reduction—lowering expected damages"
+[   67.79] text " and the probability of catastrophic failure. But it is not equivalent to a seawall"
+[   70.11] text " or levee designed to hold a specific water level regardless of conditions. Wetlands"
+[   71.85] text " degrade gradually, require appropriate sediment supply and hydrology to persist,"
+[   73.76] text " and offer diminishing returns as storm intensity increases. Treating them as complete"
+[   75.02] text " protection encourages development in areas that remain vulnerable, while treating"
+[   76.78] text " them as risk reduction supports layered strategies: healthy wetlands paired with"
+[   78.59] text " managed retreat, elevated structures, or engineered defenses where needed.\n\n"
+[   80.43] mem tokens=512 footprint=1873334312 peak=1873334312 available=4569116632 sys-free=263 sys-wired=4973 sys-compressor=462 sys-filebacked=1476 compressions=33319942 decompressions=26508433
+[   80.79] text "In short, coastal wetlands are a powerful component of flood risk management, but"
+[   82.67] text " they work best as part of a broader approach rather than as a standalone guarantee"
+[   83.39] text " of safety."
+[   83.39] done prompt=74 prefill_s=5.10 generated=533 decode_s=76.67 tok_s=6.952 io_s=26.14 cb1wait_s=38.01 hit=0.7208 peak=1878839336 thermal=nominal
+[   83.39] mem end footprint=1878839336 peak=1878839336 available=4563611608 sys-free=275 sys-wired=5056 sys-compressor=496 sys-filebacked=1193 compressions=33326775 decompressions=26512789
+[   83.39] prefill io_s=3.88 gpu_wait_s=1.02 experts=4599 missed=4599
+[   83.39] expert-io decode_bytes_per_token_mib=138.80 prefill_mib=5196.6 early_reads=41574 used=22635 precision=0.544
+[   83.39] storage reads=66551 read_s=91.45 busy_s=61.20 busy_share=0.798 mean_read_ms=1.374
+[   83.39] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[   83.39] [gpu-time prefill profiled] total_s=1.298 per_forward_ms=1297.82
+[   83.39]   prefill routed s=0.780 ms_per_forward=779.796 buffers=631
+[   83.39]   prefill deltanet s=0.209 ms_per_forward=209.303 buffers=30
+[   83.39]   prefill hc s=0.092 ms_per_forward=91.629 buffers=80
+[   83.39]   prefill shared s=0.077 ms_per_forward=76.666 buffers=40
+[   83.39]   prefill router s=0.065 ms_per_forward=65.264 buffers=40
+[   83.39]   prefill fa-qkv s=0.033 ms_per_forward=33.233 buffers=10
+[   83.39]   prefill full-attn s=0.016 ms_per_forward=15.971 buffers=10
+[   83.39]   prefill head s=0.013 ms_per_forward=12.606 buffers=1
+[   83.39]   prefill ple s=0.007 ms_per_forward=7.412 buffers=1
+[   83.39]   prefill idx-prep s=0.004 ms_per_forward=3.732 buffers=10
+[   83.39]   prefill fa-attn s=0.002 ms_per_forward=2.063 buffers=10
+[   83.39]   prefill embed s=0.000 ms_per_forward=0.150 buffers=1
+[   83.39] [gpu-time decode profiled] total_s=37.614 per_forward_ms=70.57
+[   83.39]   decode deltanet s=10.450 ms_per_forward=19.606 buffers=15990
+[   83.39]   decode routed s=9.135 ms_per_forward=17.138 buffers=21320
+[   83.39]   decode hc s=5.846 ms_per_forward=10.967 buffers=42640
+[   83.39]   decode head s=4.513 ms_per_forward=8.467 buffers=533
+[   83.39]   decode fa-qkv s=2.092 ms_per_forward=3.924 buffers=5330
+[   83.39]   decode shared s=1.951 ms_per_forward=3.660 buffers=21320
+[   83.39]   decode router s=1.439 ms_per_forward=2.699 buffers=21320
+[   83.39]   decode full-attn s=0.827 ms_per_forward=1.552 buffers=5330
+[   83.39]   decode ple s=0.639 ms_per_forward=1.199 buffers=533
+[   83.39]   decode idx-prep s=0.427 ms_per_forward=0.800 buffers=5330
+[   83.39]   decode fa-attn s=0.295 ms_per_forward=0.554 buffers=5330
+[   83.39]   decode embed s=0.002 ms_per_forward=0.004 buffers=533

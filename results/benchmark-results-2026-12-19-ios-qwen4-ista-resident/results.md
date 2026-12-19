@@ -85,3 +85,34 @@ One B value is far out: long B2 read 6,341 MB at 128 tokens and 5,612 at 256.
   would cost ~0.57 GB of footprint against the same limit as today. The
   migration doc's "25 → 37 slots" framing for this decision does not hold.
 - Nothing here argues against Phase 6 (enabling the in-app upgrade).
+
+## Follow-up: the short-prefill profiling pair (profiling runs, not quoted as tok/s)
+
+One `--qwen4-gpu-profile` short run per arm, same build, 1.x first, then a
+240 s pause. Both started `nominal` and ended `nominal`, on charge (95%).
+Logs: `logs/prof-short-A.log`, `logs/prof-short-B.log`.
+
+| | 1.x profiled | 2.0 profiled | 1.x in the A/B (A1, A4) | 2.0 in the A/B (B2, B3) |
+| --- | --- | --- | --- | --- |
+| Prefill wall, s | **4.96** | 5.10 | 7.90, 7.50 | 4.90, 4.74 |
+| Prefill GPU wait, s | 1.02 | 1.02 | 3.68, 3.43 | 0.90, 0.80 |
+| Prefill GPU time (`[gpu-time prefill profiled]`), s | 1.230 | 1.298 | — | — |
+| `sys-free` at load, MB | 1,111 | 42 | 273, 38 | 1,358, (B3 not read) |
+
+**The profiled 1.x run did not show the cost.** Its prefill matched 2.0's,
+and the GPU work itself was the same on both models (1.23 against 1.30 s).
+So the 2.5–3 s is not in 1.x's kernels, and it is not a defect of the 1.x
+code worth fixing before 1.x is deleted. What differed was the phone's state
+at load: both slow 1.x runs began with 38–273 MB free, and the fast profiled
+one with 1,111 MB free.
+
+The likely mechanism, not proven: under memory pressure, some of 1.x's
+2.52 GB of mmapped resident pages are evicted between the warm read and the
+first forward. The first prefill then waits on the GPU to fault them back in
+from storage, and 2.5–3 s is 1.5–2 GB at storage speed. 2.0's resident set is
+649 MB smaller, so it is less exposed. One sign of that: the profiled 2.0 run
+began with only 42 MB free and was still fast (n=1).
+
+So the −37% in the A/B is a real effect of 2.0's smaller resident set on a
+loaded phone, rather than 1.x being slow in general. On a phone with plenty of
+free memory, short prefill is about the same on both.
