@@ -1,0 +1,61 @@
+[    0.43] case=long-synthesis sha256=b12e4a71493ad151d7a85b91e878ba784b116ef65de9fcb1b1b1c05198b537b8
+[    0.43] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=40%/unplugged
+[    0.48] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.05 footprint=121373712
+[    0.48] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.48] one-token-gemv=true
+[    0.48] sparse-attention=true grouped-decode-attention=true
+[    0.48] prefill-matrix-units=true
+[    0.48] prefill-overlap=true
+[    0.48] gpu-keepalive=on
+[    0.48] early-read per-layer=2
+[    0.48] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.48] expert-skip=off
+[    1.95] warm mode=read bytes=2522972160 seconds=1.46
+[    1.95] mem footprint=122225680 peak=126419864 available=6320225264 sys-free=1157 sys-wired=1645 sys-compressor=483 sys-filebacked=3901 compressions=21839533 decompressions=16967715
+[   49.53] text "## Technical Assessment: TurboFieldfare\n\n"
+[   51.94] text "**Core Constraint.** The project targets Apple Silicon Macs with only 8 GB of unified"
+[   55.70] text " memory. Gemma 4 26B-A4B has 26 billion total parameters and occupies roughly 14."
+[   58.22] text "3 GB on disk in 4-bit quantized form. Loading the full model is impossible within"
+[   60.29] text " that budget, so the runtime must keep only a subset resident and fetch the rest from"
+[   60.98] text " SSD on demand.\n\n"
+[   63.72] text "**Resident vs. Streamed Split.** The runtime permanently holds about 2 GB in RAM:"
+[   65.52] mem tokens=128 footprint=1854558272 peak=1885900864 available=4587892672 sys-free=82 sys-wired=5639 sys-compressor=528 sys-filebacked=788 compressions=21941733 decompressions=17047460
+[   65.99] text " the shared (non-routed) expert weights, the attention and router weights, and the"
+[   69.29] text " FP16 KV cache for up to 4K tokens. Everything else—specifically the 128 routed experts"
+[   72.18] text " per layer—is stored on disk in a custom `.gturbo` layout. At each layer, the router"
+[   75.02] text " selects the top-8 experts for a token. The CPU checks a 16-slot LFU cache; cache"
+[   77.00] text " misses trigger parallel `pread` calls into Metal-visible buffers. While those reads"
+[   79.15] text " are in flight, Metal already computes the shared-expert branch, overlapping I/O latency"
+[   79.81] text " with useful work.\n\n"
+[   82.05] mem tokens=256 footprint=1868894296 peak=1885900864 available=4573556648 sys-free=68 sys-wired=5734 sys-compressor=521 sys-filebacked=793 compressions=21941733 decompressions=17048446
+[   82.33] text "**Prefill vs. Decode.** During prompt prefill, tokens are processed in chunks of up"
+[   84.98] text " to 128. Because many tokens in a chunk may route to the same expert, a single SSD"
+[   87.01] text " read can serve multiple rows, amortizing I/O cost and reducing time-to-first-token"
+[   91.12] text ". During decode, generation is autoregressive—one token at a time—so each step demands"
+[   92.88] text " fresh expert reads with less opportunity for reuse. This makes decode throughput"
+[   94.22] text " more sensitive to SSD bandwidth and cache hit rate.\n\n"
+[   98.62] text "**Benchmark Caveats.** Reported decode speeds (5–6 tok/s on M2, 32–36 tok/s on M5"
+[  100.68] mem tokens=384 footprint=1883312216 peak=1885900864 available=4559138728 sys-free=84 sys-wired=5618 sys-compressor=518 sys-filebacked=785 compressions=21943240 decompressions=17049596
+[  100.68] text " Pro) depend heavily on prompt length, generation length, whether the OS page cache"
+[  102.50] text " already holds needed expert data, and competing memory pressure. The document explicitly"
+[  104.19] text " states these are reference points, not ceilings. Community results require closing"
+[  105.87] text " memory-heavy apps and verifying low memory pressure before measuring. Single-run"
+[  107.21] text " numbers without controlled conditions are not comparable across machines.\n\n"
+[  107.50] text "---\n\n"
+[  109.31] text "**Three Practical Rules for Evaluating Future Changes**\n\n"
+[  113.86] text "1. **Measure cache hit rate, not just throughput.** A change that raises the LFU cache"
+[  115.50] text " hit ratio will improve decode speed more than raw kernel optimizations, because SSD"
+[  116.51] text " reads dominate the decode critical path.\n\n"
+[  118.76] text "2. **Separate prefill and decode benchmarks.** A modification that helps chunked pre"
+[  119.25] mem tokens=512 footprint=1896943728 peak=1896943728 available=4545507216 sys-free=66 sys-wired=5745 sys-compressor=516 sys-filebacked=764 compressions=21943607 decompressions=17050822
+[  120.93] text "fill (e.g., larger chunk size) may hurt decode if it increases per-step memory or"
+[  122.32] text " I/O contention. Always report both phases independently.\n\n"
+[  124.43] text "3. **Control page-cache state before comparing runs.** If the OS has cached expert"
+[  126.18] text " data from a prior run, subsequent runs will appear faster without any runtime improvement"
+[  127.82] text ". Flush or note cache state explicitly in every benchmark."
+[  127.82] done prompt=2951 prefill_s=46.44 generated=581 decode_s=79.43 tok_s=7.314 io_s=33.13 cb1wait_s=33.24 hit=0.6612 peak=1906839664 thermal=nominal
+[  127.82] mem end footprint=1906839664 peak=1906839664 available=4535611280 sys-free=52 sys-wired=5665 sys-compressor=514 sys-filebacked=748 compressions=21943627 decompressions=17051281
+[  127.82] prefill io_s=21.19 gpu_wait_s=20.72 experts=25818 missed=25818
+[  127.82] expert-io decode_bytes_per_token_mib=153.94 prefill_mib=29200.4 early_reads=45318 used=28205 precision=0.622
+[  127.82] storage reads=80095 read_s=109.80 busy_s=68.41 busy_share=0.861 mean_read_ms=1.371
+[  127.82] gpu-keepalive windows=23240 links=61666 last_ran_out=3119 gated_tokens=0

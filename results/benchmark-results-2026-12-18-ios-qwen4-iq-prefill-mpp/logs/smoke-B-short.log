@@ -1,0 +1,25 @@
+[    0.39] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.39] prompt tokens=74 thinking=false max-new=64 thermal=nominal battery=45%/unplugged
+[    0.45] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.06 footprint=121390192
+[    0.45] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.45] one-token-gemv=true
+[    0.45] sparse-attention=true grouped-decode-attention=true
+[    0.45] prefill-matrix-units=true
+[    0.45] prefill-overlap=true
+[    0.45] gpu-keepalive=on
+[    0.45] early-read per-layer=2
+[    0.45] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.45] expert-skip=off
+[    1.90] warm mode=read bytes=2522972160 seconds=1.45
+[    1.90] mem footprint=122176624 peak=126518240 available=6320274320 sys-free=35 sys-wired=1742 sys-compressor=604 sys-filebacked=3381 compressions=21334122 decompressions=16518343
+[   12.91] text "Coastal wetlands—marshes, mangrove forests, and seagrass beds—function as natural"
+[   14.32] text " bio-engineers that mitigate flood damage through specific physical interactions with"
+[   15.96] text " water. Understanding these mechanisms requires looking at how they alter the energy"
+[   17.31] text " of the storm surge rather than simply blocking it.\n\n"
+[   18.13] text "**Physical Mechanisms**\n\n"
+[   18.25] done prompt=74 prefill_s=8.18 generated=64 decode_s=8.16 tok_s=7.840 io_s=3.30 cb1wait_s=3.56 hit=0.6935 peak=1813745752 thermal=nominal
+[   18.25] mem end footprint=1813745752 peak=1813745752 available=4628705192 sys-free=82 sys-wired=5558 sys-compressor=691 sys-filebacked=761 compressions=21473781 decompressions=16592816
+[   18.25] prefill io_s=3.94 gpu_wait_s=3.71 experts=4607 missed=4607
+[   18.25] expert-io decode_bytes_per_token_mib=148.51 prefill_mib=5205.7 early_reads=4992 used=2794 precision=0.560
+[   18.25] storage reads=8475 read_s=10.68 busy_s=6.87 busy_share=0.841 mean_read_ms=1.260
+[   18.25] gpu-keepalive windows=2560 links=6056 last_ran_out=392 gated_tokens=0

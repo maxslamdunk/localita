@@ -1,0 +1,6 @@
+[qwen4-iq-prefill-bench] variant ks=64 down_ks=64 down_rows=32 device=Apple A19 GPU gate_up_ms=25.59 (1.343 TFLOPs) down_ms=15.35 (1.119 TFLOPs) total_ms=40.94
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=64 down_rows=32 device=Apple A19 GPU gate_up_ms=23.25 (1.478 TFLOPs) down_ms=14.66 (1.172 TFLOPs) total_ms=37.92
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=32 down_rows=32 device=Apple A19 GPU gate_up_ms=21.71 (1.582 TFLOPs) down_ms=16.91 (1.016 TFLOPs) total_ms=38.62
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=32 down_rows=64 device=Apple A19 GPU gate_up_ms=21.17 (1.623 TFLOPs) down_ms=14.36 (1.197 TFLOPs) total_ms=35.53
+[qwen4-iq-prefill-bench] variant ks=32 down_ks=64 down_rows=64 device=Apple A19 GPU gate_up_ms=21.99 (1.563 TFLOPs) down_ms=13.40 (1.282 TFLOPs) total_ms=35.39
+[qwen4-iq-prefill-bench] variant ks=64 down_ks=32 down_rows=64 device=Apple A19 GPU gate_up_ms=23.45 (1.465 TFLOPs) down_ms=13.95 (1.232 TFLOPs) total_ms=37.40
