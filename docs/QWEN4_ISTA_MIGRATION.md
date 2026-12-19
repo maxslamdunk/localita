@@ -601,8 +601,11 @@ charging:
   reappears as exposed storage time, because a shorter `cb1` hides less of
   the early read.
 - **Prefill −4% long.** Short prefill was −37% (7.7 → 4.8 s, about 3 s sooner
-  to the first token). A fixed per-prefill GPU cost on the 1.x path went away;
-  which one is not identified.
+  to the first token). A profiling pair found the GPU work the same on both
+  models, and a profiled 1.x run that began with more free memory did not
+  show the cost. The likely cause is 1.x's larger mmapped resident set being
+  partly evicted, then faulted back in, on a loaded phone. It is not a 1.x
+  kernel defect.
 - **Controls held.** Arm A's text was byte-identical to the 1.x text from
   before the Phase 5 merge.
 
