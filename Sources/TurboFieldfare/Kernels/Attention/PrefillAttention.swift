@@ -56,10 +56,28 @@ final class PrefillAttention {
     private let psoCausalTiled: MTLComputePipelineState
     private let psoParamsSmoke: MTLComputePipelineState
     private let psoFullTensorOps2DValidityV2: MTLComputePipelineState?
+    /// The same TensorOps kernel at head_dim 256, for Qwen4's full attention.
+    private let psoFullTensorOps2DValidityV2HD256: MTLComputePipelineState?
 
     var tensorOps2DValidityV2Available: Bool {
         psoFullTensorOps2DValidityV2 != nil
     }
+
+    var tensorOps2DValidityV2HD256Available: Bool {
+        psoFullTensorOps2DValidityV2HD256 != nil
+    }
+
+    /// Which kernel `encodeCausal` runs, for tests that pin a model's shapes
+    /// to its fast path.
+    enum Selection: Equatable, Sendable {
+        case causalTiled
+        case tensorOps2D(headDim: UInt32)
+    }
+
+    /// The head widths the TensorOps kernel is built for. Both need 8 query
+    /// heads per KV head (16/2), because a threadgroup covers 8 query heads
+    /// of one KV head.
+    static let tensorOpsHeadDims: Set<UInt32> = [512, 256]
 
     convenience init(context: MetalContext) throws {
         try self.init(context: context, simulatingMissingTensorOps: false)
@@ -73,6 +91,7 @@ final class PrefillAttention {
         self.psoParamsSmoke = try context.pipeline("prefill_attention_params_smoke")
         if simulatingMissingTensorOps {
             self.psoFullTensorOps2DValidityV2 = nil
+            self.psoFullTensorOps2DValidityV2HD256 = nil
         } else {
             do {
                 self.psoFullTensorOps2DValidityV2 = try context.pipeline(
@@ -81,6 +100,15 @@ final class PrefillAttention {
                 self.psoFullTensorOps2DValidityV2 = nil
                 FileHandle.standardError.write(Data(
                     ("PrefillAttention: TensorOps 2D pipeline unavailable; "
+                     + "using causal-tiled fallback: \(error)\n").utf8))
+            }
+            do {
+                self.psoFullTensorOps2DValidityV2HD256 = try context.pipeline(
+                    "attention_prefill_full_tensorops_2d_validity_v2_hd256")
+            } catch {
+                self.psoFullTensorOps2DValidityV2HD256 = nil
+                FileHandle.standardError.write(Data(
+                    ("PrefillAttention: TensorOps 2D head-dim-256 pipeline unavailable; "
                      + "using causal-tiled fallback: \(error)\n").utf8))
             }
         }
@@ -105,31 +133,14 @@ final class PrefillAttention {
         }
         validate(effectiveParams)
 
-        let requestsTensorOps = path == .fullTensorOps2DPreferred
-            || path == .fullTensorOps2DValidityV2
-        // TensorOps starts its key loop at zero and ignores slidingWindow, so
-        // these are visibility guards rather than shape optimizations.
-        let windowNeverClips = effectiveParams.slidingWindow == 0
-            || effectiveParams.slidingWindow >= effectiveParams.kvValidCount
-        let tensorOpsShape = requestsTensorOps
-            && layerKind == .full
-            && kvRingCapacity == 0
-            && windowNeverClips
-            && effectiveParams.headDim == 512
-            && effectiveParams.numQHeads == 16
-            && effectiveParams.numKVHeads == 2
-            && effectiveParams.scale == 1.0
-        let tensorOpsPipeline = tensorOpsShape ? psoFullTensorOps2DValidityV2 : nil
-        let useTensorOps = tensorOpsPipeline != nil
+        let selection = selection(params: effectiveParams, kvRingCapacity: kvRingCapacity,
+                                  layerKind: layerKind, path: path)
+        let useTensorOps = selection != .causalTiled
         let pipeline: MTLComputePipelineState
-        if let tensorOpsPipeline {
-            pipeline = tensorOpsPipeline
-        } else if tensorOpsShape && path == .fullTensorOps2DValidityV2 {
-            preconditionFailure(
-                "TensorOps 2D prefill attention pipeline is unavailable on this Metal stack")
-        } else {
-            // Explicit mode also falls back for incompatible shapes. Benchmark
-            // fixtures must use 512/16/2 to prove that TensorOps ran.
+        switch selection {
+        case .tensorOps2D(let width):
+            pipeline = width == 256 ? psoFullTensorOps2DValidityV2HD256! : psoFullTensorOps2DValidityV2!
+        case .causalTiled:
             pipeline = causalTiledPipeline(kvRingCapacity: kvRingCapacity)
         }
         let headDim = Int(effectiveParams.headDim)
@@ -161,6 +172,44 @@ final class PrefillAttention {
         enc.endEncoding()
     }
 
+
+    /// The kernel `encodeCausal` runs for these arguments. An explicit
+    /// `.fullTensorOps2DValidityV2` request for a TensorOps shape whose
+    /// pipeline did not build stops here rather than falling back.
+    func selection(params: PrefillAttentionParams,
+                   kvRingCapacity: UInt32 = 0,
+                   layerKind: PrefillAttentionLayerKind = .full,
+                   path: RuntimePrefillAttentionPath) -> Selection {
+        let requestsTensorOps = path == .fullTensorOps2DPreferred
+            || path == .fullTensorOps2DValidityV2
+        // TensorOps starts its key loop at zero and ignores slidingWindow, so
+        // these are visibility guards rather than shape optimizations. The
+        // kernel applies `scale` itself, so any scale is fine.
+        let windowNeverClips = params.slidingWindow == 0
+            || params.slidingWindow >= params.kvValidCount
+        let tensorOpsShape = requestsTensorOps
+            && layerKind == .full
+            && kvRingCapacity == 0
+            && windowNeverClips
+            && Self.tensorOpsHeadDims.contains(params.headDim)
+            && params.numQHeads == 16
+            && params.numKVHeads == 2
+        guard tensorOpsShape else {
+            // Explicit mode also falls back for incompatible shapes. Benchmark
+            // fixtures must use a TensorOps shape to prove that TensorOps ran.
+            return .causalTiled
+        }
+        let available = params.headDim == 256
+            ? psoFullTensorOps2DValidityV2HD256 != nil
+            : psoFullTensorOps2DValidityV2 != nil
+        if available { return .tensorOps2D(headDim: params.headDim) }
+        if path == .fullTensorOps2DValidityV2 {
+            preconditionFailure(
+                "TensorOps 2D prefill attention pipeline (head dim \(params.headDim)) "
+                + "is unavailable on this Metal stack")
+        }
+        return .causalTiled
+    }
 
     private func validate(_ params: PrefillAttentionParams) {
         precondition(params.headDim > 0, "headDim must be positive")

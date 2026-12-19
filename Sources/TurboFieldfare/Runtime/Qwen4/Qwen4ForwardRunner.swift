@@ -161,6 +161,10 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         set { linear.mppEnabled = newValue }
     }
 
+    /// Prefill's dense full attention on the TensorOps kernel (on) or the
+    /// scalar tiled kernel, for A/B runs.
+    var prefillTensorOpsAttention = true
+
     /// Decode's projections on the one-token GEMV (on) or the T-token matmul.
     var oneTokenGEMV: Bool {
         get { linear.gemvEnabled }
@@ -738,7 +742,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             fullAttn.encodeAttention(commandBuffer: cb, attention: attention, prefillAttention: prefillAttention,
                                      q: q16, kCache: kCache[f], vCache: vCache[f], out: attnOut16,
                                      tokenCount: T, startPosition: position,
-                                     grouped: groupedDecodeAttention)
+                                     grouped: groupedDecodeAttention,
+                                     prefillPath: prefillTensorOpsAttention
+                                        ? Qwen4FullAttention.defaultPrefillPath : .causalTiled)
         }
         cb = try section(cb, "fa-attn")
         fullAttn.encodeOutputGate(commandBuffer: cb, attn: attnOut16, qg: qg16, out: gated16, tokenCount: T)

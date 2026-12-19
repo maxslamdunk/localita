@@ -27,7 +27,8 @@ import TurboFieldfareAppCore
 ///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
 ///   the default is the app's, `read`).
 ///   `--qwen4-no-mpp` puts prefill's projections back on the T-token matmul
-///   (A/B only). `--qwen4-no-overlap` reads, runs and waits prefill's
+///   (A/B only). `--qwen4-tiled-attention` puts prefill's dense full
+///   attention back on the scalar tiled kernel (A/B only). `--qwen4-no-overlap` reads, runs and waits prefill's
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
 ///   prefill chunk (default 1024, the app's). `--qwen4-early-read N` reads N predicted experts of the next layer
 ///   while storage is idle (0 is off; the default is the app's, 2).
@@ -441,6 +442,8 @@ enum Qwen4Harness {
             + " grouped-decode-attention=\(engine.groupedDecodeAttention)")
         engine.prefillMatrixUnits = !LaunchArguments.all.contains("--qwen4-no-mpp")
         log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
+        engine.prefillTensorOpsAttention = !LaunchArguments.all.contains("--qwen4-tiled-attention")
+        log.write("prefill-tensorops-attention=\(engine.prefillTensorOpsAttention)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
         log.write("prefill-overlap=\(engine.overlapPrefillReads)")
         // The app's default (`Qwen4Engine.defaultGPUKeepAlive`) unless a flag says otherwise.

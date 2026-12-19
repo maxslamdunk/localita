@@ -227,6 +227,13 @@ public final class Qwen4Engine: @unchecked Sendable {
         set { runner.prefillMatrixUnits = newValue }
     }
 
+    /// Prefill's dense full attention on the TensorOps kernel at head_dim 256
+    /// (default) or the scalar tiled kernel, for A/B runs.
+    public var prefillTensorOpsAttention: Bool {
+        get { runner.prefillTensorOpsAttention }
+        set { runner.prefillTensorOpsAttention = newValue }
+    }
+
     /// Prefill's routed tiles read while the previous tile runs (default),
     /// or one after another, for A/B runs.
     public var overlapPrefillReads: Bool {

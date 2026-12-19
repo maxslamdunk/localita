@@ -114,9 +114,22 @@ final class Qwen4FullAttention {
         enc.endEncoding()
     }
 
+    /// The prefill attention path Qwen4 asks for: the TensorOps kernel at
+    /// head_dim 256. On iOS the request is explicit, so a phone whose stack
+    /// cannot build it stops loudly instead of running the scalar tiled
+    /// kernel; the Mac prefers it and falls back.
+    static var defaultPrefillPath: RuntimePrefillAttentionPath {
+        #if os(iOS)
+        .fullTensorOps2DValidityV2
+        #else
+        .fullTensorOps2DPreferred
+        #endif
+    }
+
     /// Causal GQA over positions `0 ..< startPosition + tokenCount` of the
-    /// cache. `T == 1` uses the split-KV decode kernel; `T > 1` the tiled
-    /// prefill kernel. `out` is FP16 `[T, 16, 256]`. `grouped` picks the
+    /// cache. `T == 1` uses the split-KV decode kernel; `T > 1` the prefill
+    /// kernel `prefillPath` selects (TensorOps by default, `.causalTiled`
+    /// for A/B runs). `out` is FP16 `[T, 16, 256]`. `grouped` picks the
     /// grouped vector decode kernel, bit-identical to the other.
     func encodeAttention(commandBuffer: MTLCommandBuffer,
                          attention: Attention,
@@ -127,7 +140,8 @@ final class Qwen4FullAttention {
                          out: MTLBuffer, outOffset: Int = 0,
                          tokenCount: Int,
                          startPosition: Int,
-                         grouped: Bool = true) {
+                         grouped: Bool = true,
+                         prefillPath: RuntimePrefillAttentionPath = Qwen4FullAttention.defaultPrefillPath) {
         precondition(tokenCount > 0, "tokenCount must be positive")
         if tokenCount == 1 {
             attention.encodeFull(commandBuffer: commandBuffer,
@@ -146,7 +160,21 @@ final class Qwen4FullAttention {
         guard let prefillAttention else {
             preconditionFailure("T > 1 needs a PrefillAttention")
         }
-        let params = PrefillAttentionParams(
+        let params = Self.prefillParams(tokenCount: tokenCount, startPosition: startPosition)
+        prefillAttention.encodeCausal(commandBuffer: commandBuffer,
+                                      q: q, qOffset: qOffset,
+                                      k: kCache, kOffset: kCacheOffset,
+                                      v: vCache, vOffset: vCacheOffset,
+                                      out: out, outOffset: outOffset,
+                                      params: params,
+                                      layerKind: .full,
+                                      path: prefillPath)
+    }
+
+    /// The prefill attention arguments for a chunk of `tokenCount` queries
+    /// starting at `startPosition`, as `encodeAttention` passes them.
+    static func prefillParams(tokenCount: Int, startPosition: Int) -> PrefillAttentionParams {
+        PrefillAttentionParams(
             startPosition: UInt32(startPosition),
             queryCount: UInt32(tokenCount),
             headDim: Self.headDim,
@@ -158,14 +186,6 @@ final class Qwen4FullAttention {
             qTokenStrideElements: Self.qWidth,
             oTokenStrideElements: Self.qWidth,
             scale: Self.scale)
-        prefillAttention.encodeCausal(commandBuffer: commandBuffer,
-                                      q: q, qOffset: qOffset,
-                                      k: kCache, kOffset: kCacheOffset,
-                                      v: vCache, vOffset: vCacheOffset,
-                                      out: out, outOffset: outOffset,
-                                      params: params,
-                                      layerKind: .full,
-                                      path: .causalTiled)
     }
 
     /// `out = attn * sigmoid(gate)`, gate read from `qg`. FP16 `[T, 4096]`.

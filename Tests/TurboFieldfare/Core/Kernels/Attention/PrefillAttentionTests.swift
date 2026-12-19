@@ -216,6 +216,56 @@ import TurboFieldfareValidationSupport
         #expect(preferred == tiled)
     }
 
+    /// Qwen4's full attention: head_dim 256, 16/2 heads, scale 1/16, on the
+    /// head-dim-256 TensorOps kernel, at key-tile boundaries and up to the
+    /// 2,051 positions dense attention covers before the sparse path.
+    @Test(arguments: [
+        (1, 1), (63, 1), (64, 1), (65, 1), (257, 1), (1_024, 1), (2_051, 1),
+        (16, 16), (100, 37), (1_000, 64),
+    ])
+    func tensorOps2DHeadDim256MatchesReference(_ visibleKeys: Int, _ chunk: Int) throws {
+        let context = try MetalContext()
+        let attention = try PrefillAttention(context: context)
+        guard attention.tensorOps2DHeadDim256AvailableOrRequired() else { return }
+        var fixture = Self.makeFixture(start: visibleKeys - chunk,
+                                       chunk: chunk,
+                                       window: 0,
+                                       seed: 0xB256 + UInt64(visibleKeys * 131 + chunk),
+                                       headDim: 256,
+                                       qHeads: 16,
+                                       kvHeads: 2)
+        fixture.scale = 1.0 / 16.0
+        let candidate = try Self.runKernel(fixture, path: .fullTensorOps2DValidityV2)
+        let repeated = try Self.runKernel(fixture, path: .fullTensorOps2DValidityV2)
+        let reference = Self.reference(fixture)
+        let maxAbs = RelError.maxAbsDiff(candidate, reference)
+        let rel = RelError.compute(actual: candidate, reference: reference)
+        #expect(candidate == repeated,
+                "TensorOps 2D hd256 is not byte-stable at \(visibleKeys) keys, chunk \(chunk)")
+        #expect(maxAbs <= 2e-2, "TensorOps 2D hd256 maxAbs=\(maxAbs) rel=\(rel) keys=\(visibleKeys)")
+        #expect(rel <= 2e-2, "TensorOps 2D hd256 rel=\(rel) maxAbs=\(maxAbs) keys=\(visibleKeys)")
+    }
+
+    /// Qwen4's prefill shapes select the head-dim-256 TensorOps kernel, and
+    /// on iOS the pipeline must exist: no silent fallback to the scalar
+    /// tiled kernel on the phone.
+    @Test func qwen4PrefillShapesSelectTensorOps() throws {
+        let context = try MetalContext()
+        let attention = try PrefillAttention(context: context)
+        #if os(iOS)
+        #expect(attention.tensorOps2DValidityV2HD256Available,
+                "the head-dim-256 TensorOps attention pipeline did not build on this phone")
+        #expect(Qwen4FullAttention.defaultPrefillPath == .fullTensorOps2DValidityV2)
+        #endif
+        guard attention.tensorOps2DValidityV2HD256Available else { return }
+        for (tokens, start) in [(16, 0), (61, 0), (1_024, 0), (1_024, 1_024), (3, 2_048)] {
+            let params = Qwen4FullAttention.prefillParams(tokenCount: tokens, startPosition: start)
+            #expect(attention.selection(params: params, path: Qwen4FullAttention.defaultPrefillPath)
+                    == .tensorOps2D(headDim: 256), "T=\(tokens) start=\(start)")
+            #expect(attention.selection(params: params, path: .causalTiled) == .causalTiled)
+        }
+    }
+
     /// TensorOps starts its key loop at zero, so a production-shaped request
     /// with a clipping window must use the tiled path even when the pipeline is
     /// available.
@@ -482,5 +532,16 @@ import TurboFieldfareValidationSupport
             }
         }
         return out
+    }
+}
+
+private extension PrefillAttention {
+    /// On iOS the head-dim-256 pipeline is required, so a missing one fails
+    /// the test instead of skipping it.
+    func tensorOps2DHeadDim256AvailableOrRequired() -> Bool {
+        #if os(iOS)
+        #expect(tensorOps2DValidityV2HD256Available)
+        #endif
+        return tensorOps2DValidityV2HD256Available
     }
 }

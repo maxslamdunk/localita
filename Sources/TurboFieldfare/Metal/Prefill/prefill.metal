@@ -1196,7 +1196,11 @@ kernel void attention_prefill_causal_tiled(
 constant constexpr int kPrefillTensorOpsOutputs = 8;
 constant constexpr int kPrefillTensorOpsKeys = 64;
 constant constexpr int kPrefillTensorOpsHeadDim = 512;
+// Qwen4's full-attention layers: head_dim 256, 16 query heads over 2 KV heads,
+// the same 8 query heads per KV head as Gemma's, so only the width changes.
+constant constexpr int kPrefillTensorOpsHeadDim256 = 256;
 
+template <int HeadDim>
 static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
     device const half* Q,
     device half* K,
@@ -1216,11 +1220,11 @@ static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
     constexpr auto qk_desc = matmul2d_descriptor(
         kPrefillTensorOpsOutputs,
         kPrefillTensorOpsKeys,
-        kPrefillTensorOpsHeadDim,
+        HeadDim,
         false, true, false);
     constexpr auto pv_desc = matmul2d_descriptor(
         kPrefillTensorOpsOutputs,
-        kPrefillTensorOpsHeadDim,
+        HeadDim,
         kPrefillTensorOpsKeys,
         false, false, false);
     matmul2d<qk_desc, execution_simdgroups<4>> qk_op;
@@ -1241,11 +1245,11 @@ static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
     const uint kvh = qh_start / q_per_kv;
 
     for (uint linear = lid;
-         linear < uint(kPrefillTensorOpsOutputs * kPrefillTensorOpsHeadDim);
+         linear < uint(kPrefillTensorOpsOutputs * HeadDim);
          linear += threads) {
         const uint output_row =
-            linear / uint(kPrefillTensorOpsHeadDim);
-        const uint d = linear % uint(kPrefillTensorOpsHeadDim);
+            linear / uint(HeadDim);
+        const uint d = linear % uint(HeadDim);
         if (valid_query_rows != 0u) {
             query_tile[linear] = Q[
                 query_start * p.qTokenStrideElements
@@ -1265,9 +1269,9 @@ static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
     threadgroup_half_tensor query_tensor(
         query_tile,
         dextents<int32_t, 2>(
-            kPrefillTensorOpsHeadDim,
+            HeadDim,
             kPrefillTensorOpsOutputs),
-        array<int32_t, 2>({1, kPrefillTensorOpsHeadDim}));
+        array<int32_t, 2>({1, HeadDim}));
     threadgroup_float_tensor weight_tensor(
         weight_tile,
         dextents<int32_t, 2>(
@@ -1290,7 +1294,7 @@ static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
     auto query_slice = query_tensor.slice(0, 0);
     auto first_value_slice = value_tensor.slice(0, 0);
     auto output_accumulator =
-        pv_op.get_destination_cooperative_tensor<
+        pv_op.template get_destination_cooperative_tensor<
             decltype(weight_tensor), decltype(first_value_slice), float>();
     #pragma clang loop unroll(full)
     for (int element = 0;
@@ -1310,7 +1314,7 @@ static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
          key_start += uint(kPrefillTensorOpsKeys)) {
         auto key_slice = key_tensor.slice(0, int32_t(key_start));
         auto score_product =
-            qk_op.get_destination_cooperative_tensor<
+            qk_op.template get_destination_cooperative_tensor<
                 decltype(query_slice), decltype(key_slice), float>();
         #pragma clang loop unroll(full)
         for (int element = 0;
@@ -1381,7 +1385,7 @@ static inline void attention_prefill_full_tensorops_2d_validity_v2_impl(
 
         auto value_slice = value_tensor.slice(0, int32_t(key_start));
         auto output_product =
-            pv_op.get_destination_cooperative_tensor<
+            pv_op.template get_destination_cooperative_tensor<
                 decltype(weight_tensor), decltype(value_slice), float>();
         #pragma clang loop unroll(full)
         for (int element = 0;
@@ -1452,7 +1456,34 @@ kernel void attention_prefill_full_tensorops_2d_validity_v2(
     threadgroup float row_max[kPrefillTensorOpsOutputs];
     threadgroup float row_sum[kPrefillTensorOpsOutputs];
     threadgroup float row_old_scale[kPrefillTensorOpsOutputs];
-    attention_prefill_full_tensorops_2d_validity_v2_impl(
+    attention_prefill_full_tensorops_2d_validity_v2_impl<kPrefillTensorOpsHeadDim>(
+        Q, K, V, O, p, tg, lid, threads3.x,
+        query_tile, score_tile, weight_tile,
+        row_max, row_sum, row_old_scale);
+}
+
+// The same kernel at head_dim 256 (Qwen4). The Swift selector dispatches it
+// only for 256/16/2 full attention with every prior key visible.
+kernel void attention_prefill_full_tensorops_2d_validity_v2_hd256(
+    device const half* Q [[buffer(0)]],
+    device half* K [[buffer(1)]],
+    device half* V [[buffer(2)]],
+    device half* O [[buffer(3)]],
+    constant PrefillAttentionParams& p [[buffer(4)]],
+    uint3 tg [[threadgroup_position_in_grid]],
+    uint lid [[thread_index_in_threadgroup]],
+    uint3 threads3 [[threads_per_threadgroup]]
+) {
+    threadgroup half query_tile[
+        kPrefillTensorOpsOutputs * kPrefillTensorOpsHeadDim256];
+    threadgroup float score_tile[
+        kPrefillTensorOpsOutputs * kPrefillTensorOpsKeys];
+    threadgroup float weight_tile[
+        kPrefillTensorOpsOutputs * kPrefillTensorOpsKeys];
+    threadgroup float row_max[kPrefillTensorOpsOutputs];
+    threadgroup float row_sum[kPrefillTensorOpsOutputs];
+    threadgroup float row_old_scale[kPrefillTensorOpsOutputs];
+    attention_prefill_full_tensorops_2d_validity_v2_impl<kPrefillTensorOpsHeadDim256>(
         Q, K, V, O, p, tg, lid, threads3.x,
         query_tile, score_tile, weight_tile,
         row_max, row_sum, row_old_scale);
