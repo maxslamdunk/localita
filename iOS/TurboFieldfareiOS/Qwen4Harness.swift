@@ -217,6 +217,9 @@ enum Qwen4Harness {
             + " footprint=\(Mem.footprint())")
         let iq = engine.iqExpertsSummary
         log.write("iq-experts source=\(iq.source) slot-bytes-all-layers=\(iq.strideSum)")
+        // Here rather than in `generate`, so the layer check takes it too.
+        engine.prefillTensorOpsAttention = !LaunchArguments.all.contains("--qwen4-tiled-attention")
+        log.write("prefill-tensorops-attention=\(engine.prefillTensorOpsAttention)")
         return engine
     }
 
@@ -442,8 +445,6 @@ enum Qwen4Harness {
             + " grouped-decode-attention=\(engine.groupedDecodeAttention)")
         engine.prefillMatrixUnits = !LaunchArguments.all.contains("--qwen4-no-mpp")
         log.write("prefill-matrix-units=\(engine.prefillMatrixUnits)")
-        engine.prefillTensorOpsAttention = !LaunchArguments.all.contains("--qwen4-tiled-attention")
-        log.write("prefill-tensorops-attention=\(engine.prefillTensorOpsAttention)")
         engine.overlapPrefillReads = !LaunchArguments.all.contains("--qwen4-no-overlap")
         log.write("prefill-overlap=\(engine.overlapPrefillReads)")
         // The app's default (`Qwen4Engine.defaultGPUKeepAlive`) unless a flag says otherwise.
