@@ -1,0 +1,17 @@
+== ista-ref-hf (30735820) on <node> at 2026-12-19T00:56:35+01:00
+== llama.cpp 845648f8+parse-special+hdmd, model Qwen/Qwen4-35B-A3B@849378c8db0d, load-mode none, lazy-mode off
+threads 64
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+transformers 5.26.0, torch 2.11.0+cpu
+loaded 891 parameters
+model built in 289.8 s
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[short-explanation] prefill 74 tokens in 540.7 s
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[short-explanation] greedy: 'Coastal wetlands—mangroves, salt marshes, se'
+[medium-review] prefill 438 tokens in 582.0 s
+[medium-review] greedy: '**Cache Design Review**\n\n## Critical Correctness Risks\n\n**1.'
+2.0G	/scratch/<user>/qwen4-ista-ref/dumps/hf
+hf dump ok
