@@ -1,0 +1,10 @@
+[qwen4-gguf-bench] gemv q5k m=2048 k=4096 device=Apple M1 ms=0.118 GBs=48.7 floor_ms=0.158 floor_GBs=56.2 ratio_GBs=0.87 speedup=1.34
+[qwen4-gguf-bench] gemv q5k m=4096 k=4096 device=Apple M1 ms=0.223 GBs=51.7 floor_ms=0.312 floor_GBs=57.2 ratio_GBs=0.90 speedup=1.40
+[qwen4-gguf-bench] gemv q5k m=8192 k=4096 device=Apple M1 ms=0.443 GBs=52.1 floor_ms=0.643 floor_GBs=55.4 ratio_GBs=0.94 speedup=1.45
+[qwen4-gguf-bench] gemv q5k m=4096 k=2048 device=Apple M1 ms=0.145 GBs=39.7 floor_ms=0.160 floor_GBs=55.7 ratio_GBs=0.71 speedup=1.10
+[qwen4-gguf-bench] gemv q5k m=2048 k=2048 device=Apple M1 ms=0.093 GBs=31.1 floor_ms=0.093 floor_GBs=47.9 ratio_GBs=0.65 speedup=1.00
+[qwen4-gguf-bench] gemv q4k m=2048 k=4096 device=Apple M1 ms=0.138 GBs=34.1 floor_ms=0.158 floor_GBs=56.4 ratio_GBs=0.60 speedup=1.14
+[qwen4-gguf-bench] gemv q4k m=8192 k=4096 device=Apple M1 ms=0.407 GBs=46.4 floor_ms=0.616 floor_GBs=57.9 ratio_GBs=0.80 speedup=1.51
+[qwen4-gguf-bench] gemv iq4xs m=2048 k=4096 device=Apple M1 ms=0.106 GBs=42.0 floor_ms=0.174 floor_GBs=51.2 ratio_GBs=0.82 speedup=1.64
+[qwen4-gguf-bench] gemv iq4xs m=8192 k=4096 device=Apple M1 ms=0.311 GBs=57.3 floor_ms=0.610 floor_GBs=58.4 ratio_GBs=0.98 speedup=1.96
+[qwen4-gguf-bench] gemv all-shapes GBs=47.8 ms=1.98 floor_ms=2.92

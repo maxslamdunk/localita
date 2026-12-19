@@ -191,6 +191,8 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_gguf_loader",
         // After the loader, whose decoders it calls.
         "qwen4_moe_iq_mpp",
+        // After the loader, whose decoders it calls.
+        "qwen4_gguf_linear",
         "qwen4_ple",
         "qwen4_linear",
         "gpu_keepalive",
@@ -214,6 +216,7 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_moe_iq": "Metal/MoE",
         "qwen4_moe_iq_mpp": "Metal/MoE",
         "qwen4_gguf_loader": "Metal/Quant",
+        "qwen4_gguf_linear": "Metal/Quant",
         "qwen4_ple": "Metal/Primitives",
         "qwen4_linear": "Metal/Quant",
         "rmsnorm": "Metal/Primitives",
