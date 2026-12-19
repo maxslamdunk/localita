@@ -1,0 +1,16 @@
+#!/bin/bash
+# CPU: compare_dumps.py over the reference dumps that exist (pass DUMPS="name=dir ..." to choose).
+#SBATCH --job-name=ista-ref-compare
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --time=00:30:00
+set -euo pipefail
+source "${ME:-/scratch/$USER/qwen4-ista-ref}/scripts/jobs/common.sh"
+load_modules "$MODULES_PY"
+args=()
+for d in ${DUMPS:-llama-cpu-f32 llama-cpu-f16-fa llama-f32 llama-f16-fa hf}; do
+    [ -f "$ME/dumps/$d/summary.json" ] && args+=(--dump "$d=$ME/dumps/$d")
+done
+"$VENV/bin/python" -I "$ME/scripts/compare_dumps.py" "${args[@]}" ${PAIRS:+--pairs "$PAIRS"} \
+    --json "$ME/results/compare-${TAG:-all}.json" | tee "$ME/results/compare-${TAG:-all}.txt"

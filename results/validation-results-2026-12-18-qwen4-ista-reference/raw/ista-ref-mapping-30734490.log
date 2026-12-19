@@ -1,0 +1,127 @@
+== ista-ref-mapping (30734490) on <node> at 2026-12-18T22:26:03+01:00
+== llama.cpp 845648f8+parse-special+hdmd, model Qwen/Qwen4-35B-A3B@849378c8db0d, load-mode none, lazy-mode off
+[attn_qkv_gate L0] blk.0.attn_qkv_gate.weight Q4_K [2048, 12288]: pred 0.09006, identity 1.259, blocks 96/96 as predicted (36 identity), best 0.0918 second 1.27
+[ssm_beta_alpha L0] blk.0.ssm_beta_alpha.weight BF16 [2048, 64]: pred 0.006815, identity 1.325, blocks 64/64 as predicted (4 identity), best 0.00682 second 1.06
+[ssm_out L0] blk.0.ssm_out.weight Q6_K [4096, 2048]: pred 0.02517, identity 1.367, blocks 32/32 as predicted (2 identity), best 0.0261 second 1.31
+[ssm_a L0] blk.0.ssm_a F32 [32]: pred 2.076e-08, identity 1.338, F32 low16 zero=False
+[ssm_dt.bias L0] blk.0.ssm_dt.bias F32 [32]: pred 0, identity 0.9422, F32 low16 zero=True
+[ssm_conv1d L0] blk.0.ssm_conv1d.weight F32 [4, 8192]: pred 0, identity 0, blocks 64/64 as predicted (34 identity), best 0 second 1.1, F32 low16 zero=True
+[ssm_norm L0] blk.0.ssm_norm.weight F32 [128]: pred 0, F32 low16 zero=True
+[attn_qkv_gate L1] blk.1.attn_qkv_gate.weight IQ4_XS [2048, 12288]: pred 0.1011, identity 1.258, blocks 96/96 as predicted (36 identity), best 0.103 second 1.27
+[ssm_beta_alpha L1] blk.1.ssm_beta_alpha.weight BF16 [2048, 64]: pred 0.00754, identity 1.276, blocks 64/64 as predicted (4 identity), best 0.00754 second 0.93
+[ssm_out L1] blk.1.ssm_out.weight Q5_K [4096, 2048]: pred 0.04344, identity 1.371, blocks 32/32 as predicted (2 identity), best 0.0443 second 1.33
+[ssm_a L1] blk.1.ssm_a F32 [32]: pred 1.905e-08, identity 1.301, F32 low16 zero=False
+[ssm_dt.bias L1] blk.1.ssm_dt.bias F32 [32]: pred 0, identity 0.8524, F32 low16 zero=True
+[ssm_conv1d L1] blk.1.ssm_conv1d.weight F32 [4, 8192]: pred 0, identity 0, blocks 64/64 as predicted (34 identity), best 0 second 1.11, F32 low16 zero=True
+[ssm_norm L1] blk.1.ssm_norm.weight F32 [128]: pred 0, F32 low16 zero=True
+[attn_qkv_gate L38] blk.38.attn_qkv_gate.weight Q4_K [2048, 12288]: pred 0.09111, identity 1.244, blocks 96/96 as predicted (36 identity), best 0.0922 second 1.21
+[ssm_beta_alpha L38] blk.38.ssm_beta_alpha.weight BF16 [2048, 64]: pred 0.008576, identity 1.262, blocks 64/64 as predicted (4 identity), best 0.00858 second 0.775
+[ssm_out L38] blk.38.ssm_out.weight Q4_K [4096, 2048]: pred 0.09013, identity 1.371, blocks 32/32 as predicted (2 identity), best 0.093 second 1.29
+[ssm_a L38] blk.38.ssm_a F32 [32]: pred 2.504e-08, identity 1.19, F32 low16 zero=False
+[ssm_dt.bias L38] blk.38.ssm_dt.bias F32 [32]: pred 0, identity 0.6741, F32 low16 zero=True
+[ssm_conv1d L38] blk.38.ssm_conv1d.weight F32 [4, 8192]: pred 0, identity 0, blocks 64/64 as predicted (34 identity), best 0 second 1.03, F32 low16 zero=True
+[ssm_norm L38] blk.38.ssm_norm.weight F32 [128]: pred 0, F32 low16 zero=True
+[attn_q L3] blk.3.attn_q.weight IQ4_XS [2048, 8192]: pred 0.09057, blocks 32/32 as predicted (32 identity), best 0.0919 second 1.22
+[attn_k L3] blk.3.attn_k.weight BF16 [2048, 512]: pred 0.006458
+[attn_v L3] blk.3.attn_v.weight BF16 [2048, 512]: pred 0.006881
+[attn_output L3] blk.3.attn_output.weight Q5_K [4096, 2048]: pred 0.04481
+[attn_q_norm L3] blk.3.attn_q_norm.weight F32 [256]: pred 0.001819, F32 low16 zero=False
+[attn_k_norm L3] blk.3.attn_k_norm.weight F32 [256]: pred 0.00178, F32 low16 zero=False
+[indexer.q_proj L3] blk.3.indexer.q_proj.weight BF16 [2048, 512]: pred 0.006194
+[indexer.k_proj L3] blk.3.indexer.k_proj.weight BF16 [2048, 128]: pred 0.007056
+[indexer.q_norm L3] blk.3.indexer.q_norm.weight F32 [128]: pred 0.002025, F32 low16 zero=False
+[indexer.k_norm L3] blk.3.indexer.k_norm.weight F32 [128]: pred 0.002006, F32 low16 zero=False
+[attn_q L39] blk.39.attn_q.weight IQ4_XS [2048, 8192]: pred 0.09515, blocks 32/32 as predicted (32 identity), best 0.0952 second 1.12
+[attn_k L39] blk.39.attn_k.weight BF16 [2048, 512]: pred 0.008315
+[attn_v L39] blk.39.attn_v.weight BF16 [2048, 512]: pred 0.008692
+[attn_output L39] blk.39.attn_output.weight Q4_K [4096, 2048]: pred 0.09298
+[attn_q_norm L39] blk.39.attn_q_norm.weight F32 [256]: pred 0.001682, F32 low16 zero=False
+[attn_k_norm L39] blk.39.attn_k_norm.weight F32 [256]: pred 0.001725, F32 low16 zero=False
+[indexer.q_proj L39] blk.39.indexer.q_proj.weight BF16 [2048, 512]: pred 0.006926
+[indexer.k_proj L39] blk.39.indexer.k_proj.weight BF16 [2048, 128]: pred 0.008402
+[indexer.q_norm L39] blk.39.indexer.q_norm.weight F32 [128]: pred 0.001747, F32 low16 zero=False
+[indexer.k_norm L39] blk.39.indexer.k_norm.weight F32 [128]: pred 0.001859, F32 low16 zero=False
+[hc_attn_down_inject L0] blk.0.hc_attn_down_inject.weight Q8_0 [8192, 260]: pred 0.01109
+[hc_attn_up L0] blk.0.hc_attn_up.weight Q8_0 [256, 8192]: pred 0.01173
+[hc_attn_norm L0] blk.0.hc_attn_norm.weight F32 [8192]: pred 0.001667, F32 low16 zero=False
+[hc_ffn_down_inject L0] blk.0.hc_ffn_down_inject.weight Q8_0 [8192, 260]: pred 0.0129
+[hc_ffn_up L0] blk.0.hc_ffn_up.weight Q8_0 [256, 8192]: pred 0.01112
+[hc_ffn_norm L0] blk.0.hc_ffn_norm.weight F32 [8192]: pred 0.001759, F32 low16 zero=False
+[ffn_gate_inp L0] blk.0.ffn_gate_inp.weight F32 [2048, 256]: pred 0, F32 low16 zero=True
+[ffn_gate_inp_shexp L0] blk.0.ffn_gate_inp_shexp.weight F32 [2048]: pred 0.007129, F32 low16 zero=True
+[ffn_gate_shexp L0] blk.0.ffn_gate_shexp.weight Q8_0 [2048, 512]: pred 0.008248
+[ffn_up_shexp L0] blk.0.ffn_up_shexp.weight Q8_0 [2048, 512]: pred 0.008579
+[ffn_down_shexp L0] blk.0.ffn_down_shexp.weight Q8_0 [512, 2048]: pred 0.008681
+[hc_attn_down_inject L1] blk.1.hc_attn_down_inject.weight Q8_0 [8192, 260]: pred 0.01428
+[hc_attn_up L1] blk.1.hc_attn_up.weight Q8_0 [256, 8192]: pred 0.01055
+[hc_attn_norm L1] blk.1.hc_attn_norm.weight F32 [8192]: pred 0.00171, F32 low16 zero=False
+[hc_ffn_down_inject L1] blk.1.hc_ffn_down_inject.weight Q8_0 [8192, 260]: pred 0.01221
+[hc_ffn_up L1] blk.1.hc_ffn_up.weight Q8_0 [256, 8192]: pred 0.01174
+[hc_ffn_norm L1] blk.1.hc_ffn_norm.weight F32 [8192]: pred 0.001698, F32 low16 zero=False
+[ffn_gate_inp L1] blk.1.ffn_gate_inp.weight F32 [2048, 256]: pred 0, F32 low16 zero=True
+[ffn_gate_inp_shexp L1] blk.1.ffn_gate_inp_shexp.weight F32 [2048]: pred 0.006881, F32 low16 zero=True
+[ffn_gate_shexp L1] blk.1.ffn_gate_shexp.weight Q8_0 [2048, 512]: pred 0.009894
+[ffn_up_shexp L1] blk.1.ffn_up_shexp.weight Q8_0 [2048, 512]: pred 0.01009
+[ffn_down_shexp L1] blk.1.ffn_down_shexp.weight Q8_0 [512, 2048]: pred 0.008376
+[hc_attn_down_inject L3] blk.3.hc_attn_down_inject.weight Q8_0 [8192, 260]: pred 0.01132
+[hc_attn_up L3] blk.3.hc_attn_up.weight Q8_0 [256, 8192]: pred 0.01056
+[hc_attn_norm L3] blk.3.hc_attn_norm.weight F32 [8192]: pred 0.001832, F32 low16 zero=False
+[hc_ffn_down_inject L3] blk.3.hc_ffn_down_inject.weight Q8_0 [8192, 260]: pred 0.01145
+[hc_ffn_up L3] blk.3.hc_ffn_up.weight Q8_0 [256, 8192]: pred 0.01205
+[hc_ffn_norm L3] blk.3.hc_ffn_norm.weight F32 [8192]: pred 0.00195, F32 low16 zero=False
+[ffn_gate_inp L3] blk.3.ffn_gate_inp.weight F32 [2048, 256]: pred 0, F32 low16 zero=True
+[ffn_gate_inp_shexp L3] blk.3.ffn_gate_inp_shexp.weight F32 [2048]: pred 0.007064, F32 low16 zero=True
+[ffn_gate_shexp L3] blk.3.ffn_gate_shexp.weight Q8_0 [2048, 512]: pred 0.009677
+[ffn_up_shexp L3] blk.3.ffn_up_shexp.weight Q8_0 [2048, 512]: pred 0.009752
+[ffn_down_shexp L3] blk.3.ffn_down_shexp.weight Q8_0 [512, 2048]: pred 0.008249
+[hc_attn_down_inject L38] blk.38.hc_attn_down_inject.weight Q8_0 [8192, 260]: pred 0.01019
+[hc_attn_up L38] blk.38.hc_attn_up.weight Q8_0 [256, 8192]: pred 0.01083
+[hc_attn_norm L38] blk.38.hc_attn_norm.weight F32 [8192]: pred 0.001855, F32 low16 zero=False
+[hc_ffn_down_inject L38] blk.38.hc_ffn_down_inject.weight Q8_0 [8192, 260]: pred 0.009584
+[hc_ffn_up L38] blk.38.hc_ffn_up.weight Q8_0 [256, 8192]: pred 0.01125
+[hc_ffn_norm L38] blk.38.hc_ffn_norm.weight F32 [8192]: pred 0.001731, F32 low16 zero=False
+[ffn_gate_inp L38] blk.38.ffn_gate_inp.weight F32 [2048, 256]: pred 0, F32 low16 zero=True
+[ffn_gate_inp_shexp L38] blk.38.ffn_gate_inp_shexp.weight F32 [2048]: pred 0.007037, F32 low16 zero=True
+[ffn_gate_shexp L38] blk.38.ffn_gate_shexp.weight Q8_0 [2048, 512]: pred 0.00937
+[ffn_up_shexp L38] blk.38.ffn_up_shexp.weight Q8_0 [2048, 512]: pred 0.009115
+[ffn_down_shexp L38] blk.38.ffn_down_shexp.weight Q8_0 [512, 2048]: pred 0.009333
+[hc_attn_down_inject L39] blk.39.hc_attn_down_inject.weight Q8_0 [8192, 260]: pred 0.0103
+[hc_attn_up L39] blk.39.hc_attn_up.weight Q8_0 [256, 8192]: pred 0.01078
+[hc_attn_norm L39] blk.39.hc_attn_norm.weight F32 [8192]: pred 0.001937, F32 low16 zero=False
+[hc_ffn_down_inject L39] blk.39.hc_ffn_down_inject.weight Q8_0 [8192, 260]: pred 0.01
+[hc_ffn_up L39] blk.39.hc_ffn_up.weight Q8_0 [256, 8192]: pred 0.01107
+[hc_ffn_norm L39] blk.39.hc_ffn_norm.weight F32 [8192]: pred 0.001802, F32 low16 zero=False
+[ffn_gate_inp L39] blk.39.ffn_gate_inp.weight F32 [2048, 256]: pred 0, F32 low16 zero=True
+[ffn_gate_inp_shexp L39] blk.39.ffn_gate_inp_shexp.weight F32 [2048]: pred 0.007333, F32 low16 zero=True
+[ffn_gate_shexp L39] blk.39.ffn_gate_shexp.weight Q8_0 [2048, 512]: pred 0.01027
+[ffn_up_shexp L39] blk.39.ffn_up_shexp.weight Q8_0 [2048, 512]: pred 0.01005
+[ffn_down_shexp L39] blk.39.ffn_down_shexp.weight Q8_0 [512, 2048]: pred 0.01062
+[ple_key L1] blk.1.ple_key.weight BF16 [2048, 8192]: pred 0.005264
+[ple_value L1] blk.1.ple_value.weight BF16 [2048, 2048]: pred 0.005265
+[ple_conv1d L1] blk.1.ple_conv1d.weight BF16 [4, 8192]: pred 0
+[ple_norm_key L1] blk.1.ple_norm_key.weight F32 [8192]: pred 0.001668, F32 low16 zero=False
+[ple_norm_query L1] blk.1.ple_norm_query.weight F32 [8192]: pred 0.001662, F32 low16 zero=False
+[ple_norm_conv L1] blk.1.ple_norm_conv.weight F32 [8192]: pred 0.001397, F32 low16 zero=False
+[output L-1] output.weight Q6_K [2048, 248320]: pred 0.0191
+[token_embd L-1] token_embd.weight BF16 [2048, 248320]: pred 0.007233
+[output_hc_down L-1] output_hc_down.weight BF16 [8192, 256]: pred 0.006554
+[output_hc_up L-1] output_hc_up.weight BF16 [256, 8192]: pred 0.00657
+[output_hc_norm L-1] output_hc_norm.weight F32 [8192]: pred 0.00172, F32 low16 zero=False
+[ngram] head  0 offset           0 size 10,000,019: rel median 0.0887 max 0.1104; neighbour table 1.401
+[ngram] head  1 offset  10,000,019 size 10,000,079: rel median 0.0920 max 0.1232; neighbour table 1.381
+[ngram] head  2 offset  20,000,098 size 10,000,103: rel median 0.0895 max 0.1060; neighbour table 1.409
+[ngram] head  3 offset  30,000,201 size 10,000,121: rel median 0.0897 max 0.1108; neighbour table 1.392
+[ngram] head  4 offset  40,000,322 size 10,000,139: rel median 0.0911 max 0.1193; neighbour table 1.413
+[ngram] head  5 offset  50,000,461 size 10,000,141: rel median 0.0887 max 0.1104; neighbour table 1.435
+[ngram] head  6 offset  60,000,602 size 10,000,169: rel median 0.0895 max 0.1115; neighbour table 1.430
+[ngram] head  7 offset  70,000,771 size 10,000,189: rel median 0.0912 max 0.1056; neighbour table 1.382
+[ngram] head  8 offset  80,000,960 size 10,000,223: rel median 0.0882 max 0.1187; neighbour table 1.413
+[ngram] head  9 offset  90,001,183 size 10,000,229: rel median 0.0903 max 0.1091; neighbour table 1.399
+[ngram] head 10 offset 100,001,412 size 10,000,247: rel median 0.0904 max 0.1069; neighbour table 1.420
+[ngram] head 11 offset 110,001,659 size 10,000,253: rel median 0.0893 max 0.1140; neighbour table 1.415
+[ngram] head 12 offset 120,001,912 size 10,000,261: rel median 0.0901 max 0.1011; neighbour table 1.417
+[ngram] head 13 offset 130,002,173 size 10,000,271: rel median 0.0923 max 0.1207; neighbour table 1.416
+[ngram] head 14 offset 140,002,444 size 10,000,303: rel median 0.0887 max 0.1127; neighbour table 1.408
+[ngram] head 15 offset 150,002,747 size 10,000,339: rel median 0.0893 max 0.1036; neighbour table 1.431
+[ngram] 498 pad rows after 160,003,086: all zero = False
+done in 575 s, 108 rows -> /scratch/<user>/qwen4-ista-ref/results/mapping_check.json

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Split 2 of ISTA's model (the Q8_0 n-gram table, 21.76 GB) at the pinned revision, checked against
+# the Hub's LFS SHA-256, plus split 1's SHA-256; then both linked under llama.cpp's split names.
+#SBATCH --job-name=ista-ref-fetch
+#SBATCH --partition=cpu
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --time=03:00:00
+set -euo pipefail
+source "${ME:-/scratch/$USER/qwen4-ista-ref}/scripts/jobs/common.sh"
+load_modules "$MODULES_PY"
+mkdir -p "$ME/dl" "$MODEL_DIR"
+"$VENV/bin/hf" download "$ISTA_REPO" --revision "$ISTA_REV" \
+    --include "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf" --local-dir "$ME/dl"
+ls -l "$NGRAM"
+sha256sum "$NGRAM" "$ISTA1" | tee "$ME/results/sha256.txt"
+grep -q "^$NGRAM_SHA256 " "$ME/results/sha256.txt" || { echo "split 2 SHA-256 differs"; exit 1; }
+grep -q "^$ISTA1_SHA256 " "$ME/results/sha256.txt" || { echo "split 1 SHA-256 differs"; exit 1; }
+ln -sf "$ISTA1" "$MODEL_DIR/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+ln -sf "$NGRAM" "$MODEL_DIR/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
+echo "fetch ok"

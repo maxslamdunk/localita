@@ -1,0 +1,2 @@
+537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e  /scratch/<user>/qwen4-ista-ref/dl/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf
+6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033  /scratch/<user>/qwen4-quant/models/baselines/ista/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
