@@ -1,0 +1,13 @@
+[qwen4-v2-bench] embed_streams(int8 -> bf16) t=1 device=Apple M1 v1_us=6.35 v2_us=6.31 ratio=0.993
+[qwen4-v2-bench] embed_streams(int8 -> bf16) t=1024 device=Apple M1 v1_us=519.80 v2_us=606.27 ratio=1.166
+[qwen4-v2-bench] ple_dequant_rows(4-bit -> q8_0) t=1 device=Apple M1 v1_us=5.64 v2_us=5.46 ratio=0.968
+[qwen4-v2-bench] ple_dequant_rows(4-bit -> q8_0) t=1024 device=Apple M1 v1_us=327.31 v2_us=51.30 ratio=0.157
+[qwen4-v2-bench] hc_norm+hc_mix(bf16 -> f32) t=1 device=Apple M1 v1_us=24.93 v2_us=14.65 ratio=0.588
+[qwen4-v2-bench] hc_norm+hc_mix(bf16 -> f32) t=1024 device=Apple M1 v1_us=1796.75 v2_us=1818.82 ratio=1.012
+[qwen4-v2-bench] attn_qk_prep(bf16 -> f32) t=1 device=Apple M1 v1_us=14.28 v2_us=13.47 ratio=0.943
+[qwen4-v2-bench] attn_qk_prep(bf16 -> f32) t=1024 device=Apple M1 v1_us=1533.48 v2_us=1531.75 ratio=0.999
+[qwen4-v2-bench] ple_gate+conv_add(bf16 -> f32) t=1 device=Apple M1 v1_us=14.92 v2_us=14.28 ratio=0.957
+[qwen4-v2-bench] ple_gate+conv_add(bf16 -> f32) t=1024 device=Apple M1 v1_us=3402.66 v2_us=3395.80 ratio=0.998
+[qwen4-v2-bench] deltanet(recurrent+gated_norm, v1 -> v2) t=1 device=Apple M1 v1_us=38.75 v2_us=39.79 ratio=1.027
+[qwen4-v2-bench] deltanet(recurrent+gated_norm, v1 -> v2) t=1024 device=Apple M1 v1_us=8665.71 v2_us=8647.19 ratio=0.998
+[qwen4-v2-forward] worst rel error per block: attn_mix=0.00021126174 final_hidden=0.00020765942 layer_out=3.695244e-05 logits=0.00021717353 mixer_out=0.0008975381 mlp_mix=0.00021058843 mlp_out=0.0005845655 ple_out=0.0002667986
