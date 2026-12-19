@@ -133,6 +133,12 @@ public final class AppModel {
     public private(set) var visionInstallETAText: String?
     public private(set) var installReadiness: AppModelInstallReadiness = .checking
     public internal(set) var installationStatus: AppModelInstallationStatus
+    /// The update an installed model waits for, worded for the install card:
+    /// today only a Qwen4 1.x install's update to format 2.0
+    /// (`AppModelInstallationProbe.pendingUpgrade`). The model stays
+    /// installed and loadable meanwhile; it is unloaded while the update
+    /// downloads, and runs as before if the update stops.
+    public internal(set) var modelUpgradeReason: String?
     public private(set) var modelStorageMetrics: AppModelStorageMetrics?
     public private(set) var modelStorageMetricsError: String?
     public var visionInstallState: AppModelInstallState = .idle
@@ -332,6 +338,8 @@ public final class AppModel {
         self.backgroundGeneration = settings.backgroundGeneration
         self.installationStatus = AppModelInstallationProbe.status(
             at: directory, descriptor: installer.descriptor)
+        self.modelUpgradeReason = AppModelInstallationProbe.pendingUpgrade(
+            at: directory, descriptor: installer.descriptor)
         self.visionInstallationStatus = AppVisionPackInstallationProbe.status(at: directory)
         if settingsPersistenceEnabled {
             self.communityRecords = CommunityModelStore.load(forModelDirectory: directory)
@@ -456,8 +464,11 @@ public final class AppModel {
     // yet, and an unload taken then dropped the KV under the replay, lost the
     // message it was carrying, and queued behind the prefill on the service
     // until the load timeout killed the connection.
+    /// Not while an install runs: a model is installed then only when it
+    /// is being updated, and the update swaps its folder.
     public var canLoadModel: Bool {
         isModelInstalled && !isTurnInFlight && !isVisionFilesystemMutationInProgress
+            && !isInstallingModel
             && (loadState == .notLoaded || loadState.isFailed)
     }
 
@@ -468,7 +479,7 @@ public final class AppModel {
 
     public var canReloadModel: Bool {
         isModelInstalled && !isTurnInFlight && !isVisionFilesystemMutationInProgress
-            && loadState.isReady && hasStaleLoadedRuntime
+            && !isInstallingModel && loadState.isReady && hasStaleLoadedRuntime
     }
 
     public var canUnloadModel: Bool {
@@ -479,6 +490,10 @@ public final class AppModel {
     public var isModelInstalled: Bool { installationStatus == .complete }
 
     public var requiresModelInstallation: Bool { !isModelInstalled }
+
+    /// Whether the install card has a download to offer: the model, or an
+    /// update to the installed one (`modelUpgradeReason`).
+    public var needsModelDownload: Bool { requiresModelInstallation || modelUpgradeReason != nil }
 
     public var installDescriptor: AppModelInstallDescriptor { installer.descriptor }
 
@@ -651,11 +666,14 @@ public final class AppModel {
 
     public var isInstallingModel: Bool { installState.isInstalling }
 
+    /// An update starts only with the model unloaded: it swaps the folder
+    /// the loaded model reads. The install card unloads it first.
     public var canInstallModel: Bool {
         guard case .ready = installReadiness else { return false }
-        return !isRunning && !loadState.isLoading && !isInstallingModel
-            && !isVisionCompanionOperationInProgress
-            && requiresModelInstallation
+        guard !isRunning, !loadState.isLoading, !isInstallingModel,
+              !isVisionCompanionOperationInProgress else { return false }
+        if requiresModelInstallation { return true }
+        return modelUpgradeReason != nil && (loadState == .notLoaded || loadState.isFailed)
     }
 
     public var canCancelInstall: Bool { installState.canCancel }
@@ -1100,6 +1118,8 @@ public final class AppModel {
         error = nil
         phase = .idle
         installationStatus = AppModelInstallationProbe.status(
+            at: URL(fileURLWithPath: path), descriptor: installer.descriptor)
+        modelUpgradeReason = AppModelInstallationProbe.pendingUpgrade(
             at: URL(fileURLWithPath: path), descriptor: installer.descriptor)
         visionInstallationStatus = AppVisionPackInstallationProbe.status(
             at: URL(fileURLWithPath: path))
@@ -1815,7 +1835,7 @@ public final class AppModel {
     /// downloading over whatever it has.
     public func installModel(allowsExpensiveNetwork: Bool = true) {
         guard !isRunning, !loadState.isLoading, !isInstallingModel,
-              requiresModelInstallation else {
+              needsModelDownload else {
             return
         }
         refreshInstallReadiness()
@@ -2084,6 +2104,8 @@ public final class AppModel {
         installationStatus = AppModelInstallationProbe.status(
             at: outputDirectory,
             descriptor: installer.descriptor)
+        modelUpgradeReason = AppModelInstallationProbe.pendingUpgrade(
+            at: outputDirectory, descriptor: installer.descriptor)
         do {
             modelStorageMetrics = FileManager.default.fileExists(atPath: outputDirectory.path)
                 ? try AppModelStorageMetrics.measure(at: outputDirectory) : nil
@@ -2092,7 +2114,7 @@ public final class AppModel {
             modelStorageMetrics = nil
             modelStorageMetricsError = "installed storage could not be measured: \(error)"
         }
-        guard !isModelInstalled else { return }
+        guard needsModelDownload else { return }
         installReadiness = .checking
         do {
             let requirement = try installer.checkInstallRequirement(
@@ -2384,7 +2406,9 @@ public final class AppModel {
             installationStatus = AppModelInstallationProbe.status(
                 at: directory,
                 descriptor: installer.descriptor)
-            guard installationStatus == .complete else {
+            modelUpgradeReason = AppModelInstallationProbe.pendingUpgrade(
+                at: directory, descriptor: installer.descriptor)
+            guard installationStatus == .complete, modelUpgradeReason == nil else {
                 finishInstallFailure(
                     RepackError.configurationInvalid(detail: "completed install did not pass metadata validation"),
                     generation: generation)
@@ -2406,7 +2430,7 @@ public final class AppModel {
         guard generation == installGeneration, installTask != nil else { return }
         if installState == .cancelling {
             finishInstallCancellation(generation: generation)
-        } else if !isModelInstalled {
+        } else if needsModelDownload {
             finishInstallFailure(
                 RepackError.configurationInvalid(detail: "installer ended before completion"),
                 generation: generation)

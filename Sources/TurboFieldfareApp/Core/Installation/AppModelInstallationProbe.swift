@@ -54,7 +54,7 @@ public enum AppModelInstallationProbe {
         }
 
         if descriptor.isQwen4, qwen4FormatV2 {
-            return qwen4V2Status(at: directory, manifestURL: manifestURL,
+            return qwen4V2Status(at: directory, manifestURL: manifestURL, descriptor: descriptor,
                                  requiringReceiptDirectoryPath: requiringReceiptDirectoryPath)
         }
         if descriptor.isQwen4 {
@@ -104,19 +104,39 @@ public enum AppModelInstallationProbe {
     public static let qwen4UpgradeReason =
         "A one-time update to Qwen4's new format is ready. It downloads about 24.7 GB."
 
-    /// With the 2.0 switch on: complete only as a 2.0 folder from the pinned
-    /// ISTA source, bound to its receipt, with the i-quant experts. A 1.x
-    /// install reads as part-downloaded until its upgrade swaps in.
+    /// The update a usable install waits for, if any: with the 2.0 switch on,
+    /// a Qwen4 folder in format 1.x. It stays installed and loadable
+    /// (`status` reads it as complete when the 1.x install is) until the
+    /// update's swap replaces it. Reads only the manifest's version.
+    public static func pendingUpgrade(
+        at directory: URL,
+        descriptor: AppModelInstallDescriptor,
+        qwen4FormatV2: Bool = AppModelInstallDescriptor.qwen4InstallsFormatV2
+    ) -> String? {
+        guard descriptor.isQwen4, qwen4FormatV2,
+              Qwen4ISTAInstall.installedState(modelDirectory: directory.standardizedFileURL.path) == .version1
+        else { return nil }
+        return qwen4UpgradeReason
+    }
+
+    /// With the 2.0 switch on: complete as a 2.0 folder from the pinned ISTA
+    /// source, bound to its receipt, with the i-quant experts. A complete 1.x
+    /// install is complete too, and keeps running until its update swaps in
+    /// (`pendingUpgrade` offers the update). A 1.x folder that is not
+    /// complete reads as part-downloaded: the update is what finishes it.
     private static func qwen4V2Status(
         at directory: URL,
         manifestURL: URL,
+        descriptor: AppModelInstallDescriptor,
         requiringReceiptDirectoryPath: Bool
     ) -> AppModelInstallationStatus {
         switch Qwen4ISTAInstall.installedState(modelDirectory: directory.path) {
         case .absent:
             return .missing
         case .version1:
-            return .partial(qwen4UpgradeReason)
+            let version1 = qwen4Status(at: directory, manifestURL: manifestURL, descriptor: descriptor,
+                                       requiringReceiptDirectoryPath: requiringReceiptDirectoryPath)
+            return version1 == .complete ? .complete : .partial(qwen4UpgradeReason)
         case .unrecognized:
             return .partial("The Qwen4 folder is not a complete install.")
         case .version2:

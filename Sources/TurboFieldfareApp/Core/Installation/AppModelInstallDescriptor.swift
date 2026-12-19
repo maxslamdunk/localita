@@ -78,15 +78,15 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     public static let supergemma4 = AppModelInstallDescriptor(
         textModel: SupportedModelSource.supergemma4)
 
-    /// Qwen4-35B-A3B, text only, installed by its own repacker
-    /// (`Qwen4DeviceInstall`) into `qwen4.gturbo`, from a pinned commit whose
-    /// index digest is the one the port was built against (2026-12-04). The
-    /// install check compares the digest, not the commit. Then ISTA's
-    /// i-quant experts (`Qwen4IQExpertInstall`), the default since
-    /// 2026-12-13, which the sizes include.
+    /// Qwen4-35B-A3B, text only, in `qwen4.gturbo`. Since 2026-12-19
+    /// (`qwen4InstallsFormatV2`) a `.gturbo` 2.0 from ISTA's pinned GGUF
+    /// (`Qwen4ISTAInstall`), with ISTA's i-quant experts; the sizes are its.
     ///
-    /// With `qwen4InstallsFormatV2` on, the install is format 2.0 from ISTA's
-    /// GGUF instead (`Qwen4ISTAInstall`), and the sizes are its.
+    /// `repoID`, `revision` and `sourceIndexSHA256` still name the unsloth
+    /// checkpoint the 1.x install was repacked from (`Qwen4DeviceInstall`,
+    /// pinned 2026-12-04): the probe checks a 1.x install against them while
+    /// it runs before its update, and the 2.0 install takes its small files
+    /// from the same repository.
     public static let qwen4 = AppModelInstallDescriptor(
         displayName: "Qwen4 35B-A3B",
         repoID: Qwen4SupportedSource.unslothRepoID,
@@ -106,13 +106,14 @@ public struct AppModelInstallDescriptor: Equatable, Sendable {
     /// iPhone 17's install, less `packed_experts/`.
     public static let qwen4RepackBytes: UInt64 = 14_572_479_487
 
-    /// **The format 2.0 switch.** On, the app installs Qwen4 as a `.gturbo`
-    /// 2.0 from ISTA's GGUF (`Qwen4ISTAInstall`), upgrades a 1.x install to
-    /// it, and counts only a 2.0 folder as installed. Off until the runtime
-    /// reads 2.0 (`docs/QWEN4_ISTA_MIGRATION.md`, Phase 5): today's runtime
-    /// refuses a 2.0 manifest, so turning this on alone would leave Qwen4
-    /// unloadable.
-    public static let qwen4InstallsFormatV2 = false
+    /// **The format 2.0 switch, on since 2026-12-19** (the migration's
+    /// Phase 6, `docs/QWEN4_ISTA_MIGRATION.md`): the app installs Qwen4 as a
+    /// `.gturbo` 2.0 from ISTA's GGUF (`Qwen4ISTAInstall`). A complete 1.x
+    /// install stays installed and keeps running, with the update offered
+    /// (`AppModelInstallationProbe.pendingUpgrade`), until the update's swap
+    /// replaces it. Off, the app installs 1.x from unsloth as before; Phase 8
+    /// removes that path and this switch.
+    public static let qwen4InstallsFormatV2 = true
 
     /// The whole Qwen4 folder: the repacked model (1.x) or the three weight
     /// files and the small ones (2.0), plus the i-quant experts.
