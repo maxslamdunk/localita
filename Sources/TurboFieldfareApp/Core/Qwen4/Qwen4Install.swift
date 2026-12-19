@@ -30,4 +30,16 @@ public enum Qwen4DeviceInstall {
         }
         return (result.layersWritten, result.layersReused, result.bytesDownloaded, result.directory != nil)
     }
+
+    /// Installs or upgrades `modelDirectory` to format 2.0 from ISTA's GGUF
+    /// (`Qwen4ISTAInstall`), whatever `AppModelInstallDescriptor.qwen4InstallsFormatV2`
+    /// says: the harness's side install for the migration's Phases 5 and 7.
+    public static func installFormatV2(modelDirectory: URL,
+                                       progress: @escaping @Sendable (String) -> Void) async throws
+        -> (finished: Bool, upgraded: Bool, written: [String], bytes: UInt64) {
+        let result = try await Qwen4ISTAInstall.run(modelDirectory: modelDirectory.path) {
+            progress(String(describing: $0))
+        }
+        return (result.directory != nil, result.upgraded, result.outputsWritten, result.bytesDownloaded)
+    }
 }

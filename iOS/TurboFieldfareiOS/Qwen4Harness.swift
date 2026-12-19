@@ -10,6 +10,12 @@ import TurboFieldfareAppCore
 ///   Hugging Face into `<models>/qwen4.gturbo`.
 /// - `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
 ///   install ISTA's i-quant experts (`installIQ`).
+/// - `--qwen4-ista-install --qwen4-folder <name>`: install format 2.0 from
+///   ISTA's GGUF into `Documents/<name>/qwen4.gturbo` beside the model
+///   (`istaInstall`). The first run mirrors the 1.x model there by hard
+///   links, so the run is the real 1.x upgrade and the model is never written.
+/// - `--qwen4-folder <name>` with any other mode loads or installs
+///   `Documents/<name>/qwen4.gturbo` instead of the model.
 /// - `--qwen4-check <folder>`: compare every layer against the reference
 ///   dumps pushed to `Documents/<folder>` (`reference_dump.py`).
 /// - `--qwen4-generate [--case <id> | --qwen4-text <message>] [--max-new N] [--qwen4-thinking]`:
@@ -108,7 +114,20 @@ enum Qwen4Harness {
         return args[i + 1]
     }
 
-    static var modelDirectory: URL { ModelLocation.directory(named: Qwen4DeviceInstall.folderName) }
+    static var defaultModelDirectory: URL { ModelLocation.directory(named: Qwen4DeviceInstall.folderName) }
+
+    /// `Documents/<name>` from `--qwen4-folder <name>`, or nil.
+    static var sideFolder: URL? {
+        guard let name = value(after: "--qwen4-folder"), !name.isEmpty, !name.contains("/"),
+              !name.hasPrefix(".") else { return nil }
+        return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(name, isDirectory: true)
+    }
+
+    static var modelDirectory: URL {
+        sideFolder?.appendingPathComponent(Qwen4DeviceInstall.folderName, isDirectory: true)
+            ?? defaultModelDirectory
+    }
 
     static func run(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
         await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true }
@@ -117,6 +136,8 @@ enum Qwen4Harness {
             try await install(mirror: mirror)
         } else if args.contains("--qwen4-iq-install") {
             try await installIQ(mirror: mirror)
+        } else if args.contains("--qwen4-ista-install") {
+            try await istaInstall(mirror: mirror)
         } else if let folder = value(after: "--qwen4-check") {
             try await check(context: context, folder: folder, mirror: mirror)
         } else if args.contains("--qwen4-chat") {
@@ -185,6 +206,64 @@ enum Qwen4Harness {
             try FileManager.default.removeItem(at: checkFolder)
             log.write("iq-install-check-folder-removed \(checkFolder.lastPathComponent)")
         }
+    }
+
+    /// `--qwen4-ista-install --qwen4-folder <name>`: format 2.0 beside the
+    /// model. When neither the side model nor its partial folder exists, the
+    /// 1.x model is mirrored there first: directories made, files hard-linked
+    /// (no bytes copied). The installer writes only new files in its partial
+    /// folder and unlinks the old ones, so the model's own files are never
+    /// written, and the side run is the real 1.x upgrade.
+    static func istaInstall(mirror: @escaping @Sendable (String) -> Void) async throws {
+        let log = Log(mode: "ista-install", mirror: mirror)
+        guard let side = sideFolder else {
+            log.write("ista-install-failed needs --qwen4-folder <name>; it never installs over the model")
+            throw CocoaError(.featureUnsupported)
+        }
+        let target = modelDirectory
+        let fm = FileManager.default
+        let partial = target.deletingLastPathComponent()
+            .appendingPathComponent(target.lastPathComponent + ".partial", isDirectory: true)
+        if !fm.fileExists(atPath: target.path), !fm.fileExists(atPath: partial.path) {
+            let source = defaultModelDirectory
+            try fm.createDirectory(at: side, withIntermediateDirectories: true)
+            let linked = try mirrorByHardLinks(from: source, to: target)
+            log.write("ista-install mirrored \(source.lastPathComponent) files=\(linked)")
+        }
+        log.write("ista-install target=\(target.path) free=\(DeviceState.freeSpaceBytes())")
+        let started = Date()
+        let lastLine = LastLine()
+        do {
+            let result = try await Qwen4DeviceInstall.installFormatV2(modelDirectory: target) { event in
+                if lastLine.changed(event) { log.write("progress \(event)") }
+            }
+            log.write("ista-install-done finished=\(result.finished) upgraded=\(result.upgraded)"
+                      + " written=\(result.written.joined(separator: ",")) bytes=\(result.bytes)"
+                      + " seconds=\(Int(Date().timeIntervalSince(started))) free=\(DeviceState.freeSpaceBytes())")
+        } catch {
+            log.write("ista-install-failed \(String(describing: error))")
+            throw error
+        }
+    }
+
+    /// Recreates `source`'s tree at `destination` with every regular file
+    /// hard-linked; returns the number of files linked.
+    static func mirrorByHardLinks(from source: URL, to destination: URL) throws -> Int {
+        let fm = FileManager.default
+        try fm.createDirectory(at: destination, withIntermediateDirectories: false)
+        var linked = 0
+        for name in try fm.contentsOfDirectory(atPath: source.path) {
+            let from = source.appendingPathComponent(name)
+            let to = destination.appendingPathComponent(name)
+            let type = try fm.attributesOfItem(atPath: from.path)[.type] as? FileAttributeType
+            if type == .typeDirectory {
+                linked += try mirrorByHardLinks(from: from, to: to)
+            } else if type == .typeRegular {
+                try fm.linkItem(at: from, to: to)
+                linked += 1
+            }
+        }
+        return linked
     }
 
     /// Drops repeats of the same progress line (byte counters change often).
