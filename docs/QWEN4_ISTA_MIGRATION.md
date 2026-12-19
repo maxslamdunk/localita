@@ -448,6 +448,44 @@ can start on day one.
 
 Effort: 1–2 days, mostly comparison runs on the Mac and the cluster.
 
+**Status (2026-12-19): implemented, checked on the phone.** The runtime loads
+both formats in one binary; 1.x runs the code it ran before.
+
+- **Load.** `Qwen4Model` reads a 2.0 folder (V2 manifest and resident index,
+  cross-validated) and `Qwen4ForwardRunner+FormatV2.swift` maps every resident
+  tensor by its GGUF name. It throws if any tensor in the index goes unused, and
+  asks `Qwen4GGUFLinear.selection` for every projection at each token count
+  the runner will use. There are no fallbacks.
+- **Kernels.** Typed instantiations
+  ([targets and M1 results](../results/benchmark-results-2026-12-19-qwen4-runtime-v2/results.md)):
+  - F32 norm vectors;
+  - `qwen4_deltanet_recurrent_v2`: tiled order, F32 `ssm_a`;
+  - Q8_0 n-gram rows;
+  - BF16 embedding rows.
+
+  The BF16 instantiations keep their names and bodies, and every target was
+  met.
+- **Mac tests.** `Qwen4FormatV2RunnerTests` runs on a synthetic 2.0 folder
+  built from random GGUF blocks:
+  - each ISTA shape's pipeline at t=1 and t>1;
+  - full tensor coverage;
+  - a forward against an FP32 CPU forward, block by block (≤ 9e-4; reading
+    DeltaNet in grouped order gives > 0.2);
+  - n-gram rows at the manifest's offsets.
+- **Phone, against llama-cpu-f32**
+  ([results](../results/validation-results-2026-12-19-qwen4-v2-layer-checks/results.md)).
+  No step at any layer, and closer than 1.x at every layer:
+  - layer 39: 0.203 / 0.141;
+  - router overlap, layers 0–2: 0.978–0.992;
+  - decode top-1: 31/32.
+
+  Layer 0 `attn_mix` is 1.4e-2, over the proposed 3e-3. Against fp32 HF it is
+  8e-3, which is the weight difference. That puts the gap with identical
+  weights in llama.cpp's Q8_0 activation rounding; the results propose ≤ 2e-2.
+- **Fitted guess.** Precision is 0.615 against 1.x's 0.618–0.622, so it needs
+  no re-fit. `NextLayerGuess/index.json` maps the 2.0 source hash to the same
+  file.
+
 ### Phase 6: install
 
 **Implemented 2026-12-18, behind `qwen4InstallsFormatV2` (off):**
