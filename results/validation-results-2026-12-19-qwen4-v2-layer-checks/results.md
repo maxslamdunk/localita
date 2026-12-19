@@ -64,11 +64,11 @@ unplugged, thermal nominal.
 
 ### Against llama-cpu-f32 (`logs/check-2.0-llama.log`)
 
-| | 1.x medium / short | 2.0 medium / short | Proposed tolerance | 2.0 |
+| | 1.x medium / short | 2.0 medium / short | Tolerance (since 2026-12-19) | 2.0 |
 | --- | --- | --- | --- | --- |
-| Layer 0 `attn_mix` | 1.62e-2 / 1.60e-2 | **1.41e-2 / 1.41e-2** | ≤ 3e-3 | over; explained below |
+| Layer 0 `attn_mix` | 1.62e-2 / 1.60e-2 | **1.41e-2 / 1.41e-2** | ≤ 2e-2 (first proposal 3e-3) | met |
 | Layers 0–2 `mixer_out`, worst | – | 2.55e-2 / 2.63e-2 | ≤ 4e-2 | met |
-| Layers 0–2 `mlp_out`, worst | 9.30e-2 / 9.62e-2 | 6.73e-2 / 6.72e-2 (prefill, layer 2); decode ≤ 3.4e-2 | ≤ 4e-2 | over in prefill |
+| Layers 0–2 `mlp_out`, worst | 9.30e-2 / 9.62e-2 | 6.73e-2 / 6.72e-2 (prefill, layer 2); decode ≤ 3.4e-2 | prefill ≤ 8e-2 (first proposal 4e-2) | met |
 | Layer 3 `mixer_out` (first full attention) | – | 3.02e-2 / 3.13e-2 | ≤ 6e-2 | met |
 | Router overlap, layers 0–2 (prefill) | 0.977–0.983 / 0.966–0.981 | 0.986–0.988 / 0.978–0.992 | ≥ 0.97 | met |
 | Layer 39 `layer_out` | 0.230 / 0.194 | 0.203 / 0.141 | ≤ ~0.35, smooth | met; no step at any layer |
@@ -93,7 +93,7 @@ The HF dumps read MLX's weights, which 1.x reads too, so 2.0's 8e-3 at layer 0
 is the weight difference (BF16 against 8-bit embedding, 0.0072; Q8_0 against
 8-bit HC weights, about 0.01; `mapping.md`).
 
-### Why layer 0 `attn_mix` is over the proposed 3e-3
+### Why layer 0 `attn_mix` was over the first proposal, 3e-3
 
 The three-way reading at layer 0 `attn_mix`:
 
@@ -115,9 +115,17 @@ that figure could not see this. A misread embedding or HC tensor shows as
 kind: the routed experts are IQ3_XXS, whose activations llama.cpp rounds to
 Q8_K, and 1.x sits higher still (9.3e-2).
 
-Proposed revision, for the coordinator: layer 0 `attn_mix` ≤ 2e-2 and layers
-0–2 `mlp_out` ≤ 8e-2 against llama-cpu-f32, with "below 1.x at every layer"
-and the HF reading above as the evidence that the weights are ISTA's.
+**Revised tolerances, the user's decision of 2026-12-19:** against
+llama-cpu-f32, layer 0 `attn_mix` ≤ 2e-2 (was 3e-3) and prefill `mlp_out` on
+layers 0–2 ≤ 8e-2 (was 4e-2). The reason: llama.cpp's CPU build rounds
+activations to 8 bits (the Q8_0 and Q8_K vec-dot types) before these
+products, while our kernels keep FP16. The old bounds came from comparing two
+llama.cpp builds that both round, so they could not see this. The evidence:
+the drift rises smoothly with no single-layer step, 2.0 sits below 1.x at
+every layer, prefill top-1 against fp32 HF is 3/4, and the per-block kernel
+tests on a synthetic 2.0 folder hold at 9e-4. Under these limits every row of
+the table above is met. The revised table is in
+`../validation-results-2026-12-18-qwen4-ista-reference/results.md`.
 
 ### Fitted next-layer guess (`logs/guess-2.0-long.log`)
 
