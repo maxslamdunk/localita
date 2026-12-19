@@ -1,0 +1,12 @@
+start 2026-12-19T13:45:27Z check-A: --qwen4-check qwen4-dumps-v1 --qwen4-tiled-attention
+end 2026-12-19T13:46:03Z log=qwen4-check-2026-12-19T134527Z.log
+[   30.03] check-done worst=0.77939713 peak=1760104440
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+text-sha check-A 01ba4719c80b6fe9 text-head2 01ba4719c80b6fe9
+start 2026-12-19T13:47:08Z check-B: --qwen4-check qwen4-dumps-v1
+end 2026-12-19T13:47:48Z log=qwen4-check-2026-12-19T134709Z.log
+[   34.91] check-done worst=0.7793962 peak=1755418640
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+text-sha check-B 01ba4719c80b6fe9 text-head2 01ba4719c80b6fe9

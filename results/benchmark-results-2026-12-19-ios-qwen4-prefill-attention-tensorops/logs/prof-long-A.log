@@ -1,0 +1,92 @@
+[    0.34] case=long-synthesis sha256=b12e4a71493ad151d7a85b91e878ba784b116ef65de9fcb1b1b1c05198b537b8
+[    0.34] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=85%/unplugged
+[    0.59] model-loaded slots=25 chunk=1024 context=8192 embed-gpu=false seconds=0.25 footprint=121537600
+[    0.59] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.59] prefill-tensorops-attention=false
+[    0.59] one-token-gemv=true
+[    0.59] sparse-attention=true grouped-decode-attention=true
+[    0.59] prefill-matrix-units=true
+[    0.59] prefill-overlap=true
+[    0.59] gpu-keepalive=on
+[    0.59] early-read per-layer=2
+[    0.59] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.59] expert-skip=off
+[    2.06] warm mode=read bytes=2522972160 seconds=1.47
+[    2.06] mem footprint=122438720 peak=125273032 available=6320012224 sys-free=1235 sys-wired=1665 sys-compressor=560 sys-filebacked=3752 compressions=26104240 decompressions=20564726
+[   49.61] text "## Technical Assessment: TurboFieldfare\n\n"
+[   52.41] text "**Core Constraint.** The project targets Apple Silicon Macs with only 8 GB of unified"
+[   57.05] text " memory. Gemma 4 26B-A4B has 26 billion total parameters and occupies roughly 14."
+[   59.94] text "3 GB on disk in 4-bit quantized form. Loading the full model is impossible within"
+[   62.27] text " that budget, so the runtime must keep only a subset resident and fetch the rest from"
+[   63.00] text " SSD on demand.\n\n"
+[   66.24] text "**Resident vs. Streamed Split.** The runtime permanently holds about 2 GB in RAM:"
+[   68.35] mem tokens=128 footprint=1870057536 peak=1899958312 available=4572393408 sys-free=110 sys-wired=5583 sys-compressor=671 sys-filebacked=780 compressions=26205797 decompressions=20644523
+[   68.82] text " the shared (non-routed) expert weights, the attention and router weights, and the"
+[   72.52] text " FP16 KV cache for up to 4K tokens. Everything else—specifically the 128 routed experts"
+[   75.87] text " per layer—is stored on disk in a custom `.gturbo` layout. At each layer, the router"
+[   80.25] text " selects the top-8 experts for a token. The CPU checks a 16-slot LFU cache; cache"
+[   84.07] text " misses trigger parallel `pread` calls into Metal-visible buffers. While those reads"
+[   88.15] text " are in flight, Metal already computes the shared-expert branch, overlapping I/O latency"
+[   89.39] text " with useful work.\n\n"
+[   92.09] mem tokens=256 footprint=1886048320 peak=1899958312 available=4556402624 sys-free=61 sys-wired=5741 sys-compressor=663 sys-filebacked=746 compressions=26205797 decompressions=20645890
+[   92.38] text "**Prefill vs. Decode.** During prompt prefill, tokens are processed in chunks of up"
+[   95.21] text " to 128. Because many tokens in a chunk may route to the same expert, a single SSD"
+[   99.07] text " read can serve multiple rows, amortizing I/O cost and reducing time-to-first-token"
+[  102.85] text ". During decode, generation is autoregressive—one token at a time—so each step demands"
+[  105.86] text " fresh expert reads with less opportunity for reuse. This makes decode throughput"
+[  107.28] text " more sensitive to SSD bandwidth and cache hit rate.\n\n"
+[  112.83] text "**Benchmark Caveats.** Reported decode speeds (5–6 tok/s on M2, 32–36 tok/s on M5"
+[  115.02] mem tokens=384 footprint=1902055512 peak=1902055512 available=4540395432 sys-free=53 sys-wired=5621 sys-compressor=666 sys-filebacked=745 compressions=26207085 decompressions=20646469
+[  115.02] text " Pro) depend heavily on prompt length, generation length, whether the OS page cache"
+[  116.99] text " already holds needed expert data, and competing memory pressure. The document explicitly"
+[  120.41] text " states these are reference points, not ceilings. Community results require closing"
+[  123.59] text " memory-heavy apps and verifying low memory pressure before measuring. Single-run"
+[  125.85] text " numbers without controlled conditions are not comparable across machines.\n\n"
+[  126.39] text "---\n\n"
+[  129.12] text "**Three Practical Rules for Evaluating Future Changes**\n\n"
+[  133.92] text "1. **Measure cache hit rate, not just throughput.** A change that raises the LFU cache"
+[  136.96] text " hit ratio will improve decode speed more than raw kernel optimizations, because SSD"
+[  138.58] text " reads dominate the decode critical path.\n\n"
+[  141.16] text "2. **Separate prefill and decode benchmarks.** A modification that helps chunked pre"
+[  141.71] mem tokens=512 footprint=1917341784 peak=1917341784 available=4525109160 sys-free=51 sys-wired=5714 sys-compressor=656 sys-filebacked=728 compressions=26207929 decompressions=20648678
+[  143.47] text "fill (e.g., larger chunk size) may hurt decode if it increases per-step memory or"
+[  144.95] text " I/O contention. Always report both phases independently.\n\n"
+[  147.34] text "3. **Control page-cache state before comparing runs.** If the OS has cached expert"
+[  149.14] text " data from a prior run, subsequent runs will appear faster without any runtime improvement"
+[  150.86] text ". Flush or note cache state explicitly in every benchmark."
+[  150.86] done prompt=2951 prefill_s=46.19 generated=581 decode_s=102.59 tok_s=5.663 io_s=33.71 cb1wait_s=54.31 hit=0.6612 peak=1928269912 thermal=nominal
+[  150.86] mem end footprint=1928269912 peak=1928269912 available=4514181032 sys-free=48 sys-wired=5710 sys-compressor=658 sys-filebacked=717 compressions=26208958 decompressions=20649150
+[  150.86] prefill io_s=21.42 gpu_wait_s=20.40 experts=25818 missed=25818
+[  150.86] expert-io decode_bytes_per_token_mib=153.94 prefill_mib=29200.4 early_reads=45318 used=28205 precision=0.622
+[  150.86] storage reads=80095 read_s=114.52 busy_s=72.28 busy_share=0.705 mean_read_ms=1.430
+[  150.86] gpu-keepalive windows=0 links=0 last_ran_out=0 gated_tokens=0
+[  150.86] [gpu-time prefill profiled] total_s=24.743 per_forward_ms=24743.35
+[  150.86]   prefill fa-attn s=12.169 ms_per_forward=12169.486 buffers=30
+[  150.86]   prefill routed s=4.745 ms_per_forward=4744.505 buffers=3401
+[  150.86]   prefill deltanet s=2.737 ms_per_forward=2737.356 buffers=90
+[  150.86]   prefill router s=2.415 ms_per_forward=2415.470 buffers=120
+[  150.86]   prefill hc s=1.415 ms_per_forward=1415.100 buffers=240
+[  150.86]   prefill fa-qkv s=0.434 ms_per_forward=434.231 buffers=30
+[  150.86]   prefill shared s=0.297 ms_per_forward=297.345 buffers=120
+[  150.86]   prefill full-attn s=0.230 ms_per_forward=230.065 buffers=30
+[  150.86]   prefill idx-select s=0.113 ms_per_forward=113.235 buffers=10
+[  150.86]   prefill ple s=0.080 ms_per_forward=80.367 buffers=3
+[  150.86]   prefill idx-scores s=0.055 ms_per_forward=54.773 buffers=10
+[  150.86]   prefill idx-prep s=0.039 ms_per_forward=38.715 buffers=30
+[  150.86]   prefill head s=0.009 ms_per_forward=9.335 buffers=3
+[  150.86]   prefill embed s=0.003 ms_per_forward=3.368 buffers=3
+[  150.86] [gpu-time decode profiled] total_s=54.582 per_forward_ms=93.95
+[  150.86]   decode deltanet s=16.926 ms_per_forward=29.132 buffers=17430
+[  150.86]   decode routed s=11.620 ms_per_forward=20.001 buffers=23240
+[  150.86]   decode hc s=6.924 ms_per_forward=11.917 buffers=46480
+[  150.86]   decode head s=6.190 ms_per_forward=10.654 buffers=581
+[  150.86]   decode fa-qkv s=3.118 ms_per_forward=5.367 buffers=5810
+[  150.86]   decode shared s=2.320 ms_per_forward=3.993 buffers=23240
+[  150.86]   decode fa-attn s=2.245 ms_per_forward=3.864 buffers=5810
+[  150.86]   decode full-attn s=1.779 ms_per_forward=3.062 buffers=5810
+[  150.86]   decode router s=1.564 ms_per_forward=2.692 buffers=23240
+[  150.86]   decode idx-select s=1.032 ms_per_forward=1.776 buffers=5810
+[  150.86]   decode ple s=0.457 ms_per_forward=0.787 buffers=581
+[  150.86]   decode idx-prep s=0.272 ms_per_forward=0.469 buffers=5810
+[  150.86]   decode idx-scores s=0.132 ms_per_forward=0.228 buffers=5810
+[  150.86]   decode embed s=0.003 ms_per_forward=0.005 buffers=581
