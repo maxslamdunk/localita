@@ -581,6 +581,31 @@ against the new at equal slots. Rough sizes now, for planning only:
 
 Effort: a day of runs and cooldowns per comparison.
 
+**Done 2026-12-19**
+(`results/benchmark-results-2026-12-19-ios-qwen4-ista-resident/`). One build,
+the model folder as the only variable, long and short A B B A, the phone
+charging:
+
+- **Resident bytes −649,281,536 B (−25.7%), exact:** 2,522,972,160 →
+  1,873,690,624. Phone-wide wired memory fell by a median 0.67 GB.
+- **The peak-footprint row above was wrong.** Footprint, peak and the jetsam
+  headroom did not move (within ±15 MB). The resident weights are a read-only
+  `mmap`, and clean file-backed pages are not in the footprint. So the saving
+  makes the rest of the phone roomier but buys **no** room against the app's
+  own kill line, and the slots option above does not follow from it: 12 more
+  slots would still cost ~0.57 GB of footprint against the same limit as
+  today. Whether to spend footprint on slots is a separate question, to be
+  measured on its own.
+- **Decode +5.2% short and +2.6% long,** with `cb1-wait` −9 to −10 ms per
+  token and bytes/token and hit rate unchanged. Part of the GPU saving
+  reappears as exposed storage time, because a shorter `cb1` hides less of
+  the early read.
+- **Prefill −4% long.** Short prefill was −37% (7.7 → 4.8 s, about 3 s sooner
+  to the first token). A fixed per-prefill GPU cost on the 1.x path went away;
+  which one is not identified.
+- **Controls held.** Arm A's text was byte-identical to the 1.x text from
+  before the Phase 5 merge.
+
 ### Phase 8: cleanup
 
 Once Phase 7 holds, remove:
