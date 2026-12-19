@@ -90,7 +90,7 @@ public struct Qwen4ISTASource: Sendable {
             PinnedFile(path: "token_embd.bin", size: 1_017_118_720,
                        sha256: "41b6777e2a8fa54ce5ba8b9884b61841a76184cc5d9e5c68cbc62f4036f53bb2"),
             PinnedFile(path: "ngram.bin", size: 21_760_487_424,
-                       sha256: "PENDING_NGRAM"),
+                       sha256: "3d2a20b504be4f7fe9369e7b22da6a1634496acac504553609aeea327a0d9fa7"),
         ])
 
     /// The three weight files, summed.
