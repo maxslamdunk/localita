@@ -461,7 +461,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         if format == .gguf {
             // The hash's table sizes come from the config; the manifest's
             // rows must agree (they address the same Q8_0 rows).
-            let h = Qwen4NGramHasher(seed: UInt64(cfg.ngramSeed),
+            let h = Qwen4NGramHasher(vocabSize: UInt64(cfg.vocabSize), eos: UInt64(cfg.eosTokenID),
+                                     seed: UInt64(cfg.ngramSeed),
                                      vocabSizeBase: UInt64(cfg.ngramVocabSizeBase),
                                      ngramSize: cfg.ngramSize, headsPerNgram: cfg.headsPerNgram)
             guard h.headSizes == model.ngram.headSizes else {
