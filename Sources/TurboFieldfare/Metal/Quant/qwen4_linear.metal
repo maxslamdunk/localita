@@ -175,6 +175,25 @@ kernel void qwen4_embed_int8_streams(
     }
 }
 
+// Format 2.0 (ISTA): X[t, s, i] = rows[t, i] widened from BF16, for each of
+// `m` streams. `rows` holds the tokens' embedding rows in token order, read
+// from `token_embd.bin` with pread; `n` is the hidden size. Exact. Grid:
+// t * n threads.
+kernel void qwen4_embed_bf16_streams(
+    device const ushort* rows [[buffer(0)]],   // [t, n] BF16
+    device       float*  X    [[buffer(1)]],   // [t, m, n]
+    constant Qwen4LinearParams& p [[buffer(2)]],
+    uint gid [[thread_position_in_grid]])
+{
+    const uint t = gid / p.n;
+    const uint i = gid % p.n;
+    if (t >= p.t) return;
+    const float v = as_type<float>(uint(rows[ulong(t) * p.n + i]) << 16);
+    for (uint s = 0; s < p.m; ++s) {
+        X[(ulong(t) * p.m + s) * p.n + i] = v;
+    }
+}
+
 kernel void qwen4_f16_to_f32(
     device const half*  src   [[buffer(0)]],
     device       float* dst   [[buffer(1)]],

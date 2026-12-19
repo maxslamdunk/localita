@@ -50,10 +50,11 @@ final class Qwen4HyperConnection {
     private let psoInjectF32: MTLComputePipelineState
     private let psoBroadcastF16: MTLComputePipelineState
 
-    init(context: MetalContext) throws {
-        psoNorm = try context.pipeline("qwen4_hc_norm")
+    /// `format` picks the norm weight's type: BF16 (1.x) or F32 (2.0).
+    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
+        psoNorm = try context.pipeline(format.kernel("qwen4_hc_norm"))
         psoDownAct = try context.pipeline("qwen4_hc_down_act")
-        psoMix = try context.pipeline("qwen4_hc_mix")
+        psoMix = try context.pipeline(format.kernel("qwen4_hc_mix"))
         psoInjectF16 = try context.pipeline("qwen4_hc_inject_f16")
         psoInjectF32 = try context.pipeline("qwen4_hc_inject_f32")
         psoBroadcastF16 = try context.pipeline("qwen4_hc_broadcast_f16")

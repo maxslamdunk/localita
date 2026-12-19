@@ -47,12 +47,15 @@ static inline float qwen4_attn_sigmoid(float x) {
 // One threadgroup per (token, head) with head in [0, numQHeads + numKVHeads):
 // heads below numQHeads are q heads, the rest kv heads. Grid:
 // T * (numQHeads + numKVHeads) threadgroups, token-major; any width.
-kernel void qwen4_attn_qk_prep(
+// W is the norm weights' type: bfloat (format 1.x, `qwen4_attn_qk_prep`) or
+// float (ISTA's 2.0, `qwen4_attn_qk_prep_f32`).
+template <typename W>
+kernel void qwen4_attn_qk_prep_t(
     device const half*   qg      [[buffer(0)]],   // [T, numQHeads, 2 * headDim]
     device const half*   kIn     [[buffer(1)]],   // [T, numKVHeads, headDim]
     device const half*   vIn     [[buffer(2)]],   // [T, numKVHeads, headDim]
-    device const bfloat* qNorm   [[buffer(3)]],   // [headDim]
-    device const bfloat* kNorm   [[buffer(4)]],   // [headDim]
+    device const W*      qNorm   [[buffer(3)]],   // [headDim]
+    device const W*      kNorm   [[buffer(4)]],   // [headDim]
     device       half*   qOut    [[buffer(5)]],   // [T, numQHeads, headDim]
     device       half*   kCache  [[buffer(6)]],   // [capacity, numKVHeads, headDim]
     device       half*   vCache  [[buffer(7)]],   // [capacity, numKVHeads, headDim]
@@ -92,7 +95,7 @@ kernel void qwen4_attn_qk_prep(
     for (uint g = 0; g < simdgroups; ++g) { sumSq += scratch[g]; }
     const float inv = rsqrt(sumSq / float(HD) + p.eps);
 
-    device const bfloat* w = isQ ? qNorm : kNorm;
+    device const W* w = isQ ? qNorm : kNorm;
     for (uint i = lid; i < HD; i += lsize) {
         row[i] = row[i] * inv * float(w[i]);
     }
@@ -129,6 +132,11 @@ kernel void qwen4_attn_qk_prep(
         }
     }
 }
+
+template [[host_name("qwen4_attn_qk_prep")]] [[kernel]]
+decltype(qwen4_attn_qk_prep_t<bfloat>) qwen4_attn_qk_prep_t<bfloat>;
+template [[host_name("qwen4_attn_qk_prep_f32")]] [[kernel]]
+decltype(qwen4_attn_qk_prep_t<float>) qwen4_attn_qk_prep_t<float>;
 
 // out[t, h*HD + i] = attn[t, h*HD + i] * sigmoid(qg[t, h*2HD + HD + i]).
 // Grid: T * numQHeads * headDim threads.

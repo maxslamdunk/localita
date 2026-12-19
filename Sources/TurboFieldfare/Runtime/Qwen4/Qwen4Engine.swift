@@ -117,6 +117,12 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// Expert slots per layer, after `slotsAsAffineMemory`.
     public var slotCount: Int { model.slotCount }
 
+    /// The loaded model's format and resident source, for logs: `1.x` (the
+    /// MLX-derived resident tensors) or `2.0` (ISTA's GGUF ones).
+    public var formatSummary: String {
+        "\(model.format == .gguf ? "2.0" : "1.x") source=\(model.sourceSnapshotHash ?? "none")"
+    }
+
     /// The experts' source and per-slot bytes.
     public var iqExpertsSummary: (source: String, strideSum: UInt64) {
         (model.iqExperts.source, model.iqExperts.strideSum)
@@ -169,19 +175,26 @@ public final class Qwen4Engine: @unchecked Sendable {
         public let tokenizerSHA256: String?
     }
 
-    /// Decodes and validates `manifest.json` in `directory`.
+    /// Decodes and validates `manifest.json` in `directory`, format 1.x or 2.0.
     public static func installedManifest(in directory: URL) throws -> InstalledManifest {
         let url = directory.appendingPathComponent(Qwen4FormatV1.manifestFile)
         let data = try Qwen4Model.readSmallFile(url, maximumBytes: 16 * 1024 * 1024)
         guard try Qwen4FormatDetection.detect(manifestData: data) == .qwen4 else {
             throw Qwen4Model.LoadError.notQwen4("manifest has no qwen4 format tag")
         }
+        let tokenizerPath = Qwen4FormatV1.tokenizerDirectory + "/tokenizer.json"
+        if try Qwen4FormatDetection.versionMajor(manifestData: data) == Qwen4FormatV2.versionMajor {
+            let manifest = try Qwen4ManifestCodecV2.decode(data)
+            return InstalledManifest(modelID: manifest.modelID,
+                                     sourceSnapshotHash: manifest.sourceSnapshotHash,
+                                     tokenizerSHA256: manifest.files[tokenizerPath]?.sha256)
+        }
         let manifest = try Qwen4ManifestCodec.decode(data)
         try Qwen4ManifestCodec.validate(manifest)
         return InstalledManifest(
             modelID: manifest.modelID,
             sourceSnapshotHash: manifest.sourceSnapshotHash,
-            tokenizerSHA256: manifest.files[Qwen4FormatV1.tokenizerDirectory + "/tokenizer.json"]?.sha256)
+            tokenizerSHA256: manifest.files[tokenizerPath]?.sha256)
     }
 
     public static func isQwen4Directory(_ directory: URL) -> Bool {
@@ -278,7 +291,7 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// `results/benchmark-results-2026-12-14-ios-qwen4-fitted-guess/`).
     private static func bundledNextLayerGuess(model: Qwen4Model,
                                               runner: Qwen4ForwardRunner) throws -> Qwen4NextLayerGuess? {
-        try Qwen4NextLayerGuess.bundled(sourceSnapshotHash: model.manifest.sourceSnapshotHash,
+        try Qwen4NextLayerGuess.bundled(sourceSnapshotHash: model.sourceSnapshotHash,
                                         numLayers: runner.layerCount,
                                         numExperts: Qwen4ForwardRunner.numExperts,
                                         hidden: Qwen4ForwardRunner.hidden, device: runner.context.device)

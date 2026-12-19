@@ -180,13 +180,25 @@ figures, to be confirmed by the first run:
 
 | Check | Expect | A bug looks like |
 | --- | --- | --- |
-| Layer 0 `attn_mix` | ≤ 3e-3 (GPU vs CPU: 3e-4) | ≥ 0.1: embedding or HC weights misread |
-| Layers 0–2 `mixer_out`, `mlp_out` | ≤ 4e-2 (GPU vs CPU: 1.4e-2 to 1.7e-2 at layer 0) | a step to ≥ 0.3 at one key: wrong V-head order, wrong `ssm_a` sign, beta and alpha swapped |
+| Layer 0 `attn_mix` | **≤ 2e-2** since 2026-12-19 (~~≤ 3e-3~~ superseded; GPU vs CPU: 3e-4) | ≥ 0.1: embedding or HC weights misread |
+| Layers 0–2 `mixer_out` | ≤ 4e-2 (GPU vs CPU: 1.4e-2 to 1.7e-2 at layer 0) | a step to ≥ 0.3 at one key: wrong V-head order, wrong `ssm_a` sign, beta and alpha swapped |
+| Layers 0–2 `mlp_out`, prefill | **≤ 8e-2** since 2026-12-19 (~~≤ 4e-2~~ superseded) | as above |
 | Layer 3 `mixer_out` | ≤ 6e-2 (GPU vs CPU: 3e-2) | ≥ 0.3: full attention or the q/gate split |
 | Router overlap, layers 0–2 | ≥ 0.97 (GPU vs CPU: 0.99) | ≤ 0.9 |
 | Layer 39 `layer_out` | ≤ about 0.35, rising smoothly | rel near 1, or a jump between neighbouring layers |
 | Prefill top-1 | ≥ 85% (between llama.cpp builds: 88–90%) | ≤ 75%, where transformers' different weights land |
 | Teacher-forced decode top-1 (`layerCheck`) | ≥ 13 of 16 per prompt | ≤ 10 |
+
+**Revised 2026-12-19, the user's decision** (on the first run of the 2.0
+runtime, `../validation-results-2026-12-19-qwen4-v2-layer-checks/results.md`):
+layer 0 `attn_mix` ≤ 2e-2 (was 3e-3) and prefill `mlp_out` on layers 0–2
+≤ 8e-2 (was 4e-2). llama.cpp's CPU build rounds activations to 8 bits (the
+Q8_0 and Q8_K vec-dot types) before these products, while our kernels keep
+FP16. The old bounds came from comparing two llama.cpp builds that both round
+that way, so they could not see this. The evidence that the port is right: the
+drift rises smoothly with no single-layer step, the 2.0 runtime sits below 1.x
+at every layer, prefill top-1 against fp32 HF is 3/4, and the per-block kernel
+tests on a synthetic 2.0 folder hold at 9e-4.
 
 The signal of a mapping bug is a **step** at the first key it touches, against
 the slow growth above. The tiled-order mistake, for example, would mix the

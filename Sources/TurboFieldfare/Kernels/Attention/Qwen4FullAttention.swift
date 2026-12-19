@@ -58,8 +58,9 @@ final class Qwen4FullAttention {
     private let psoPrep: MTLComputePipelineState
     private let psoGate: MTLComputePipelineState
 
-    init(context: MetalContext) throws {
-        psoPrep = try context.pipeline("qwen4_attn_qk_prep")
+    /// `format` picks the q/k norm weights' type: BF16 (1.x) or F32 (2.0).
+    init(context: MetalContext, format: Qwen4WeightFormat = .mlx) throws {
+        psoPrep = try context.pipeline(format.kernel("qwen4_attn_qk_prep"))
         psoGate = try context.pipeline("qwen4_attn_output_gate")
     }
 

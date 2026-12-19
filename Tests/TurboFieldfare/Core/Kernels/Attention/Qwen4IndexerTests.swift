@@ -107,6 +107,41 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         }
     }
 
+    /// Format 2.0's F32 `indexer.{q,k}_norm`: the `_f32` prep and block
+    /// kernels give the BF16 kernels' output bit for bit on the same values.
+    @Test func f32NormsMatchBF16Bitwise() throws {
+        let ctx = try MetalContext()
+        let n = Self.norms("f32")
+        let start = 10, tokens = 7, total = start + tokens
+        let qk = Self.randomHalves(tokens * Self.qkWidth, "f32-qk")
+        let raw = Self.randomHalves(total * Self.hd, "f32-raw")
+        func run(_ format: Qwen4WeightFormat) throws -> (q: [Float], rawK: [Float16], blocks: [Float]) {
+            let idx = try Qwen4Indexer(context: ctx, format: format)
+            func norm(_ bits: [UInt16]) -> MTLBuffer {
+                format == .mlx ? bf16Buffer(ctx.device, bits) : f32Buffer(ctx.device, bits.map(Quantization.bf16ToFloat))
+            }
+            let qOut = zeroBuffer(ctx.device, bytes: tokens * Self.heads * Self.hd * 4)
+            let rawK = Fp16Buffer.make(ctx.device, values: raw)!
+            let blockK = zeroBuffer(ctx.device, bytes: (total / 4 + 1) * Self.hd * 4)
+            let cb = ctx.queue.makeCommandBuffer()!
+            idx.encodePrep(commandBuffer: cb, qk: Fp16Buffer.make(ctx.device, values: qk)!,
+                           qNorm: norm(n.qBits), qOut: qOut, rawK: rawK,
+                           tokenCount: tokens, startPosition: start)
+            idx.encodeBlocks(commandBuffer: cb, rawK: rawK, kNorm: norm(n.kBits), blockK: blockK,
+                             tokenCount: tokens, startPosition: start)
+            cb.commit(); cb.waitUntilCompleted()
+            #expect(cb.status == .completed)
+            return (readF32(qOut, tokens * Self.heads * Self.hd),
+                    Fp16Buffer.readHalf(rawK, count: total * Self.hd),
+                    readF32(blockK, (total / 4 + 1) * Self.hd))
+        }
+        let a = try run(.mlx), b = try run(.gguf)
+        #expect(a.q == b.q)
+        #expect(a.rawK.map(\.bitPattern) == b.rawK.map(\.bitPattern))
+        #expect(a.blocks == b.blocks)
+        #expect(a.blocks.contains { $0 != 0 })
+    }
+
     // MARK: Scores and selection
 
     /// A chunk around the switch to sparse: positions 2,044 ..< 2,054 see 511

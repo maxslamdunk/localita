@@ -99,6 +99,53 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         }
     }
 
+    /// Format 2.0's F32 `hc_*_norm`: `qwen4_hc_norm_f32` and `qwen4_hc_mix_f32`
+    /// give the BF16 kernels' output bit for bit on BF16-representable
+    /// weights, and match the reference on arbitrary F32 weights.
+    @Test(arguments: [1, 5])
+    func f32NormWeightsMatchBF16AndReference(tokens: Int) throws {
+        let ctx = try MetalContext()
+        let hc16 = try Qwen4HyperConnection(context: ctx)
+        let hc32 = try Qwen4HyperConnection(context: ctx, format: .gguf)
+        var rng = SeedTree(0x4C02).key("qwen4-hc-f32-\(tokens)")
+        let x = (0..<(tokens * Self.W)).map { _ in rng.uniform(-2, 2) }
+        let (wBits, w) = bf16Weights(&rng, Self.W, 0.5, 1.5)
+        let wF32 = (0..<Self.W).map { _ in rng.uniform(0.5, 1.5) }
+        let d = halfRounded((0..<(tokens * 260)).map { _ in rng.uniform(-6, 6) })
+        let up = halfRounded((0..<(tokens * Self.W)).map { _ in rng.uniform(-4, 4) })
+
+        func run(_ hc: Qwen4HyperConnection, _ weight: MTLBuffer) -> (n: [UInt16], h: [UInt16], inj: [Float]) {
+            let xBuf = floatBuffer(ctx.device, x)
+            let nBuf = Fp16Buffer.make(ctx.device, count: tokens * Self.W)!
+            let invBuf = floatBuffer(ctx.device, count: tokens * Self.S)
+            let hBuf = Fp16Buffer.make(ctx.device, count: tokens * Self.D)!
+            let injBuf = floatBuffer(ctx.device, count: tokens * Self.S)
+            let cb = ctx.queue.makeCommandBuffer()!
+            hc.encodeNorm(commandBuffer: cb, x: xBuf, hcNorm: weight, n: nBuf, invRms: invBuf, tokenCount: tokens)
+            hc.encodeMix(commandBuffer: cb, x: xBuf, hcNorm: weight, invRms: invBuf,
+                         up: Fp16Buffer.make(ctx.device, values: up)!, d: Fp16Buffer.make(ctx.device, values: d)!,
+                         h: hBuf, inject: injBuf, tokenCount: tokens)
+            cb.commit(); cb.waitUntilCompleted()
+            return (Fp16Buffer.readHalf(nBuf, count: tokens * Self.W).map(\.bitPattern),
+                    Fp16Buffer.readHalf(hBuf, count: tokens * Self.D).map(\.bitPattern),
+                    readFloats(injBuf, count: tokens * Self.S))
+        }
+        let a = run(hc16, bf16Buffer(ctx.device, wBits))
+        let b = run(hc32, floatBuffer(ctx.device, w))
+        #expect(a.n == b.n)
+        #expect(a.h == b.h)
+        #expect(a.inj == b.inj)
+
+        let c = run(hc32, floatBuffer(ctx.device, wF32))
+        let (nRef, _) = Qwen4HyperConnectionRef.norm(x: x, weight: wF32, tokens: tokens)
+        let (hRef, injRef) = Qwen4HyperConnectionRef.mix(n: nRef, up: up, d: d, tokens: tokens, dRows: 260)
+        #expect(RelError.compute(actual: c.n.map { Float(Float16(bitPattern: $0)) }, reference: nRef)
+                < Tolerance.fp16Reduction)
+        #expect(RelError.compute(actual: c.h.map { Float(Float16(bitPattern: $0)) }, reference: hRef)
+                < Tolerance.fp16Reduction)
+        #expect(RelError.compute(actual: c.inj, reference: injRef) < Tolerance.identity)
+    }
+
     @Test func broadcastCopiesEmbeddingToEveryStream() throws {
         let ctx = try MetalContext()
         let hc = try Qwen4HyperConnection(context: ctx)

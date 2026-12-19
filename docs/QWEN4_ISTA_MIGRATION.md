@@ -425,8 +425,8 @@ can start on day one.
     drift should stay of the quantization's order;
   - against llama.cpp's per-layer dumps of the same GGUF (Phase 2), at the
     tolerances in `results/validation-results-2026-12-18-qwen4-ista-reference/results.md`: layer 0
-    `attn_mix` ≤ 3e-3, layers 0–2 ≤ 4e-2, router overlap ≥ 0.97 on layers
-    0–2, layer 39 ≤ ~0.35 rising smoothly, prefill top-1 ≥ 85%,
+    `attn_mix` ≤ 2e-2 (was 3e-3), layers 0–2 `mixer_out` ≤ 4e-2 and prefill
+    `mlp_out` ≤ 8e-2 (was 4e-2), router overlap ≥ 0.97 on layers 0–2, layer 39 ≤ ~0.35 rising smoothly, prefill top-1 ≥ 85%,
     teacher-forced decode top-1 ≥ 13/16. A bug looks like a step at one key,
     not a high worst layer. The reference is `llama-cpu-f32` (CPU, F32 KV, no
     flash attention); its dumps feed the harness's `--qwen4-check` as they
@@ -447,6 +447,58 @@ can start on day one.
     the 39 MiB file, so a re-fit is an app update.
 
 Effort: 1–2 days, mostly comparison runs on the Mac and the cluster.
+
+**Status (2026-12-19): implemented, checked on the phone.** The runtime loads
+both formats in one binary; 1.x runs the code it ran before.
+
+- **Load.** `Qwen4Model` reads a 2.0 folder (V2 manifest and resident index,
+  cross-validated) and `Qwen4ForwardRunner+FormatV2.swift` maps every resident
+  tensor by its GGUF name. It throws if any tensor in the index goes unused, and
+  asks `Qwen4GGUFLinear.selection` for every projection at each token count
+  the runner will use. There are no fallbacks.
+- **Kernels.** Typed instantiations
+  ([targets and M1 results](../results/benchmark-results-2026-12-19-qwen4-runtime-v2/results.md)):
+  - F32 norm vectors;
+  - `qwen4_deltanet_recurrent_v2`: tiled order, F32 `ssm_a`;
+  - Q8_0 n-gram rows;
+  - BF16 embedding rows.
+
+  The BF16 instantiations keep their names and bodies, and every target was
+  met.
+- **Mac tests.** `Qwen4FormatV2RunnerTests` runs on a synthetic 2.0 folder
+  built from random GGUF blocks:
+  - each ISTA shape's pipeline at t=1 and t>1;
+  - full tensor coverage;
+  - a forward against an FP32 CPU forward, block by block (≤ 9e-4; reading
+    DeltaNet in grouped order gives > 0.2);
+  - n-gram rows at the manifest's offsets.
+- **Phone, against llama-cpu-f32**
+  ([results](../results/validation-results-2026-12-19-qwen4-v2-layer-checks/results.md)).
+  No step at any layer, and closer than 1.x at every layer:
+  - layer 39: 0.203 / 0.141;
+  - router overlap, layers 0–2: 0.978–0.992;
+  - decode top-1: 31/32.
+
+  Layer 0 `attn_mix` is 1.4e-2 and prefill `mlp_out` on layers 1–2 reaches
+  6.7e-2, over the first proposals (3e-3, 4e-2). Against fp32 HF layer 0 is
+  8e-3, which is the weight difference. That puts the gap with identical
+  weights in llama.cpp's activation rounding.
+
+  **Decided by the user, 2026-12-19: the tolerances against llama-cpu-f32
+  are layer 0 `attn_mix` ≤ 2e-2 (was 3e-3) and prefill `mlp_out` on layers
+  0–2 ≤ 8e-2 (was 4e-2).** llama.cpp's CPU build rounds activations to 8 bits
+  (the Q8_0 and Q8_K vec-dot types) before these products, while our kernels
+  keep FP16. The old bounds came from comparing two llama.cpp builds that both
+  round, so they could not see it. The evidence:
+  - drift rises smoothly, with no single-layer step;
+  - 2.0 sits below 1.x at every layer;
+  - fp32 prefill top-1 is 3/4;
+  - the per-block kernel tests hold at 9e-4.
+
+  Under these limits every 2.0 check is met.
+- **Fitted guess.** Precision is 0.615 against 1.x's 0.618–0.622, so it needs
+  no re-fit. `NextLayerGuess/index.json` maps the 2.0 source hash to the same
+  file.
 
 ### Phase 6: install
 

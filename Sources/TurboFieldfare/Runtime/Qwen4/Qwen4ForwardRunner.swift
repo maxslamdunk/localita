@@ -22,6 +22,16 @@ import Metal
 ///
 /// The residual `X` is FP32 `[T, 4, 2048]` throughout; projection inputs and
 /// outputs are FP16; the MoE input and output are FP32.
+///
+/// Format 2.0 (ISTA's GGUF, `model.format == .gguf`) runs the same blocks
+/// with every resident projection through `Qwen4GGUFLinear` by its GGUF type
+/// (GEMV at T = 1, matrix units at T > 1, no fallback), fused tensors read as
+/// row ranges (`attn_qkv_gate` = q|k|v|z, `ssm_beta_alpha` = beta|alpha), the
+/// indexer's q and k projections written side by side into the 1.x layout,
+/// F32 norms, DeltaNet in llama.cpp's tiled value-head order, BF16 embedding
+/// rows and Q8_0 n-gram rows. The load checks every projection's pipeline and
+/// that every resident tensor is used. `prefillMatrixUnits` and
+/// `oneTokenGEMV` act only on 1.x's projections.
 final class Qwen4ForwardRunner: @unchecked Sendable {
     static let hidden = 2048
     static let streams = 4
@@ -178,6 +188,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private(set) var position = 0
 
     private let linear: Qwen4Linear
+    /// Format 2.0's projections; nil for 1.x.
+    private let ggufLinear: Qwen4GGUFLinear?
     private let hyper: Qwen4HyperConnection
     private let fullAttn: Qwen4FullAttention
     /// Nil while `maxContext` keeps every query dense.
@@ -202,12 +214,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     private let fullOrdinal: [Int]           // layer -> KV cache index
     private let pleLayer: Int?
     private let weights: [LayerWeights]
-    private let embed: Qwen4Model.Embedding
+    /// 1.x's 8-bit table; nil for 2.0, whose BF16 rows go through `embedRowsBF16`.
+    private let embed: Qwen4Model.Embedding?
     /// Set when the table's rows come from the file: per-chunk copies of the
     /// rows, their scales and biases, and the row index `0..<T` that the
     /// embed kernel then looks them up by.
     private let embedStage: (rows: MTLBuffer, scales: MTLBuffer, biases: MTLBuffer, index: MTLBuffer)?
-    private let lmHead: Qwen4Model.Quantized
+    /// Format 2.0: the chunk's BF16 embedding rows, read from `token_embd.bin`.
+    private let embedRowsBF16: MTLBuffer?
+    private let lmHead: Projection
     private let finalMixer: HCWeights
 
     // State
@@ -241,28 +256,50 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// maxContext / 4]`), selection, and the gathered K/V of a sparse decode.
     private let idxQK16, idxQ32, idxScores, idxSel, idxSelCount, idxGK, idxGV: MTLBuffer
 
+    /// One projection: 1.x's 8-bit affine matrix or 2.0's GGUF-typed one.
+    enum Projection {
+        case affine(Qwen4Model.Quantized)
+        case gguf(Qwen4Model.GGUFMatrix)
+
+        var rows: Int {
+            switch self {
+            case .affine(let q): return q.rows
+            case .gguf(let g): return g.rows
+            }
+        }
+        var columns: Int {
+            switch self {
+            case .affine(let q): return q.columns
+            case .gguf(let g): return g.columns
+            }
+        }
+    }
+
     struct HCWeights {
         let norm: Qwen4Model.Tensor
-        let down: Qwen4Model.Quantized
-        let up: Qwen4Model.Quantized
+        let down: Projection
+        let up: Projection
     }
 
     struct LayerWeights {
         let attnHC: HCWeights
         let mlpHC: HCWeights
         // DeltaNet
-        var inQKV, inZ, inA, inB, outProj: Qwen4Model.Quantized?
+        var inQKV, inZ, inA, inB, outProj: Projection?
         var dn: Qwen4DeltaNetWeights?
         // Full attention
-        var qProj, kProj, vProj, oProj: Qwen4Model.Quantized?
+        var qProj, kProj, vProj, oProj: Projection?
         var qNorm, kNorm: Qwen4Model.Tensor?
-        var idxProj: Qwen4Model.Quantized?
+        /// 1.x: the fused 640-row projection. 2.0: `indexer.q_proj` (512 rows),
+        /// with `idxKProj` (128 rows) written beside it.
+        var idxProj: Projection?
+        var idxKProj: Projection?
         var idxQNorm, idxKNorm: Qwen4Model.Tensor?
         // MoE
         let routerW: Qwen4Model.Tensor
-        let sharedGate, sharedUp, sharedDown, sharedExpertGate: Qwen4Model.Quantized
+        let sharedGate, sharedUp, sharedDown, sharedExpertGate: Projection
         // PLE
-        var pleKey, pleValue: Qwen4Model.Quantized?
+        var pleKey, pleValue: Projection?
         var pleNormKey, pleNormQuery, pleNormConv, pleConv: Qwen4Model.Tensor?
     }
 
@@ -277,15 +314,17 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         let device = context.device
         let cfg = model.config
 
+        let format = model.format
         linear = try Qwen4Linear(context: context)
-        hyper = try Qwen4HyperConnection(context: context)
-        fullAttn = try Qwen4FullAttention(context: context)
+        ggufLinear = format == .gguf ? try Qwen4GGUFLinear(context: context) : nil
+        hyper = try Qwen4HyperConnection(context: context, format: format)
+        fullAttn = try Qwen4FullAttention(context: context, format: format)
         let sparse = Qwen4Indexer.isSparse(position: maxContext - 1)
-        indexer = sparse ? try Qwen4Indexer(context: context) : nil
+        indexer = sparse ? try Qwen4Indexer(context: context, format: format) : nil
         attention = try Attention(context: context)
         prefillAttention = try PrefillAttention(context: context, simulatingMissingTensorOps: false)
-        deltaNet = try Qwen4GatedDeltaNet(context: context)
-        ple = try Qwen4PLE(context: context)
+        deltaNet = try Qwen4GatedDeltaNet(context: context, format: format)
+        ple = try Qwen4PLE(context: context, format: format)
         router = try Qwen4Router(context: context)
         routedIQ = try Qwen4RoutedExpertsIQ(context: context)
         // Prefill has one path, on the matrix units: refuse the model here,
@@ -312,74 +351,94 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         fullOrdinal = fo
         pleLayer = cfg.pleLayerIndex
 
-        func hc(_ p: String) throws -> HCWeights {
-            HCWeights(norm: try model.tensor(p + ".hc_norm.weight"),
-                      down: try model.quantized(p + ".input_mix_weight_down"),
-                      up: try model.quantized(p + ".input_mix_weight_up"))
-        }
-        var all: [LayerWeights] = []
-        for i in 0..<cfg.numLayers {
-            let p = "model.layers.\(i)."
-            var lw = LayerWeights(
-                attnHC: try hc(p + "attn_hyper_connection"),
-                mlpHC: try hc(p + "mlp_hyper_connection"),
-                routerW: try model.tensor(p + "mlp.gate.weight"),
-                sharedGate: try model.quantized(p + "mlp.shared_expert.gate_proj"),
-                sharedUp: try model.quantized(p + "mlp.shared_expert.up_proj"),
-                sharedDown: try model.quantized(p + "mlp.shared_expert.down_proj"),
-                sharedExpertGate: try model.quantized(p + "mlp.shared_expert_gate"))
-            if full[i] {
-                lw.qProj = try model.quantized(p + "self_attn.q_proj")
-                lw.kProj = try model.quantized(p + "self_attn.k_proj")
-                lw.vProj = try model.quantized(p + "self_attn.v_proj")
-                lw.oProj = try model.quantized(p + "self_attn.o_proj")
-                lw.qNorm = try model.tensor(p + "self_attn.q_norm.weight")
-                lw.kNorm = try model.tensor(p + "self_attn.k_norm.weight")
-                if sparse {
-                    let ip = p + "self_attn.indexer."
-                    let proj = try model.quantized(ip + "index_qk_proj")
-                    guard proj.bits == 8, proj.rows == Int(Qwen4Indexer.qkWidth), proj.columns == Self.hidden else {
-                        throw RunnerError.unexpected("indexer projection is \(proj.bits)-bit \(proj.rows)×\(proj.columns)")
+        let all: [LayerWeights]
+        if format == .gguf {
+            let loaded = try Self.loadWeightsV2(model: model, layerTypes: full, maxChunk: self.maxChunk,
+                                                gguf: ggufLinear!)
+            all = loaded.layers
+            lmHead = loaded.head
+            finalMixer = loaded.finalMixer
+            embed = nil
+        } else {
+            func hc(_ p: String) throws -> HCWeights {
+                HCWeights(norm: try model.tensor(p + ".hc_norm.weight"),
+                          down: .affine(try model.quantized(p + ".input_mix_weight_down")),
+                          up: .affine(try model.quantized(p + ".input_mix_weight_up")))
+            }
+            func q(_ name: String) throws -> Projection { .affine(try model.quantized(name)) }
+            var layers: [LayerWeights] = []
+            var eightBit: [Qwen4Model.Quantized] = []
+            for i in 0..<cfg.numLayers {
+                let p = "model.layers.\(i)."
+                let attnDown = try model.quantized(p + "attn_hyper_connection.input_mix_weight_down")
+                let attnUp = try model.quantized(p + "attn_hyper_connection.input_mix_weight_up")
+                let sharedGate = try model.quantized(p + "mlp.shared_expert.gate_proj")
+                eightBit += [attnDown, attnUp, sharedGate]
+                var lw = LayerWeights(
+                    attnHC: HCWeights(norm: try model.tensor(p + "attn_hyper_connection.hc_norm.weight"),
+                                      down: .affine(attnDown), up: .affine(attnUp)),
+                    mlpHC: try hc(p + "mlp_hyper_connection"),
+                    routerW: try model.tensor(p + "mlp.gate.weight"),
+                    sharedGate: .affine(sharedGate),
+                    sharedUp: try q(p + "mlp.shared_expert.up_proj"),
+                    sharedDown: try q(p + "mlp.shared_expert.down_proj"),
+                    sharedExpertGate: try q(p + "mlp.shared_expert_gate"))
+                if full[i] {
+                    lw.qProj = try q(p + "self_attn.q_proj")
+                    lw.kProj = try q(p + "self_attn.k_proj")
+                    lw.vProj = try q(p + "self_attn.v_proj")
+                    lw.oProj = try q(p + "self_attn.o_proj")
+                    lw.qNorm = try model.tensor(p + "self_attn.q_norm.weight")
+                    lw.kNorm = try model.tensor(p + "self_attn.k_norm.weight")
+                    if sparse {
+                        let ip = p + "self_attn.indexer."
+                        let proj = try model.quantized(ip + "index_qk_proj")
+                        guard proj.bits == 8, proj.rows == Int(Qwen4Indexer.qkWidth), proj.columns == Self.hidden else {
+                            throw RunnerError.unexpected("indexer projection is \(proj.bits)-bit \(proj.rows)×\(proj.columns)")
+                        }
+                        lw.idxProj = .affine(proj)
+                        lw.idxQNorm = try model.tensor(ip + "q_layernorm.weight")
+                        lw.idxKNorm = try model.tensor(ip + "k_layernorm.weight")
                     }
-                    lw.idxProj = proj
-                    lw.idxQNorm = try model.tensor(ip + "q_layernorm.weight")
-                    lw.idxKNorm = try model.tensor(ip + "k_layernorm.weight")
+                } else {
+                    lw.inQKV = try q(p + "linear_attn.in_proj_qkv")
+                    lw.inZ = try q(p + "linear_attn.in_proj_z")
+                    lw.inA = try q(p + "linear_attn.in_proj_a")
+                    lw.inB = try q(p + "linear_attn.in_proj_b")
+                    lw.outProj = try q(p + "linear_attn.out_proj")
+                    let conv = try model.tensor(p + "linear_attn.conv1d.weight")
+                    let aLog = try model.tensor(p + "linear_attn.A_log")
+                    let dt = try model.tensor(p + "linear_attn.dt_bias")
+                    let norm = try model.tensor(p + "linear_attn.norm.weight")
+                    lw.dn = Qwen4DeltaNetWeights(convWeight: conv.buffer, convWeightOffset: conv.offset,
+                                                 aLog: aLog.buffer, aLogOffset: aLog.offset,
+                                                 dtBias: dt.buffer, dtBiasOffset: dt.offset,
+                                                 normWeight: norm.buffer, normWeightOffset: norm.offset)
                 }
-            } else {
-                lw.inQKV = try model.quantized(p + "linear_attn.in_proj_qkv")
-                lw.inZ = try model.quantized(p + "linear_attn.in_proj_z")
-                lw.inA = try model.quantized(p + "linear_attn.in_proj_a")
-                lw.inB = try model.quantized(p + "linear_attn.in_proj_b")
-                lw.outProj = try model.quantized(p + "linear_attn.out_proj")
-                let conv = try model.tensor(p + "linear_attn.conv1d.weight")
-                let aLog = try model.tensor(p + "linear_attn.A_log")
-                let dt = try model.tensor(p + "linear_attn.dt_bias")
-                let norm = try model.tensor(p + "linear_attn.norm.weight")
-                lw.dn = Qwen4DeltaNetWeights(convWeight: conv.buffer, convWeightOffset: conv.offset,
-                                             aLog: aLog.buffer, aLogOffset: aLog.offset,
-                                             dtBias: dt.buffer, dtBiasOffset: dt.offset,
-                                             normWeight: norm.buffer, normWeightOffset: norm.offset)
+                if i == cfg.pleLayerIndex {
+                    lw.pleKey = try q(p + "ple.key_proj")
+                    lw.pleValue = try q(p + "ple.value_proj")
+                    lw.pleNormKey = try model.tensor(p + "ple.norm_key.weight")
+                    lw.pleNormQuery = try model.tensor(p + "ple.norm_query.weight")
+                    lw.pleNormConv = try model.tensor(p + "ple.norm_conv.weight")
+                    lw.pleConv = try model.tensor(p + "ple.conv1d.weight")
+                }
+                layers.append(lw)
             }
-            if i == cfg.pleLayerIndex {
-                lw.pleKey = try model.quantized(p + "ple.key_proj")
-                lw.pleValue = try model.quantized(p + "ple.value_proj")
-                lw.pleNormKey = try model.tensor(p + "ple.norm_key.weight")
-                lw.pleNormQuery = try model.tensor(p + "ple.norm_query.weight")
-                lw.pleNormConv = try model.tensor(p + "ple.norm_conv.weight")
-                lw.pleConv = try model.tensor(p + "ple.conv1d.weight")
+            all = layers
+            let embed1 = try model.embedding()
+            let head = try model.quantized("lm_head")
+            embed = embed1
+            lmHead = .affine(head)
+            finalMixer = try hc("model.hyper_connection_mixer")
+            guard embed1.bits == 8 else {
+                throw RunnerError.unexpected("embedding is \(embed1.bits)-bit; v1 kernels are 8-bit only")
             }
-            all.append(lw)
+            for q in [head] + eightBit where q.bits != 8 {
+                throw RunnerError.unexpected("resident projection is \(q.bits)-bit; v1 kernels are 8-bit only")
+            }
         }
         weights = all
-        embed = try model.embedding()
-        lmHead = try model.quantized("lm_head")
-        finalMixer = try hc("model.hyper_connection_mixer")
-        guard embed.bits == 8 else {
-            throw RunnerError.unexpected("embedding is \(embed.bits)-bit; v1 kernels are 8-bit only")
-        }
-        for q in [lmHead] + all.flatMap({ [$0.attnHC.down, $0.attnHC.up, $0.sharedGate] }) where q.bits != 8 {
-            throw RunnerError.unexpected("resident projection is \(q.bits)-bit; v1 kernels are 8-bit only")
-        }
 
         func buf(_ bytes: Int, _ what: String) throws -> MTLBuffer {
             guard let b = device.makeBuffer(length: max(bytes, 16), options: .storageModeShared) else {
@@ -399,10 +458,30 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         let idxHD = Int(Qwen4Indexer.headDim), maxBlocks = maxContext / Int(Qwen4Indexer.blockSize)
         idxRawK = sparse ? try (0..<nf).map { try buf(maxContext * idxHD * f16, "indexer keys \($0)") } : []
         idxBlockK = sparse ? try (0..<nf).map { try buf(maxBlocks * idxHD * f32, "indexer blocks \($0)") } : []
-        hasher = Qwen4NGramHasher()
+        if format == .gguf {
+            // The hash's table sizes come from the config; the manifest's
+            // rows must agree (they address the same Q8_0 rows).
+            let h = Qwen4NGramHasher(vocabSize: UInt64(cfg.vocabSize), eos: UInt64(cfg.eosTokenID),
+                                     seed: UInt64(cfg.ngramSeed),
+                                     vocabSizeBase: UInt64(cfg.ngramVocabSizeBase),
+                                     ngramSize: cfg.ngramSize, headsPerNgram: cfg.headsPerNgram)
+            guard h.headSizes == model.ngram.headSizes else {
+                throw RunnerError.unexpected("n-gram table rows \(model.ngram.headSizes) disagree with the hash's \(h.headSizes)")
+            }
+            hasher = h
+        } else {
+            hasher = Qwen4NGramHasher()
+        }
 
         tokensBuf = try buf(T * 4, "tokens")
-        if let rows = model.embeddingRows {
+        if format == .gguf {
+            guard let rows = model.embeddingRows, rows.rowBytes == Self.hidden * 2 else {
+                throw RunnerError.unexpected("format 2.0 needs BF16 embedding rows of \(Self.hidden)")
+            }
+            embedRowsBF16 = try buf(T * rows.rowBytes, "embedding rows (BF16)")
+            embedStage = nil
+        } else if let rows = model.embeddingRows, let embed {
+            embedRowsBF16 = nil
             let index = try buf(T * 4, "embedding row index")
             let ip = index.contents().bindMemory(to: UInt32.self, capacity: T)
             for i in 0..<T { ip[i] = UInt32(i) }
@@ -411,6 +490,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                           biases: try buf(T * embed.biases.size / embed.rows, "embedding biases"),
                           index: index)
         } else {
+            embedRowsBF16 = nil
             embedStage = nil
         }
         n16 = try buf(T * Self.hcWidth * f16, "n16")
@@ -451,7 +531,10 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         let argLen = routedIQ.argumentBufferLength
         layerArgBuffers = try (0..<cfg.numLayers).map { try buf(argLen, "arg \($0)") }
         prefillArgBuffer = try buf(argLen, "prefill arg")
-        pleRows = try buf(T * Int(Qwen4PLE.heads) * Qwen4NGramTable.recordBytes, "pleRows")
+        guard model.ngram.rowBytes == ple.rowBytes else {
+            throw RunnerError.unexpected("n-gram rows are \(model.ngram.rowBytes) B; the PLE kernel reads \(ple.rowBytes)")
+        }
+        pleRows = try buf(T * Int(Qwen4PLE.heads) * ple.rowBytes, "pleRows")
         pleE16 = try buf(T * Self.hidden * f16, "pleE16")
         pleKey16 = try buf(T * Self.hcWidth * f16, "pleKey16")
         pleValue16 = try buf(T * Self.hidden * f16, "pleValue16")
@@ -517,14 +600,18 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         for (i, t) in tokens.enumerated() { tp[i] = UInt32(bitPattern: t) }
 
         var cb = try makeCB()
-        if let stage = embedStage, let rows = model.embeddingRows {
+        if let stage = embedRowsBF16, let rows = model.embeddingRows {
+            // Format 2.0. The previous forward has completed, so the stage is free.
+            try rows.read(tokens: tokens, into: stage.contents())
+            linear.encodeEmbedBF16(commandBuffer: cb, rows: stage, x: x, t: T, d: Self.hidden, streams: Self.streams)
+        } else if let stage = embedStage, let rows = model.embeddingRows, let embed {
             // The previous forward has completed, so the stage is free.
             try rows.read(tokens: tokens, into: stage.rows.contents())
             Self.gatherRows(embed.scales, rows: embed.rows, tokens: tokens, into: stage.scales)
             Self.gatherRows(embed.biases, rows: embed.rows, tokens: tokens, into: stage.biases)
             linear.encodeEmbed(commandBuffer: cb, table: stage.rows, scales: stage.scales, biases: stage.biases,
                                tokens: stage.index, x: x, t: T, d: Self.hidden, streams: Self.streams)
-        } else if let table = embed.gpuTable {
+        } else if let embed, let table = embed.gpuTable {
             linear.encodeEmbed(commandBuffer: cb, table: table.buffer, tableOffset: table.offset,
                                scales: embed.scales.buffer, scalesOffset: embed.scales.offset,
                                biases: embed.biases.buffer, biasesOffset: embed.biases.offset,
@@ -541,7 +628,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                 cb = try section(cb, "ple")
                 cb = try flushIfTapped(cb) { tap in tap("ple_out", layer, T, self.readF32(self.x, T * Self.hcWidth)) }
             }
-            encodeHC(cb, lw.attnHC, T: T, downRows: Self.layerDownRows, xOffset: 0, inject: true)
+            try encodeHC(cb, lw.attnHC, T: T, downRows: Self.layerDownRows, xOffset: 0, inject: true)
             cb = try section(cb, "hc")
             cb = try flushIfTapped(cb) { tap in tap("attn_mix", layer, T, self.readF16(self.h16, T * Self.hidden)) }
             if layerTypes[layer] {
@@ -551,14 +638,14 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                     cb = try flushIfTapped(cb) { tap in tap("indexer_sel", layer, T, self.readU32AsFloat(self.idxSel, n)) }
                 }
             } else {
-                encodeDeltaNet(cb, lw, layer: layer, T: T)
+                try encodeDeltaNet(cb, lw, layer: layer, T: T)
             }
             cb = try flushIfTapped(cb) { tap in tap("mixer_out", layer, T, self.readF16(self.mixOut16, T * Self.hidden)) }
             hyper.encodeInject(commandBuffer: cb, x: x, inject: inj, o: mixOut16, tokenCount: T)
             cb = try section(cb, layerTypes[layer] ? "full-attn" : "deltanet")
 
             // MLP: hyper-connection, router, shared expert.
-            encodeHC(cb, lw.mlpHC, T: T, downRows: Self.layerDownRows, xOffset: 0, inject: true)
+            try encodeHC(cb, lw.mlpHC, T: T, downRows: Self.layerDownRows, xOffset: 0, inject: true)
             cb = try section(cb, "hc")
             linear.encodeWiden(commandBuffer: cb, src: h16, dst: h32, count: T * Self.hidden)
             for t in 0..<T {
@@ -581,7 +668,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
                 }
             }
             cb = try section(cb, "router")
-            encodeShared(cb, lw, T: T)
+            try encodeShared(cb, lw, T: T)
             profile(cb, "shared")
             let tw = now()
             releaseSpin()
@@ -615,13 +702,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         if let logits {
             // Final mixer on the last token only, then the head.
             let lastX = (T - 1) * Self.hcWidth * 4
-            encodeHC(cb, finalMixer, T: 1, downRows: Self.lowrank, xOffset: lastX, inject: false,
-                     hOut: finalH16)
-            linear.encodeMatmul(commandBuffer: cb,
-                                weights: lmHead.weight.buffer, weightsOffset: lmHead.weight.offset,
-                                scales: lmHead.scales.buffer, scalesOffset: lmHead.scales.offset,
-                                biases: lmHead.biases.buffer, biasesOffset: lmHead.biases.offset,
-                                x: finalH16, y: logits, m: lmHead.rows, n: lmHead.columns, t: 1)
+            try encodeHC(cb, finalMixer, T: 1, downRows: Self.lowrank, xOffset: lastX, inject: false,
+                         hOut: finalH16)
+            try mm(cb, lmHead, x: finalH16, y: logits, t: 1)
         }
         profile(cb, "head")
         let tt = now()
@@ -653,41 +736,53 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         }
     }
 
-    private func mm(_ cb: MTLCommandBuffer, _ q: Qwen4Model.Quantized, x: MTLBuffer, xOffset: Int = 0,
-                    y: MTLBuffer, yOffset: Int = 0, t: Int) {
-        linear.encodeMatmul(commandBuffer: cb,
-                            weights: q.weight.buffer, weightsOffset: q.weight.offset,
-                            scales: q.scales.buffer, scalesOffset: q.scales.offset,
-                            biases: q.biases.buffer, biasesOffset: q.biases.offset,
-                            x: x, xOffset: xOffset, y: y, yOffset: yOffset,
-                            m: q.rows, n: q.columns, t: t)
+    /// `y = W x` for `t` tokens. 1.x takes `Qwen4Linear` exactly as before
+    /// (its own GEMV/matrix-unit choice); 2.0 takes `Qwen4GGUFLinear` by the
+    /// tensor's type, whose pipeline the load already checked.
+    private func mm(_ cb: MTLCommandBuffer, _ proj: Projection, x: MTLBuffer, xOffset: Int = 0,
+                    y: MTLBuffer, yOffset: Int = 0, t: Int, yStride: Int? = nil) throws {
+        switch proj {
+        case .affine(let q):
+            linear.encodeMatmul(commandBuffer: cb,
+                                weights: q.weight.buffer, weightsOffset: q.weight.offset,
+                                scales: q.scales.buffer, scalesOffset: q.scales.offset,
+                                biases: q.biases.buffer, biasesOffset: q.biases.offset,
+                                x: x, xOffset: xOffset, y: y, yOffset: yOffset,
+                                m: q.rows, n: q.columns, t: t, yStride: yStride)
+        case .gguf(let g):
+            guard let ggufLinear else { throw RunnerError.unexpected("GGUF projection without its kernels") }
+            try ggufLinear.encode(commandBuffer: cb, type: g.type,
+                                  weights: g.tensor.buffer, weightsOffset: g.tensor.offset,
+                                  x: x, xOffset: xOffset, y: y, yOffset: yOffset,
+                                  m: g.rows, n: g.columns, t: t, yStride: yStride)
+        }
     }
 
     /// One hyper-connection: X (at `xOffset`) -> h16 (or `hOut`) and inj.
     private func encodeHC(_ cb: MTLCommandBuffer, _ w: HCWeights, T: Int, downRows: Int,
-                          xOffset: Int, inject: Bool, hOut: MTLBuffer? = nil) {
+                          xOffset: Int, inject: Bool, hOut: MTLBuffer? = nil) throws {
         precondition(w.down.rows == downRows, "hyper-connection down has \(w.down.rows) rows, expected \(downRows)")
         hyper.encodeNorm(commandBuffer: cb, x: x, xOffset: xOffset,
                          hcNorm: w.norm.buffer, hcNormOffset: w.norm.offset,
                          n: n16, invRms: invRms, tokenCount: T)
-        mm(cb, w.down, x: n16, y: d16, t: T)
+        try mm(cb, w.down, x: n16, y: d16, t: T)
         hyper.encodeDownAct(commandBuffer: cb, d: d16, a: a16, tokenCount: T, dStride: UInt32(downRows))
-        mm(cb, w.up, x: a16, y: u16, t: T)
+        try mm(cb, w.up, x: a16, y: u16, t: T)
         hyper.encodeMix(commandBuffer: cb, x: x, xOffset: xOffset,
                         hcNorm: w.norm.buffer, hcNormOffset: w.norm.offset,
                         invRms: invRms, up: u16, d: d16, h: hOut ?? h16,
                         inject: inject ? inj : nil, tokenCount: T, dStride: UInt32(downRows))
     }
 
-    private func encodeDeltaNet(_ cb: MTLCommandBuffer, _ lw: LayerWeights, layer: Int, T: Int) {
-        mm(cb, lw.inQKV!, x: h16, y: qkv16, t: T)
-        mm(cb, lw.inZ!, x: h16, y: z16, t: T)
-        mm(cb, lw.inA!, x: h16, y: dnA16, t: T)
-        mm(cb, lw.inB!, x: h16, y: dnB16, t: T)
+    private func encodeDeltaNet(_ cb: MTLCommandBuffer, _ lw: LayerWeights, layer: Int, T: Int) throws {
+        try mm(cb, lw.inQKV!, x: h16, y: qkv16, t: T)
+        try mm(cb, lw.inZ!, x: h16, y: z16, t: T)
+        try mm(cb, lw.inA!, x: h16, y: dnA16, t: T)
+        try mm(cb, lw.inB!, x: h16, y: dnB16, t: T)
         deltaNet.encode(commandBuffer: cb, tokenCount: T, qkv: qkv16, z: z16, a: dnA16, b: dnB16,
                         weights: lw.dn!, state: dnState, layer: linearOrdinal[layer],
                         scratch: dnScratch, out: core16)
-        mm(cb, lw.outProj!, x: core16, y: mixOut16, t: T)
+        try mm(cb, lw.outProj!, x: core16, y: mixOut16, t: T)
     }
 
     /// When profiling, the projections, the indexer's steps and attention are
@@ -696,9 +791,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     /// caller's `full-attn`.
     private func encodeFullAttention(_ cb: inout MTLCommandBuffer, _ lw: LayerWeights, layer: Int, T: Int) throws {
         let f = fullOrdinal[layer]
-        mm(cb, lw.qProj!, x: h16, y: qg16, t: T)
-        mm(cb, lw.kProj!, x: h16, y: k16, t: T)
-        mm(cb, lw.vProj!, x: h16, y: v16, t: T)
+        try mm(cb, lw.qProj!, x: h16, y: qg16, t: T)
+        try mm(cb, lw.kProj!, x: h16, y: k16, t: T)
+        try mm(cb, lw.vProj!, x: h16, y: v16, t: T)
         fullAttn.encodeQKPrep(commandBuffer: cb, qg: qg16, k: k16, v: v16,
                               qNorm: lw.qNorm!.buffer, qNormOffset: lw.qNorm!.offset,
                               kNorm: lw.kNorm!.buffer, kNormOffset: lw.kNorm!.offset,
@@ -707,7 +802,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         cb = try section(cb, "fa-qkv")
         if let indexer {
             // Raw keys and block keys on every forward: later queries need them.
-            mm(cb, lw.idxProj!, x: h16, y: idxQK16, t: T)
+            if let kProj = lw.idxKProj {
+                // 2.0: q (512 rows) and k (128 rows) side by side, the 1.x
+                // fused projection's [T, 640] layout.
+                let width = Int(Qwen4Indexer.qkWidth)
+                try mm(cb, lw.idxProj!, x: h16, y: idxQK16, t: T, yStride: width)
+                try mm(cb, kProj, x: h16, y: idxQK16, yOffset: lw.idxProj!.rows * 2, t: T, yStride: width)
+            } else {
+                try mm(cb, lw.idxProj!, x: h16, y: idxQK16, t: T)
+            }
             indexer.encodePrep(commandBuffer: cb, qk: idxQK16,
                                qNorm: lw.idxQNorm!.buffer, qNormOffset: lw.idxQNorm!.offset,
                                qOut: idxQ32, rawK: idxRawK[f], tokenCount: T, startPosition: position)
@@ -753,15 +856,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         }
         cb = try section(cb, "fa-attn")
         fullAttn.encodeOutputGate(commandBuffer: cb, attn: attnOut16, qg: qg16, out: gated16, tokenCount: T)
-        mm(cb, lw.oProj!, x: gated16, y: mixOut16, t: T)
+        try mm(cb, lw.oProj!, x: gated16, y: mixOut16, t: T)
     }
 
-    private func encodeShared(_ cb: MTLCommandBuffer, _ lw: LayerWeights, T: Int) {
-        mm(cb, lw.sharedGate, x: h16, y: sg16, t: T)
-        mm(cb, lw.sharedUp, x: h16, y: su16, t: T)
+    private func encodeShared(_ cb: MTLCommandBuffer, _ lw: LayerWeights, T: Int) throws {
+        try mm(cb, lw.sharedGate, x: h16, y: sg16, t: T)
+        try mm(cb, lw.sharedUp, x: h16, y: su16, t: T)
         linear.encodeSiluMul(commandBuffer: cb, gate: sg16, up: su16, out: sAct16, count: T * Self.moeIntermediate)
-        mm(cb, lw.sharedDown, x: sAct16, y: sd16, t: T)
-        mm(cb, lw.sharedExpertGate, x: h16, y: sGate16, t: T)
+        try mm(cb, lw.sharedDown, x: sAct16, y: sd16, t: T)
+        try mm(cb, lw.sharedExpertGate, x: h16, y: sGate16, t: T)
     }
 
     private func encodePLE(_ cb: MTLCommandBuffer, _ lw: LayerWeights, tokens: [Int32]) throws {
@@ -769,8 +872,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         let ids = hasher.hash(tokens: tokens)
         try model.ngram.gather(ids: ids, into: pleRows.contents())
         ple.encodeDequantRows(commandBuffer: cb, rows: pleRows, e: pleE16, tokenCount: T)
-        mm(cb, lw.pleKey!, x: pleE16, y: pleKey16, t: T)
-        mm(cb, lw.pleValue!, x: pleE16, y: pleValue16, t: T)
+        try mm(cb, lw.pleKey!, x: pleE16, y: pleKey16, t: T)
+        try mm(cb, lw.pleValue!, x: pleE16, y: pleValue16, t: T)
         ple.encodeGate(commandBuffer: cb, key: pleKey16, value: pleValue16, x: x,
                        normKey: lw.pleNormKey!.buffer, normKeyOffset: lw.pleNormKey!.offset,
                        normQuery: lw.pleNormQuery!.buffer, normQueryOffset: lw.pleNormQuery!.offset,

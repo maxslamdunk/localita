@@ -39,6 +39,15 @@ using namespace metal;
 //
 // v head j reads q/k head j / 2 (repeat_interleave).
 //
+// Format 2.0 (ISTA's GGUF, docs/QWEN4_ISTA_MIGRATION.md) runs the same math
+// through the `_v2` instantiations of kernels 2 and 3:
+//   - value heads in llama.cpp's tiled order: v head j reads q/k head
+//     j % 16 (GGUF head n = MLX head (n % 16) * 2 + n / 16). The installer
+//     keeps that order in every value-head tensor, so nothing is permuted;
+//   - ssm_a [32] F32, already -exp(A_log): g = ssm_a * softplus(a + dt_bias);
+//   - dt_bias [32] and norm_w [128] F32.
+// The BF16 instantiations keep the 1.x names and arithmetic.
+//
 // The library compiles with fast math; exp/rsqrt are the fast forms. The
 // tests bound the effect against the FP32 CPU reference.
 // ============================================================================
@@ -145,13 +154,17 @@ void qwen4_deltanet_conv(
 // The last line is algebraically the reference's `(S * q).sum(k)` and lets one
 // reduction round per token carry mem, sᵀ q and k · q together.
 // ----------------------------------------------------------------------------
+//
+// W is the type of buffers 3 and 4. kIsta selects format 2.0: buffer 3 is
+// ssm_a (-exp(A_log)) instead of A_log, and the value heads are tiled.
+template <typename W, bool kIsta>
 [[kernel, max_total_threads_per_threadgroup(128)]]
-void qwen4_deltanet_recurrent(
+void qwen4_deltanet_recurrent_t(
     device const float*  conv_out    [[buffer(0)]],
     device const half*   a_in        [[buffer(1)]],
     device const half*   b_in        [[buffer(2)]],
-    device const bfloat* a_log       [[buffer(3)]],
-    device const bfloat* dt_bias     [[buffer(4)]],
+    device const W*      a_log       [[buffer(3)]],   // 1.x A_log; 2.0 ssm_a
+    device const W*      dt_bias     [[buffer(4)]],
     device       float*  state       [[buffer(5)]],
     device       float*  o_raw       [[buffer(6)]],
     constant     uint&   n_tokens    [[buffer(7)]],
@@ -166,7 +179,7 @@ void qwen4_deltanet_recurrent(
     const uint j  = tg.y;
     const uint v  = tg.x * 32 + simd_lane;
     const uint ks = simd_id;
-    const uint kh = j / 2;
+    const uint kh = kIsta ? j % (kQwen4DnQKBlocks / 2) : j / 2;
     const uint k_base = ks * 32;
 
     device float* s_ptr = state + (j * kQwen4DnHeadDim + k_base) * kQwen4DnHeadDim + v;
@@ -175,8 +188,9 @@ void qwen4_deltanet_recurrent(
         S[i] = s_ptr[i * kQwen4DnHeadDim];
     }
 
-    const float A   = exp(float(a_log[j]));
-    const float dtb = float(dt_bias[j]);
+    // -A, exactly: negation is exact, so 1.x's g rounds as -A * softplus did.
+    const float negA = kIsta ? float(a_log[j]) : -exp(float(a_log[j]));
+    const float dtb  = float(dt_bias[j]);
 
     for (uint t = 0; t < n_tokens; ++t) {
         device const float* row = conv_out + t * kQwen4DnQKVDim;
@@ -184,7 +198,7 @@ void qwen4_deltanet_recurrent(
         const float k_l = row[kQwen4DnKeyDim + kh * kQwen4DnHeadDim + k_base + simd_lane];
         const float v_x = row[2 * kQwen4DnKeyDim + j * kQwen4DnHeadDim + v];
 
-        const float g     = -A * qwen4_dn_softplus(float(a_in[t * kQwen4DnVHeads + j]) + dtb);
+        const float g     = negA * qwen4_dn_softplus(float(a_in[t * kQwen4DnVHeads + j]) + dtb);
         const float decay = exp(g);
         const float beta  = qwen4_dn_sigmoid(float(b_in[t * kQwen4DnVHeads + j]));
 
@@ -227,16 +241,23 @@ void qwen4_deltanet_recurrent(
     }
 }
 
+template [[host_name("qwen4_deltanet_recurrent")]] [[kernel]]
+decltype(qwen4_deltanet_recurrent_t<bfloat, false>) qwen4_deltanet_recurrent_t<bfloat, false>;
+template [[host_name("qwen4_deltanet_recurrent_v2")]] [[kernel]]
+decltype(qwen4_deltanet_recurrent_t<float, true>) qwen4_deltanet_recurrent_t<float, true>;
+
 // ----------------------------------------------------------------------------
 // 3. Gated RMS norm per v head: out = x * rsqrt(mean(x²) + eps) * w * sigmoid(z).
 //
 // Grid: (32, T) threadgroups × 128 threads, one thread per element.
 // ----------------------------------------------------------------------------
+// W is norm_w's type: bfloat (1.x) or float (2.0, `_v2`).
+template <typename W>
 [[kernel, max_total_threads_per_threadgroup(128)]]
-void qwen4_deltanet_gated_norm(
+void qwen4_deltanet_gated_norm_t(
     device const float*  o_raw       [[buffer(0)]],
     device const half*   z           [[buffer(1)]],
-    device const bfloat* norm_w      [[buffer(2)]],
+    device const W*      norm_w      [[buffer(2)]],
     device       half*   out         [[buffer(3)]],
     constant     float&  eps         [[buffer(4)]],
     uint2 tg        [[threadgroup_position_in_grid]],
@@ -256,3 +277,8 @@ void qwen4_deltanet_gated_norm(
     const float y = (x * inv) * float(norm_w[tid]) * qwen4_dn_sigmoid(float(z[idx]));
     out[idx] = half(y);
 }
+
+template [[host_name("qwen4_deltanet_gated_norm")]] [[kernel]]
+decltype(qwen4_deltanet_gated_norm_t<bfloat>) qwen4_deltanet_gated_norm_t<bfloat>;
+template [[host_name("qwen4_deltanet_gated_norm_v2")]] [[kernel]]
+decltype(qwen4_deltanet_gated_norm_t<float>) qwen4_deltanet_gated_norm_t<float>;
