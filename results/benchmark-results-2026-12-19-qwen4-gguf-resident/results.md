@@ -22,9 +22,8 @@ phone A/B. [`api.md`](api.md) documents the encode API for Phase 5.
 - **Pipeline selection:** every resident shape selects
   `qwen4_gguf_gemv(16)_<s>` at t = 1 and `qwen4_gguf_mpp_<s>` at t = 2, 70 and
   1024. A shape outside that (conv1d's 4-wide rows) throws.
-- **Full suite:** `Scripts/test.sh` passed with these kernels, 2297 tests in
-  324 suites. That run predates `encode(encoder:)` and its test, which were
-  run on their own afterwards (`Qwen4GGUFLinearTests`, 7 tests).
+- **Full suite:** `Scripts/test.sh` passed at `0cb1d8f`, which has the same
+  code as the final commit: 2298 tests in 324 suites, in 1108 s.
 
 ## Benchmarks: M1 (`bench-m1.txt`)
 
@@ -93,22 +92,16 @@ over layers 0–39 plus the head. It leaves out `ssm_beta_alpha` (64 rows),
 `indexer.k_proj` (128 rows) and `output_hc_*`, which have no row of their own
 in the bench. It is a sum of isolated kernels, not a forward pass.
 
-## Benchmarks: A19 (pending)
+## The phone
 
-The phone was in use by another session's A/B when this was written. To run
-when the phone lock is free, with the test bundle built at `df2faa7` in
-`.build/xcdd-test`:
+There is no A19 micro-benchmark for 4b. The user decided on 2026-12-19 to cut
+testing overhead. Speed is covered by these M1 benches and by Phase 7's
+end-to-end measurement on the phone. The device kernel suites, which include
+`Qwen4GGUFLinearTests`, will run on the phone in one pass with Phase 5's.
 
-```bash
-# device kernel suites (all, includes Qwen4GGUFLinearTests)
-xcodebuild test-without-building -project iOS/TurboFieldfareiOS.xcodeproj -scheme TurboFieldfareiOS \
-  -destination 'id=<udid>' -derivedDataPath .build/xcdd-test
-# the 4b bench alone (one suite at a time: concurrent bench suites contaminate each other)
-TEST_RUNNER_QWEN4_KERNEL_BENCH=1 xcodebuild test-without-building -project iOS/TurboFieldfareiOS.xcodeproj \
-  -scheme TurboFieldfareiOS -destination 'id=<udid>' -derivedDataPath .build/xcdd-test \
-  -only-testing:TurboFieldfareiOSTests/Qwen4GGUFLinearBench
-```
-
-The A19's matrix units are real, unlike the M1's emulation, so the MPP ratio
-there is the decisive one. If an A19 GEMV falls under 0.6×, `targets.md`
-names the next step: wider loads, which need a repack.
+The A19's matrix units are real, unlike the M1's emulation. Its MPP ratios are
+therefore unmeasured, and the M1's do not predict them. If Phase 7 points at a
+resident GEMV, `targets.md` names the next step: wider loads, which need a
+repack. The gated bench, `Qwen4GGUFLinearBench`, runs on the phone with
+`TEST_RUNNER_QWEN4_KERNEL_BENCH=1` and
+`-only-testing:TurboFieldfareiOSTests/Qwen4GGUFLinearBench`.
