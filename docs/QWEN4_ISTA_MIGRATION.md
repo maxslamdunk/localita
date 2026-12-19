@@ -323,6 +323,35 @@ depend on Phase 2, except on the 1a choice.
 
 ### Phase 4: kernels
 
+**Implemented 2026-12-19.** Both stages merged into main:
+
+- **4a, audit item 1** (`7cddf57`): the i-quant routed prefill runs on the
+  matrix units (`qwen4_moe_iq_mpp_*`), and the simple kernels are gone. Long
+  prefill on the iPhone 17 went **62.74 / 69.92 → 46.76 / 46.44 s (−25.5%)**.
+  Prefill bytes moved −0.15%, because FP16 routed outputs shift later
+  routing, so prefill bytes are not an exact control for a numerics change
+  (`results/benchmark-results-2026-12-18-ios-qwen4-iq-prefill-mpp/`).
+- **4b** (`a80794b`): decoders for Q4_K, Q5_K, Q6_K, IQ4_XS, Q8_0 and BF16 in
+  `qwen4_gguf_loader.metal`, bit-exact against ggml golden blocks. Each has a
+  GEMV (32 or 16 lanes per row) and a matrix-unit kernel
+  (`qwen4_gguf_linear.metal`), behind `Qwen4GGUFLinear`, which throws rather
+  than falling back. On the M1:
+  - matrix units at 0.98–1.04× the 8-bit floor's TFLOP/s;
+  - the GEMVs at 0.6× the floor's GB/s or better, 13 of 18 shapes at 0.8× or better;
+  - all resident decode GEMVs, summed: 40.8 against 51.4 ms per token.
+
+  The API is in `results/benchmark-results-2026-12-19-qwen4-gguf-resident/api.md`.
+  It is not wired into the runner until Phase 5. The device suites for 4b
+  run with Phase 5's, and there is no separate phone micro-bench (the
+  user's decision of 2026-12-19).
+- **Audit item 4** (`d6f211e`, `d8529f0`): dense prefill attention runs the
+  TensorOps kernel at head dim 256. Long prefill **−4.3 s (−9.3%)**,
+  `fa-attn` GPU 12.17 → 8.10 s. The sparse third chunk now holds most of the
+  remaining attention time
+  (`results/benchmark-results-2026-12-19-ios-qwen4-prefill-attention-tensorops/`).
+
+The plan as written before the work follows.
+
 What exists, in `Sources/TurboFieldfare/Metal/MoE/qwen4_moe_iq.metal` and the
 CPU reference
 `Sources/TurboFieldfareValidation/Support/Reference/MoE/GGUFIQReference.swift`:

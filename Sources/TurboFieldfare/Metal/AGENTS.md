@@ -18,6 +18,8 @@ Packed-weight load width must match the alignment the path actually guarantees, 
 - Resident INT4 GEMVs and routed **gate/up** projections: offsets can be as loose as 2-byte aligned. Build 4-byte values from two `ushort` loads.
 - Routed **down** projections: offsets are 4-byte aligned; `uint` loads are permitted.
 
+GGUF blocks are only 2-byte aligned. Qwen4's GGUF decoders, the i-quants and the resident types alike, live in `Quant/qwen4_gguf_loader.metal` and read them with `ushort` loads. Each type is a struct with `decode16` (16 values to half, for the matrix-unit tile loader) and, for the resident types, `dot16` (for the GEMV). A new GGUF type is a new struct of that shape, plus a golden-block test against ggml.
+
 Widening a load without proving the alignment invariant holds on that path is the recurring bug in this directory.
 
 ## Numerics
