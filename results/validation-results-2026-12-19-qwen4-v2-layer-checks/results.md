@@ -53,7 +53,7 @@ reference's ≥ 85% is over all prompt tokens.
 
 ## The 2.0 runtime (Phase 5)
 
-`1c22361` on branch `worktree-agent-a8395dc7f86023866` (rebased on `81b824b`),
+`2e5d68f` on branch `worktree-agent-a8395dc7f86023866` (built as `1c22361`, the same code before a rebase onto `15e407b`),
 Release, installed over the app, 2026-12-19. Each run with
 `--qwen4-folder qwen4-v2`; the log's `model-format=2.0
 source=sha256:c6cae00e…0a645 folder=qwen4-v2` line confirms which model
