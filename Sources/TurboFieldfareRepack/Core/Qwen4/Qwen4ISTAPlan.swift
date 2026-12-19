@@ -60,8 +60,11 @@ struct Qwen4ISTAPlan {
     }
 
     static let narrowedSuffixes = [".ffn_gate_inp.weight", ".ffn_gate_inp_shexp.weight", ".ssm_conv1d.weight"]
-    /// The GGUF starts each n-gram table on a multiple of this many rows.
-    static let ngramHeadRowAlignment: UInt64 = 64
+    /// The n-gram tensor's row count is its tables' total rounded up to a
+    /// multiple of this. The tables are packed from row 0; the trailing
+    /// rows (498 in the shipped GGUF) are not zero, and no head addresses
+    /// them. Measured against unsloth's tables by `ngram-check`.
+    static let ngramTensorRowMultiple: UInt64 = 512
 
     let residentIndex: Qwen4ResidentIndexV2
     let embedding: Qwen4EmbeddingV2
@@ -156,17 +159,16 @@ struct Qwen4ISTAPlan {
             throw fail("n-gram rows hold \(tableShape[1]) values, the config says \(embeddingDim)")
         }
         let rows = ngramHeadRows(vocabSizeBase: UInt64(text.ngramVocabSizeBase), heads: headCount)
-        let padded = rows.reduce(UInt64(0)) {
-            $0 + ($1 + ngramHeadRowAlignment - 1) / ngramHeadRowAlignment * ngramHeadRowAlignment
-        }
-        guard padded == tableShape[0] else {
-            throw fail("n-gram tensor has \(tableShape[0]) rows; \(headCount) tables padded to "
-                       + "\(ngramHeadRowAlignment) rows make \(padded)")
+        let tableRows = rows.reduce(UInt64(0), +)
+        let rounded = (tableRows + ngramTensorRowMultiple - 1) / ngramTensorRowMultiple * ngramTensorRowMultiple
+        guard rounded == tableShape[0] else {
+            throw fail("n-gram tensor has \(tableShape[0]) rows; \(headCount) tables of \(tableRows) rows, "
+                       + "rounded up to a multiple of \(ngramTensorRowMultiple), make \(rounded)")
         }
         let ngram: Qwen4NgramIndexV2
         do {
             ngram = try Qwen4NgramIndexV2.make(layer: pleLayer, embeddingDim: embeddingDim, rowsPerHead: rows,
-                                               headRowAlignment: ngramHeadRowAlignment, totalRows: tableShape[0])
+                                               totalRows: tableShape[0])
         } catch { throw fail("\(error)") }
         guard ngram.fileSize == tableBytes else { throw fail("n-gram size disagrees with its rows") }
 

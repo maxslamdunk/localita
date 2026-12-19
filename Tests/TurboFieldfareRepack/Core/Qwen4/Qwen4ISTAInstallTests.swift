@@ -79,7 +79,7 @@ import Testing
             Data(contentsOf: URL(fileURLWithPath: model + "/resident_index.json")))
         try Qwen4ManifestCodecV2.crossValidate(manifest: manifest, residentIndex: index)
         #expect(manifest.ngram.heads.map(\.rows) == [101, 103])
-        #expect(manifest.ngram.heads.map(\.rowOffset) == [0, 128])
+        #expect(manifest.ngram.heads.map(\.rowOffset) == [0, 101])
         #expect(manifest.ngram.layer == 1)
         #expect(manifest.embedding.rows == 16 && manifest.embedding.dim == 64)
         let router = try #require(index.tensor(named: "blk.0.ffn_gate_inp.weight"))
@@ -132,11 +132,14 @@ import Testing
         }
     }
 
-    @Test func shippedNgramTablesArePaddedPrimes() {
+    @Test func shippedNgramTablesArePrimesRoundedUpTo512Rows() {
         let rows = Qwen4ISTAPlan.ngramHeadRows(vocabSizeBase: 10_000_000, heads: 16)
         #expect(rows.first == 10_000_019 && rows.last == 10_000_339)
-        #expect(rows.reduce(0, +) == 160_003_086)
-        #expect(rows.reduce(0) { $0 + ($1 + 63) / 64 * 64 } == 160_003_584)
+        let tableRows: UInt64 = rows.reduce(0, +)
+        #expect(tableRows == 160_003_086)
+        let multiple = Qwen4ISTAPlan.ngramTensorRowMultiple
+        let rounded: UInt64 = (tableRows + multiple - 1) / multiple * multiple
+        #expect(rounded == 160_003_584)
     }
 
     @Test func narrowingKeepsTheHighHalfAndRefusesLowBits() {
@@ -299,8 +302,10 @@ import Testing
         let probe = root + "/probe/qwen4.gturbo"
         try FileManager.default.createDirectory(atPath: root + "/probe", withIntermediateDirectories: true)
         try FileManager.default.copyItem(atPath: template, toPath: probe)
+        FakeHFURLProtocol.requestedRanges = [:]
         _ = try await Self.run(probe, stop: { point in points.withLock { $0.append(point) } })
         let all = points.withLock { $0 }
+        let fullRunRequests = (FakeHFURLProtocol.requestedRanges[Qwen4ISTAFixture.split2] ?? []).count
         #expect(all.first == "small-files" && all.last == "swapped")
         #expect(all.contains("job:ngram.bin:1") && all.contains("receipt") && all.contains("checkpoint-removed"))
         #expect(all.contains("iq-linked"))
@@ -327,10 +332,13 @@ import Testing
             let result = try await Self.run(model)
             #expect(result.directory == model, "\(point)")
             try Self.expectVersion2(model)
-            // A stop inside the n-gram file resumes there.
+            // A stop inside the n-gram file resumes there: the rerun fetches
+            // the header and only the jobs not yet recorded.
             if point.hasPrefix("job:ngram.bin:") || point == "output:ngram.bin" || point == "resident-index" {
                 let fetched = (FakeHFURLProtocol.requestedRanges[Qwen4ISTAFixture.split2] ?? []).count
-                #expect(fetched < 4, "\(point): \(fetched) requests")
+                let ngramJobs = all.filter { $0.hasPrefix("job:ngram.bin:") }.count
+                let jobsDone = point.hasPrefix("job:") ? Int(point.split(separator: ":").last!)! + 1 : ngramJobs
+                #expect(ngramJobs > 2 && fetched == fullRunRequests - jobsDone, "\(point): \(fetched) requests")
             }
             try FileManager.default.removeItem(atPath: directory)
         }

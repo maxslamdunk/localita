@@ -56,8 +56,7 @@ package struct Qwen4EmbeddingV2: Codable, Equatable, Sendable {
 }
 
 /// One n-gram table inside `ngram.bin`: `rows` rows from row `rowOffset`.
-/// The GGUF pads each table to a multiple of 64 rows; the padding rows are
-/// in the file and never addressed.
+/// The GGUF packs the tables back to back, table 0 first.
 package struct Qwen4NgramHeadV2: Codable, Equatable, Sendable {
     package let head: Int
     package let rows: UInt64
@@ -76,8 +75,9 @@ package struct Qwen4NgramHeadV2: Codable, Equatable, Sendable {
 
 /// `ngram.bin` in 2.0: the second GGUF split's one tensor,
 /// `per_layer_token_embd.weight`, Q8_0, `totalRows` rows of `embeddingDim`
-/// values, byte for byte (136 B a row at 128 values), no header and no
-/// padding beyond the GGUF's own. Its SHA-256 is that of the tensor's byte
+/// values, byte for byte (136 B a row at 128 values), no header. The
+/// tensor has more rows than its tables (`totalRows` past the last head's
+/// end); no head addresses them. Its SHA-256 is that of the tensor's byte
 /// range in the GGUF.
 package struct Qwen4NgramIndexV2: Codable, Equatable, Sendable {
     package let file: String
@@ -90,12 +90,12 @@ package struct Qwen4NgramIndexV2: Codable, Equatable, Sendable {
     package let fileSize: UInt64
     package let heads: [Qwen4NgramHeadV2]
 
-    /// `rowsPerHead[h]` rows each, every table starting on a multiple of
-    /// `headRowAlignment` rows, as the GGUF lays them out.
+    /// `rowsPerHead[h]` rows each, packed back to back from row 0, as the
+    /// GGUF lays them out.
     package static func make(layer: Int, embeddingDim: Int, rowsPerHead: [UInt64],
-                             headRowAlignment: UInt64 = 64, totalRows: UInt64) throws -> Qwen4NgramIndexV2 {
+                             totalRows: UInt64) throws -> Qwen4NgramIndexV2 {
         let type = Qwen4GGUFType.q8_0
-        guard let rowBytes = type.rowBytes(values: UInt64(max(embeddingDim, 0))), headRowAlignment > 0 else {
+        guard let rowBytes = type.rowBytes(values: UInt64(max(embeddingDim, 0))) else {
             throw GTurboFormatError.invalid(field: "ngram", reason: "rows do not fill Q8_0 blocks")
         }
         var heads: [Qwen4NgramHeadV2] = []
@@ -103,7 +103,6 @@ package struct Qwen4NgramIndexV2: Codable, Equatable, Sendable {
         for (head, rows) in rowsPerHead.enumerated() {
             heads.append(Qwen4NgramHeadV2(head: head, rows: rows, rowOffset: row, rowBytes: rowBytes))
             row = try gturboCheckedAdd(row, rows, field: "ngram.heads[\(head)]")
-            row = (row + headRowAlignment - 1) / headRowAlignment * headRowAlignment
         }
         let index = Qwen4NgramIndexV2(
             file: Qwen4FormatV2.ngramFile, type: type, layer: layer, embeddingDim: embeddingDim,

@@ -64,24 +64,25 @@ import Testing
                 == [0, 8, 12, 13, 14, 23, 30])
     }
 
-    @Test func ngramHeadsArePaddedTo64Rows() throws {
+    @Test func ngramHeadsArePackedFromRowZero() throws {
         let ngram = try Self.ngram()
         #expect(ngram.rowBytes == 136)
         #expect(ngram.fileSize == 21_760_487_424)
         #expect(ngram.heads.count == 16)
         #expect(ngram.heads[0].rowOffset == 0)
-        #expect(ngram.heads[1].rowOffset == 10_000_064)
-        #expect(ngram.heads[1].fileOffset == 10_000_064 * 136)
-        #expect(ngram.heads.allSatisfy { $0.rowOffset % 64 == 0 })
+        // Checked against unsloth's tables (ngram-check.log).
+        #expect(ngram.heads[1].rowOffset == 10_000_019)
+        #expect(ngram.heads[1].fileOffset == 10_000_019 * 136)
+        #expect(ngram.heads[15].rowOffset == 150_002_747)
         let last = ngram.heads[15]
-        #expect((last.rowOffset + last.rows + 63) / 64 * 64 == Self.totalNgramRows)
-        #expect(ngram.rowOffset(head: 1, row: 2) == (10_000_064 + 2) * 136)
+        #expect(last.rowOffset + last.rows == 160_003_086)
+        #expect(ngram.rowOffset(head: 1, row: 2) == (10_000_019 + 2) * 136)
         #expect(ngram.rowOffset(head: 0, row: 10_000_019) == nil)
         #expect(ngram.rowOffset(head: 16, row: 0) == nil)
         #expect(throws: GTurboFormatError.self) {
             _ = try Qwen4NgramIndexV2.make(layer: 1, embeddingDim: 128,
                                            rowsPerHead: Qwen4FormatFixture.shippedRows(),
-                                           totalRows: Self.totalNgramRows - 1_000)
+                                           totalRows: 160_003_085)
         }
         #expect(throws: GTurboFormatError.self) {
             _ = try Qwen4NgramIndexV2.make(layer: 1, embeddingDim: 100, rowsPerHead: [10], totalRows: 64)

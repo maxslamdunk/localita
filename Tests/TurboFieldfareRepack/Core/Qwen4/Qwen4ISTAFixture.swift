@@ -65,13 +65,14 @@ struct Qwen4ISTAFixture {
         ]
     }
 
-    /// Two n-gram tables of 101 and 103 rows (the primes from 100), each
-    /// padded to 64 rows: 256 rows of 32 Q8_0 values.
+    /// Two n-gram tables of 101 and 103 rows (the primes from 100), packed,
+    /// then non-zero rows up to a multiple of 512, as the shipped GGUF has:
+    /// 512 rows of 32 Q8_0 values.
     func split2Tensors() -> [Tensor] {
         var data = Data()
-        data.append(Self.bytes("ngram-0", 101 * 34)); data.append(Data(count: 27 * 34))
-        data.append(Self.bytes("ngram-1", 103 * 34)); data.append(Data(count: 25 * 34))
-        return [Tensor(name: "per_layer_token_embd.weight", dims: [32, 256], type: 8, data: data)]
+        data.append(Self.bytes("ngram-0", 101 * 34)); data.append(Self.bytes("ngram-1", 103 * 34))
+        data.append(Self.bytes("ngram-tail", 308 * 34))
+        return [Tensor(name: "per_layer_token_embd.weight", dims: [32, 512], type: 8, data: data)]
     }
 
     /// A GGUF v3 file, its data offset, and each tensor's absolute offset.
