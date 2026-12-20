@@ -1,0 +1,4 @@
+1, 9, launch, footprint=10126160 peak=10126160 available=6432324784 sys-free=1245 sys-wired=1868 sys-compressor=352 sys-filebacked=2799 compressions=34162325 decompressions=27080593, model=qwen4 status=complete upgrade=none readiness=checking load=notLoaded free=24903213220
+2, 18, ready, footprint=10240848 peak=10240848 available=6432210096 sys-free=1245 sys-wired=1868 sys-compressor=352 sys-filebacked=2799 compressions=34162325 decompressions=27080593, model=qwen4 status=complete upgrade=none readiness=checking load=notLoaded free=24903205028
+3, 18, nothing-to-do, footprint=10240848 peak=10240848 available=6432210096 sys-free=1245 sys-wired=1868 sys-compressor=352 sys-filebacked=2799 compressions=34162325 decompressions=27080593, no install or update is owed
+4, 18, done, footprint=10240848 peak=10240848 available=6432210096 sys-free=1245 sys-wired=1868 sys-compressor=352 sys-filebacked=2799 compressions=34162325 decompressions=27080593, model=qwen4

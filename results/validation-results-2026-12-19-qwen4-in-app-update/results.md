@@ -80,3 +80,28 @@ Main at `b856cce` (the 1.x runtime and the unsloth install removed), plus
   passed** (`logs/device-kernel-suites-phase8.log`). There were 284 in 76
   before Phase 8; the difference is the 1.x-only kernel tests deleted with
   their kernels. The Release build was reinstalled afterwards.
+
+## The side-by-side test copy removed (2026-12-20, the user's decision)
+
+The user approved deleting the test copy, `Documents/qwen4-v2`. That is the
+format 2.0 model installed beside the real one on 2026-12-19 for Phases 5
+and 7. Build `20da3ed`, Release.
+
+- **Before:** the real install read `status=complete upgrade=none`
+  (`logs/model-update-before-removal.log`). Nothing in the app's settings
+  refers to the side folder: only a harness launch with `--qwen4-folder`
+  opens it, and it is not remembered.
+- **How:** `--autorun --qwen4 --qwen4-remove-folder --qwen4-folder qwen4-v2`,
+  a harness mode added for this. It refuses anything that is not a direct
+  child of Documents holding a `qwen4.gturbo` manifest, and the model's own
+  folder or anything inside it. Its expert files were hard links shared with
+  the real install, so removing them dropped one link each.
+- **Result** (`logs/remove-test-copy.log`): free space **24,797,392,742 →
+  49,451,896,678 B** (+24.65 GB). The folder was gone afterwards, the real
+  install's manifest was in place, and the Documents listing showed no
+  `qwen4-v2` entry.
+- **After:** short-explanation on the real install, with the Phase 7
+  arguments: `model-format=2.0`, warm bytes 1,873,690,624, text SHA
+  **`613c43db67b4f6fe`**, 533 tokens, hit rate 0.7208. That is identical to
+  the 2.0 reference (`logs/short-after-removal.log`). Battery 100%/full,
+  thermal `nominal`; 8.918 tok/s from one run.
