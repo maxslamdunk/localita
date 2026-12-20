@@ -1,0 +1,57 @@
+start 2026-12-20T02:54:36Z short-explanation-s29: --case short-explanation --qwen4-context 8192 --slots 29 --max-new 1024
+end 2026-12-20T02:55:54Z log=qwen4-generate-2026-12-20T025436Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/unplugged low-power=off
+[    0.56] model-loaded slots=29 chunk=1024 context=8192 seconds=0.23 footprint=121422912
+[    0.56] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[   69.63] done prompt=74 prefill_s=7.15 generated=533 decode_s=60.80 tok_s=8.766 io_s=23.00 cb1wait_s=24.69 hit=0.7535 peak=2061947424 thermal=nominal
+[   69.64] expert-io decode_bytes_per_token_mib=131.66 prefill_mib=5196.6 early_reads=41574 used=20512 precision=0.493
+text-sha short-explanation-s29 613c43db67b4f6fe
+sys-wired short-explanation-s29 1832 5171 5248 5304 5253 5166
+start 2026-12-20T02:56:32Z long-synthesis-s29: --case long-synthesis --qwen4-context 8192 --slots 29 --max-new 1024
+end 2026-12-20T02:58:41Z log=qwen4-generate-2026-12-20T025634Z.log
+[    0.33] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=100%/unplugged low-power=off
+[    0.54] model-loaded slots=29 chunk=1024 context=8192 seconds=0.21 footprint=121553960
+[    0.54] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[  116.98] done prompt=2951 prefill_s=41.24 generated=616 decode_s=74.12 tok_s=8.311 io_s=31.44 cb1wait_s=29.88 hit=0.7025 peak=2099286560 thermal=nominal
+[  116.98] expert-io decode_bytes_per_token_mib=144.45 prefill_mib=29267.5 early_reads=48048 used=27052 precision=0.563
+text-sha long-synthesis-s29 e1cedb8cb36706aa
+sys-wired long-synthesis-s29 1772 5300 5295 5203 5277 5286
+start 2026-12-20T02:59:20Z short-explanation-s33: --case short-explanation --qwen4-context 8192 --slots 33 --max-new 1024
+end 2026-12-20T03:00:37Z log=qwen4-generate-2026-12-20T025921Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/unplugged low-power=off
+[    0.37] model-loaded slots=33 chunk=1024 context=8192 seconds=0.04 footprint=121553960
+[    0.37] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[   64.21] done prompt=74 prefill_s=4.84 generated=533 decode_s=57.94 tok_s=9.200 io_s=19.83 cb1wait_s=24.51 hit=0.7814 peak=2254672872 thermal=nominal
+[   64.21] expert-io decode_bytes_per_token_mib=125.92 prefill_mib=5196.6 early_reads=41574 used=18554 precision=0.446
+text-sha short-explanation-s33 613c43db67b4f6fe
+sys-wired short-explanation-s33 1778 5288 5363 5426 5271 5415
+start 2026-12-20T03:01:13Z long-synthesis-s33: --case long-synthesis --qwen4-context 8192 --slots 33 --max-new 1024
+end 2026-12-20T03:03:23Z log=qwen4-generate-2026-12-20T030115Z.log
+[    0.34] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=100%/unplugged low-power=off
+[    0.38] model-loaded slots=33 chunk=1024 context=8192 seconds=0.04 footprint=121324584
+[    0.38] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[  113.74] done prompt=2951 prefill_s=41.24 generated=616 decode_s=71.14 tok_s=8.659 io_s=27.73 cb1wait_s=30.03 hit=0.7335 peak=2292634648 thermal=fair
+[  113.75] expert-io decode_bytes_per_token_mib=137.22 prefill_mib=29267.5 early_reads=48048 used=24964 precision=0.520
+text-sha long-synthesis-s33 e1cedb8cb36706aa
+sys-wired long-synthesis-s33 1756 5311 5298 5299 5164 5358
+thermal above nominal: 300 s cooldown
+start 2026-12-20T03:08:29Z short-explanation-s37: --case short-explanation --qwen4-context 8192 --slots 37 --max-new 1024
+end 2026-12-20T03:09:45Z log=qwen4-generate-2026-12-20T030830Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/unplugged low-power=off
+[    0.37] model-loaded slots=37 chunk=1024 context=8192 seconds=0.04 footprint=121865280
+[    0.37] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[   60.95] done prompt=74 prefill_s=4.80 generated=533 decode_s=54.78 tok_s=9.729 io_s=16.83 cb1wait_s=24.45 hit=0.8054 peak=2449233352 thermal=nominal
+[   60.95] expert-io decode_bytes_per_token_mib=121.11 prefill_mib=5196.6 early_reads=41574 used=16797 precision=0.404
+text-sha short-explanation-s37 613c43db67b4f6fe
+sys-wired short-explanation-s37 1724 5312 5428 5555 5348 5467
+start 2026-12-20T03:10:20Z long-synthesis-s37: --case long-synthesis --qwen4-context 8192 --slots 37 --max-new 1024
+end 2026-12-20T03:12:27Z log=qwen4-generate-2026-12-20T031021Z.log
+[    0.34] prompt tokens=2951 thinking=false max-new=1024 thermal=nominal battery=95%/unplugged low-power=off
+[    0.38] model-loaded slots=37 chunk=1024 context=8192 seconds=0.04 footprint=121406528
+[    0.38] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[  115.50] done prompt=2951 prefill_s=41.08 generated=616 decode_s=72.97 tok_s=8.442 io_s=27.46 cb1wait_s=29.85 hit=0.7608 peak=2486146504 thermal=fair
+[  115.50] expert-io decode_bytes_per_token_mib=131.28 prefill_mib=29267.5 early_reads=48048 used=22876 precision=0.476
+text-sha long-synthesis-s37 e1cedb8cb36706aa
+sys-wired long-synthesis-s37 1712 5387 5354 5285 5419 5458
+thermal above nominal: 300 s cooldown
+sweep done

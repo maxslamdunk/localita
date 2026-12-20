@@ -1,0 +1,35 @@
+start 2026-12-20T03:46:49Z ab-short-explanation-A1: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-20T03:48:03Z log=qwen4-generate-2026-12-20T034649Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=85%/unplugged low-power=off
+[    0.54] model-loaded slots=25 chunk=1024 context=8192 seconds=0.21 footprint=121734208
+[   67.48] done prompt=74 prefill_s=4.88 generated=533 decode_s=60.98 tok_s=8.740 io_s=25.24 cb1wait_s=24.27 hit=0.7208 peak=1876545576 thermal=nominal
+[   67.48] expert-io decode_bytes_per_token_mib=138.80 prefill_mib=5196.6 early_reads=41574 used=22635 precision=0.544
+text-sha ab-short-explanation-A1 613c43db67b4f6fe
+sys-wired ab-short-explanation-A1 1702 5037 5047 5121 5058 5181 
+start 2026-12-20T03:48:39Z ab-short-explanation-B2: --case short-explanation --qwen4-context 8192 --slots 37 --max-new 1024
+end 2026-12-20T03:49:52Z log=qwen4-generate-2026-12-20T034840Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=85%/unplugged low-power=off
+[    0.37] model-loaded slots=37 chunk=1024 context=8192 seconds=0.04 footprint=121619544
+[   65.07] done prompt=74 prefill_s=4.97 generated=533 decode_s=58.81 tok_s=9.063 io_s=18.57 cb1wait_s=24.52 hit=0.8054 peak=2447971784 thermal=fair
+[   65.07] expert-io decode_bytes_per_token_mib=121.11 prefill_mib=5196.6 early_reads=41574 used=16797 precision=0.404
+text-sha ab-short-explanation-B2 613c43db67b4f6fe
+sys-wired ab-short-explanation-B2 1752 5251 5402 5564 5358 5473 
+thermal above nominal: 300 s cooldown
+start 2026-12-20T03:54:59Z ab-short-explanation-B3: --case short-explanation --qwen4-context 8192 --slots 37 --max-new 1024
+end 2026-12-20T03:56:10Z log=qwen4-generate-2026-12-20T035459Z.log
+[    0.34] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=85%/unplugged low-power=off
+[    0.61] model-loaded slots=37 chunk=1024 context=8192 seconds=0.27 footprint=121635904
+[   66.13] done prompt=74 prefill_s=4.98 generated=533 decode_s=59.46 tok_s=8.964 io_s=18.94 cb1wait_s=24.61 hit=0.8054 peak=2448332280 thermal=nominal
+[   66.13] expert-io decode_bytes_per_token_mib=121.11 prefill_mib=5196.6 early_reads=41574 used=16797 precision=0.404
+text-sha ab-short-explanation-B3 613c43db67b4f6fe
+sys-wired ab-short-explanation-B3 1732 5257 5437 5360 5411 5455 
+start 2026-12-20T03:56:47Z ab-short-explanation-A4: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-20T03:58:02Z log=qwen4-generate-2026-12-20T035648Z.log
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=fair battery=80%/unplugged low-power=off
+[    0.38] model-loaded slots=25 chunk=1024 context=8192 seconds=0.04 footprint=121586776
+[   65.95] done prompt=74 prefill_s=4.76 generated=533 decode_s=59.74 tok_s=8.922 io_s=24.45 cb1wait_s=24.28 hit=0.7208 peak=1877577792 thermal=fair
+[   65.95] expert-io decode_bytes_per_token_mib=138.80 prefill_mib=5196.6 early_reads=41574 used=22635 precision=0.544
+text-sha ab-short-explanation-A4 613c43db67b4f6fe
+sys-wired ab-short-explanation-A4 1727 5041 5119 5150 5039 5157 
+thermal above nominal: 300 s cooldown
+ab done

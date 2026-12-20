@@ -1,0 +1,64 @@
+[    0.33] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.33] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/unplugged low-power=off
+[    0.37] model-loaded slots=33 chunk=1024 context=8192 seconds=0.04 footprint=121553960
+[    0.37] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[    0.37] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.37] prefill-tensorops-attention=true
+[    0.37] sparse-attention=true grouped-decode-attention=true
+[    0.37] prefill-overlap=true
+[    0.37] gpu-keepalive=on
+[    0.37] early-read per-layer=2
+[    0.37] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.37] expert-skip=off
+[    1.44] warm mode=read bytes=1873690624 seconds=1.06
+[    1.44] mem footprint=122520616 peak=126239640 available=6319930328 sys-free=1767 sys-wired=1778 sys-compressor=499 sys-filebacked=2874 compressions=34650825 decompressions=27437381
+[    7.76] text "**How Coastal Wetlands Reduce Flood Damage**\n\n"
+[    9.74] text "Coastal wetlands—salt marshes, mangrove forests, and similar ecosystems along shore"
+[   11.29] text "lines—act as natural buffers between open water and inland communities. Their flood"
+[   12.68] text "-reducing capacity comes from several physical mechanisms working together.\n\n"
+[   13.24] text "**Physical mechanisms**\n\n"
+[   14.84] text "When a storm surge pushes water inland, wetland vegetation creates drag. Dense stands"
+[   16.75] text " of marsh grasses, mangrove roots, and shrubs slow the flow, converting the kinetic"
+[   18.26] text " energy of moving water into friction. This means less water arrives at inland structures"
+[   19.86] mem tokens=128 footprint=2210321360 peak=2222478288 available=4232129584 sys-free=65 sys-wired=5288 sys-compressor=664 sys-filebacked=1115 compressions=34784038 decompressions=27537333
+[   19.86] text " with destructive force. Simultaneously, the shallow, vegetated terrain causes water"
+[   21.25] text " to spread out laterally rather than concentrating in a narrow channel, reducing peak"
+[   22.83] text " water depth. Wetland soils also absorb and temporarily store water like a giant sponge"
+[   24.61] text ". A single acre of healthy marsh can hold thousands of gallons of floodwater, releasing"
+[   26.15] text " it gradually after the surge passes. The combined effect is a measurable drop in"
+[   27.54] text " flood height and velocity by the time water reaches developed areas behind the wet"
+[   27.93] text "land.\n\n"
+[   28.79] text "**Two important limits**\n\n"
+[   30.38] text "First, wetland effectiveness depends on width and condition. A narrow or degraded"
+[   31.92] text " marsh strip provides far less attenuation than a broad, healthy one. Studies consistently"
+[   33.11] mem tokens=256 footprint=2224362448 peak=2224362448 available=4218088496 sys-free=47 sys-wired=5363 sys-compressor=654 sys-filebacked=1083 compressions=34784038 decompressions=27538847
+[   33.21] text " show that surge reduction becomes meaningful only when wetlands are several hundred"
+[   34.87] text " meters wide or more. Fragmentation, sediment starvation, or conversion to open water"
+[   35.70] text " sharply diminishes the protective function.\n\n"
+[   37.06] text "Second, wetlands cannot compensate for extreme events beyond their design capacity"
+[   38.67] text ". During a major hurricane or a surge that far exceeds historical norms, even extensive"
+[   40.27] text " wetlands may be overwhelmed. Their water-storage capacity has a ceiling, and once"
+[   42.52] text " saturated or submerged under very deep water, the buffering effect plateaus. Climate"
+[   44.52] text " change is pushing storm surges and sea levels toward conditions that can exceed this"
+[   45.07] text " ceiling more frequently.\n\n"
+[   46.10] text "**Risk reduction versus complete protection**\n\n"
+[   47.70] mem tokens=384 footprint=2238026728 peak=2238026728 available=4204424216 sys-free=65 sys-wired=5426 sys-compressor=568 sys-filebacked=1091 compressions=34784038 decompressions=27544430
+[   47.98] text "This distinction matters for policy and planning. A wetland that reduces a 2-meter"
+[   49.81] text " surge to 1.5 meters is performing genuine risk reduction—lowering expected damages"
+[   51.48] text " and the probability of catastrophic failure. But it is not equivalent to a seawall"
+[   53.14] text " or levee designed to hold a specific water level regardless of conditions. Wetlands"
+[   54.43] text " degrade gradually, require appropriate sediment supply and hydrology to persist,"
+[   55.85] text " and offer diminishing returns as storm intensity increases. Treating them as complete"
+[   56.86] text " protection encourages development in areas that remain vulnerable, while treating"
+[   58.18] text " them as risk reduction supports layered strategies: healthy wetlands paired with"
+[   60.67] text " managed retreat, elevated structures, or engineered defenses where needed.\n\n"
+[   62.13] mem tokens=512 footprint=2251297768 peak=2251297768 available=4191153176 sys-free=44 sys-wired=5271 sys-compressor=564 sys-filebacked=1074 compressions=34784038 decompressions=27545042
+[   62.41] text "In short, coastal wetlands are a powerful component of flood risk management, but"
+[   63.78] text " they work best as part of a broader approach rather than as a standalone guarantee"
+[   64.21] text " of safety."
+[   64.21] done prompt=74 prefill_s=4.84 generated=533 decode_s=57.94 tok_s=9.200 io_s=19.83 cb1wait_s=24.51 hit=0.7814 peak=2254672872 thermal=nominal
+[   64.21] mem end footprint=2254672872 peak=2254672872 available=4187778072 sys-free=50 sys-wired=5415 sys-compressor=554 sys-filebacked=1073 compressions=34784038 decompressions=27545408
+[   64.21] prefill io_s=3.85 gpu_wait_s=0.80 experts=4599 missed=4599
+[   64.21] expert-io decode_bytes_per_token_mib=125.92 prefill_mib=5196.6 early_reads=41574 used=18554 precision=0.446
+[   64.21] storage reads=60312 read_s=70.65 busy_s=50.11 busy_share=0.865 mean_read_ms=1.171
+[   64.22] gpu-keepalive windows=21320 links=45036 last_ran_out=5589 gated_tokens=0
