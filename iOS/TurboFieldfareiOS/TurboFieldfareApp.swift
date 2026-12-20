@@ -337,7 +337,8 @@ struct HarnessView: View {
 }
 
 /// Memory around each chat turn and each model load and unload, appended to
-/// `Documents/app-memory.log`.
+/// `Documents/app-memory.log`, through `AppMemoryLog` (bounded, and shared
+/// with the runtime's lines every 128 generated tokens).
 ///
 /// It is also where the chat app's diagnostics live: the model's path and the
 /// app's footprint used to be rows in Settings, and are read from here now.
@@ -352,9 +353,6 @@ struct HarnessView: View {
 final class TurnMemoryLog {
     static let shared = TurnMemoryLog()
 
-    private let url = FileManager.default.urls(for: .documentDirectory,
-                                               in: .userDomainMask)[0]
-        .appendingPathComponent("app-memory.log")
     private var sampler: Task<Void, Never>?
     private var turnMax: UInt64 = 0
     private var started: ContinuousClock.Instant?
@@ -403,16 +401,13 @@ final class TurnMemoryLog {
         write("background " + event + " " + Mem.line())
     }
 
+    /// Through `AppMemoryLog`, which bounds the file and also takes the
+    /// runtime's lines every 128 tokens. The battery is read here, on the
+    /// main actor, and kept for those.
     private func write(_ line: String) {
-        let stamp = ISO8601DateFormatter().string(from: Date())
-        let data = Data("\(stamp) \(line)\n".utf8)
-        if let handle = try? FileHandle(forWritingTo: url) {
-            defer { try? handle.close() }
-            _ = try? handle.seekToEnd()
-            try? handle.write(contentsOf: data)
-            try? handle.synchronize()
-        } else {
-            try? data.write(to: url)
-        }
+        guard let log = AppMemoryLog.shared else { return }
+        let battery = DeviceState.battery()
+        log.battery = battery
+        log.appendStamped(line + " battery=\(battery) low-power=\(DeviceState.lowPower())")
     }
 }

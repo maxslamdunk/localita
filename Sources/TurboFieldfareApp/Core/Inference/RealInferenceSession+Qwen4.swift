@@ -194,6 +194,11 @@ extension RealInferenceSession {
                 conversationTokens.withLock { $0 = 0 }
             }
 
+            let memoryLog = AppMemoryLog.shared
+            let slots = qwen4.engine.slotCount, capacity = qwen4.engine.maxContext
+            memoryLog?.record("generate-start", model: "qwen4", contextTokens: conversation.kvTokenCount,
+                              contextCapacity: capacity, slots: slots)
+
             var router = Qwen4OutputRouter(
                 tokenizer: qwen4.tokenizer,
                 startingIn: Qwen4Conversation.firstChannel(enableThinking: request.enableThinking))
@@ -237,17 +242,25 @@ extension RealInferenceSession {
                         if clock.firstToken == nil { clock.firstToken = Date() }
                         clock.generated = index + 1
                         if index % 8 == 0 { _ = memorySampler.sample() }
+                        if AppMemoryLog.isTokenSample(index + 1) {
+                            memoryLog?.record("generate", model: "qwen4", contextTokens: conversation.kvTokenCount,
+                                              contextCapacity: capacity, slots: slots, generated: index + 1)
+                        }
                         emit(router.push(id), index: index)
                     }
                 })
             emit(router.flush(), index: max(turn.completionTokens - 1, 0))
             conversationTokens.withLock { $0 = turn.kvTokens }
+            memoryLog?.record("generate-end", model: "qwen4", contextTokens: turn.kvTokens,
+                              contextCapacity: capacity, slots: slots, generated: turn.completionTokens)
 
             let diagnostics = qwen4Diagnostics(request: request, memorySampler: memorySampler,
                                                clock: clock, turn: turn)
             continuation.yield(.finished(diagnostics))
             continuation.finish()
         } catch {
+            AppMemoryLog.shared?.record(error is CancellationError ? "generate-cancelled" : "generate-failed",
+                                        model: "qwen4", generated: clock.generated)
             let appError: AppInferenceError
             switch error {
             case is CancellationError:

@@ -888,6 +888,13 @@ actor RealInferenceSession {
             let channelStartID = tokenizer.channelStartID
             let channelEndID = tokenizer.channelEndID
 
+            let memoryLog = AppMemoryLog.shared
+            let slots = request.runtimeOptions.expertCacheSlots, capacity = runner.maxContext
+            memoryLog?.record("generate-start", model: "gemma4",
+                              contextTokens: request.continuesConversation
+                                  ? conversationTokens.withLock { $0 } : 0,
+                              contextCapacity: capacity, slots: slots)
+
             let gpuWorkGate = self.gpuWorkGate
             let report: @Sendable (RawDecodeProgress) -> Void = { event in
                 // Anything reported means the GPU took the work again.
@@ -905,6 +912,10 @@ actor RealInferenceSession {
                     if progress.firstTokenDate == nil { progress.firstTokenDate = Date() }
                     progress.generated = index + 1
                     if index % 8 == 0 { _ = memorySampler.sample() }
+                    if AppMemoryLog.isTokenSample(index + 1) {
+                        memoryLog?.record("generate", model: "gemma4", contextCapacity: capacity,
+                                          slots: slots, generated: index + 1)
+                    }
                     // This ID used to be discarded. It is the only thing that
                     // says which channel the text belongs to: `skipSpecialTokens`
                     // is on, so `<|channel>` arrives as an *empty* delta whose
@@ -947,6 +958,8 @@ actor RealInferenceSession {
                     report: report)
             }
             let result = outcome
+            memoryLog?.record("generate-end", model: "gemma4", contextTokens: result.conversationTokens,
+                              contextCapacity: capacity, slots: slots, generated: result.newTokens)
 
             let diagnostics = makeDiagnostics(request: request,
                                               memorySampler: memorySampler,
@@ -963,6 +976,7 @@ actor RealInferenceSession {
             continuation.yield(.finished(diagnostics))
             continuation.finish()
         } catch is CancellationError {
+            AppMemoryLog.shared?.record("generate-cancelled", model: "gemma4", generated: progress.generated)
             let diagnostics = makeDiagnostics(request: request,
                                               memorySampler: memorySampler,
                                               progress: progress,
