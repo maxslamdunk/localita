@@ -9,7 +9,8 @@ import Testing
     @Test func theSettingIsClampedToThePhonesRange() {
         #expect(Qwen4SessionState.slots(requested: 25, physicalMemoryBytes: eightGB) == 25)
         #expect(Qwen4SessionState.slots(requested: 33, physicalMemoryBytes: eightGB) == 33)
-        #expect(Qwen4SessionState.slots(requested: 64, physicalMemoryBytes: eightGB) == 40)
+        #expect(Qwen4SessionState.slots(requested: 48, physicalMemoryBytes: eightGB) == 48)
+        #expect(Qwen4SessionState.slots(requested: 64, physicalMemoryBytes: eightGB) == 48)
         #expect(Qwen4SessionState.slots(requested: 8, physicalMemoryBytes: eightGB) == 16)
     }
 

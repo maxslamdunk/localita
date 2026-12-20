@@ -36,12 +36,15 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     static let topK = 8
     static let numExperts = 256
     static let moeIntermediate = 512
-    /// The longest context the runner allocates. The app's Qwen4 context is
-    /// its own setting (`AppModelSettingsProfile.qwen4ContextTokens`).
-    static let maxContextCap = 16_384
+    /// The longest context the runner allocates: 32,768 since 2026-12-20
+    /// (16,384 before), what the app offers. Nothing else in the runner is
+    /// sized by it: every context buffer follows `maxContext`, about 25 KB a
+    /// token (`AppModelSettingsProfile.qwen4BytesPerContextToken`).
+    static let maxContextCap = 32_768
 
     enum RunnerError: Error, CustomStringConvertible {
         case contextFull(position: Int, adding: Int, capacity: Int)
+        case contextOutOfRange(Int)
         case allocation(String)
         case unexpected(String)
 
@@ -49,6 +52,8 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
             switch self {
             case .contextFull(let p, let n, let c):
                 return "context full: position \(p) + \(n) tokens exceeds \(c)"
+            case .contextOutOfRange(let n):
+                return "a context of \(n) tokens is outside 1...\(Qwen4ForwardRunner.maxContextCap)"
             case .allocation(let what): return "Metal allocation failed: \(what)"
             case .unexpected(let detail): return detail
             }
@@ -263,8 +268,9 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
     }
 
     init(model: Qwen4Model, context: MetalContext, maxContext: Int = 2048, maxChunk: Int = 256) throws {
-        precondition(maxContext > 0 && maxContext <= Self.maxContextCap,
-                     "the runner allocates up to \(Self.maxContextCap) tokens")
+        guard maxContext > 0 && maxContext <= Self.maxContextCap else {
+            throw RunnerError.contextOutOfRange(maxContext)
+        }
         precondition(maxChunk > 0)
         self.model = model
         self.context = context

@@ -420,8 +420,9 @@ public final class AppModel {
     /// Not a cosmetic correction: `beginLoad` refuses an unbacked context
     /// before it allocates, so leaving the stored value in place would open
     /// the app on a setting whose every load fails.
-    /// A Qwen4 model's context is fixed (`AppModelSettingsProfile`), so it is
-    /// admitted as it is; the arithmetic below is Gemma's.
+    /// A Qwen4 model's context is one of its own
+    /// (`AppModelSettingsProfile.qwen4ContextOptions`), whose memory Settings
+    /// warns about, so it is admitted as it is; the arithmetic below is Gemma's.
     nonisolated static func admittedContext(
         _ tokens: Int,
         modelKey: String,

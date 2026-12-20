@@ -3,12 +3,16 @@ import TurboFieldfareAppCore
 
 /// `--context-fill-check`: grows one chat through the chat's own `AppModel`
 /// until it holds more than `target` tokens (default 2,300; `--fill-target N`),
-/// a message is refused, or `maxTurns` have run, then logs where it stopped. A smoke test that the
-/// app's context reaches past 2,048 for the model the app is on, with the
-/// app's own settings. Writes `Documents/decode-context-fill-<stamp>.log`.
+/// a message is refused, or the turn limit has run (14; `--fill-max-turns N`),
+/// then logs where it stopped. A smoke test that the app's context reaches
+/// its size for the model the app is on, with the app's own settings, or with
+/// the context set for the run by `--fill-context N`. Writes
+/// `Documents/decode-context-fill-<stamp>.log`.
 ///
 /// Test-only, like `--background-generation-check`, and it leaves the phone
-/// as it found it: the chat it wrote is deleted.
+/// as it found it: the chat it wrote is deleted, and a context set by
+/// `--fill-context` is put back. If iOS ends the app mid-run, the context
+/// stays as set: `--fill-context <old> --fill-target 0` restores it in one turn.
 @MainActor
 enum ContextFillCheck {
     static let isRequested = LaunchArguments.all.contains("--context-fill-check")
@@ -27,15 +31,32 @@ enum ContextFillCheck {
     /// chat the way a person does (results/validation-results-2026-12-20-ios-qwen4-realuse-25/).
     private static let continuation =
         "Continue with another 1,500 words on a different aspect of bicycles."
-    private static let maxTurns = 14
+    private static let defaultMaxTurns = 14
 
     static func run(_ model: AppModel) async {
         let log = RunLog(label: "context-fill")
         func emit(_ event: String, _ detail: String = "") { log.write(event, detail) }
         let args = LaunchArguments.all
-        let target = args.firstIndex(of: "--fill-target")
-            .flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 2_300
+        func number(after flag: String) -> Int? {
+            args.firstIndex(of: flag).flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil }
+        }
+        let target = number(after: "--fill-target") ?? 2_300
+        let maxTurns = max(1, number(after: "--fill-max-turns") ?? defaultMaxTurns)
         func kv() -> Int? { model.history.selection.flatMap { model.history.entry($0)?.kvTokens } }
+
+        // Through the settings, as Settings sets it, before the load.
+        let key = model.settingsModelKey
+        let storedContext = model.generationSettings(forModelKey: key).contextTokens
+        if let context = number(after: "--fill-context"), context != storedContext {
+            model.updateGenerationSettings(forModelKey: key) { $0.contextTokens = context }
+            emit("context-set", "from=\(storedContext) to=\(model.maxContextTokens)")
+        }
+        defer {
+            if model.generationSettings(forModelKey: key).contextTokens != storedContext {
+                model.updateGenerationSettings(forModelKey: key) { $0.contextTokens = storedContext }
+                emit("context-restored", "to=\(model.generationSettings(forModelKey: key).contextTokens)")
+            }
+        }
 
         if !model.loadState.isReady { model.loadModel() }
         while !(model.loadState.isReady || model.loadState.isFailed) {
@@ -43,7 +64,8 @@ enum ContextFillCheck {
         }
         guard model.loadState.isReady else { return emit("abort", "load failed: \(model.loadState)") }
         emit("loaded", "model=\(model.settingsModelKey) context=\(model.maxContextTokens) "
-            + "effective=\(model.effectiveMaxContextTokens) target=\(target)")
+            + "effective=\(model.effectiveMaxContextTokens) slots=\(model.runtimeOptions.expertCacheSlots) "
+            + "target=\(target) max-turns=\(maxTurns)")
 
         model.newChat()
         for turn in 1...maxTurns {

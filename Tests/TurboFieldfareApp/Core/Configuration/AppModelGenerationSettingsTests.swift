@@ -29,7 +29,7 @@ import Testing
         #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: eightGB) == [16, 24])
         #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: twelveGB) == [16, 24, 32])
         let small = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: eightGB)
-        #expect(small == .init(minimum: 16, standard: 25, safeMaximum: 25, maximum: 40))
+        #expect(small == .init(minimum: 16, standard: 25, safeMaximum: 25, maximum: 48))
         let large = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: twelveGB)
         #expect(large == .init(minimum: 16, standard: 38, safeMaximum: 38, maximum: 64))
     }
@@ -43,6 +43,31 @@ import Testing
         #expect(!warning.contains("tok/s") && !warning.lowercased().contains("faster"))
         #expect(AppModelSettingsProfile.qwen4SlotWarning(slots: 38, physicalMemoryBytes: twelveGB) == nil)
         #expect(AppModelSettingsProfile.qwen4SlotWarning(slots: 39, physicalMemoryBytes: twelveGB) != nil)
+    }
+
+    /// One warning, by total memory: slots plus context against the safe
+    /// slot count at 8K (25 on 8 GB phones, 38 on 12 GB).
+    @Test func qwen4WarnsWhenSlotsAndContextTogetherPassTheTestedMemory() throws {
+        let warn = AppModelSettingsProfile.qwen4MemoryWarning
+        #expect(warn(25, 8_192, eightGB) == nil)
+        #expect(warn(16, 16_384, eightGB) == nil)
+        #expect(warn(20, 16_384, eightGB) == nil, "16K adds about 4.4 slots")
+        let sixteen = try #require(warn(25, 16_384, eightGB))
+        #expect(sixteen.contains("25 slots with a 16K context") && sixteen.contains("0.2 GB"))
+        #expect(sixteen.contains("20 slots or fewer"))
+        let thirtyTwo = try #require(warn(16, 32_768, eightGB), "32K always passes 25 slots at 8K")
+        #expect(!thirtyTwo.contains("or fewer"), "no slot count in range fits 32K")
+        #expect(warn(26, 8_192, eightGB) == AppModelSettingsProfile.qwen4SlotWarning(slots: 26,
+                                                                                    physicalMemoryBytes: eightGB))
+        #expect(warn(38, 8_192, twelveGB) == nil)
+        #expect(warn(24, 32_768, twelveGB) == nil)
+        let large = try #require(warn(38, 32_768, twelveGB))
+        #expect(large.contains("this iPhone's default") && large.contains("24 slots or fewer"))
+        for text in [sixteen, thirtyTwo, large] {
+            #expect(!text.contains("tok/s") && !text.lowercased().contains("faster"))
+        }
+        #expect(AppModelSettingsProfile.qwen4SettingBytes(slots: 25, contextTokens: 8_192)
+            == 25 * 47_628_288 + 8_192 * 25_344)
     }
 
     /// Qwen4 entries take any slot count in the bounds; Gemma's only its own.
@@ -78,11 +103,18 @@ import Testing
         #expect(AppModelSettingsProfile.gemma.offersRuntimeControls)
     }
 
-    /// Qwen4 runs only its one context; Gemma only its listed options.
+    /// Qwen4 runs 8K, 16K and 32K; Gemma only its listed options.
     @Test func eachProfileRefusesAContextItDoesNotRun() {
         let qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
         #expect(AppModelSettingsProfile.qwen4.isValid(qwen4))
-        for other in [2_048, 4_096, 16_384] {
+        for offered in [8_192, 16_384, 32_768] {
+            var entry = qwen4
+            entry.contextTokens = offered
+            #expect(AppModelSettingsProfile.qwen4.isValid(entry), "Qwen4 at \(offered)")
+        }
+        #expect(AppModelSettingsProfile.qwen4.contextTokenOptions == [8_192, 16_384, 32_768])
+        #expect(AppModelSettingsProfile.gemma.contextTokenOptions == nil)
+        for other in [2_048, 4_096, 65_536] {
             var entry = qwen4
             entry.contextTokens = other
             #expect(!AppModelSettingsProfile.qwen4.isValid(entry), "Qwen4 at \(other)")
@@ -146,9 +178,9 @@ import Testing
         #expect(decoded.temperature == 0.45)
     }
 
-    /// Qwen4's context is the app's: an entry saved at 2,048, before the app
-    /// moved to 8,192 on 2026-12-18, loads at 8,192 with its other settings
-    /// kept, rather than being dropped.
+    /// An entry saved at 2,048, before the app moved to 8,192 on 2026-12-18,
+    /// loads at the default 8,192 with its other settings kept, rather than
+    /// being dropped. One at an offered size keeps it.
     @Test func aQwen4EntryFromThe2048BuildMovesTo8192() throws {
         var older = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
         older.contextTokens = 2_048
@@ -160,7 +192,13 @@ import Testing
         var expected = older
         expected.contextTokens = 8_192
         #expect(decoded.modelSettings["qwen4"] == expected)
-        #expect(AppModelSettingsProfile.qwen4.largestContextTokens == 8_192)
+        #expect(AppModelSettingsProfile.qwen4.largestContextTokens == 32_768)
+
+        var picked = older
+        picked.contextTokens = 32_768
+        file.modelSettings = ["qwen4": picked]
+        let kept = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
+        #expect(kept.modelSettings["qwen4"] == picked)
     }
 
     /// Before 2026-12-14 Qwen4's entry held Gemma's skip default without
@@ -279,7 +317,7 @@ import Testing
         let model = AppModel(modelDirectory: FileManager.default.temporaryDirectory
             .appendingPathComponent("gemma4-\(UUID().uuidString).gturbo", isDirectory: true))
         let before = model.generationSettings(forModelKey: "qwen4")
-        model.updateGenerationSettings(forModelKey: "qwen4") { $0.contextTokens = 8_192 }
+        model.updateGenerationSettings(forModelKey: "qwen4") { $0.contextTokens = 4_096 }
         #expect(model.generationSettings(forModelKey: "qwen4") == before)
     }
 

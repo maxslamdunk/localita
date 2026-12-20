@@ -361,14 +361,20 @@ struct SettingsView: View {
                     .accessibilityIdentifier(.inspectorContext)
                 }
             case .qwen4:
-                // Fixed at the profile's context (8K since 2026-12-18).
-                let tokens = pickedProfile.largestContextTokens ?? picked.contextTokens
+                // 8K, 16K or 32K on every phone since 2026-12-20; the memory
+                // warning under the slots covers both settings.
+                let offered = pickedProfile.contextTokenOptions ?? [picked.contextTokens]
                 described("The most one chat can hold: your messages and the replies "
-                          + "together, in tokens of about ¾ of a word. \(pickedName) "
-                          + "holds \(tokens / 1_024)K, several long answers; when a chat is "
-                          + "full, start a new one.") {
-                    LabeledContent("Context", value: "\(tokens / 1_024)K")
-                        .accessibilityIdentifier(.inspectorContext)
+                          + "together, in tokens of about ¾ of a word. Larger lets a "
+                          + "chat run longer before it is full and you start a new "
+                          + "one. \(pickedName) sets aside the memory for the whole "
+                          + "context when it loads: about 0.2 GB per 8K.") {
+                    Picker("Context", selection: setting(\.contextTokens)) {
+                        ForEach(offered, id: \.self) { tokens in
+                            Text(Self.qwen4ContextLabel(tokens)).tag(tokens)
+                        }
+                    }
+                    .accessibilityIdentifier(.inspectorContext)
                 }
             }
 
@@ -402,16 +408,15 @@ struct SettingsView: View {
         } header: {
             Text("Memory")
         } footer: {
-            Text(pickedProfile == .qwen4
-                 ? "Slots apply after the model reloads."
-                 : "Both apply after the model reloads.")
+            Text("Both apply after the model reloads.")
         }
         .disabled(model.isRunning || model.loadState.isLoading)
     }
 
     /// Qwen4's slots: any number in this phone's range, with what it costs
-    /// in memory against the default, and a warning above the range shown to
-    /// hold (`AppModelSettingsProfile.qwen4SlotRange`). No speeds.
+    /// in memory against the default, and one warning when slots and context
+    /// together pass the memory shown to hold
+    /// (`AppModelSettingsProfile.qwen4MemoryWarning`). No speeds.
     @ViewBuilder private var qwen4SlotStepper: some View {
         let range = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: DeviceMemory.bytes)
         let slots = picked.expertCacheSlots
@@ -419,13 +424,22 @@ struct SettingsView: View {
             LabeledContent("Expert slots", value: Self.qwen4SlotLabel(slots, range: range))
         }
         .accessibilityIdentifier(.inspectorSlots)
-        if let warning = AppModelSettingsProfile.qwen4SlotWarning(slots: slots,
-                                                                  physicalMemoryBytes: DeviceMemory.bytes) {
+        if let warning = AppModelSettingsProfile.qwen4MemoryWarning(slots: slots,
+                                                                    contextTokens: picked.contextTokens,
+                                                                    physicalMemoryBytes: DeviceMemory.bytes) {
             Label(warning, systemImage: "exclamationmark.triangle")
                 .font(.footnote)
                 .foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// "8K · default", or the size with its memory against 8K.
+    static func qwen4ContextLabel(_ tokens: Int) -> String {
+        let base = AppModelSettingsProfile.qwen4ContextTokens
+        guard tokens != base else { return "\(tokens / 1_024)K · default" }
+        let bytes = Double(tokens - base) * Double(AppModelSettingsProfile.qwen4BytesPerContextToken)
+        return "\(tokens / 1_024)K · +\(String(format: "%.1f", bytes / 1e9)) GB"
     }
 
     /// "25 · default", or the count with its memory against the default.

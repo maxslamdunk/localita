@@ -438,13 +438,15 @@ hand.
     `Qwen4Engine.defaultGPUKeepAlive`). Output is unchanged; the harness's
     `--qwen4-no-keepalive` turns it off;
   - Qwen4's expert slots: 25 i-quant experts per layer in the app below
-    12 GB and 38 on 12 GB phones, any count from 16 to 40 (to 64 on 12 GB)
+    12 GB and 38 on 12 GB phones, any count from 16 to 48 (to 64 on 12 GB)
     in Settings since 2026-12-20 (`AppModelSettingsProfile.qwen4SlotRange`);
     24 in the harness unless `--slots` says otherwise;
-  - Qwen4's context: 8,192 in the app since 2026-12-18
-    (`AppModelSettingsProfile.qwen4ContextTokens`, 2,048 before), 2,048 in
-    the harness unless `--qwen4-context` says otherwise. The Mac app does not
-    run Qwen4.
+  - Qwen4's context: 8,192 by default in the app since 2026-12-18
+    (`AppModelSettingsProfile.qwen4ContextTokens`, 2,048 before); 16K and
+    32K in Settings since 2026-12-20, with a warning when slots and context
+    together pass the tested memory; 2,048 in the harness unless
+    `--qwen4-context` says otherwise (to 32,768). The Mac app does not run
+    Qwen4.
 
   The full list is in `docs/RUNTIME_CONTROLS.md`. Adding a control means
   updating that doc in the same change.

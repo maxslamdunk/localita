@@ -37,9 +37,8 @@ public struct AppModelGenerationSettings: Codable, Equatable, Sendable {
 /// Which settings a model reads, which values it offers, and its defaults.
 ///
 /// Gemma-architecture models read every setting. Qwen4 reads sampling, its
-/// slot count and expert skipping. It runs at a fixed 8,192-token context and
-/// with its own early-read and file-cache defaults (`Qwen4Engine`), so its
-/// settings offer neither.
+/// slot count, context and expert skipping. It runs with its own early-read
+/// and file-cache defaults (`Qwen4Engine`), so its settings offer neither.
 public enum AppModelSettingsProfile: Sendable, Equatable {
     case gemma
     case qwen4
@@ -48,23 +47,32 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         key == AppModelInstallDescriptor.qwen4Key ? .qwen4 : .gemma
     }
 
-    /// Qwen4's one context in the app: 8,192 since 2026-12-18, the user's
+    /// Qwen4's default context in the app: 8,192 since 2026-12-18, the user's
     /// decision, 2,048 before. Past 2,051 tokens the full-attention layers
     /// attend sparsely, as the model defines. Checked on the iPhone 17: a chat
     /// filled to 8,191 tokens, the sparse path against a reference, and short
     /// chats unchanged in speed, +0.17 GB peak
     /// (`results/validation-results-2026-12-17-qwen4-sparse-attention/`,
     /// `results/benchmark-results-2026-12-17-ios-qwen4-grouped-attention/`).
-    /// The runtime allows up to `Qwen4Engine.maxContextLimit`.
     public static let qwen4ContextTokens = 8_192
 
-    /// The most context this model can be given, where it is fixed by the
-    /// model rather than by the platform: Qwen4's 8,192. Nil for Gemma, whose
-    /// limit is the platform's choice list.
-    public var largestContextTokens: Int? { self == .qwen4 ? Self.qwen4ContextTokens : nil }
+    /// The Qwen4 contexts Settings offers on every phone, since 2026-12-20,
+    /// the user's decision: 8K (the default), 16K and 32K, up to
+    /// `Qwen4Engine.maxContextLimit`. Above 8K the app warns when slots and
+    /// context together pass the memory shown to hold (`qwen4MemoryWarning`).
+    public static let qwen4ContextOptions = [8_192, 16_384, 32_768]
 
-    /// Whether context, early reads and the file-cache bypass are this
-    /// model's to set.
+    /// The contexts this model offers, where the model rather than the
+    /// platform sets them: Qwen4's. Nil for Gemma, whose choices are the
+    /// platform's list.
+    public var contextTokenOptions: [Int]? { self == .qwen4 ? Self.qwen4ContextOptions : nil }
+
+    /// The most context this model can be given, where the model sets it:
+    /// Qwen4's 32,768. Nil for Gemma.
+    public var largestContextTokens: Int? { contextTokenOptions?.max() }
+
+    /// Whether early reads and the file-cache bypass are this model's to
+    /// set (and context, through the platform's list).
     public var offersRuntimeControls: Bool { self == .gemma }
 
     /// The slot counts a picker offers on a phone with this much memory:
@@ -97,14 +105,17 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
     /// killed for `proc-thrashing` and the phone then restarted (54d2a88);
     /// 29 and 33 finished harness runs only
     /// (`results/benchmark-results-2026-12-20-ios-qwen4-slots-v2/`). The cap,
-    /// 40, is above all of those, for the user to choose with the warning.
-    /// 12 GB phones keep 38, what their old default of 24 setting units held,
-    /// unmeasured; their cap of 64 leaves room on paper for 1.2 GB more.
+    /// 48, is above all of those, for the user to choose with the warning:
+    /// about 43 slots match the GPU memory of Gemma at its default of 24
+    /// (4,509 MiB against Qwen4's 3,664 MiB at 25), the user's choice of
+    /// 2026-12-20. 12 GB phones keep 38, what their old default of 24 setting
+    /// units held, unmeasured; their cap of 64 is about what matches Gemma at
+    /// 32 there (about 60).
     /// 16 is the floor: the fewest measured on the phone.
     public static func qwen4SlotRange(physicalMemoryBytes: UInt64) -> Qwen4SlotRange {
         BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
             ? Qwen4SlotRange(minimum: 16, standard: 38, safeMaximum: 38, maximum: 64)
-            : Qwen4SlotRange(minimum: 16, standard: 25, safeMaximum: 25, maximum: 40)
+            : Qwen4SlotRange(minimum: 16, standard: 25, safeMaximum: 25, maximum: 48)
     }
 
     /// Any Qwen4 slot count a stored entry may hold, on any phone. The load
@@ -117,8 +128,48 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
     /// (`slot-bytes-all-layers`).
     public static let qwen4BytesPerSlot: UInt64 = 47_628_288
 
-    /// The warning shown for a Qwen4 slot count above the range this phone
-    /// has shown to hold, or nil. Facts only: no speeds.
+    /// Memory one token of Qwen4 context takes, allocated for the whole
+    /// context at load: K and V over the 10 full-attention layers (20 KiB),
+    /// the sparse-attention indexer's raw and block keys (3.75 KiB), and the
+    /// indexer's score scratch for a 1,024-token chunk (1 KiB). On paper,
+    /// 2K → 8K is +0.166 GB; the phone measured +0.162 to +0.168 GB of peak
+    /// footprint (`results/validation-results-2026-12-17-qwen4-sparse-attention/`).
+    public static let qwen4BytesPerContextToken: UInt64 = 25_344
+
+    /// What a Qwen4 slot count and context allocate between them, the part
+    /// of the GPU memory these two settings move.
+    public static func qwen4SettingBytes(slots: Int, contextTokens: Int) -> UInt64 {
+        UInt64(max(slots, 0)) * qwen4BytesPerSlot + UInt64(max(contextTokens, 0)) * qwen4BytesPerContextToken
+    }
+
+    /// The one warning Settings shows for Qwen4's memory, or nil: when slots
+    /// and context together allocate more than this phone's tested level,
+    /// the safe slot count at 8K (25 slots at 8K, about 3.66 GiB of GPU memory
+    /// in all, on 8 GB phones; 38 at 8K on 12 GB phones). It names the cause.
+    /// Facts only: no speeds.
+    public static func qwen4MemoryWarning(slots: Int, contextTokens: Int,
+                                          physicalMemoryBytes: UInt64) -> String? {
+        let range = qwen4SlotRange(physicalMemoryBytes: physicalMemoryBytes)
+        let tested = qwen4SettingBytes(slots: range.safeMaximum, contextTokens: qwen4ContextTokens)
+        let asked = qwen4SettingBytes(slots: slots, contextTokens: contextTokens)
+        guard asked > tested else { return nil }
+        guard contextTokens > qwen4ContextTokens else {
+            return qwen4SlotWarning(slots: slots, physicalMemoryBytes: physicalMemoryBytes)
+        }
+        let twelve = BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
+        let extra = String(format: "%.1f", Double(asked - tested) / 1e9)
+        let fits = Int((tested - qwen4SettingBytes(slots: 0, contextTokens: contextTokens)) / qwen4BytesPerSlot)
+        var text = "\(slots) slots with a \(contextTokens / 1_024)K context take about \(extra) GB more "
+            + "memory than \(range.safeMaximum) slots at 8K, "
+            + (twelve ? "this iPhone's default. " : "the most that held up in everyday use on an iPhone 17. ")
+        if fits >= range.minimum {
+            text += "At \(contextTokens / 1_024)K, \(fits) slots or fewer stay within that. "
+        }
+        return text + "iOS may close the app, or other apps, while a reply is written."
+    }
+
+    /// The warning for a Qwen4 slot count above the range this phone has
+    /// shown to hold, at the 8K context, or nil. Facts only: no speeds.
     public static func qwen4SlotWarning(slots: Int, physicalMemoryBytes: UInt64) -> String? {
         let range = qwen4SlotRange(physicalMemoryBytes: physicalMemoryBytes)
         guard slots > range.safeMaximum else { return nil }
@@ -176,7 +227,7 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         let context: Bool
         switch self {
         case .gemma: context = AppContextLengthOption.allCases.contains { $0.tokens == settings.contextTokens }
-        case .qwen4: context = settings.contextTokens == Self.qwen4ContextTokens
+        case .qwen4: context = Self.qwen4ContextOptions.contains(settings.contextTokens)
         }
         let slots = self == .qwen4
             ? Self.qwen4SlotBounds.contains(settings.expertCacheSlots)

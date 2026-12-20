@@ -237,13 +237,15 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         let entries = (try? container.decodeIfPresent(
             [String: AppModelGenerationSettings].self,
             forKey: .modelSettings)) ?? nil
-        // Qwen4's context is the app's, not the user's: an entry stored under
-        // an older build's (2,048 before 2026-12-18) moves to this one's
-        // rather than being dropped with the rest of its settings.
+        // A Qwen4 entry stored with a context this build does not offer
+        // (2,048 before 2026-12-18) moves to the default rather than being
+        // dropped with the rest of its settings.
         modelSettings = (entries ?? [:]).reduce(into: [:]) { kept, item in
             var entry = item.value
             let profile = AppModelSettingsProfile.forModelKey(item.key)
-            if let fixed = profile.largestContextTokens { entry.contextTokens = fixed }
+            if let offered = profile.contextTokenOptions, !offered.contains(entry.contextTokens) {
+                entry.contextTokens = AppModelSettingsProfile.qwen4ContextTokens
+            }
             if profile.isValid(entry) { kept[item.key] = entry }
         }
         if (try? container.decodeIfPresent(Bool.self, forKey: .qwen4SlotsAreExperts)) != true {

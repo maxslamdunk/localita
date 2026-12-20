@@ -128,6 +128,13 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         try runScoresAndSelect(start: 8_190, tokens: 2, label: "8k", tiesAndZeros: false)
     }
 
+    /// The app's larger contexts (since 2026-12-20): the last positions of
+    /// 16K and 32K, 4,096 and 8,192 blocks, one select threadgroup each.
+    @Test(arguments: [16_382, 32_766])
+    func scoresAndSelectAtLongContext(start: Int) throws {
+        try runScoresAndSelect(start: start, tokens: 2, label: "long-\(start)", tiesAndZeros: false)
+    }
+
     func runScoresAndSelect(start: Int, tokens: Int, label: String, tiesAndZeros: Bool) throws {
         let ctx = try MetalContext()
         let idx = try Qwen4Indexer(context: ctx)
@@ -297,6 +304,61 @@ fileprivate func halfRounded(_ values: [Float]) -> [Float] { values.map { Float(
         let ref = Ref.attend(q: seq.q, kCache: seq.k, vCache: seq.v, keys: keys)
         #expect(RelError.compute(actual: Fp16Buffer.read(out, count: Self.qWidth), reference: ref)
                 < Tolerance.fp16ChainedReduction)
+    }
+
+    /// Sparse attention at the app's larger contexts (since 2026-12-20), with
+    /// selected blocks spread to the start of the cache: the in-place decode
+    /// at the last position of 16K and 32K, and a prefill chunk ending at
+    /// 32K, against reference attention over the selected keys.
+    @Test(arguments: [16_383, 32_767])
+    func sparseAttentionMatchesReferenceAtLongContext(last: Int) throws {
+        let ctx = try MetalContext()
+        let idx = try Qwen4Indexer(context: ctx)
+        let core = try Attention(context: ctx)
+        let tokens = 4, start = last + 1 - tokens
+        let seq = Self.sequence(positions: last + 1, queries: tokens, label: "long-attn-\(last)")
+        let (selHost, countsHost) = Self.cpuSelection(start: start, tokens: tokens, label: "long-attn-\(last)")
+        #expect(selHost.contains(where: { $0 < 64 }) && selHost.contains(where: { Int($0) > (last - 64) / 4 }))
+        let kCache = Fp16Buffer.make(ctx.device, values: seq.k)!
+        let vCache = Fp16Buffer.make(ctx.device, values: seq.v)!
+        let qAll = Fp16Buffer.make(ctx.device, values: seq.q)!
+        let prefillOut = Fp16Buffer.make(ctx.device, count: tokens * Self.qWidth)!
+        let sel = selHost.withUnsafeBytes { ctx.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
+        let counts = countsHost.withUnsafeBytes { ctx.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
+        let cb = ctx.queue.makeCommandBuffer()!
+        idx.encodeSparsePrefillAttention(commandBuffer: cb, q: qAll, kCache: kCache, vCache: vCache,
+                                         out: prefillOut, sel: sel, selCount: counts,
+                                         tokenCount: tokens, startPosition: start)
+        cb.commit(); cb.waitUntilCompleted()
+        #expect(cb.status == .completed)
+
+        // Decode of the last row: its own query and selection.
+        let lastRow = (tokens - 1) * Self.qWidth..<(tokens * Self.qWidth)
+        let qLast = Fp16Buffer.make(ctx.device, values: Array(seq.q[lastRow]))!
+        let lastSel = Array(selHost[((tokens - 1) * Self.budget)..<(tokens * Self.budget)])
+        let selLast = lastSel.withUnsafeBytes { ctx.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
+        let decodeOut = Fp16Buffer.make(ctx.device, count: Self.qWidth)!
+        let cb2 = ctx.queue.makeCommandBuffer()!
+        idx.encodeSparseDecodeAttention(commandBuffer: cb2, attention: core, q: qLast,
+                                        kCache: kCache, vCache: vCache, out: decodeOut,
+                                        sel: selLast, position: last)
+        cb2.commit(); cb2.waitUntilCompleted()
+        #expect(cb2.status == .completed)
+
+        let prefill = Fp16Buffer.readHalf(prefillOut, count: tokens * Self.qWidth)
+        for t in 0..<tokens {
+            let p = start + t
+            let rowRange = (t * Self.qWidth)..<((t + 1) * Self.qWidth)
+            let picked = (0..<Self.budget).map { Int(selHost[t * Self.budget + $0]) }
+            let keys = Ref.visibleKeys(position: p, selected: picked)
+            let ref = Ref.attend(q: Array(seq.q[rowRange]), kCache: seq.k, vCache: seq.v, keys: keys)
+            #expect(RelError.compute(actual: prefill[rowRange].map(Float.init), reference: ref)
+                    < Tolerance.fp16ChainedReduction, "prefill row \(t) at \(p)")
+            if t == tokens - 1 {
+                #expect(RelError.compute(actual: Fp16Buffer.read(decodeOut, count: Self.qWidth), reference: ref)
+                        < Tolerance.fp16ChainedReduction, "decode at \(p)")
+            }
+        }
     }
 
     /// The in-place sparse decode (grouped vector kernel reading the selected

@@ -251,6 +251,26 @@ import TurboFieldfareValidationSupport
         }
     }
 
+    /// A context past the cap (32,768 since 2026-12-20) is a thrown error,
+    /// not a trap; the cap itself allocates.
+    @Test func aContextPastTheCapThrows() throws {
+        #expect(Qwen4Engine.maxContextLimit == 32_768)
+        let f = try Fixture.make()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let context = try MetalContext()
+        let model = try Qwen4Model(directory: f.directory, context: context, slotCount: 16)
+        for bad in [0, 32_769] {
+            do {
+                _ = try Qwen4ForwardRunner(model: model, context: context, maxContext: bad, maxChunk: 16)
+                Issue.record("a context of \(bad) loaded")
+            } catch let error as Qwen4ForwardRunner.RunnerError {
+                guard case .contextOutOfRange(bad) = error else { Issue.record("\(error)"); continue }
+            }
+        }
+        let runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: 32_768, maxChunk: 16)
+        #expect(runner.maxContext == 32_768)
+    }
+
     /// Prefill of 5 tokens (the matrix units), then 2 decode steps (the
     /// GEMVs), on a synthetic 2.0 folder. Each block's GPU output matches the
     /// CPU's from the same input within `bound`; DeltaNet read in 1.x's
