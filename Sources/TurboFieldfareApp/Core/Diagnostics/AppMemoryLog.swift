@@ -1,6 +1,7 @@
 import Darwin
 import Darwin.Mach
 import Foundation
+import Metal
 
 /// The app's own memory log: the harness's `mem` lines, written while people
 /// use the app, so a kill or a panic in real use can be read against
@@ -27,6 +28,10 @@ public final class AppMemoryLog: @unchecked Sendable {
         public var thermal: String
         public var battery: String
         public var lowPower: Bool
+        /// The phone-wide paging traffic since the previous sample this
+        /// process took (`PagingDeltas`), or nil when there is none to
+        /// compare with.
+        public var pagingDeltas: String? = nil
 
         /// `2026-12-20T12:44:05Z generate model=qwen4 ctx=2310/8192 slots=25 generated=128 footprint=… …`
         public var line: String {
@@ -38,6 +43,7 @@ public final class AppMemoryLog: @unchecked Sendable {
             if let slots { parts.append("slots=\(slots)") }
             if let generated { parts.append("generated=\(generated)") }
             parts.append(reading.fields)
+            if let pagingDeltas { parts.append(pagingDeltas) }
             parts.append("thermal=\(thermal) battery=\(battery) low-power=\(lowPower)")
             return parts.joined(separator: " ")
         }
@@ -58,15 +64,23 @@ public final class AppMemoryLog: @unchecked Sendable {
         public var sysFreeMB: UInt64?
         public var sysWiredMB: UInt64?
         public var sysCompressorMB: UInt64?
+        /// The GPU and VM-ledger counters (`Counters`), nil where unreadable.
+        public var counters: Counters?
+        /// Cumulative phone-wide paging counters, which `PagingDeltas` turns
+        /// into per-sample traffic. Not printed themselves.
+        public var paging: Paging?
 
         public init(footprint: UInt64, peak: UInt64, available: Int,
-                    sysFreeMB: UInt64?, sysWiredMB: UInt64?, sysCompressorMB: UInt64?) {
+                    sysFreeMB: UInt64?, sysWiredMB: UInt64?, sysCompressorMB: UInt64?,
+                    counters: Counters? = nil, paging: Paging? = nil) {
             self.footprint = footprint
             self.peak = peak
             self.available = available
             self.sysFreeMB = sysFreeMB
             self.sysWiredMB = sysWiredMB
             self.sysCompressorMB = sysCompressorMB
+            self.counters = counters
+            self.paging = paging
         }
 
         var fields: String {
@@ -76,6 +90,7 @@ public final class AppMemoryLog: @unchecked Sendable {
             } else {
                 s += " sys=unavailable"
             }
+            if let counters { s += " " + counters.fields }
             return s
         }
 
@@ -112,9 +127,163 @@ public final class AppMemoryLog: @unchecked Sendable {
                 available: available,
                 sysFreeMB: sys ? mb(stats.free_count) : nil,
                 sysWiredMB: sys ? mb(stats.wire_count) : nil,
-                sysCompressorMB: sys ? mb(stats.compressor_page_count) : nil)
+                sysCompressorMB: sys ? mb(stats.compressor_page_count) : nil,
+                counters: ok ? Counters(info: info, words: Int(count)) : nil,
+                paging: sys ? Paging(stats) : nil)
         }
     }
+
+    /// What tells the app's own GPU allocations from iOS's wiring, added
+    /// 2026-12-20 after phone-wide wired rose 3.5–4.7 GB over idle during
+    /// Qwen4 generation while the footprint stayed flat
+    /// (results/validation-results-2026-12-20-ios-qwen4-realuse-25/). All MB.
+    ///
+    /// - `gpu-alloc`: `MTLDevice.currentAllocatedSize`, what this process's
+    ///   Metal device holds, no-copy buffers over mmapped files included.
+    /// - `internal`, `compressed`: this task's anonymous memory, resident and
+    ///   in the compressor.
+    /// - `gfx`, `gfx-c`: the graphics ledger counted in the footprint, and its
+    ///   compressed part; `gfx-nofp`, `gfx-nofp-c`: graphics memory the
+    ///   footprint does not count. `neural`: the Neural Engine's ledger.
+    ///   "unavailable" when the kernel's `task_vm_info` revision lacks them.
+    public struct Counters: Sendable, Equatable {
+        public var gpuAllocatedMB: UInt64?
+        public var internalMB: UInt64
+        public var compressedMB: UInt64
+        public var graphics: Graphics?
+
+        public struct Graphics: Sendable, Equatable {
+            public var footprintMB: UInt64
+            public var footprintCompressedMB: UInt64
+            public var noFootprintMB: UInt64
+            public var noFootprintCompressedMB: UInt64
+            public var neuralMB: UInt64
+
+            public init(footprintMB: UInt64, footprintCompressedMB: UInt64, noFootprintMB: UInt64,
+                        noFootprintCompressedMB: UInt64, neuralMB: UInt64) {
+                self.footprintMB = footprintMB
+                self.footprintCompressedMB = footprintCompressedMB
+                self.noFootprintMB = noFootprintMB
+                self.noFootprintCompressedMB = noFootprintCompressedMB
+                self.neuralMB = neuralMB
+            }
+        }
+
+        public init(gpuAllocatedMB: UInt64?, internalMB: UInt64, compressedMB: UInt64,
+                    graphics: Graphics?) {
+            self.gpuAllocatedMB = gpuAllocatedMB
+            self.internalMB = internalMB
+            self.compressedMB = compressedMB
+            self.graphics = graphics
+        }
+
+        var fields: String {
+            var s = "gpu-alloc=" + (gpuAllocatedMB.map(String.init) ?? "unavailable")
+            s += " internal=\(internalMB) compressed=\(compressedMB)"
+            if let g = graphics {
+                s += " gfx=\(g.footprintMB) gfx-c=\(g.footprintCompressedMB)"
+                    + " gfx-nofp=\(g.noFootprintMB) gfx-nofp-c=\(g.noFootprintCompressedMB)"
+                    + " neural=\(g.neuralMB)"
+            } else {
+                s += " gfx=unavailable"
+            }
+            return s
+        }
+
+        /// `words` is the count `task_info` returned: fields past it were not
+        /// filled by this kernel.
+        init(info: task_vm_info_data_t, words: Int) {
+            func mb(_ bytes: UInt64) -> UInt64 { bytes / 1_000_000 }
+            func mb(_ bytes: Int64) -> UInt64 { UInt64(max(0, bytes)) / 1_000_000 }
+            let filled = words * MemoryLayout<integer_t>.size
+            let last = MemoryLayout<task_vm_info_data_t>.offset(of: \.ledger_tag_neural_footprint)
+                .map { $0 + MemoryLayout<Int64>.size } ?? .max
+            self.init(
+                gpuAllocatedMB: AppMemoryLog.metalDevice.map { UInt64($0.currentAllocatedSize) / 1_000_000 },
+                internalMB: mb(info.internal),
+                compressedMB: mb(info.compressed),
+                graphics: filled >= last ? Graphics(
+                    footprintMB: mb(info.ledger_tag_graphics_footprint),
+                    footprintCompressedMB: mb(info.ledger_tag_graphics_footprint_compressed),
+                    noFootprintMB: mb(info.ledger_tag_graphics_nofootprint),
+                    noFootprintCompressedMB: mb(info.ledger_tag_graphics_nofootprint_compressed),
+                    neuralMB: mb(info.ledger_tag_neural_footprint)) : nil)
+        }
+    }
+
+    /// The phone-wide cumulative paging counters (`vm_statistics64`).
+    public struct Paging: Sendable, Equatable {
+        public var pageins: UInt64
+        public var pageouts: UInt64
+        public var compressions: UInt64
+        public var decompressions: UInt64
+        public var swapins: UInt64
+        public var swapouts: UInt64
+
+        public init(pageins: UInt64, pageouts: UInt64, compressions: UInt64,
+                    decompressions: UInt64, swapins: UInt64, swapouts: UInt64) {
+            self.pageins = pageins
+            self.pageouts = pageouts
+            self.compressions = compressions
+            self.decompressions = decompressions
+            self.swapins = swapins
+            self.swapouts = swapouts
+        }
+
+        init(_ s: vm_statistics64_data_t) {
+            self.init(pageins: UInt64(s.pageins), pageouts: UInt64(s.pageouts),
+                      compressions: UInt64(s.compressions), decompressions: UInt64(s.decompressions),
+                      swapins: UInt64(s.swapins), swapouts: UInt64(s.swapouts))
+        }
+    }
+
+    /// Turns cumulative `Paging` into the traffic since the previous sample:
+    /// `dt=<s> d-pageins=… d-pageouts=… d-compressions=… d-decompressions=…
+    /// d-swapins=… d-swapouts=…`, page counts. A thrash-rate signal: the
+    /// 2026-09-24 kill was for `proc-thrashing`, which is paging, not size.
+    /// Nil for the first sample. A counter that went backwards reads 0.
+    public struct PagingDeltas: Sendable {
+        private var last: (paging: Paging, date: Date)?
+
+        public init() {}
+
+        public mutating func fields(_ paging: Paging?, at date: Date) -> String? {
+            guard let paging else { return nil }
+            defer { last = (paging, date) }
+            guard let last else { return nil }
+            func d(_ now: UInt64, _ then: UInt64) -> UInt64 { now >= then ? now - then : 0 }
+            let p = last.paging
+            return String(format: "dt=%.1f", max(0, date.timeIntervalSince(last.date)))
+                + " d-pageins=\(d(paging.pageins, p.pageins))"
+                + " d-pageouts=\(d(paging.pageouts, p.pageouts))"
+                + " d-compressions=\(d(paging.compressions, p.compressions))"
+                + " d-decompressions=\(d(paging.decompressions, p.decompressions))"
+                + " d-swapins=\(d(paging.swapins, p.swapins))"
+                + " d-swapouts=\(d(paging.swapouts, p.swapouts))"
+        }
+    }
+
+    /// One tracker for the whole process, so `dt` and the deltas on any line,
+    /// in this log or the harness's, are since the previous sample anywhere.
+    private static let deltasLock = NSLock()
+    nonisolated(unsafe) private static var deltas = PagingDeltas()
+
+    static func pagingDeltas(_ paging: Paging?, at date: Date) -> String? {
+        deltasLock.withLock { deltas.fields(paging, at: date) }
+    }
+
+    /// The counters and paging deltas, now, for lines this type does not
+    /// write (the iOS harness's `Mem.line()`): a leading space, then fields.
+    public static func counterFields() -> String {
+        let reading = Reading.current()
+        var s = reading.counters.map { " " + $0.fields } ?? ""
+        if let deltas = pagingDeltas(reading.paging, at: Date()) { s += " " + deltas }
+        return s
+    }
+
+    /// This process's Metal device, which `MTLCreateSystemDefaultDevice`
+    /// returns as the same object the runtime uses.
+    nonisolated(unsafe) static let metalDevice: MTLDevice? = MTLCreateSystemDefaultDevice()
 
     /// Every how many generated tokens a turn writes a line.
     public static let tokenInterval = 128
@@ -160,11 +329,13 @@ public final class AppMemoryLog: @unchecked Sendable {
     /// Writes one line. Never throws: a log that cannot be written is skipped.
     public func record(_ event: String, model: String? = nil, contextTokens: Int? = nil,
                        contextCapacity: Int? = nil, slots: Int? = nil, generated: Int? = nil) {
+        let date = now(), reading = read()
         let entry = Entry(
-            date: now(), event: event, model: model, contextTokens: contextTokens,
+            date: date, event: event, model: model, contextTokens: contextTokens,
             contextCapacity: contextCapacity, slots: slots, generated: generated,
-            reading: read(), thermal: Self.thermal(ProcessInfo.processInfo.thermalState),
-            battery: battery, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+            reading: reading, thermal: Self.thermal(ProcessInfo.processInfo.thermalState),
+            battery: battery, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled,
+            pagingDeltas: Self.pagingDeltas(reading.paging, at: date))
         append(entry.line + "\n")
     }
 
@@ -172,6 +343,48 @@ public final class AppMemoryLog: @unchecked Sendable {
     /// format their own (the iOS app's `TurnMemoryLog`).
     public func appendStamped(_ text: String) {
         append(Entry.stamp(now()) + " " + text + "\n")
+    }
+
+    /// How long into each generation `Ticker` writes its lines: 30 s by
+    /// default, which covers the new turn's prefill and the start of decode,
+    /// where a spike between two 128-token lines would be missed. The
+    /// `AppMemoryLogTickWindow` default (a launch argument
+    /// `-AppMemoryLogTickWindow 100000` sets it) widens it for a measurement.
+    public static var tickWindow: TimeInterval {
+        let set = UserDefaults.standard.double(forKey: "AppMemoryLogTickWindow")
+        return set > 0 ? set : 30
+    }
+
+    /// Writes `tick t=<s>` lines every `interval` while a generation runs,
+    /// for its first `window` seconds. Reads counters only; never the GPU.
+    public final class Ticker: @unchecked Sendable {
+        private let lock = NSLock()
+        private var generatedTokens = 0
+        private var task: Task<Void, Never>?
+
+        public init(log: AppMemoryLog, model: String, contextCapacity: Int?, slots: Int?,
+                    interval: Duration = .seconds(2), window: TimeInterval = AppMemoryLog.tickWindow) {
+            let start = Date()
+            task = Task.detached { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: interval)
+                    guard !Task.isCancelled, let self else { return }
+                    let elapsed = Date().timeIntervalSince(start)
+                    guard elapsed <= window else { return }
+                    log.record(String(format: "tick t=%.0f", elapsed), model: model,
+                               contextCapacity: contextCapacity, slots: slots,
+                               generated: self.generated)
+                }
+            }
+        }
+
+        public var generated: Int { lock.withLock { generatedTokens } }
+
+        public func update(generated: Int) { lock.withLock { generatedTokens = generated } }
+
+        public func stop() { task?.cancel() }
+
+        deinit { task?.cancel() }
     }
 
     /// Whether a turn writes a line after `generated` tokens.

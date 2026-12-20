@@ -198,6 +198,10 @@ extension RealInferenceSession {
             let slots = qwen4.engine.slotCount, capacity = qwen4.engine.maxContext
             memoryLog?.record("generate-start", model: "qwen4", contextTokens: conversation.kvTokenCount,
                               contextCapacity: capacity, slots: slots)
+            let ticker = memoryLog.map {
+                AppMemoryLog.Ticker(log: $0, model: "qwen4", contextCapacity: capacity, slots: slots)
+            }
+            defer { ticker?.stop() }
 
             var router = Qwen4OutputRouter(
                 tokenizer: qwen4.tokenizer,
@@ -241,6 +245,7 @@ extension RealInferenceSession {
                     case .token(let index, let id):
                         if clock.firstToken == nil { clock.firstToken = Date() }
                         clock.generated = index + 1
+                        ticker?.update(generated: index + 1)
                         if index % 8 == 0 { _ = memorySampler.sample() }
                         if AppMemoryLog.isTokenSample(index + 1) {
                             memoryLog?.record("generate", model: "qwen4", contextTokens: conversation.kvTokenCount,

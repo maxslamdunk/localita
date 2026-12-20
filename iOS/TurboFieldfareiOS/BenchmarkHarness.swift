@@ -179,6 +179,7 @@ enum Mem {
             + " sys-filebacked=\(mb(stats.external_page_count))"
             + " compressions=\(stats.compressions)"
             + " decompressions=\(stats.decompressions)"
+            + AppMemoryLog.counterFields()
     }
 }
 

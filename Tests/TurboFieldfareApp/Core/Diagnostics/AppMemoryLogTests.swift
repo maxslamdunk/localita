@@ -101,3 +101,89 @@ import Testing
         #endif
     }
 }
+
+@Suite struct AppMemoryLogCounterTests {
+    private static let graphics = AppMemoryLog.Counters.Graphics(
+        footprintMB: 310, footprintCompressedMB: 4, noFootprintMB: 2_120,
+        noFootprintCompressedMB: 0, neuralMB: 0)
+    private static let paging = AppMemoryLog.Paging(
+        pageins: 1_000, pageouts: 10, compressions: 50_000, decompressions: 40_000,
+        swapins: 0, swapouts: 0)
+
+    @Test func theCountersFollowThePhoneWideFields() {
+        let reading = AppMemoryLog.Reading(
+            footprint: 1_900_000_000, peak: 2_000_000_000, available: 3_000_000_000,
+            sysFreeMB: 96, sysWiredMB: 5_410, sysCompressorMB: 600,
+            counters: .init(gpuAllocatedMB: 3_610, internalMB: 1_500, compressedMB: 20,
+                            graphics: Self.graphics),
+            paging: Self.paging)
+        let entry = AppMemoryLog.Entry(
+            date: Date(timeIntervalSince1970: 1_766_234_645), event: "tick t=4", model: "qwen4",
+            contextTokens: nil, contextCapacity: 8_192, slots: 25, generated: 31, reading: reading,
+            thermal: "fair", battery: "80%/charging", lowPower: false,
+            pagingDeltas: "dt=2.0 d-pageins=3 d-pageouts=0 d-compressions=900 d-decompressions=850"
+                + " d-swapins=0 d-swapouts=0")
+        #expect(entry.line == "2025-12-20T12:44:05Z tick t=4 model=qwen4 slots=25 generated=31"
+            + " footprint=1900000000 peak=2000000000 available=3000000000"
+            + " sys-free=96 sys-wired=5410 sys-compressor=600"
+            + " gpu-alloc=3610 internal=1500 compressed=20 gfx=310 gfx-c=4 gfx-nofp=2120"
+            + " gfx-nofp-c=0 neural=0"
+            + " dt=2.0 d-pageins=3 d-pageouts=0 d-compressions=900 d-decompressions=850"
+            + " d-swapins=0 d-swapouts=0"
+            + " thermal=fair battery=80%/charging low-power=false")
+    }
+
+    @Test func unreadableCountersSayUnavailable() {
+        let counters = AppMemoryLog.Counters(gpuAllocatedMB: nil, internalMB: 1, compressedMB: 2,
+                                             graphics: nil)
+        #expect(counters.fields == "gpu-alloc=unavailable internal=1 compressed=2 gfx=unavailable")
+    }
+
+    @Test func pagingDeltasStartAtTheSecondSample() {
+        var deltas = AppMemoryLog.PagingDeltas()
+        let t0 = Date(timeIntervalSince1970: 1_000)
+        #expect(deltas.fields(Self.paging, at: t0) == nil)
+        var later = Self.paging
+        later.pageins += 7
+        later.compressions += 1_200
+        later.decompressions -= 5 // a counter going backwards reads 0
+        #expect(deltas.fields(later, at: t0.addingTimeInterval(2.04))
+            == "dt=2.0 d-pageins=7 d-pageouts=0 d-compressions=1200 d-decompressions=0"
+            + " d-swapins=0 d-swapouts=0")
+        #expect(deltas.fields(nil, at: t0) == nil)
+    }
+
+    @Test func aReadingOnThisMachineHasCountersAndPaging() {
+        let reading = AppMemoryLog.Reading.current()
+        #expect(reading.counters != nil)
+        #expect(reading.paging != nil)
+        #expect(AppMemoryLog.counterFields().hasPrefix(" gpu-alloc="))
+    }
+
+    @Test func theTickerWritesWhileRunningAndStopsAtTheWindow() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("AppMemoryLogTicker-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = AppMemoryLog(directory: directory, read: {
+            AppMemoryLog.Reading(footprint: 1, peak: 1, available: 1, sysFreeMB: 1, sysWiredMB: 1,
+                                 sysCompressorMB: 1)
+        })
+        let ticker = AppMemoryLog.Ticker(log: log, model: "qwen4", contextCapacity: 8_192, slots: 25,
+                                         interval: .milliseconds(20), window: 0.15)
+        ticker.update(generated: 42)
+        try await Task.sleep(for: .milliseconds(400))
+        ticker.stop()
+        let lines = try String(contentsOf: log.fileURL, encoding: .utf8)
+            .split(separator: "\n").map(String.init)
+        #expect(lines.count >= 2)
+        #expect(lines.count <= 9) // stopped by the 0.15 s window, not by stop()
+        #expect(lines.allSatisfy { $0.contains(" tick t=") && $0.contains(" generated=42 ") })
+    }
+
+    @Test func theTickWindowDefaultsToThirtySeconds() {
+        if UserDefaults.standard.object(forKey: "AppMemoryLogTickWindow") == nil {
+            #expect(AppMemoryLog.tickWindow == 30)
+        }
+    }
+}

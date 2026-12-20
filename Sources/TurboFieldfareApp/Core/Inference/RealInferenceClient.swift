@@ -894,6 +894,10 @@ actor RealInferenceSession {
                               contextTokens: request.continuesConversation
                                   ? conversationTokens.withLock { $0 } : 0,
                               contextCapacity: capacity, slots: slots)
+            let ticker = memoryLog.map {
+                AppMemoryLog.Ticker(log: $0, model: "gemma4", contextCapacity: capacity, slots: slots)
+            }
+            defer { ticker?.stop() }
 
             let gpuWorkGate = self.gpuWorkGate
             let report: @Sendable (RawDecodeProgress) -> Void = { event in
@@ -911,6 +915,7 @@ actor RealInferenceSession {
                 case .token(let index, let id, let delta):
                     if progress.firstTokenDate == nil { progress.firstTokenDate = Date() }
                     progress.generated = index + 1
+                    ticker?.update(generated: index + 1)
                     if index % 8 == 0 { _ = memorySampler.sample() }
                     if AppMemoryLog.isTokenSample(index + 1) {
                         memoryLog?.record("generate", model: "gemma4", contextCapacity: capacity,
