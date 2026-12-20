@@ -14,6 +14,8 @@ import TurboFieldfareAppCore
 ///   on a 1.x model the run is the real upgrade, and the model is never
 ///   written. The app installs and updates through the same installer
 ///   (`RepackModelInstallerClient.qwen4`).
+/// - `--qwen4-remove-folder --qwen4-folder <name>`: delete the side model
+///   folder `Documents/<name>` (`removeSideFolder`), never the model.
 /// - `--qwen4-folder <name>` with any other mode loads or installs
 ///   `Documents/<name>/qwen4.gturbo` instead of the model.
 /// - `--qwen4-check <folder>`: compare every layer against the reference
@@ -132,6 +134,8 @@ enum Qwen4Harness {
             try await installIQ(mirror: mirror)
         } else if args.contains("--qwen4-ista-install") {
             try await istaInstall(mirror: mirror)
+        } else if args.contains("--qwen4-remove-folder") {
+            try removeSideFolder(mirror: mirror)
         } else if let folder = value(after: "--qwen4-check") {
             try await check(context: context, folder: folder, mirror: mirror)
         } else if args.contains("--qwen4-chat") {
@@ -218,6 +222,36 @@ enum Qwen4Harness {
             log.write("ista-install-failed \(String(describing: error))")
             throw error
         }
+    }
+
+    /// `--qwen4-remove-folder --qwen4-folder <name>`: deletes `Documents/<name>`,
+    /// a side model a `--qwen4-ista-install` made. Refuses unless the folder is
+    /// a direct child of Documents, holds a `qwen4.gturbo` with a manifest, and
+    /// is not the model's own folder or inside it. Its expert files are hard
+    /// links shared with the model, so removing them only drops a link.
+    static func removeSideFolder(mirror: @escaping @Sendable (String) -> Void) throws {
+        let log = Log(mode: "remove-folder", mirror: mirror)
+        let fm = FileManager.default
+        let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0].resolvingSymlinksInPath()
+        guard let side = sideFolder?.resolvingSymlinksInPath() else {
+            log.write("remove-folder-refused needs --qwen4-folder <name>")
+            throw CocoaError(.featureUnsupported)
+        }
+        let model = defaultModelDirectory.resolvingSymlinksInPath().standardizedFileURL.path
+        let target = side.standardizedFileURL.path
+        let manifest = side.appendingPathComponent(Qwen4DeviceInstall.folderName)
+            .appendingPathComponent("manifest.json").path
+        guard side.deletingLastPathComponent().standardizedFileURL.path == documents.standardizedFileURL.path,
+              target != model, !model.hasPrefix(target + "/"), !target.hasPrefix(model + "/"),
+              fm.fileExists(atPath: manifest) else {
+            log.write("remove-folder-refused target=\(side.lastPathComponent) not a side model folder")
+            throw CocoaError(.featureUnsupported)
+        }
+        log.write("remove-folder target=Documents/\(side.lastPathComponent) free=\(DeviceState.freeSpaceBytes())"
+                  + " model-intact=\(fm.fileExists(atPath: defaultModelDirectory.appendingPathComponent("manifest.json").path))")
+        try fm.removeItem(at: side)
+        log.write("remove-folder-done exists=\(fm.fileExists(atPath: side.path)) free=\(DeviceState.freeSpaceBytes())"
+                  + " model-intact=\(fm.fileExists(atPath: defaultModelDirectory.appendingPathComponent("manifest.json").path))")
     }
 
     /// Recreates `source`'s tree at `destination` with every regular file
