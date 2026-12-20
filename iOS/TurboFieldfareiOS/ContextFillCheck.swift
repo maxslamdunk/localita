@@ -12,7 +12,8 @@ import TurboFieldfareAppCore
 /// Test-only, like `--background-generation-check`, and it leaves the phone
 /// as it found it: the chat it wrote is deleted, and a context set by
 /// `--fill-context` is put back. If iOS ends the app mid-run, the context
-/// stays as set: `--fill-context <old> --fill-target 0` restores it in one turn.
+/// stays as set: `--fill-context <old> --fill-target 0` puts it back and
+/// keeps it, without loading the model or running a turn.
 @MainActor
 enum ContextFillCheck {
     static let isRequested = LaunchArguments.all.contains("--context-fill-check")
@@ -50,6 +51,10 @@ enum ContextFillCheck {
         if let context = number(after: "--fill-context"), context != storedContext {
             model.updateGenerationSettings(forModelKey: key) { $0.contextTokens = context }
             emit("context-set", "from=\(storedContext) to=\(model.maxContextTokens)")
+        }
+        // A target of 0 only sets the context; the `defer` below would undo it.
+        guard target > 0 else {
+            return emit("done", "context-kept=\(model.generationSettings(forModelKey: key).contextTokens)")
         }
         defer {
             if model.generationSettings(forModelKey: key).contextTokens != storedContext {
