@@ -1,0 +1,14 @@
+start 2026-12-20T15:15:41Z qwen4-fill qwen4.gturbo
+end 2026-12-20T15:34:10Z log=decode-context-fill-2026-12-20T151542Z.log new-crash=[]
+1, 2038, loaded
+2, 135137, turn
+3, 263381, turn
+4, 410034, turn
+5, 421381, turn
+6, 503164, turn
+7, 651786, turn
+8, 797830, turn
+9, 956957, turn
+10, 1090548, turn
+11, 1090549, passed
+12, 1092591, done

@@ -1,0 +1,13 @@
+start 2026-12-20T15:39:31Z gemma-fill gemma4.gturbo
+end 2026-12-20T15:58:42Z log=decode-context-fill-2026-12-20T153932Z.log new-crash=[]
+1, 2580, loaded
+2, 111006, turn
+3, 216087, turn
+4, 333163, turn
+5, 344523, turn
+6, 424820, turn
+7, 666994, turn
+8, 886820, turn
+9, 1140202, turn
+10, 1140203, passed
+11, 1142285, done
