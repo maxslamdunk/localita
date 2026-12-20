@@ -5,7 +5,8 @@ import Testing
 import TurboFieldfareValidationSupport
 
 /// Prototype decode kernels for GGUF codebook experts (IQ3_S, IQ2_XXS), timed
-/// beside today's 4/5-bit affine kernels at the real Qwen4 shapes. Gate for
+/// at the real Qwen4 shapes (the 4/5-bit affine kernels they were first timed
+/// beside were removed with format 1.x on 2026-12-20). Gate for
 /// the IQ3_XXS expert plan: does codebook dequant keep the routed GPU time
 /// where the bytes say it should be? Not production code; the kernels compile
 /// from the source below at test time.
@@ -54,12 +55,12 @@ struct Qwen4IQKernelBench {
 
     let context: MetalContext
     let device: MTLDevice
-    let routed: Qwen4RoutedExperts
+    let routed: Qwen4RoutedExpertsIQ
 
     init() throws {
         context = try MetalContext()
         device = context.device
-        routed = try Qwen4RoutedExperts(context: context)
+        routed = try Qwen4RoutedExpertsIQ(context: context)
     }
 
     // MARK: Metal source
@@ -598,45 +599,6 @@ struct Qwen4IQKernelBench {
         }
         let y = try buffer(Self.d * 4)
 
-        // Today's affine blobs with finite scales (2^-7 as BF16 0x3C00) and zero biases.
-        let o = Qwen4ExpertLayout.offsets()
-        let affineStride = Qwen4ExpertLayout.stride()
-        var affine: [[MTLBuffer]] = [], affineArgs: [MTLBuffer] = []
-        for s in 0..<sets {
-            let set = try (0..<8).map { k -> MTLBuffer in
-                try buffer(affineStride) { p in
-                    var rng = SplitMix64(seed: UInt64(100 + s * 8 + k))
-                    let words = p.bindMemory(to: UInt64.self, capacity: affineStride / 8)
-                    for i in 0..<(affineStride / 8) { words[i] = rng.next() }
-                    for (sOff, bOff, end) in [(Int(o.gateSOff), Int(o.gateBOff), Int(o.upWOff)),
-                                              (Int(o.upSOff), Int(o.upBOff), Int(o.downWOff)),
-                                              (Int(o.downSOff), Int(o.downBOff), affineStride)] {
-                        for off in stride(from: sOff, to: end, by: 2) {
-                            p.storeBytes(of: off < bOff ? UInt16(0x3C00) : 0, toByteOffset: off, as: UInt16.self)
-                        }
-                    }
-                }
-            }
-            affine.append(set)
-            affineArgs.append(try #require(routed.makeRoutedArgumentBuffer(routedBlobs: set)))
-        }
-        func runAffine(_ tag: String) throws {
-            let gateUp = 8 * Int(o.downWOff), down = 8 * (affineStride - Int(o.downWOff))
-            _ = try time("affine-4/4/5 \(tag) phase1", iterations: n, bytesPerIteration: gateUp) { cb, i in
-                routed.encodePhase1(commandBuffer: cb, routedArgBuffer: affineArgs[i % sets], routedBlobs: affine[i % sets],
-                                    offsets: o, x: x, acts: acts, d: 2048, f: 512, slotCount: 8)
-            }
-            _ = try time("affine-4/4/5 \(tag) phase2", iterations: n, bytesPerIteration: down) { cb, i in
-                routed.encodePhase2(commandBuffer: cb, routedArgBuffer: affineArgs[i % sets], routedBlobs: affine[i % sets],
-                                    offsets: o, acts: acts, routingWeights: w, y: y, d: 2048, accumulate: false)
-            }
-            _ = try time("affine-4/4/5 \(tag) both", iterations: n, bytesPerIteration: 8 * affineStride) { cb, i in
-                routed.encode(commandBuffer: cb, routedArgBuffer: affineArgs[i % sets], routedBlobs: affine[i % sets],
-                              x: x, acts: acts, routingWeights: w, y: y)
-            }
-        }
-
-        try runAffine("first")
         for kind in Kind.allCases {
             var blobs: [[MTLBuffer]] = [], args: [MTLBuffer] = []
             for s in 0..<sets {
@@ -661,6 +623,5 @@ struct Qwen4IQKernelBench {
                 }
             }
         }
-        try runAffine("last")
     }
 }

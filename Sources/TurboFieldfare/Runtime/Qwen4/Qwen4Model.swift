@@ -84,12 +84,11 @@ final class Qwen4Model: @unchecked Sendable {
     /// Every layer's routed-expert reads, summed.
     let ioCounters = ExpertIOCounters()
 
-    /// `slotsAsAffineMemory` reads `slotCount` as a memory budget counted in
-    /// the affine slots the model used before 2026-12-13, which the app's
-    /// slot setting still counts in: the model then takes as many i-quant
-    /// slots as fit in that memory (`iqSlots(sameMemoryAs:…)`).
-    init(directory: URL, context: MetalContext, slotCount: Int, slotsAsAffineMemory: Bool = false) throws {
-        precondition(slotCount >= Qwen4RoutedExperts.maxSlots, "need at least 8 expert slots per layer")
+    /// `slotsAsSettingMemory` reads `slotCount` as the app's slot setting,
+    /// a memory budget in units of `settingSlotBytes`: the model then takes
+    /// as many i-quant slots as fit in that memory (`iqSlots(settingSlots:…)`).
+    init(directory: URL, context: MetalContext, slotCount: Int, slotsAsSettingMemory: Bool = false) throws {
+        precondition(slotCount >= Qwen4RoutedExpertsIQ.maxSlots, "need at least 8 expert slots per layer")
         self.directory = directory
         self.device = context.device
 
@@ -142,9 +141,9 @@ final class Qwen4Model: @unchecked Sendable {
             directory: iqDirectory, numLayers: config.numLayers, expertsPerLayer: config.numExperts,
             hiddenSize: Qwen4ExpertLayout.hidden, intermediateSize: Qwen4ExpertLayout.intermediate)
         self.iqExperts = iq
-        if slotsAsAffineMemory {
-            self.slotCount = min(Self.iqSlots(sameMemoryAs: slotCount, numLayers: config.numLayers,
-                                              affineStride: UInt64(Qwen4ExpertLayout.stride()),
+        if slotsAsSettingMemory {
+            self.slotCount = min(Self.iqSlots(settingSlots: slotCount, numLayers: config.numLayers,
+                                              settingSlotBytes: Self.settingSlotBytes,
                                               iqStrideSum: iq.strideSum),
                                  config.numExperts)
         } else {
@@ -183,15 +182,21 @@ final class Qwen4Model: @unchecked Sendable {
     /// Where the experts are, inside the model directory.
     static let iqExpertsDirectory = "packed_experts_iq"
 
-    /// How many i-quant slots per layer fit in the memory of `affineSlots`
-    /// affine slots per layer, never fewer than `affineSlots`. Slot buffers
+    /// The memory one unit of the app's slot setting stands for, per layer:
+    /// one expert as the MLX affine build stored it (4-bit gate/up, 5-bit
+    /// down, 1,900,544 B). That build is gone, but the setting kept its
+    /// unit, so each setting value keeps the memory it always had.
+    static let settingSlotBytes: UInt64 = 1_900_544
+
+    /// How many i-quant slots per layer fit in the memory of `settingSlots`
+    /// setting units per layer, never fewer than `settingSlots`. Slot buffers
     /// are page-rounded strides, and both kinds are already page multiples.
     /// On ISTA's IQ3_XXS build: 16 → 25, 24 → 38.
-    static func iqSlots(sameMemoryAs affineSlots: Int, numLayers: Int, affineStride: UInt64,
+    static func iqSlots(settingSlots: Int, numLayers: Int, settingSlotBytes: UInt64,
                         iqStrideSum: UInt64) -> Int {
-        guard iqStrideSum > 0 else { return affineSlots }
-        let fit = UInt64(affineSlots) * UInt64(numLayers) * affineStride / iqStrideSum
-        return max(affineSlots, Int(fit))
+        guard iqStrideSum > 0 else { return settingSlots }
+        let fit = UInt64(settingSlots) * UInt64(numLayers) * settingSlotBytes / iqStrideSum
+        return max(settingSlots, Int(fit))
     }
 
     /// Reads a small metadata file, refusing anything over `maximumBytes`.

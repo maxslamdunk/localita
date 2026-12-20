@@ -6,8 +6,6 @@ import TurboFieldfareAppCore
 /// The Qwen4 port's device harness, reached with `--autorun --qwen4` and one
 /// mode:
 ///
-/// - `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
-///   install ISTA's i-quant experts (`installIQ`).
 /// - `--qwen4-ista-install --qwen4-folder <name>`: install format 2.0 from
 ///   ISTA's GGUF into `Documents/<name>/qwen4.gturbo` beside the model
 ///   (`istaInstall`). The first run mirrors the model there by hard links, so
@@ -132,9 +130,7 @@ enum Qwen4Harness {
     static func run(context: MetalContext, mirror: @escaping @Sendable (String) -> Void) async throws {
         await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true }
         let args = LaunchArguments.all
-        if args.contains("--qwen4-iq-install") {
-            try await installIQ(mirror: mirror)
-        } else if args.contains("--qwen4-ista-install") {
+        if args.contains("--qwen4-ista-install") {
             try await istaInstall(mirror: mirror)
         } else if args.contains("--qwen4-remove-folder") {
             try removeSideFolder(mirror: mirror)
@@ -148,43 +144,6 @@ enum Qwen4Harness {
             try await teacher(context: context, file: file, mirror: mirror)
         } else {
             try await generate(context: context, mirror: mirror)
-        }
-    }
-
-    /// `--qwen4-iq-install [--qwen4-iq-layers n,n] [--qwen4-iq-check-folder <name>]`:
-    /// installs ISTA's i-quant experts as the app does. With a check folder
-    /// they go into `Documents/<name>/qwen4.gturbo` instead of the model, so
-    /// a few layers can be fetched and hashed without touching it; the folder
-    /// is removed at the end unless `--qwen4-iq-keep`.
-    static func installIQ(mirror: @escaping @Sendable (String) -> Void) async throws {
-        let log = Log(mode: "iq-install", mirror: mirror)
-        var target = modelDirectory
-        var checkFolder: URL?
-        if let folder = value(after: "--qwen4-iq-check-folder"), !folder.isEmpty, !folder.contains("/"),
-           !folder.hasPrefix(".") {
-            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            checkFolder = docs.appendingPathComponent(folder, isDirectory: true)
-            target = checkFolder!.appendingPathComponent(Qwen4DeviceInstall.folderName, isDirectory: true)
-            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-        }
-        let layers = value(after: "--qwen4-iq-layers").map { $0.split(separator: ",").compactMap { Int($0) } }
-        log.write("iq-install target=\(target.path) layers=\(layers.map { "\($0)" } ?? "all") free=\(DeviceState.freeSpaceBytes())")
-        let started = Date()
-        let lastLine = LastLine()
-        do {
-            let result = try await Qwen4DeviceInstall.installIQExperts(modelDirectory: target, layers: layers) { event in
-                if lastLine.changed(event) { log.write("progress \(event)") }
-            }
-            log.write("iq-install-done written=\(result.written) kept=\(result.kept) bytes=\(result.bytes)"
-                      + " finished=\(result.finished) seconds=\(Int(Date().timeIntervalSince(started)))"
-                      + " free=\(DeviceState.freeSpaceBytes())")
-        } catch {
-            log.write("iq-install-failed \(String(describing: error))")
-            throw error
-        }
-        if let checkFolder, !LaunchArguments.all.contains("--qwen4-iq-keep") {
-            try FileManager.default.removeItem(at: checkFolder)
-            log.write("iq-install-check-folder-removed \(checkFolder.lastPathComponent)")
         }
     }
 

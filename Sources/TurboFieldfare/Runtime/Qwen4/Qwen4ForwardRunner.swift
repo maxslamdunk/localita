@@ -381,7 +381,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         sd16 = try buf(T * Self.hidden * f16, "sd16")
         sGate16 = try buf(T * f16, "sGate16")
         // Decode: FP32 [8, F]. Prefill: FP16 [T * 8, F] and its block scales.
-        acts = try buf(max(Qwen4RoutedExperts.maxSlots * Self.moeIntermediate * f32,
+        acts = try buf(max(Qwen4RoutedExpertsIQ.maxSlots * Self.moeIntermediate * f32,
                            Qwen4RoutedExpertsIQ.prefillActsBytes(maxAssignments: T * Self.topK)), "acts")
         routeW = try buf(Self.topK * f32, "routeW")
         prefillLists = try Qwen4IQPrefillLists(device: device, maxAssignments: T * Self.topK)
@@ -792,7 +792,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
         // `y32` sums them in the same order either way.
         var inFlight: (cb: MTLCommandBuffer, slots: Set<Int>)?
         while tileStart < experts.count {
-            let tile = Array(experts[tileStart..<min(tileStart + Qwen4RoutedExperts.maxSlots, experts.count)])
+            let tile = Array(experts[tileStart..<min(tileStart + Qwen4RoutedExpertsIQ.maxSlots, experts.count)])
             let ti = now()
             let plan = streamer.planExpertsCached(experts: tile, avoidingSlots: inFlight?.slots ?? [])
             let blobs = try streamer.executeExpertCachePlan(plan)
@@ -809,7 +809,7 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
 
             prefillLists.fill(slots: plan.experts.map { byExpert[$0] ?? [] })
             var buffers = blobs.map(\.buffer)
-            while buffers.count < Qwen4RoutedExperts.maxSlots { buffers.append(buffers[0]) }
+            while buffers.count < Qwen4RoutedExpertsIQ.maxSlots { buffers.append(buffers[0]) }
             routedIQ.encodeRoutedArgumentBuffer(prefillArgBuffer, routedBlobs: buffers)
             try routedIQ.encodePrefill(commandBuffer: cb, blob: model.iqBlob(layer: layer),
                                        routedArgBuffer: prefillArgBuffer, routedBlobs: buffers,

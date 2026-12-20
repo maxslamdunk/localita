@@ -50,6 +50,12 @@ struct Qwen4DecodeKernelBench {
         }
     }
 
+    /// One routed expert as the IQ3_XXS install stores it, at the real shape.
+    static func iqLayout() throws -> Qwen4IQExpertBlob {
+        try Qwen4IQExpertBlob(gateUp: .iq3xxs, down: .iq3xxs,
+                              hiddenSize: Qwen4ExpertLayout.hidden, intermediateSize: Qwen4ExpertLayout.intermediate)
+    }
+
     func floats(_ count: Int, seed: UInt64) throws -> MTLBuffer {
         try buffer(count * 4) { p, _ in
             var rng = SplitMix64(seed: seed)
@@ -187,8 +193,9 @@ struct Qwen4DecodeKernelBench {
     /// The same routed work, back to back or after an idle gap like the io
     /// phase: does the GPU run slower when it has just been idle?
     @Test func idleGapSlowdown() throws {
-        let kernel = try Qwen4RoutedExperts(context: context)
-        let blobStride = Qwen4ExpertLayout.stride()
+        let kernel = try Qwen4RoutedExpertsIQ(context: context)
+        let layout = try Self.iqLayout()
+        let blobStride = Int(layout.stride)
         let set = try (0..<8).map { k in try randomBytes(blobStride, seed: UInt64(900 + k)) }
         let arg = try #require(kernel.makeRoutedArgumentBuffer(routedBlobs: set))
         let x = try floats(2048, seed: 7)
@@ -199,7 +206,7 @@ struct Qwen4DecodeKernelBench {
             var gpus: [Double] = []
             for i in 0..<120 {
                 let cb = try #require(context.queue.makeCommandBuffer())
-                kernel.encode(commandBuffer: cb, routedArgBuffer: arg, routedBlobs: set,
+                kernel.encode(commandBuffer: cb, blob: layout, routedArgBuffer: arg, routedBlobs: set,
                               x: x, acts: acts, routingWeights: w, y: y)
                 cb.commit()
                 cb.waitUntilCompleted()
@@ -273,8 +280,9 @@ struct Qwen4DecodeKernelBench {
         let spinOut = try buffer(16)
         var maxIters: UInt32 = 50_000
 
-        let kernel = try Qwen4RoutedExperts(context: context)
-        let blobStride = Qwen4ExpertLayout.stride()
+        let kernel = try Qwen4RoutedExpertsIQ(context: context)
+        let layout = try Self.iqLayout()
+        let blobStride = Int(layout.stride)
         let sets = 6
         var blobs: [[MTLBuffer]] = [], args: [MTLBuffer] = []
         for s in 0..<sets {
@@ -316,7 +324,7 @@ struct Qwen4DecodeKernelBench {
                     eventValue += 1
                     work.encodeWaitForEvent(event, value: eventValue)
                 }
-                kernel.encode(commandBuffer: work, routedArgBuffer: args[i % sets], routedBlobs: blobs[i % sets],
+                kernel.encode(commandBuffer: work, blob: layout, routedArgBuffer: args[i % sets], routedBlobs: blobs[i % sets],
                               x: x, acts: acts, routingWeights: w, y: y)
                 if useEvent { work.commit() }
 
@@ -340,56 +348,6 @@ struct Qwen4DecodeKernelBench {
             print(String(format: "[qwen4-bench] keepalive/%@ cpu_wait_us median=%.1f p90=%.1f routed_gpu_us median=%.1f p90=%.1f spin_iters median=%.0f max=%.0f",
                          mode, med(waits), p90(waits), med(gpus), p90(gpus), med(spinIters), spinIters.max() ?? 0))
             fflush(stdout)
-        }
-    }
-
-    @Test func routedExperts() throws {
-        let kernel = try Qwen4RoutedExperts(context: context)
-        let blobStride = Qwen4ExpertLayout.stride()
-        let o = Qwen4ExpertLayout.offsets()
-        let sets = 6
-        var blobs: [[MTLBuffer]] = []
-        var args: [MTLBuffer] = []
-        for s in 0..<sets {
-            let set = try (0..<8).map { k -> MTLBuffer in
-                let b = try randomBytes(blobStride, seed: UInt64(100 + s * 8 + k))
-                // Finite scales/biases: 2^-7 and 0.
-                let p = b.contents()
-                for off in stride(from: Int(o.gateSOff), to: Int(o.upWOff), by: 2) {
-                    p.storeBytes(of: off < Int(o.gateBOff) ? UInt16(0x3C00) : 0, toByteOffset: off, as: UInt16.self)
-                }
-                for off in stride(from: Int(o.upSOff), to: Int(o.downWOff), by: 2) {
-                    p.storeBytes(of: off < Int(o.upBOff) ? UInt16(0x3C00) : 0, toByteOffset: off, as: UInt16.self)
-                }
-                for off in stride(from: Int(o.downSOff), to: blobStride, by: 2) {
-                    p.storeBytes(of: off < Int(o.downBOff) ? UInt16(0x3C00) : 0, toByteOffset: off, as: UInt16.self)
-                }
-                return b
-            }
-            blobs.append(set)
-            args.append(try #require(kernel.makeRoutedArgumentBuffer(routedBlobs: set)))
-        }
-        let x = try floats(2048, seed: 7)
-        let acts = try floats(8 * 512, seed: 8)
-        let w = try buffer(32) { p, _ in
-            let f = p.bindMemory(to: Float.self, capacity: 8)
-            for i in 0..<8 { f[i] = 0.125 }
-        }
-        let y = try buffer(2048 * 4)
-        let gateUpBytes = 8 * Int(o.downWOff)
-        let downBytes = 8 * (blobStride - Int(o.downWOff))
-        let n = 80
-        _ = try time("routed/phase1", iterations: n, bytesPerIteration: gateUpBytes) { cb, i in
-            kernel.encodePhase1(commandBuffer: cb, routedArgBuffer: args[i % sets], routedBlobs: blobs[i % sets],
-                                offsets: o, x: x, acts: acts, d: 2048, f: 512, slotCount: 8)
-        }
-        _ = try time("routed/phase2", iterations: n, bytesPerIteration: downBytes) { cb, i in
-            kernel.encodePhase2(commandBuffer: cb, routedArgBuffer: args[i % sets], routedBlobs: blobs[i % sets],
-                                offsets: o, acts: acts, routingWeights: w, y: y, d: 2048, accumulate: false)
-        }
-        _ = try time("routed/both", iterations: n, bytesPerIteration: 8 * blobStride) { cb, i in
-            kernel.encode(commandBuffer: cb, routedArgBuffer: args[i % sets], routedBlobs: blobs[i % sets],
-                          x: x, acts: acts, routingWeights: w, y: y)
         }
     }
 

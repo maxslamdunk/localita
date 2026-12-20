@@ -22,7 +22,6 @@ Usage:
                        --vision-output <model.vision.gturbo>
   TurboFieldfareRepack --discard-partial
                        --vision-output <model.vision.gturbo>
-  TurboFieldfareRepack --qwen4-iq-experts <qwen4.gturbo> [--iq-layers <n,n,...>]
   TurboFieldfareRepack --qwen4-ista <qwen4.gturbo> [--ista-files <file,file,...>]
   TurboFieldfareRepack --help
 
@@ -35,12 +34,6 @@ download can be continued with --resume or removed with --discard-partial.
 --check-source reads a Hugging Face repository's config and weight headers
 (a few MB) and says whether this runtime can install it, as the app's Add
 Model does: a Gemma 4 26B-A4B checkpoint laid out exactly as the reference.
-
---qwen4-iq-experts installs ISTA's IQ3_XXS routed experts into an installed
-Qwen4 model's packed_experts_iq/, streamed by range from a pinned GGUF and
-checked against pinned SHA-256s (11.36 GiB). --iq-layers writes only those
-layers into the partial folder and stops there: a check against the real
-source without the whole download.
 
 --qwen4-ista installs Qwen4 as a .gturbo 2.0 from ISTA's GGUF (both splits,
 by range, every file checked against its pinned SHA-256), fresh or over a 1.x
@@ -67,8 +60,6 @@ private struct Arguments {
     var activateVisionInstall = false
     var removeVisionInstall = false
     var checkSource: String?
-    var qwen4IQExperts: String?
-    var iqLayers: [Int]?
     var qwen4ISTA: String?
     var istaFiles: [String]?
 
@@ -117,10 +108,6 @@ private struct Arguments {
                 }
                 parsed.visionOutput = values[index + 1]
                 index += 2
-            case "--qwen4-iq-experts":
-                guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
-                parsed.qwen4IQExperts = values[index + 1]
-                index += 2
             case "--qwen4-ista":
                 guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
                 parsed.qwen4ISTA = values[index + 1]
@@ -130,12 +117,6 @@ private struct Arguments {
                 let files = values[index + 1].split(separator: ",").map(String.init)
                 guard !files.isEmpty else { throw ParseError.invalidMode("--ista-files takes file,file,...") }
                 parsed.istaFiles = files
-                index += 2
-            case "--iq-layers":
-                guard index + 1 < values.count else { throw ParseError.missingValue(flag) }
-                let layers = values[index + 1].split(separator: ",").compactMap { Int($0) }
-                guard !layers.isEmpty else { throw ParseError.invalidMode("--iq-layers takes n,n,...") }
-                parsed.iqLayers = layers
                 index += 2
             case "--source":
                 guard index + 1 < values.count else {
@@ -170,10 +151,6 @@ private struct Arguments {
 
         if parsed.qwen4ISTA != nil || parsed.istaFiles != nil {
             guard parsed.qwen4ISTA != nil else { throw ParseError.missingRequired("--qwen4-ista") }
-            return parsed
-        }
-        if parsed.qwen4IQExperts != nil || parsed.iqLayers != nil {
-            guard parsed.qwen4IQExperts != nil else { throw ParseError.missingRequired("--qwen4-iq-experts") }
             return parsed
         }
 
@@ -362,26 +339,6 @@ private func runVisionInstall(_ arguments: Arguments) async -> Int32? {
     }
 }
 
-private func runQwen4IQExperts(modelDirectory: String, layers: [Int]?) async -> Int32 {
-    do {
-        let started = Date()
-        let progress = InstallProgressReporter()
-        let result = try await Qwen4IQExpertInstall.run(
-            modelDirectory: modelDirectory, layers: layers,
-            token: ProcessInfo.processInfo.environment["HF_TOKEN"],
-            progress: { progress($0) })
-        let seconds = Date().timeIntervalSince(started)
-        print("IQ experts: \(result.layersWritten) layers written, \(result.layersReused) kept, "
-              + "\(result.bytesDownloaded) bytes, \(String(format: "%.1f", seconds)) s"
-              + (result.layersWritten > 0 ? "; each written layer matched its pinned SHA-256" : ""))
-        print(result.directory.map { "Installed \($0)" } ?? "Partial folder kept; the set is not finished")
-        return 0
-    } catch {
-        printError("IQ experts install failed: \(error)")
-        return 1
-    }
-}
-
 private func runQwen4ISTA(modelDirectory: String, files: [String]?) async -> Int32 {
     do {
         let started = Date()
@@ -448,10 +405,6 @@ private func run(_ values: [String]) async -> Int32 {
 
     if let model = arguments.qwen4ISTA {
         return await runQwen4ISTA(modelDirectory: model, files: arguments.istaFiles)
-    }
-
-    if let model = arguments.qwen4IQExperts {
-        return await runQwen4IQExperts(modelDirectory: model, layers: arguments.iqLayers)
     }
 
     if let code = await runVisionInstall(arguments) {

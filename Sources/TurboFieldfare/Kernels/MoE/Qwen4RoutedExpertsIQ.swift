@@ -101,14 +101,27 @@ public struct Qwen4MoEIQOffsets: Equatable {
     }
 }
 
-/// Decode-path routed experts stored as GGUF i-quants (`Qwen4IQExpertBlob`):
-/// the same two phases as `Qwen4RoutedExperts`, with one kernel per block
+/// Decode-path routed experts for Qwen4-35B-A3B, stored as GGUF i-quants
+/// (`Qwen4IQExpertBlob`): SwiGLU over the 8 selected experts, each in its own
+/// slot buffer, reduced by the router weights, with one kernel per block
 /// type. Gate/up use the layer's gate-up type, down its down type.
 ///
 ///     acts[k, f] = silu(gate_k[f] . x) * (up_k[f] . x)           (phase 1)
 ///     y[d] (+)= sum_k w_k * (down_k[d] . acts[k])                (phase 2)
 ///
-/// Buffers and slot ownership are as in `Qwen4RoutedExperts`. Constraints:
+/// Buffers (all FP32 except the blobs):
+/// - `x`: `[d]` float, 16-byte-aligned offset.
+/// - `acts`: `[8, f]` float scratch, 16-byte-aligned offset. Owned by the queued
+///   command buffer until it completes.
+/// - `routingWeights`: `[8]` float (the router's output, or a CPU-written
+///   replacement). A slot whose weight is exactly 0 adds exactly 0.
+/// - `y`: `[d]` float. With `accumulate` it is added to (for example after the
+///   shared expert wrote it), otherwise overwritten.
+/// - `routedBlobs`: 8 slot buffers, bound through an argument buffer as the
+///   Gemma path does. The caller owns slot lifetime: a slot must not be re-read
+///   into before the command buffer that binds it completes.
+///
+/// Constraints:
 /// `d % 1024 == 0`, `f % 256 == 0` for phase 1 and `f == 512` for phase 2,
 /// every part offset even (blocks are 2-byte aligned; the kernels read nothing
 /// wider than `ushort`), each blob at offset 0 of its slot buffer.

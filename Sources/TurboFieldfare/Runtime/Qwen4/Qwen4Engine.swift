@@ -94,14 +94,15 @@ public final class Qwen4Engine: @unchecked Sendable {
     /// on the iPhone 17 in the same memory, for +0.169 mean KLD
     /// (docs/QWEN4_PORT.md).
     ///
-    /// `slotsAsAffineMemory` reads `slots` as a memory budget counted in the
-    /// former affine slots, so the experts get as many slots as fit in the
-    /// same memory (16 → 25, 24 → 38). `slotCount` says what was taken.
+    /// `slotsAsSettingMemory` reads `slots` as the app's slot setting, a
+    /// memory budget in units of the former affine expert size, so the
+    /// experts get as many slots as fit in it (16 → 25, 24 → 38).
+    /// `slotCount` says what was taken.
     public init(modelDirectory: URL, context: MetalContext, slots: Int = 24,
                 maxContext: Int = 2048, maxChunk: Int = Qwen4Engine.defaultMaxChunk,
-                slotsAsAffineMemory: Bool = false) throws {
+                slotsAsSettingMemory: Bool = false) throws {
         model = try Qwen4Model(directory: modelDirectory, context: context, slotCount: slots,
-                               slotsAsAffineMemory: slotsAsAffineMemory)
+                               slotsAsSettingMemory: slotsAsSettingMemory)
         runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: maxContext, maxChunk: maxChunk)
         try runner.setEarlyReadsPerLayer(Self.defaultEarlyReadsPerLayer)
         runner.gpuKeepAliveMode = Self.defaultGPUKeepAlive
@@ -114,7 +115,7 @@ public final class Qwen4Engine: @unchecked Sendable {
 
     public func reset() { runner.reset() }
 
-    /// Expert slots per layer, after `slotsAsAffineMemory`.
+    /// Expert slots per layer, after `slotsAsSettingMemory`.
     public var slotCount: Int { model.slotCount }
 
     /// The loaded model's format and resident source, for logs. Always

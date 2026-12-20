@@ -37,9 +37,9 @@ final class Qwen4SessionState: @unchecked Sendable {
     /// Most expert slots Qwen4 gets on a phone under 12 GB.
     static let smallPhoneSlotCap = 16
 
-    /// The slot setting, capped at 16 below 12 GB. It counts affine slots'
-    /// memory: on the i-quant experts the engine fits more slots in it
-    /// (`Qwen4Engine`'s `slotsAsAffineMemory`). iOS wires Qwen4's whole
+    /// The slot setting, capped at 16 below 12 GB. It counts memory in units
+    /// of the former affine expert size: on the i-quant experts the engine
+    /// fits more slots in it (`Qwen4Engine`'s `slotsAsSettingMemory`). iOS wires Qwen4's whole
     /// resident buffer (2.52 GB), so on the 8 GB iPhone 17 it was killed at
     /// 24 slots and at 16 with the embedding table still in that buffer. At
     /// 16 slots with the table read by `pread`, wired memory stayed at
@@ -103,14 +103,14 @@ extension RealInferenceSession {
             let configuration = try key.options.resolvedRuntimeConfiguration(forceLogitsHead: false)
             let context = try sharedMetalContext()
             onState(.loading(.preparingRunner))
-            // The slot setting counts the memory of the former affine slots:
-            // 16 of those hold 25 of today's experts. A `-Qwen4IQSlots` launch
+            // The slot setting counts memory in units of the former affine
+            // expert size: 16 of those hold 25 of today's experts. A `-Qwen4IQSlots` launch
             // argument replaces it with i-quant slots, taken literally.
             let override = Qwen4SessionState.iqSlotsOverride
             let engine = try Qwen4Engine(modelDirectory: key.directory, context: context,
                                          slots: override ?? Qwen4SessionState.slots(for: key),
                                          maxContext: Qwen4SessionState.context(for: key),
-                                         slotsAsAffineMemory: override == nil)
+                                         slotsAsSettingMemory: override == nil)
             if let override {
                 // stderr, unbuffered, so an attached console sees it at load.
                 FileHandle.standardError.write(Data("qwen4-app-slots iq=\(override) (launch argument)\n".utf8))

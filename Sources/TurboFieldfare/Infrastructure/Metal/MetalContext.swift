@@ -185,7 +185,7 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_attention",
         "qwen4_indexer",
         "qwen4_hyper",
-        "qwen4_moe",
+        "qwen4_router",
         "qwen4_moe_iq",
         // After qwen4_moe_iq, whose codebooks it reads.
         "qwen4_gguf_loader",
@@ -212,7 +212,7 @@ public final class MetalContext: @unchecked Sendable {
         "qwen4_attention": "Metal/Attention",
         "qwen4_indexer": "Metal/Attention",
         "qwen4_hyper": "Metal/Fusions",
-        "qwen4_moe": "Metal/MoE",
+        "qwen4_router": "Metal/MoE",
         "qwen4_moe_iq": "Metal/MoE",
         "qwen4_moe_iq_mpp": "Metal/MoE",
         "qwen4_gguf_loader": "Metal/Quant",
