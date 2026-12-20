@@ -45,6 +45,9 @@ The 25-slot reference for this table is the A arms of the A B B A below.
 cases, which is the committed rule. Its margin to the ~6.3 GB where Qwen4 has
 been killed is 0.74 GB at the highest sample.
 
+**Overturned by [the in-app check](#the-in-app-check-37-slots-panicked-the-phone):**
+in real use, 37 was killed at 5.99 GB wired and the phone then panicked.
+
 ## A B B A: 25 against 37
 
 | | A1 (25) | B2 (37) | B3 (37) | A4 (25) | B mean vs A mean |
@@ -102,7 +105,61 @@ What the misses say:
   reads used to hide. Qwen4 has no `[phase-time …]` breakdown, so this is
   the likely reading, not a measurement.
 
-## The in-app check
+## The in-app check: 37 slots panicked the phone
 
-Pending. It needs the user to drive the app. See the report to the main
-chat.
+**37 is ruled out as a default.** In real use the app was killed for
+memory, and three minutes later the phone kernel-panicked and rebooted.
+
+- **The run:** build `e412a90`, launched from the Mac with the never-saved
+  `-Qwen4IQSlots 37`, at 13:36:08 local (12:36Z). The app confirmed
+  `qwen4-app-slots iq=37` when the Qwen4 chat opened. The user then drove
+  the app through the planned steps: photo picker, app switching, lock
+  during generation, a long chat. Which step was under way at the kill is
+  not known.
+  - An earlier launch at 37 (05:06 local) was gone by the time it was
+    checked, with no Jetsam or panic report; it had most likely been
+    closed without loading Qwen4 (no `qwen4-app-slots` line).
+- **13:44:05:** the Mac's console connection to the app dropped.
+- **13:44:41, `JetsamEvent`:** the app was killed for `proc-thrashing` as
+  the foreground app at **2.56 GB** (156,157 pages). In the same event, 145
+  other processes were killed for `proc-thrashing`, 105 for
+  `vm-pageshortage` and 12 for `fc-thrashing`. Phone-wide at that moment:
+  **wired 5.99 GB, free 36 MB**, file-backed 0.30 GB, compressor 1.38 GB.
+  The next largest process was backboardd at 0.29 GB.
+  Apple Intelligence's on-device inference service (0.16 GB) was also
+  running and was killed too.
+- **13:47:19, `panic-full`:** the same panic as the four in
+  [`validation-results-2026-12-17-qwen4-phone-panics`](../validation-results-2026-12-17-qwen4-phone-panics/results.md):
+  `busy timeout[0], (60s)` with `AppleAPFSMediaBSDClient` and
+  `AppleAPFSVolumeBSDClient` holding the registry busy, panicked task
+  `watchdogd` (pid 61). Sleep 13:47:10, wake 13:47:13, panic 13:47:19, so
+  as on 12-17 the 60 s busy window opened before the sleep. The app was not
+  running at the panic. Free 118 MB, wired 1.55 GB at the panic. Boot time
+  in the header is 2026-12-17 16:30:37, the previous panic's reboot.
+  `ResetCounter` at 13:47:58: watchdog reset.
+- The app does not log the harness's `mem` lines, so there is no wired or
+  free figure from inside the app before the kill. The Jetsam report's
+  figures above are the closest.
+
+### What this says about the harness sweep
+
+- The sweep's highest wired sample at 37 was 5.56 GB; real use reached
+  5.99 GB, **at least 0.43 GB more**. The 0.74 GB margin claimed above was
+  really under 0.3 GB, and gone under real use.
+- The sweep measures the app's own memory per slot well: footprint
+  +0.19 GB and wired +0.06–0.12 GB per 4 slots. It cannot see what real
+  use adds:
+  - **KV growth over a long chat.** The harness runs end at the long
+    prompt plus 1,024 new tokens. On 12-17 the 8K fill (1.x, 25 slots)
+    grew the footprint 1.88 → 2.48 GB by 6,423 positions.
+  - **The rest of the phone:** other apps, the photo picker, Apple
+    Intelligence's services, and the UI's own GPU memory.
+- So the sweep cannot certify any slot count as safe in real use, 25
+  included: the 12-17 panic came at 25 slots, on 1.x, during an 8K fill
+  with wired 5.48–5.75 GB.
+- 33 would sit about 0.06–0.12 GB of wired below 37, by the sweep's own
+  slope: about 5.9 GB in the same situation, inside the zone where every
+  kill and panic so far happened. It is not shown safe by this.
+- Trusting any count needs a real-use measurement with memory logged from
+  inside the app, at 25 first as the baseline.
+
