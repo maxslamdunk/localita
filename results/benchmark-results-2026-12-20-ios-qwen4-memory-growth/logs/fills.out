@@ -1,0 +1,56 @@
+start 2026-12-20T13:03:36Z fill-pool-on: --qwen4-fill --qwen4-context 8192 --slots 25
+end 2026-12-20T13:22:42Z log=qwen4-fill-2026-12-20T130336Z.log
+[    0.61] mem footprint=121062512 peak=125993952 available=6321388432 sys-free=80 sys-wired=1822 sys-compressor=398 sys-filebacked=3018 compressions=169843 decompressions=60987
+[   82.00] turn 0 reason=maxTokens prompt=52 generated=600 kv=651 replay=true prefill_s=6.47 decode_s=74.91 tok_s=8.009
+[   82.00] mem turn=0 footprint=1808420856 peak=1810960376 available=4634030088 sys-free=344 sys-wired=4924 sys-compressor=415 sys-filebacked=1353 compressions=325379 decompressions=145890
+[  150.57] turn 1 reason=maxTokens prompt=32 generated=500 kv=1182 replay=true prefill_s=2.72 decode_s=65.85 tok_s=7.593
+[  150.57] mem turn=1 footprint=1811025912 peak=1812582392 available=4631425032 sys-free=378 sys-wired=4880 sys-compressor=391 sys-filebacked=1385 compressions=325379 decompressions=146191
+[  283.32] turn 2 reason=maxTokens prompt=62 generated=1024 kv=2267 replay=true prefill_s=4.89 decode_s=127.86 tok_s=8.009
+[  283.32] mem turn=2 footprint=1823608824 peak=1823608824 available=4618842120 sys-free=374 sys-wired=4910 sys-compressor=386 sys-filebacked=1404 compressions=325379 decompressions=146823
+[  419.98] turn 3 reason=maxTokens prompt=16 generated=1024 kv=3306 replay=true prefill_s=2.07 decode_s=134.58 tok_s=7.609
+[  419.98] mem turn=3 footprint=1826459664 peak=1827803152 available=4615991280 sys-free=308 sys-wired=4700 sys-compressor=293 sys-filebacked=1548 compressions=325379 decompressions=149651
+[  558.41] turn 4 reason=maxTokens prompt=16 generated=1024 kv=4345 replay=true prefill_s=2.03 decode_s=136.40 tok_s=7.507
+[  558.42] mem turn=4 footprint=1827852304 peak=1830752272 available=4614598640 sys-free=311 sys-wired=4823 sys-compressor=293 sys-filebacked=1554 compressions=325379 decompressions=149706
+[  658.05] turn 5 reason=endOfTurn prompt=16 generated=719 kv=5080 replay=false prefill_s=2.20 decode_s=97.43 tok_s=7.379
+[  658.05] mem turn=5 footprint=1830440976 peak=1831227408 available=4612009968 sys-free=295 sys-wired=4896 sys-compressor=293 sys-filebacked=1547 compressions=325379 decompressions=150023
+[  808.89] turn 6 reason=maxTokens prompt=15 generated=1024 kv=6118 replay=true prefill_s=1.97 decode_s=148.87 tok_s=6.879
+[  808.89] mem turn=6 footprint=1829867536 peak=1834045456 available=4612583408 sys-free=260 sys-wired=4769 sys-compressor=291 sys-filebacked=1522 compressions=325379 decompressions=150723
+[  968.87] turn 7 reason=maxTokens prompt=16 generated=1024 kv=7157 replay=true prefill_s=2.24 decode_s=157.74 tok_s=6.492
+[  968.87] mem turn=7 footprint=1830735888 peak=1834045456 available=4611715056 sys-free=196 sys-wired=4820 sys-compressor=294 sys-filebacked=1544 compressions=363506 decompressions=177176
+[ 1136.45] turn 8 reason=maxTokens prompt=16 generated=1019 kv=8191 replay=true prefill_s=2.12 decode_s=165.46 tok_s=6.159
+[ 1136.45] mem turn=8 footprint=1831145488 peak=1835487248 available=4611305456 sys-free=229 sys-wired=4874 sys-compressor=288 sys-filebacked=1541 compressions=363506 decompressions=178859
+[ 1136.45] turn 9 refused conversation needs 8207 tokens plus 256 to answer in, over the 8192-token context kv=8191 stale=false
+[ 1136.45] fill refused=true turns=9 kv=8191
+[ 1136.45] lineage-match=true recorded=8191
+[ 1136.45] restore refused conversation needs 8192 tokens plus 256 to answer in, over the 8192-token context
+[ 1136.46] mem end footprint=1831325712 peak=1835487248 available=4611125232 sys-free=229 sys-wired=4874 sys-compressor=288 sys-filebacked=1541 compressions=363506 decompressions=178868
+[ 1136.46] fill-done peak=1835487248 thermal=serious
+cooldown 300 s
+start 2026-12-20T13:27:49Z fill-pool-off: --qwen4-fill --qwen4-context 8192 --slots 25 --qwen4-no-autoreleasepool
+end 2026-12-20T13:49:24Z log=qwen4-fill-2026-12-20T132750Z.log
+[    0.61] mem footprint=120947776 peak=125879192 available=6321503168 sys-free=3313 sys-wired=1739 sys-compressor=218 sys-filebacked=1623 compressions=363506 decompressions=189266
+[   79.33] turn 0 reason=maxTokens prompt=52 generated=600 kv=651 replay=true prefill_s=5.80 decode_s=72.92 tok_s=8.228
+[   79.33] mem turn=0 footprint=1869697064 peak=1869697064 available=4572753880 sys-free=45 sys-wired=4851 sys-compressor=304 sys-filebacked=1605 compressions=437432 decompressions=242877
+[  153.94] turn 1 reason=maxTokens prompt=32 generated=500 kv=1182 replay=true prefill_s=2.77 decode_s=71.84 tok_s=6.960
+[  153.94] mem turn=1 footprint=1923698776 peak=1923698776 available=4518752168 sys-free=55 sys-wired=4873 sys-compressor=320 sys-filebacked=1572 compressions=440503 decompressions=243821
+[  306.28] turn 2 reason=maxTokens prompt=62 generated=1024 kv=2267 replay=true prefill_s=3.89 decode_s=148.45 tok_s=6.898
+[  306.28] mem turn=2 footprint=2041499808 peak=2041499808 available=4400951136 sys-free=49 sys-wired=4593 sys-compressor=361 sys-filebacked=1538 compressions=453101 decompressions=247551
+[  462.45] turn 3 reason=maxTokens prompt=16 generated=1024 kv=3306 replay=true prefill_s=1.94 decode_s=154.22 tok_s=6.640
+[  462.45] mem turn=3 footprint=2149355752 peak=2149355752 available=4293095192 sys-free=180 sys-wired=4642 sys-compressor=296 sys-filebacked=1558 compressions=457953 decompressions=250671
+[  622.18] turn 4 reason=maxTokens prompt=16 generated=1024 kv=4345 replay=true prefill_s=3.57 decode_s=156.16 tok_s=6.557
+[  622.18] mem turn=4 footprint=2255835440 peak=2255835440 available=4186615504 sys-free=49 sys-wired=4799 sys-compressor=294 sys-filebacked=1527 compressions=457953 decompressions=251234
+[  739.57] turn 5 reason=endOfTurn prompt=16 generated=719 kv=5080 replay=false prefill_s=2.25 decode_s=115.14 tok_s=6.244
+[  739.58] mem turn=5 footprint=2332299616 peak=2332299616 available=4110151328 sys-free=57 sys-wired=4840 sys-compressor=283 sys-filebacked=1510 compressions=457953 decompressions=251688
+[  911.84] turn 6 reason=maxTokens prompt=15 generated=1024 kv=6118 replay=true prefill_s=2.01 decode_s=170.25 tok_s=6.015
+[  911.84] mem turn=6 footprint=2436796864 peak=2436796864 available=4005654080 sys-free=47 sys-wired=4789 sys-compressor=286 sys-filebacked=1471 compressions=460189 decompressions=251828
+[ 1092.62] turn 7 reason=maxTokens prompt=16 generated=1024 kv=7157 replay=true prefill_s=2.33 decode_s=178.44 tok_s=5.739
+[ 1092.62] mem turn=7 footprint=2542621192 peak=2542621192 available=3899829752 sys-free=49 sys-wired=4636 sys-compressor=318 sys-filebacked=1479 compressions=469038 decompressions=251892
+[ 1278.39] turn 8 reason=maxTokens prompt=16 generated=1019 kv=8191 replay=true prefill_s=2.27 decode_s=183.50 tok_s=5.553
+[ 1278.39] mem turn=8 footprint=2647593552 peak=2647593552 available=3794857392 sys-free=104 sys-wired=4905 sys-compressor=452 sys-filebacked=1378 compressions=539811 decompressions=286721
+[ 1278.39] turn 9 refused conversation needs 8207 tokens plus 256 to answer in, over the 8192-token context kv=8191 stale=false
+[ 1278.39] fill refused=true turns=9 kv=8191
+[ 1278.39] lineage-match=true recorded=8191
+[ 1278.39] restore refused conversation needs 8192 tokens plus 256 to answer in, over the 8192-token context
+[ 1278.40] mem end footprint=2647773776 peak=2647773776 available=3794677168 sys-free=105 sys-wired=4905 sys-compressor=452 sys-filebacked=1378 compressions=539811 decompressions=286729
+[ 1278.40] fill-done peak=2647790160 thermal=serious
+fills done
