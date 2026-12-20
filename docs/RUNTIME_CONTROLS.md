@@ -158,6 +158,17 @@ name the changed setting.
 ## Read the results
 
 - **Decode rate** measures generated tokens per second after prompt prefill.
+  In the app since 2026-12-20, the live figure leaves out waits on a locked
+  phone or a backgrounded app: a gap of more than 1 s between two tokens
+  counts as 1 s (`DecodePauseTracker`).
+- **The iOS app's memory log**, `Documents/app-memory.log` (`AppMemoryLog`),
+  gets a line at each generation's start and end and every 128 tokens. Since
+  2026-12-20 it also gets a `tick` line every 2 s for the first 30 s of each
+  generation; the launch argument `-AppMemoryLogTickWindow <seconds>` widens
+  that, for a measurement. Lines carry the footprint and phone-wide
+  wired/free/compressor, `MTLDevice.currentAllocatedSize` (`gpu-alloc`), the
+  task's graphics ledgers, and the phone's paging traffic since the previous
+  sample. The harness's memory lines carry the same counters.
 - **Request TTFT** includes prompt or new-turn prefill and the wait for the first
   generated token.
 - **Peak memory** in Last run is the highest decode-service memory observed
