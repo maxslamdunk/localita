@@ -33,6 +33,8 @@ import TurboFieldfareAppCore
 ///   `--qwen4-keepalive-thermal` runs it only below `serious`. `--qwen4-warm none|read|forward`
 ///   warms the resident weights after the load (`Qwen4Engine.WeightWarmup`;
 ///   the default is the app's, `read`).
+///   `--qwen4-no-autoreleasepool` runs each forward without its own
+///   autorelease pool (A/B only; every mode).
 ///   `--qwen4-tiled-attention` puts prefill's dense full
 ///   attention back on the scalar tiled kernel (A/B only). `--qwen4-no-overlap` reads, runs and waits prefill's
 ///   routed tiles one at a time (A/B only). `--qwen4-chunk N` sets the
@@ -307,6 +309,8 @@ enum Qwen4Harness {
         // Here rather than in `generate`, so the layer check takes it too.
         engine.prefillTensorOpsAttention = !LaunchArguments.all.contains("--qwen4-tiled-attention")
         log.write("prefill-tensorops-attention=\(engine.prefillTensorOpsAttention)")
+        engine.drainsAutoreleasePool = !LaunchArguments.all.contains("--qwen4-no-autoreleasepool")
+        log.write("autoreleasepool-per-forward=\(engine.drainsAutoreleasePool)")
         return engine
     }
 
@@ -407,7 +411,8 @@ enum Qwen4Harness {
         let tokenizer = try await Qwen4Tokenizer.load(
             from: Qwen4Tokenizer.tokenizerFolder(forModelDirectory: modelDirectory))
         let engine = try load(context: context, log: log)
-        log.write("thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery()) max-context=\(engine.maxContext)")
+        log.write("thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())"
+            + " low-power=\(DeviceState.lowPower()) max-context=\(engine.maxContext)")
         log.write("mem \(Mem.line())")
         try await Task.detached(priority: .userInitiated) {
             let conversation = Qwen4Conversation(engine: engine, tokenizer: tokenizer)

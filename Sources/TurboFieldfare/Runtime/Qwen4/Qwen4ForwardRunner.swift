@@ -437,7 +437,21 @@ final class Qwen4ForwardRunner: @unchecked Sendable {
 
     private func now() -> UInt64 { clock_gettime_nsec_np(CLOCK_UPTIME_RAW) }
 
+    /// Each forward drains its own autorelease pool. Without one, the
+    /// command buffers and encoders Metal hands back autoreleased stay alive
+    /// until the calling thread's pool drains, which for a turn or a harness
+    /// run is when it ends (results/benchmark-results-2026-12-20-ios-qwen4-memory-growth/).
+    var drainsAutoreleasePool = true
+
     private func forward(_ tokens: [Int32], logits: MTLBuffer?) throws {
+        if drainsAutoreleasePool {
+            try autoreleasepool { try forwardBody(tokens, logits: logits) }
+        } else {
+            try forwardBody(tokens, logits: logits)
+        }
+    }
+
+    private func forwardBody(_ tokens: [Int32], logits: MTLBuffer?) throws {
         let T = tokens.count
         guard position + T <= maxContext else {
             throw RunnerError.contextFull(position: position, adding: T, capacity: maxContext)

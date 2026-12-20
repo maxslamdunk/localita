@@ -248,6 +248,13 @@ public final class Qwen4Engine: @unchecked Sendable {
         set { runner.gpuKeepAlive = newValue }
     }
 
+    /// Each forward drains its own autorelease pool, on by default
+    /// (`Qwen4ForwardRunner.drainsAutoreleasePool`). Output is unchanged.
+    public var drainsAutoreleasePool: Bool {
+        get { runner.drainsAutoreleasePool }
+        set { runner.drainsAutoreleasePool = newValue }
+    }
+
     /// When the keep-alive runs: `off`, `on`, or `thermal` (on below
     /// `serious`). Setting `gpuKeepAlive` sets `on` or `off`.
     public var gpuKeepAliveMode: Qwen4GPUKeepAlive {
