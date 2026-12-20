@@ -915,6 +915,7 @@ actor RealInferenceSession {
                 case .token(let index, let id, let delta):
                     if progress.firstTokenDate == nil { progress.firstTokenDate = Date() }
                     progress.generated = index + 1
+                    progress.pauses.token(at: Date())
                     ticker?.update(generated: index + 1)
                     if index % 8 == 0 { _ = memorySampler.sample() }
                     if AppMemoryLog.isTokenSample(index + 1) {
@@ -1132,13 +1133,18 @@ private final class ProgressState: @unchecked Sendable {
     var generated = 0
     var promptTokenCount: Int?
     var prefillStart: Date?
-    var decodeStart: Date?
+    var decodeStart: Date? {
+        didSet { if let decodeStart { pauses.start(at: decodeStart) } }
+    }
     var firstTokenDate: Date?
     var countersAtDecodeStart: RunnerCounterSnapshot?
+    /// Waits on a refused GPU (a locked phone, a backgrounded app), kept out
+    /// of the live decode time.
+    var pauses = DecodePauseTracker()
 
     var elapsedDecodeSeconds: Double {
         guard let decodeStart else { return 0 }
-        return Date().timeIntervalSince(decodeStart)
+        return pauses.activeSeconds(since: decodeStart, now: Date())
     }
 
     var elapsedPrefillSeconds: Double? {

@@ -245,6 +245,7 @@ extension RealInferenceSession {
                     case .token(let index, let id):
                         if clock.firstToken == nil { clock.firstToken = Date() }
                         clock.generated = index + 1
+                        clock.noteToken()
                         ticker?.update(generated: index + 1)
                         if index % 8 == 0 { _ = memorySampler.sample() }
                         if AppMemoryLog.isTokenSample(index + 1) {
@@ -360,17 +361,29 @@ extension RealInferenceSession {
 /// Timestamps of one Qwen4 turn, written from the decode callbacks.
 final class Qwen4TurnClock: @unchecked Sendable {
     var prefillStart: Date?
-    var decodeStart: Date?
+    var decodeStart: Date? {
+        didSet { if let decodeStart { pauses.start(at: decodeStart) } }
+    }
     var firstToken: Date?
     var generated = 0
+    /// Waits on a locked phone or a backgrounded app, kept out of
+    /// `decodeSeconds` so the live tokens-per-second counter does not sag.
+    private(set) var pauses = DecodePauseTracker()
+
+    func noteToken(at date: Date = Date()) {
+        pauses.token(at: date)
+    }
 
     var prefillSeconds: Double? {
         guard let prefillStart else { return nil }
         return (decodeStart ?? Date()).timeIntervalSince(prefillStart)
     }
 
-    var decodeSeconds: Double {
-        decodeStart.map { Date().timeIntervalSince($0) } ?? 0
+    var decodeSeconds: Double { decodeSeconds(at: Date()) }
+
+    /// Decode time since `decodeStart`, without the pauses.
+    func decodeSeconds(at now: Date) -> Double {
+        decodeStart.map { pauses.activeSeconds(since: $0, now: now) } ?? 0
     }
 
     var timeToFirstToken: Double? {
