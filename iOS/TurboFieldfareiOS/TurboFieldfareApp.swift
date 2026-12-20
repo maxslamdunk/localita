@@ -386,7 +386,8 @@ final class TurnMemoryLog {
         switch state {
         case .ready(_, let loadSeconds):
             write("model-ready model=\(key) load-seconds="
-                  + String(format: "%.1f", loadSeconds) + " path=\(path) "
+                  + String(format: "%.1f", loadSeconds)
+                  + " path=\(BenchmarkRedaction.redact(path)) "
                   + Mem.line() + " thermal=\(DeviceState.thermal())")
         case .notLoaded:
             write("model-unloaded model=\(key) " + Mem.line())
