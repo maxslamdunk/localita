@@ -111,7 +111,10 @@ extension RealInferenceSession {
                                          slots: override ?? Qwen4SessionState.slots(for: key),
                                          maxContext: Qwen4SessionState.context(for: key),
                                          slotsAsAffineMemory: override == nil)
-            if let override { print("qwen4-app-slots iq=\(override) (launch argument)") }
+            if let override {
+                // stderr, unbuffered, so an attached console sees it at load.
+                FileHandle.standardError.write(Data("qwen4-app-slots iq=\(override) (launch argument)\n".utf8))
+            }
             // Off unless the user picked a threshold: it changes the output.
             try engine.setExpertSkip(missThreshold: configuration.expertSkipMissThreshold)
             try Task.checkCancellation()
