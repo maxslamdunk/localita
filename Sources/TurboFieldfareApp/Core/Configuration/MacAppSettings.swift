@@ -81,6 +81,11 @@ struct MacAppSettings: Codable, Equatable, Sendable {
     /// reading it. A file without this key is from then, and its Qwen4 entries
     /// load with skipping off, Qwen4's default.
     var qwen4ExpertSkipIsOwn = true
+    /// Whether a Qwen4 entry's `expertCacheSlots` counts i-quant experts.
+    /// Before 2026-12-20 it counted memory in units of the former affine
+    /// expert (16 held 25 experts). A file without this key is from then, and
+    /// its Qwen4 entries are converted (`AppModelSettingsProfile.qwen4Slots(fromSettingUnits:)`).
+    var qwen4SlotsAreExperts = true
 
     private enum CodingKeys: String, CodingKey {
         case version
@@ -112,6 +117,7 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         case expertSkipThreshold
         case modelSettings
         case qwen4ExpertSkipIsOwn
+        case qwen4SlotsAreExperts
     }
 
     init(version: Int = currentVersion,
@@ -239,6 +245,13 @@ struct MacAppSettings: Codable, Equatable, Sendable {
             let profile = AppModelSettingsProfile.forModelKey(item.key)
             if let fixed = profile.largestContextTokens { entry.contextTokens = fixed }
             if profile.isValid(entry) { kept[item.key] = entry }
+        }
+        if (try? container.decodeIfPresent(Bool.self, forKey: .qwen4SlotsAreExperts)) != true {
+            for (key, entry) in modelSettings where AppModelSettingsProfile.forModelKey(key) == .qwen4 {
+                var converted = entry
+                converted.expertCacheSlots = AppModelSettingsProfile.qwen4Slots(fromSettingUnits: entry.expertCacheSlots)
+                modelSettings[key] = converted
+            }
         }
         if (try? container.decodeIfPresent(Bool.self, forKey: .qwen4ExpertSkipIsOwn)) != true {
             for (key, entry) in modelSettings where AppModelSettingsProfile.forModelKey(key) == .qwen4 {

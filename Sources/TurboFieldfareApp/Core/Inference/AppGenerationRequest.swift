@@ -76,8 +76,10 @@ public struct AppGenerationRequest: Equatable, Sendable {
         temperature == 0 && repetitionPenalty == 1
     }
 
+    /// `qwen4ExpertSlots`: as `AppRuntimeOptions.validate(qwen4ExpertSlots:)`.
     public func validate(fileManager: FileManager = .default,
-                         requireModelDirectory: Bool = true) throws {
+                         requireModelDirectory: Bool = true,
+                         qwen4ExpertSlots: Bool = false) throws {
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 || !imageAttachments.isEmpty else {
             throw AppInferenceError.invalidRequest("Prompt or image cannot be empty.")
@@ -155,7 +157,7 @@ public struct AppGenerationRequest: Equatable, Sendable {
         guard repetitionPenalty >= 1 else {
             throw AppInferenceError.invalidRequest("Repetition penalty must be at least 1.")
         }
-        try runtimeOptions.validate()
+        try runtimeOptions.validate(qwen4ExpertSlots: qwen4ExpertSlots)
 
         if requireModelDirectory {
             var isDirectory = ObjCBool(false)

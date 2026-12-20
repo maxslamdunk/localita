@@ -67,18 +67,79 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
     /// model's to set.
     public var offersRuntimeControls: Bool { self == .gemma }
 
-    /// The slot counts offered on a phone with this much memory.
-    ///
-    /// Qwen4: 16 under 12 GB, because iOS wires Qwen4's whole resident buffer
-    /// and the iPhone 17 (8 GB) was killed at 24
-    /// (`results/benchmark-results-2026-12-05-ios-qwen4-slots16/`). 12 GB
-    /// phones also get 24, unmeasured, which leaves about 6 GB wired.
+    /// The slot counts a picker offers on a phone with this much memory:
+    /// Gemma's. Qwen4's slots are a number in a range instead
+    /// (`qwen4SlotRange`), so this is empty for it.
     public func slotOptions(physicalMemoryBytes: UInt64) -> [Int] {
         switch self {
         case .gemma:
             return [16, 24] + (BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes) ? [32] : [])
         case .qwen4:
-            return BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes) ? [16, 24] : [16]
+            return []
+        }
+    }
+
+    /// The Qwen4 slot counts the app takes: its i-quant experts per layer,
+    /// each slot about 47.6 MB over the 40 layers. Since 2026-12-20 the user
+    /// picks any number in `minimum...maximum`; above `safeMaximum` the app
+    /// warns (`qwen4SlotWarning`).
+    public struct Qwen4SlotRange: Equatable, Sendable {
+        public var minimum: Int
+        /// The default, and the most shown to hold up in everyday use.
+        public var standard: Int
+        public var safeMaximum: Int
+        public var maximum: Int
+    }
+
+    /// Below 12 GB: 25 by default, the most that survived real use on the
+    /// iPhone 17 (a chat filled to 8K with the phone locked and Photos open,
+    /// `results/validation-results-2026-12-20-ios-qwen4-realuse-25/`); 37 was
+    /// killed for `proc-thrashing` and the phone then restarted (54d2a88);
+    /// 29 and 33 finished harness runs only
+    /// (`results/benchmark-results-2026-12-20-ios-qwen4-slots-v2/`). The cap,
+    /// 40, is above all of those, for the user to choose with the warning.
+    /// 12 GB phones keep 38, what their old default of 24 setting units held,
+    /// unmeasured; their cap of 64 leaves room on paper for 1.2 GB more.
+    /// 16 is the floor: the fewest measured on the phone.
+    public static func qwen4SlotRange(physicalMemoryBytes: UInt64) -> Qwen4SlotRange {
+        BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
+            ? Qwen4SlotRange(minimum: 16, standard: 38, safeMaximum: 38, maximum: 64)
+            : Qwen4SlotRange(minimum: 16, standard: 25, safeMaximum: 25, maximum: 40)
+    }
+
+    /// Any Qwen4 slot count a stored entry may hold, on any phone. The load
+    /// clamps it to the phone's range. 8 is the experts a token uses; 256 the
+    /// experts in a layer.
+    public static let qwen4SlotBounds = 8...256
+
+    /// Memory one Qwen4 slot takes over all 40 layers: one IQ3_XXS expert's
+    /// page-rounded buffer per layer, as the harness logs it
+    /// (`slot-bytes-all-layers`).
+    public static let qwen4BytesPerSlot: UInt64 = 47_628_288
+
+    /// The warning shown for a Qwen4 slot count above the range this phone
+    /// has shown to hold, or nil. Facts only: no speeds.
+    public static func qwen4SlotWarning(slots: Int, physicalMemoryBytes: UInt64) -> String? {
+        let range = qwen4SlotRange(physicalMemoryBytes: physicalMemoryBytes)
+        guard slots > range.safeMaximum else { return nil }
+        if BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes) {
+            return "Above \(range.safeMaximum) is untested on iPhones with this much memory. "
+                + "iOS may close the app, or other apps, while a reply is written."
+        }
+        return "Above \(range.safeMaximum) is untested in everyday use. On an iPhone 17, 29 and 33 "
+            + "finished a benchmark, but at 37 iOS closed the app and the iPhone restarted. "
+            + "iOS may close the app, or other apps, while a reply is written."
+    }
+
+    /// The Qwen4 slots an older settings file's value stood for. Before
+    /// 2026-12-20 Qwen4's setting counted memory in units of the former
+    /// affine expert (1,900,544 B per layer): 16 of them held 25 i-quant
+    /// experts and 24 held 38, as the engine computed it.
+    public static func qwen4Slots(fromSettingUnits units: Int) -> Int {
+        switch units {
+        case 16: return 25
+        case 24: return 38
+        default: return max(qwen4SlotBounds.lowerBound, min(qwen4SlotBounds.upperBound, units * 25 / 16))
         }
     }
 
@@ -98,7 +159,7 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         case .qwen4:
             var settings = gemma
             settings.contextTokens = Self.qwen4ContextTokens
-            settings.expertCacheSlots = slotOptions(physicalMemoryBytes: physicalMemoryBytes).last ?? 16
+            settings.expertCacheSlots = Self.qwen4SlotRange(physicalMemoryBytes: physicalMemoryBytes).standard
             settings.temperature = 0.7
             settings.topKEnabled = true
             settings.topK = 20
@@ -117,8 +178,10 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         case .gemma: context = AppContextLengthOption.allCases.contains { $0.tokens == settings.contextTokens }
         case .qwen4: context = settings.contextTokens == Self.qwen4ContextTokens
         }
-        return context
-            && AppRuntimeOptions.allowedSlotCounts.contains(settings.expertCacheSlots)
+        let slots = self == .qwen4
+            ? Self.qwen4SlotBounds.contains(settings.expertCacheSlots)
+            : AppRuntimeOptions.allowedSlotCounts.contains(settings.expertCacheSlots)
+        return context && slots
             && AppRuntimeOptions.allowedEarlyExpertReads.contains(settings.earlyExpertReads)
             && AppRuntimeOptions.allowedExpertSkipThresholds.contains(settings.expertSkipThreshold)
             && settings.temperature.isFinite && (0...2).contains(settings.temperature)

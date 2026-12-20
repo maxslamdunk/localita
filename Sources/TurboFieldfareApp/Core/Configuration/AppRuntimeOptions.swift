@@ -132,10 +132,20 @@ public struct AppRuntimeOptions: Equatable, Sendable {
         self.expertSkipThreshold = expertSkipThreshold
     }
 
-    public func validate() throws {
-        guard Self.allowedSlotCounts.contains(expertCacheSlots) else {
-            throw AppInferenceError.invalidRequest(
-                "expert cache slots must be one of \(Self.allowedSlotCounts)")
+    /// `qwen4ExpertSlots`: `expertCacheSlots` counts Qwen4's i-quant experts,
+    /// any number in `AppModelSettingsProfile.qwen4SlotBounds`, rather than
+    /// one of Gemma's slot counts.
+    public func validate(qwen4ExpertSlots: Bool = false) throws {
+        if qwen4ExpertSlots {
+            guard AppModelSettingsProfile.qwen4SlotBounds.contains(expertCacheSlots) else {
+                throw AppInferenceError.invalidRequest(
+                    "expert cache slots must be in \(AppModelSettingsProfile.qwen4SlotBounds)")
+            }
+        } else {
+            guard Self.allowedSlotCounts.contains(expertCacheSlots) else {
+                throw AppInferenceError.invalidRequest(
+                    "expert cache slots must be one of \(Self.allowedSlotCounts)")
+            }
         }
         guard Self.allowedPrefillChunkTokens.contains(prefillChunkTokens) else {
             throw AppInferenceError.invalidRequest(

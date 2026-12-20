@@ -34,21 +34,12 @@ final class Qwen4SessionState: @unchecked Sendable {
         min(key.maxContext, Qwen4Engine.maxContextLimit)
     }
 
-    /// Most expert slots Qwen4 gets on a phone under 12 GB.
-    static let smallPhoneSlotCap = 16
-
-    /// The slot setting, capped at 16 below 12 GB. It counts memory in units
-    /// of the former affine expert size: on the i-quant experts the engine
-    /// fits more slots in it (`Qwen4Engine`'s `slotsAsSettingMemory`). iOS wires Qwen4's whole
-    /// resident buffer (2.52 GB), so on the 8 GB iPhone 17 it was killed at
-    /// 24 slots and at 16 with the embedding table still in that buffer. At
-    /// 16 slots with the table read by `pread`, wired memory stayed at
-    /// 5.32–5.43 GB and seven runs finished; 16 cost 5.5% tok/s against 24
-    /// (`results/benchmark-results-2026-12-05-ios-qwen4-slots16/`,
-    /// `…-qwen4-embedding-off-gpu/`). 12 GB phones keep the setting.
+    /// The slot setting, i-quant experts per layer, clamped to this phone's
+    /// range (`AppModelSettingsProfile.qwen4SlotRange`): a value saved on
+    /// another phone, or by hand, never loads above the cap.
     static func slots(requested: Int, physicalMemoryBytes: UInt64) -> Int {
-        BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
-            ? requested : min(requested, smallPhoneSlotCap)
+        let range = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: physicalMemoryBytes)
+        return min(max(requested, range.minimum), range.maximum)
     }
 
     /// The `-Qwen4IQSlots N` launch argument: i-quant slots per layer, taken
@@ -100,23 +91,22 @@ extension RealInferenceSession {
             try Task.checkCancellation()
 
             onState(.loading(.verifyingWeights))
-            let configuration = try key.options.resolvedRuntimeConfiguration(forceLogitsHead: false)
+            try key.options.validate(qwen4ExpertSlots: true)
             let context = try sharedMetalContext()
             onState(.loading(.preparingRunner))
-            // The slot setting counts memory in units of the former affine
-            // expert size: 16 of those hold 25 of today's experts. A `-Qwen4IQSlots` launch
-            // argument replaces it with i-quant slots, taken literally.
+            // The slot setting, clamped to this phone's range. A `-Qwen4IQSlots`
+            // launch argument replaces it, unclamped, for a measurement.
             let override = Qwen4SessionState.iqSlotsOverride
             let engine = try Qwen4Engine(modelDirectory: key.directory, context: context,
                                          slots: override ?? Qwen4SessionState.slots(for: key),
-                                         maxContext: Qwen4SessionState.context(for: key),
-                                         slotsAsSettingMemory: override == nil)
+                                         maxContext: Qwen4SessionState.context(for: key))
             if let override {
                 // stderr, unbuffered, so an attached console sees it at load.
                 FileHandle.standardError.write(Data("qwen4-app-slots iq=\(override) (launch argument)\n".utf8))
             }
             // Off unless the user picked a threshold: it changes the output.
-            try engine.setExpertSkip(missThreshold: configuration.expertSkipMissThreshold)
+            let skip = key.options.expertSkipThreshold
+            try engine.setExpertSkip(missThreshold: skip > 0 ? skip : nil)
             try Task.checkCancellation()
             // Reads the resident weights into the file cache, so the first
             // prompt's GPU work does not fault them in page by page.
@@ -179,7 +169,7 @@ extension RealInferenceSession {
         memorySampler.resetPeak()
         _ = memorySampler.sample()
         do {
-            try request.validate()
+            try request.validate(qwen4ExpertSlots: true)
             guard request.imageAttachments.isEmpty else {
                 throw AppInferenceError.invalidRequest("This model reads text only.")
             }

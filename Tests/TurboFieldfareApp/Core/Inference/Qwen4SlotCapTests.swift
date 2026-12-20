@@ -6,19 +6,17 @@ import Testing
     private let eightGB: UInt64 = 8 * 1_073_741_824
     private let twelveGB: UInt64 = 12 * 1_073_741_824
 
-    @Test func phonesUnderTwelveGBGetAtMostSixteenSlots() {
-        #expect(Qwen4SessionState.slots(requested: 24, physicalMemoryBytes: eightGB) == 16)
-        #expect(Qwen4SessionState.slots(requested: 32, physicalMemoryBytes: eightGB) == 16)
-        #expect(Qwen4SessionState.slots(requested: 16, physicalMemoryBytes: eightGB) == 16)
+    @Test func theSettingIsClampedToThePhonesRange() {
+        #expect(Qwen4SessionState.slots(requested: 25, physicalMemoryBytes: eightGB) == 25)
+        #expect(Qwen4SessionState.slots(requested: 33, physicalMemoryBytes: eightGB) == 33)
+        #expect(Qwen4SessionState.slots(requested: 64, physicalMemoryBytes: eightGB) == 40)
+        #expect(Qwen4SessionState.slots(requested: 8, physicalMemoryBytes: eightGB) == 16)
     }
 
-    @Test func aSettingBelowTheCapIsKept() {
-        #expect(Qwen4SessionState.slots(requested: 8, physicalMemoryBytes: eightGB) == 8)
-    }
-
-    @Test func twelveGBPhonesKeepTheSetting() {
-        #expect(Qwen4SessionState.slots(requested: 24, physicalMemoryBytes: twelveGB) == 24)
-        #expect(Qwen4SessionState.slots(requested: 32, physicalMemoryBytes: twelveGB) == 32)
+    @Test func twelveGBPhonesGoHigher() {
+        #expect(Qwen4SessionState.slots(requested: 38, physicalMemoryBytes: twelveGB) == 38)
+        #expect(Qwen4SessionState.slots(requested: 64, physicalMemoryBytes: twelveGB) == 64)
+        #expect(Qwen4SessionState.slots(requested: 100, physicalMemoryBytes: twelveGB) == 64)
     }
 
     @Test func theLaunchArgumentOverridesInIQSlots() {

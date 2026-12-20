@@ -14,8 +14,8 @@ import Testing
         #expect(defaults.temperature == 0.7)
         #expect(defaults.topKEnabled && defaults.topK == 20)
         #expect(defaults.topPEnabled && defaults.topP == 0.80)
-        #expect(defaults.expertCacheSlots == 16)
-        #expect(AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: twelveGB).expertCacheSlots == 24)
+        #expect(defaults.expertCacheSlots == 25, "i-quant experts per layer")
+        #expect(AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: twelveGB).expertCacheSlots == 38)
         #expect(defaults.expertSkipThreshold == 0, "Qwen4's skipping is opt-in: it changes the output")
     }
 
@@ -24,11 +24,50 @@ import Testing
                 == MacAppSettings().generation)
     }
 
-    @Test func qwen4OffersSixteenSlotsUnderTwelveGB() {
-        #expect(AppModelSettingsProfile.qwen4.slotOptions(physicalMemoryBytes: eightGB) == [16])
-        #expect(AppModelSettingsProfile.qwen4.slotOptions(physicalMemoryBytes: twelveGB) == [16, 24])
+    @Test func gemmaOffersSlotCountsAndQwen4ARange() {
+        #expect(AppModelSettingsProfile.qwen4.slotOptions(physicalMemoryBytes: eightGB).isEmpty)
         #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: eightGB) == [16, 24])
         #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: twelveGB) == [16, 24, 32])
+        let small = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: eightGB)
+        #expect(small == .init(minimum: 16, standard: 25, safeMaximum: 25, maximum: 40))
+        let large = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: twelveGB)
+        #expect(large == .init(minimum: 16, standard: 38, safeMaximum: 38, maximum: 64))
+    }
+
+    /// Above the range shown to hold, a plain warning; none at or below it.
+    @Test func qwen4WarnsAboveTheSafeRange() throws {
+        #expect(AppModelSettingsProfile.qwen4SlotWarning(slots: 25, physicalMemoryBytes: eightGB) == nil)
+        #expect(AppModelSettingsProfile.qwen4SlotWarning(slots: 16, physicalMemoryBytes: eightGB) == nil)
+        let warning = try #require(AppModelSettingsProfile.qwen4SlotWarning(slots: 26, physicalMemoryBytes: eightGB))
+        #expect(warning.contains("37") && warning.contains("restarted"))
+        #expect(!warning.contains("tok/s") && !warning.lowercased().contains("faster"))
+        #expect(AppModelSettingsProfile.qwen4SlotWarning(slots: 38, physicalMemoryBytes: twelveGB) == nil)
+        #expect(AppModelSettingsProfile.qwen4SlotWarning(slots: 39, physicalMemoryBytes: twelveGB) != nil)
+    }
+
+    /// Qwen4 entries take any slot count in the bounds; Gemma's only its own.
+    @Test func qwen4TakesAnySlotCountInItsBounds() {
+        var qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        for slots in [8, 25, 33, 256] {
+            qwen4.expertCacheSlots = slots
+            #expect(AppModelSettingsProfile.qwen4.isValid(qwen4), "\(slots)")
+        }
+        for slots in [7, 257] {
+            qwen4.expertCacheSlots = slots
+            #expect(!AppModelSettingsProfile.qwen4.isValid(qwen4), "\(slots)")
+        }
+        var gemma = MacAppSettings().generation
+        gemma.expertCacheSlots = 25
+        #expect(!AppModelSettingsProfile.gemma.isValid(gemma))
+    }
+
+    @Test func requestValidationTakesQwen4SlotsOnlyWhenAsked() throws {
+        let options = AppRuntimeOptions(expertCacheSlots: 25)
+        #expect(throws: AppInferenceError.self) { try options.validate() }
+        try options.validate(qwen4ExpertSlots: true)
+        #expect(throws: AppInferenceError.self) {
+            try AppRuntimeOptions(expertCacheSlots: 300).validate(qwen4ExpertSlots: true)
+        }
     }
 
     @Test func profileFollowsTheModelKey() {
@@ -51,7 +90,9 @@ import Testing
         var oldQwen4 = qwen4
         oldQwen4.contextTokens = 2_048
         #expect(!AppModelSettingsProfile.gemma.isValid(oldQwen4), "2,048 is not a Gemma option")
-        #expect(AppModelSettingsProfile.gemma.isValid(qwen4))
+        var gemmaSlots = qwen4
+        gemmaSlots.expertCacheSlots = 16
+        #expect(AppModelSettingsProfile.gemma.isValid(gemmaSlots), "8,192 is a Gemma option")
     }
 
     // MARK: - The settings file
@@ -144,6 +185,34 @@ import Testing
         #expect(older.modelSettings["qwen4"]?.expertSkipThreshold == 0)
         #expect(older.modelSettings["qwen4"]?.temperature == qwen4.temperature)
         #expect(older.modelSettings["gemma4"] == gemma)
+    }
+
+    /// Before 2026-12-20 Qwen4's slots counted memory in units of the former
+    /// affine expert: 16 held 25 experts, 24 held 38. A file from then is
+    /// converted once; one written since keeps the count as it is.
+    @Test func qwen4SlotsFromBeforeTheyCountedExpertsAreConverted() throws {
+        var qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
+        qwen4.expertCacheSlots = 16
+        let gemma = MacAppSettings().generation
+        var file = MacAppSettings()
+        file.modelSettings = ["qwen4": qwen4, "gemma4": gemma]
+
+        let kept = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(file))
+        #expect(kept.modelSettings["qwen4"]?.expertCacheSlots == 16, "written since: already experts")
+
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(file)) as! [String: Any]
+        #expect(json["qwen4SlotsAreExperts"] as? Bool == true)
+        json.removeValue(forKey: "qwen4SlotsAreExperts")
+        let older = try JSONDecoder().decode(MacAppSettings.self,
+                                             from: JSONSerialization.data(withJSONObject: json))
+        #expect(older.modelSettings["qwen4"]?.expertCacheSlots == 25)
+        #expect(older.modelSettings["gemma4"] == gemma)
+        let again = try JSONDecoder().decode(MacAppSettings.self, from: JSONEncoder().encode(older))
+        #expect(again.modelSettings["qwen4"]?.expertCacheSlots == 25, "converted once only")
+
+        #expect(AppModelSettingsProfile.qwen4Slots(fromSettingUnits: 16) == 25)
+        #expect(AppModelSettingsProfile.qwen4Slots(fromSettingUnits: 24) == 38)
+        #expect(AppModelSettingsProfile.qwen4Slots(fromSettingUnits: 8) == 12)
     }
 
     @Test func aNewBuildPutsEveryModelBackOnItsDefaults() {
