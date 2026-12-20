@@ -1,0 +1,1020 @@
+baseline 41 crash logs; watching
+2026-10-17T18:18:38Z background gpu-available=false foreground=false pip=false locked=false footprint=37733392 sys-free=124 sys-wired=2113 sys-filebacked=2864 compressions=7269185 decompressions=48821
+2026-10-17T18:18:50Z background gpu-available=true foreground=true pip=false locked=false footprint=38896656 sys-free=216 sys-wired=1993 sys-filebacked=2882 compressions=7270862 decompressions=4883549
+2026-10-17T19:10:37Z background gpu-available=false foreground=false pip=false locked=false footprint=53806096 sys-free=170 sys-wired=1742 sys-filebacked=3407 compressions=7378717 decompressions=49631
+2026-10-17T19:10:37Z background phone-locked footprint=54789136 sys-free=204 sys-wired=1749 sys-filebacked=3348 compressions=7380942 decompressions=4965098
+2026-10-17T19:12:47Z background phone-unlocked footprint=48808952 sys-free=445 sys-wired=1996 sys-filebacked=2760 compressions=7389164 decompressions=4981915
+2026-10-17T19:12:47Z background gpu-available=true foreground=true pip=false locked=false footprint=48808952 sys-free=445 sys-wired=1996 sys-filebacked=2760 compressions=7389164 decompressions=4981916
+2026-10-17T19:13:13Z background gpu-available=false foreground=false pip=false locked=false footprint=53298192 sys-free=142 sys-wired=2191 sys-filebacked=2656 compressions=7390820 decompressions=49845
+2026-10-17T19:16:01Z background phone-locked footprint=52397072 sys-free=439 sys-wired=1950 sys-filebacked=2003 compressions=7408221 decompressions=4993717
+2026-10-17T19:16:33Z background phone-unlocked footprint=52610064 sys-free=205 sys-wired=2023 sys-filebacked=2008 compressions=7411326 decompressions=4997759
+2026-10-17T19:16:33Z background phone-unlocked footprint=52610064 sys-free=202 sys-wired=2023 sys-filebacked=2008 compressions=7411326 decompressions=4997759
+2026-10-17T19:16:40Z background phone-locked footprint=52986896 sys-free=261 sys-wired=1868 sys-filebacked=2115 compressions=7411326 decompressions=4998731
+2026-10-17T19:16:45Z background phone-unlocked footprint=52724752 sys-free=169 sys-wired=2051 sys-filebacked=2025 compressions=7411353 decompressions=4999124
+2026-10-17T19:16:56Z background gpu-available=true foreground=true pip=false locked=false footprint=53330960 sys-free=249 sys-wired=2129 sys-filebacked=2443 compressions=7438622 decompressions=5002786
+2026-10-17T19:17:01Z background gpu-available=false foreground=false pip=false locked=false footprint=55870480 sys-free=191 sys-wired=2316 sys-filebacked=2275 compressions=7441442 decompressions=50035
+2026-10-17T19:25:12Z background gpu-available=true foreground=true pip=false locked=false footprint=59474960 sys-free=55 sys-wired=2111 sys-filebacked=2183 compressions=7460101 decompressions=5014905
+2026-10-17T19:25:15Z background gpu-available=false foreground=false pip=false locked=false footprint=61441040 sys-free=78 sys-wired=2204 sys-filebacked=2151 compressions=7465564 decompressions=501512
+2026-10-17T19:44:32Z background gpu-available=true foreground=true pip=false locked=false footprint=68092968 sys-free=183 sys-wired=2026 sys-filebacked=2592 compressions=7612050 decompressions=5087419
+2026-10-17T19:44:37Z background gpu-available=false foreground=false pip=false locked=false footprint=69682216 sys-free=80 sys-wired=2150 sys-filebacked=2418 compressions=7612050 decompressions=509011
+2026-10-17T20:23:24Z background phone-locked footprint=85230632 sys-free=250 sys-wired=2029 sys-filebacked=2979 compressions=7807759 decompressions=5247090
+2026-10-17T20:23:28Z background phone-unlocked footprint=85656616 sys-free=296 sys-wired=2343 sys-filebacked=2616 compressions=7810284 decompressions=5252464
+2026-10-17T20:23:39Z background phone-locked footprint=84935720 sys-free=463 sys-wired=1951 sys-filebacked=2556 compressions=7813645 decompressions=5260428
+2026-10-17T20:23:50Z background phone-unlocked footprint=84984872 sys-free=376 sys-wired=2058 sys-filebacked=2459 compressions=7813645 decompressions=5260889
+2026-10-17T20:23:50Z background phone-unlocked footprint=84984872 sys-free=376 sys-wired=2058 sys-filebacked=2460 compressions=7813645 decompressions=5260889
+2026-10-17T20:23:53Z background phone-locked footprint=85034024 sys-free=113 sys-wired=2707 sys-filebacked=2140 compressions=7832405 decompressions=5262130
+2026-10-17T20:24:17Z background phone-unlocked footprint=85296168 sys-free=206 sys-wired=3287 sys-filebacked=2055 compressions=7888688 decompressions=5284142
+2026-10-17T20:24:17Z background phone-unlocked footprint=85296168 sys-free=211 sys-wired=3287 sys-filebacked=2056 compressions=7888688 decompressions=5284256
+2026-10-17T20:52:23Z background gpu-available=true foreground=true pip=false locked=false footprint=98059328 sys-free=37 sys-wired=1983 sys-filebacked=2564 compressions=7943931 decompressions=5328332
+2026-10-17T20:52:26Z background gpu-available=false foreground=false pip=false locked=false footprint=100041792 sys-free=119 sys-wired=1998 sys-filebacked=2547 compressions=7943931 decompressions=5328
+2026-10-19T16:49:10Z background gpu-available=false foreground=false pip=false locked=false footprint=19710944 sys-free=704 sys-wired=2020 sys-filebacked=1854 compressions=17572750 decompressions=1159
+2026-10-19T17:45:20Z background gpu-available=false foreground=false pip=false locked=false footprint=19514336 sys-free=189 sys-wired=2079 sys-filebacked=1873 compressions=17762117 decompressions=1169
+2026-10-19T17:45:39Z background gpu-available=true foreground=true pip=false locked=false footprint=19956704 sys-free=206 sys-wired=2019 sys-filebacked=1829 compressions=17762117 decompressions=116986
+2026-10-19T17:45:40Z background gpu-available=false foreground=false pip=false locked=false footprint=19923936 sys-free=141 sys-wired=2045 sys-filebacked=1836 compressions=17762117 decompressions=1169
+2026-10-19T17:47:17Z background gpu-available=true foreground=true pip=false locked=false footprint=19678176 sys-free=171 sys-wired=1930 sys-filebacked=1954 compressions=17762612 decompressions=117019
+2026-10-19T17:47:59Z background gpu-available=false foreground=false pip=false locked=false footprint=32785400 sys-free=96 sys-wired=2043 sys-filebacked=1826 compressions=17764455 decompressions=11704
+2026-10-19T17:48:12Z background gpu-available=true foreground=true pip=false locked=false footprint=31704056 sys-free=244 sys-wired=2038 sys-filebacked=2121 compressions=17828130 decompressions=117410
+2026-10-19T17:48:12Z background phone-unlocked footprint=32179192 sys-free=203 sys-wired=2106 sys-filebacked=2024 compressions=17828130 decompressions=11741290
+2026-10-19T21:17:31Z background gpu-available=false foreground=false pip=false locked=false footprint=19383264 sys-free=184 sys-wired=3639 sys-filebacked=1789 compressions=18165719 decompressions=1196
+2026-10-19T21:17:33Z background gpu-available=true foreground=true pip=false locked=false footprint=20399072 sys-free=197 sys-wired=3644 sys-filebacked=1787 compressions=18176150 decompressions=119743
+2026-10-19T21:17:48Z background gpu-available=false foreground=false pip=false locked=false footprint=20235232 sys-free=904 sys-wired=1759 sys-filebacked=2834 compressions=18176150 decompressions=1197
+2026-10-19T21:17:48Z background phone-locked footprint=20071392 sys-free=833 sys-wired=1776 sys-filebacked=2854 compressions=18176150 decompressions=11980397
+2026-10-19T21:19:27Z background phone-unlocked footprint=20104160 sys-free=415 sys-wired=2038 sys-filebacked=2785 compressions=18176150 decompressions=11990335
+2026-10-19T21:19:27Z background gpu-available=true foreground=true pip=false locked=false footprint=20104160 sys-free=414 sys-wired=2038 sys-filebacked=2785 compressions=18176150 decompressions=119903
+2026-10-19T21:19:29Z background gpu-available=false foreground=false pip=false locked=false footprint=20235232 sys-free=153 sys-wired=2023 sys-filebacked=2626 compressions=18176150 decompressions=1199
+2026-10-19T21:22:24Z background gpu-available=false foreground=false pip=false locked=false footprint=52708296 sys-free=114 sys-wired=2092 sys-filebacked=2269 compressions=18216792 decompressions=1201
+2026-10-19T21:22:28Z background gpu-available=true foreground=true pip=false locked=false footprint=27526088 sys-free=48 sys-wired=1963 sys-filebacked=2299 compressions=18217426 decompressions=1201736
+2026-10-19T21:29:03Z background gpu-available=false foreground=false pip=false locked=false footprint=26428384 sys-free=42 sys-wired=2198 sys-filebacked=2069 compressions=18238517 decompressions=12043
+2026-10-19T21:29:07Z background gpu-available=true foreground=true pip=false locked=false footprint=27198432 sys-free=133 sys-wired=2246 sys-filebacked=2001 compressions=18247221 decompressions=120479
+2026-10-19T21:45:17Z background phone-locked footprint=34391032 sys-free=265 sys-wired=1825 sys-filebacked=2061 compressions=18255486 decompressions=12060210
+2026-10-19T21:45:17Z background gpu-available=false foreground=true pip=false locked=true footprint=34505720 sys-free=266 sys-wired=1825 sys-filebacked=2061 compressions=18255486 decompressions=120602
+2026-10-19T21:47:59Z background phone-unlocked footprint=38290424 sys-free=408 sys-wired=2148 sys-filebacked=2198 compressions=18281124 decompressions=12070708
+2026-10-19T21:47:59Z background gpu-available=true foreground=true pip=false locked=false footprint=33981432 sys-free=408 sys-wired=2148 sys-filebacked=2199 compressions=18281124 decompressions=120707
+2026-10-19T22:13:51Z background gpu-available=false foreground=false pip=false locked=false footprint=53445624 sys-free=74 sys-wired=2169 sys-filebacked=2383 compressions=18339980 decompressions=12116
+2026-10-19T22:20:25Z background gpu-available=false foreground=false pip=false locked=false footprint=21414880 sys-free=58 sys-wired=2165 sys-filebacked=2027 compressions=18356991 decompressions=12139
+2026-10-19T22:20:31Z background gpu-available=false foreground=false pip=false locked=false footprint=31212536 sys-free=142 sys-wired=2134 sys-filebacked=2020 compressions=18361038 decompressions=1213
+2026-10-19T22:51:06Z background gpu-available=false foreground=false pip=false locked=false footprint=21447624 sys-free=124 sys-wired=2174 sys-filebacked=1833 compressions=18420397 decompressions=1218
+2026-10-19T22:51:07Z background gpu-available=true foreground=true pip=false locked=false footprint=22397896 sys-free=185 sys-wired=2078 sys-filebacked=1838 compressions=18420397 decompressions=121880
+2026-10-19T23:48:00Z background gpu-available=false foreground=false pip=false locked=false footprint=33997840 sys-free=176 sys-wired=2123 sys-filebacked=2798 compressions=18518256 decompressions=1224
+2026-10-20T00:37:46Z background gpu-available=false foreground=false pip=false locked=false footprint=65422352 sys-free=164 sys-wired=2164 sys-filebacked=2239 compressions=18607063 decompressions=1232
+2026-10-20T00:46:24Z background phone-locked footprint=39715856 sys-free=298 sys-wired=1858 sys-filebacked=2405 compressions=18720932 decompressions=12425439
+2026-10-20T00:46:24Z background gpu-available=false foreground=true pip=false locked=true footprint=39814160 sys-free=299 sys-wired=1858 sys-filebacked=2406 compressions=18720932 decompressions=124254
+2026-10-20T00:49:35Z background phone-unlocked footprint=41288720 sys-free=306 sys-wired=3183 sys-filebacked=1798 compressions=18791441 decompressions=12459042
+2026-10-20T00:49:35Z background gpu-available=true foreground=true pip=false locked=false footprint=41288720 sys-free=305 sys-wired=3183 sys-filebacked=1798 compressions=18791441 decompressions=124590
+2026-10-20T00:49:35Z background gpu-available=false foreground=false pip=false locked=false footprint=41321488 sys-free=290 sys-wired=3184 sys-filebacked=1809 compressions=18791441 decompressions=1245
+2026-10-20T14:02:07Z background phone-unlocked footprint=40846352 sys-free=532 sys-wired=1903 sys-filebacked=2781 compressions=21604065 decompressions=14490616
+2026-10-20T14:02:08Z background gpu-available=true foreground=true pip=false locked=false footprint=41108496 sys-free=436 sys-wired=2002 sys-filebacked=2809 compressions=21604065 decompressions=144926
+2026-10-20T14:02:34Z background gpu-available=false foreground=false pip=false locked=false footprint=40944656 sys-free=353 sys-wired=2010 sys-filebacked=2871 compressions=21604065 decompressions=1449
+2026-10-20T14:02:40Z background gpu-available=true foreground=true pip=false locked=false footprint=40780816 sys-free=433 sys-wired=2023 sys-filebacked=2453 compressions=21620597 decompressions=145013
+2026-10-20T14:06:33Z model-ready model=gemma4 load-seconds=3.5 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:06:38Z turn-start footprint=169691112 sys-free=68 sys-wired=1713 sys-filebacked=3101 compressions=21653542 decompressions=14515777 thermal=nominal
+2026-10-20T14:07:44Z turn-end images=0 seconds=66 turn-max=4161049336 footprint=4134097656 sys-free=109 sys-wired=1930 sys-filebacked=516 compressions=25555289 decompressions=17939906 thermal=nominal
+2026-10-20T14:07:45Z background gpu-available=false foreground=false pip=false locked=false footprint=4137014008 sys-free=76 sys-wired=1871 sys-filebacked=599 compressions=25609639 decompressions=1795
+2026-10-20T14:08:08Z model-ready model=gemma4 load-seconds=2.7 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:08:09Z turn-start footprint=185042872 sys-free=230 sys-wired=1724 sys-filebacked=3718 compressions=25619510 decompressions=17979820 thermal=nominal
+2026-10-20T14:09:12Z turn-end images=0 seconds=62 turn-max=3344535544 footprint=3344306168 sys-free=71 sys-wired=5542 sys-filebacked=701 compressions=26889003 decompressions=19119653 thermal=fair
+2026-10-20T14:09:27Z model-unloaded model=gemma4 footprint=223053464 sys-free=3838 sys-wired=1749 sys-filebacked=958 compressions=27158110 decompressions=19152338
+2026-10-20T14:09:30Z background gpu-available=false foreground=false pip=false locked=false footprint=221480552 sys-free=3238 sys-wired=2071 sys-filebacked=1242 compressions=27158110 decompressions=19
+2026-10-20T14:16:37Z background gpu-available=true foreground=true pip=false locked=false footprint=158778672 sys-free=289 sys-wired=1965 sys-filebacked=2514 compressions=27174934 decompressions=19197
+2026-10-20T14:17:17Z model-ready model=gemma4 load-seconds=1.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:17:20Z model-unloaded model=gemma4 footprint=194905440 sys-free=79 sys-wired=2518 sys-filebacked=3029 compressions=27217604 decompressions=19203410
+2026-10-20T14:17:37Z model-ready model=gemma4 load-seconds=1.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:17:45Z turn-start footprint=195938328 sys-free=308 sys-wired=1985 sys-filebacked=3467 compressions=27226267 decompressions=19210447 thermal=nominal
+2026-10-20T14:18:42Z turn-end images=0 seconds=56 turn-max=2579238304 footprint=2579238304 sys-free=52 sys-wired=5373 sys-filebacked=735 compressions=27407413 decompressions=19334494 thermal=fair
+2026-10-20T14:18:43Z background gpu-available=false foreground=false pip=false locked=false footprint=2554727840 sys-free=191 sys-wired=1792 sys-filebacked=772 compressions=27412311 decompressions=193
+2026-10-20T14:18:45Z background gpu-available=true foreground=true pip=false locked=false footprint=2553466272 sys-free=154 sys-wired=1807 sys-filebacked=821 compressions=27412311 decompressions=19336
+2026-10-20T14:18:59Z turn-start footprint=2547142048 sys-free=222 sys-wired=1663 sys-filebacked=955 compressions=27445907 decompressions=19341610 thermal=fair
+2026-10-20T14:18:59Z background pip-possible=true footprint=2547142048 sys-free=222 sys-wired=1663 sys-filebacked=956 compressions=27445907 decompressions=19341619
+2026-10-20T14:19:09Z background pip-will-start footprint=2576666016 sys-free=42 sys-wired=5107 sys-filebacked=837 compressions=27474179 decompressions=19386250
+2026-10-20T14:20:05Z background pip-stopped footprint=2543996296 sys-free=104 sys-wired=5151 sys-filebacked=829 compressions=28637958 decompressions=20452141
+2026-10-20T14:21:48Z turn-end images=0 seconds=169 turn-max=2579910048 footprint=2558070176 sys-free=292 sys-wired=5099 sys-filebacked=967 compressions=28735675 decompressions=20561611 thermal=fair
+2026-10-20T14:24:25Z background gpu-available=false foreground=false pip=false locked=false footprint=2543488440 sys-free=207 sys-wired=1994 sys-filebacked=1054 compressions=28893530 decompressions=20
+2026-10-20T14:24:41Z background gpu-available=false foreground=false pip=false locked=false footprint=21611440 sys-free=3476 sys-wired=1947 sys-filebacked=1233 compressions=28893530 decompressions=205
+2026-10-20T14:24:42Z background gpu-available=true foreground=true pip=false locked=false footprint=22496176 sys-free=3560 sys-wired=1818 sys-filebacked=1237 compressions=28893530 decompressions=20582
+2026-10-20T14:24:44Z background gpu-available=false foreground=false pip=false locked=false footprint=22578096 sys-free=3417 sys-wired=1919 sys-filebacked=1254 compressions=28893530 decompressions=205
+2026-10-20T14:24:47Z background gpu-available=false foreground=false pip=false locked=false footprint=22938544 sys-free=3407 sys-wired=1938 sys-filebacked=1256 compressions=28893530 decompressions=205
+2026-10-20T14:35:26Z background gpu-available=false foreground=false pip=false locked=false footprint=32818120 sys-free=159 sys-wired=1892 sys-filebacked=2811 compressions=28911401 decompressions=2060
+2026-10-20T14:35:57Z background gpu-available=true foreground=true pip=false locked=false footprint=33014728 sys-free=464 sys-wired=1941 sys-filebacked=2608 compressions=28918613 decompressions=206116
+2026-10-20T14:36:14Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:36:15Z turn-start footprint=187762616 sys-free=312 sys-wired=1720 sys-filebacked=3816 compressions=28946725 decompressions=20615163 thermal=nominal
+2026-10-20T14:36:15Z background pip-possible=true footprint=187828152 sys-free=312 sys-wired=1720 sys-filebacked=3814 compressions=28946725 decompressions=20615164
+2026-10-20T14:37:49Z turn-end images=0 seconds=93 turn-max=3346190352 footprint=3338031120 sys-free=79 sys-wired=5584 sys-filebacked=710 compressions=29531299 decompressions=21120891 thermal=fair
+2026-10-20T14:38:29Z model-ready model=gemma4 load-seconds=1.5 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:38:32Z turn-start footprint=236587344 sys-free=1314 sys-wired=1658 sys-filebacked=4302 compressions=29914192 decompressions=21236055 thermal=fair
+2026-10-20T14:39:28Z turn-end images=0 seconds=55 turn-max=2566229504 footprint=2537639424 sys-free=36 sys-wired=5649 sys-filebacked=577 compressions=30309149 decompressions=21549443 thermal=fair
+2026-10-20T14:39:41Z model-ready model=gemma4 load-seconds=1.4 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T14:39:42Z turn-start footprint=237570384 sys-free=924 sys-wired=2937 sys-filebacked=2762 compressions=30548047 decompressions=21609607 thermal=fair
+2026-10-20T14:40:47Z turn-end images=0 seconds=64 turn-max=4160148192 footprint=4159427296 sys-free=45 sys-wired=4441 sys-filebacked=381 compressions=34155929 decompressions=24975753 thermal=fair
+2026-10-20T14:54:38Z background gpu-available=false foreground=false pip=false locked=false footprint=55247816 sys-free=134 sys-wired=2046 sys-filebacked=2907 compressions=35444371 decompressions=2592
+2026-10-20T16:40:15Z background gpu-available=false foreground=false pip=false locked=false footprint=21922736 sys-free=171 sys-wired=2223 sys-filebacked=2878 compressions=285029 decompressions=148768
+2026-10-20T16:45:04Z background gpu-available=true foreground=true pip=false locked=false footprint=22004656 sys-free=118 sys-wired=1950 sys-filebacked=2757 compressions=291049 decompressions=159000
+2026-10-20T16:57:45Z background gpu-available=false foreground=false pip=false locked=false footprint=28738480 sys-free=504 sys-wired=1759 sys-filebacked=3437 compressions=320341 decompressions=174403
+2026-10-20T16:57:45Z background phone-locked footprint=28672944 sys-free=449 sys-wired=1761 sys-filebacked=3459 compressions=320341 decompressions=175958
+2026-10-20T16:57:46Z background phone-unlocked footprint=28771248 sys-free=185 sys-wired=2055 sys-filebacked=3084 compressions=320341 decompressions=179355
+2026-10-20T16:57:46Z background gpu-available=true foreground=true pip=false locked=false footprint=28771248 sys-free=185 sys-wired=2055 sys-filebacked=3084 compressions=320341 decompressions=179355
+2026-10-20T16:58:38Z background gpu-available=false foreground=false pip=false locked=false footprint=29393840 sys-free=677 sys-wired=2694 sys-filebacked=2047 compressions=354379 decompressions=189707
+2026-10-20T18:43:37Z background phone-unlocked footprint=28771248 sys-free=218 sys-wired=2195 sys-filebacked=2683 compressions=551919 decompressions=335222
+2026-10-20T19:59:53Z background phone-unlocked footprint=28902320 sys-free=262 sys-wired=2141 sys-filebacked=2276 compressions=712273 decompressions=430686
+2026-10-20T19:59:53Z background gpu-available=true foreground=true pip=false locked=false footprint=29017008 sys-free=253 sys-wired=2107 sys-filebacked=2291 compressions=712273 decompressions=431481
+2026-10-20T20:00:04Z model-ready model=gemma4 load-seconds=2.5 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T20:00:06Z turn-start footprint=172230536 sys-free=164 sys-wired=1858 sys-filebacked=2773 compressions=751402 decompressions=437129 thermal=nominal
+2026-10-20T20:00:06Z background pip-possible=true footprint=172263304 sys-free=161 sys-wired=1858 sys-filebacked=2775 compressions=751402 decompressions=437129
+2026-10-20T20:00:40Z turn-end images=0 seconds=34 turn-max=4151956144 footprint=4151956144 sys-free=56 sys-wired=4420 sys-filebacked=472 compressions=2537611 decompressions=1923697 thermal=nominal
+2026-10-20T20:00:57Z model-ready model=gemma4 load-seconds=2.0 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-20T20:00:59Z turn-start footprint=240797960 sys-free=1658 sys-wired=1697 sys-filebacked=3610 compressions=2931355 decompressions=2145448 thermal=nominal
+2026-10-20T20:02:12Z background pip-will-start footprint=3354759400 sys-free=199 sys-wired=5998 sys-filebacked=679 compressions=3862208 decompressions=3010505
+2026-10-20T20:02:24Z background pip-stopped footprint=3350073576 sys-free=96 sys-wired=5777 sys-filebacked=686 compressions=3915411 decompressions=3052406
+2026-10-20T20:02:26Z turn-end images=0 seconds=86 turn-max=3364753640 footprint=3350515944 sys-free=133 sys-wired=5722 sys-filebacked=742 compressions=3933274 decompressions=3084015 thermal=nominal
+2026-10-20T20:02:27Z background gpu-available=false foreground=false pip=false locked=false footprint=3332428008 sys-free=180 sys-wired=1705 sys-filebacked=869 compressions=3990639 decompressions=3091
+2026-10-20T20:02:28Z background phone-locked footprint=3332296936 sys-free=271 sys-wired=1673 sys-filebacked=944 compressions=4078481 decompressions=3095070
+2026-10-20T20:06:59Z background phone-locked footprint=3320926440 sys-free=214 sys-wired=1579 sys-filebacked=1093 compressions=4254379 decompressions=3137497
+2026-10-20T20:07:01Z background phone-unlocked footprint=3326415080 sys-free=56 sys-wired=1787 sys-filebacked=920 compressions=4262644 decompressions=3143812
+2026-10-20T20:07:01Z background gpu-available=true foreground=true pip=false locked=false footprint=3326415080 sys-free=55 sys-wired=1787 sys-filebacked=920 compressions=4262644 decompressions=3143826
+2026-10-20T20:07:01Z background gpu-available=false foreground=false pip=false locked=false footprint=3326415080 sys-free=56 sys-wired=1812 sys-filebacked=910 compressions=4263624 decompressions=31440
+2026-10-20T21:03:49Z background phone-unlocked footprint=3321483496 sys-free=144 sys-wired=1718 sys-filebacked=938 compressions=4416270 decompressions=3261326
+2026-10-20T21:03:49Z background gpu-available=true foreground=true pip=false locked=false footprint=3321499880 sys-free=140 sys-wired=1755 sys-filebacked=946 compressions=4416270 decompressions=326248
+2026-10-20T21:03:56Z model-unloaded model=supergemma4 footprint=226494200 sys-free=4007 sys-wired=1568 sys-filebacked=1013 compressions=4421318 decompressions=3268505
+2026-10-20T21:27:48Z background gpu-available=false foreground=false pip=false locked=false footprint=204162544 sys-free=109 sys-wired=1905 sys-filebacked=4134 compressions=4458553 decompressions=3303
+2026-10-20T21:28:19Z background gpu-available=true foreground=true pip=false locked=false footprint=204293616 sys-free=660 sys-wired=1918 sys-filebacked=3018 compressions=4489959 decompressions=331747
+2026-10-20T21:46:15Z model-ready model=supergemma4 load-seconds=2.2 path=~/Library/Application Support/TurboFieldfare/superge
+2026-10-20T21:46:48Z turn-start footprint=295438576 sys-free=43 sys-wired=1698 sys-filebacked=3606 compressions=4501660 decompressions=3336111 thermal=nominal
+2026-10-20T21:47:50Z turn-end images=0 seconds=61 turn-max=3462566120 footprint=3461861608 sys-free=46 sys-wired=5521 sys-filebacked=653 compressions=4735888 decompressions=3513084 thermal=nominal
+2026-10-20T21:47:51Z turn-start footprint=3461976296 sys-free=49 sys-wired=4409 sys-filebacked=664 compressions=4735888 decompressions=3513349 thermal=nominal
+2026-10-20T21:48:38Z turn-end images=0 seconds=47 turn-max=3467546856 footprint=3465842920 sys-free=102 sys-wired=5583 sys-filebacked=816 compressions=5143244 decompressions=3891515 thermal=nominal
+2026-10-20T21:48:49Z background gpu-available=false foreground=false pip=false locked=false footprint=3434664168 sys-free=84 sys-wired=2078 sys-filebacked=765 compressions=5414121 decompressions=39038
+2026-10-20T22:09:47Z background phone-unlocked footprint=3427569896 sys-free=102 sys-wired=1879 sys-filebacked=786 compressions=5456823 decompressions=3949161
+2026-10-20T22:09:47Z background gpu-available=true foreground=true pip=false locked=false footprint=3427651816 sys-free=104 sys-wired=1934 sys-filebacked=761 compressions=5457361 decompressions=395106
+2026-10-20T22:09:55Z background gpu-available=false foreground=false pip=false locked=false footprint=3435106536 sys-free=197 sys-wired=1760 sys-filebacked=764 compressions=5463598 decompressions=3955
+2026-10-20T22:09:56Z background phone-locked footprint=3426996456 sys-free=231 sys-wired=1728 sys-filebacked=789 compressions=5463598 decompressions=3956762
+2026-10-20T22:51:22Z background phone-unlocked footprint=3427487976 sys-free=83 sys-wired=2007 sys-filebacked=730 compressions=5569174 decompressions=4023164
+2026-10-20T22:51:22Z background phone-unlocked footprint=3427520744 sys-free=93 sys-wired=2091 sys-filebacked=707 compressions=5606112 decompressions=4041116
+2026-10-26T17:22:37Z background gpu-available=false foreground=false pip=false locked=false footprint=54789040 sys-free=217 sys-wired=3682 sys-filebacked=2275 compressions=123458 decompressions=19922
+2026-10-26T17:22:37Z background phone-locked footprint=53756848 sys-free=236 sys-wired=3572 sys-filebacked=2329 compressions=123458 decompressions=21946
+2026-10-26T17:32:05Z background phone-unlocked footprint=27935664 sys-free=150 sys-wired=2437 sys-filebacked=2784 compressions=157075 decompressions=56840
+2026-10-26T17:32:05Z background gpu-available=true foreground=true pip=false locked=false footprint=28083120 sys-free=158 sys-wired=2496 sys-filebacked=2765 compressions=159729 decompressions=57899
+2026-10-26T17:36:49Z background phone-locked footprint=33031112 sys-free=275 sys-wired=1674 sys-filebacked=2850 compressions=161476 decompressions=66801
+2026-10-26T17:36:49Z background gpu-available=false foreground=true pip=false locked=true footprint=33031112 sys-free=274 sys-wired=1674 sys-filebacked=2850 compressions=161476 decompressions=66802
+2026-10-26T17:53:32Z background phone-unlocked footprint=32900040 sys-free=636 sys-wired=1848 sys-filebacked=3083 compressions=339811 decompressions=148157
+2026-10-26T17:53:32Z background gpu-available=true foreground=true pip=false locked=false footprint=32900040 sys-free=634 sys-wired=1848 sys-filebacked=3085 compressions=339811 decompressions=148195
+2026-10-26T17:53:32Z background gpu-available=false foreground=false pip=false locked=false footprint=32900040 sys-free=614 sys-wired=1888 sys-filebacked=3097 compressions=339811 decompressions=148510
+2026-10-26T19:54:46Z background phone-unlocked footprint=32621512 sys-free=271 sys-wired=1916 sys-filebacked=2783 compressions=1280743 decompressions=702367
+2026-10-26T19:54:46Z background gpu-available=true foreground=true pip=false locked=false footprint=32736200 sys-free=214 sys-wired=1959 sys-filebacked=2793 compressions=1280743 decompressions=703122
+2026-10-26T19:58:24Z background gpu-available=false foreground=false pip=false locked=false footprint=50660296 sys-free=591 sys-wired=1679 sys-filebacked=2906 compressions=1289166 decompressions=70614
+2026-10-26T19:58:24Z background phone-locked footprint=50774984 sys-free=567 sys-wired=1669 sys-filebacked=2913 compressions=1289166 decompressions=706608
+2026-10-26T19:58:29Z background phone-unlocked footprint=50987976 sys-free=288 sys-wired=2058 sys-filebacked=2887 compressions=1289166 decompressions=706772
+2026-10-26T19:58:29Z background gpu-available=true foreground=true pip=false locked=false footprint=50987976 sys-free=288 sys-wired=2058 sys-filebacked=2887 compressions=1289166 decompressions=706772
+2026-10-26T19:58:32Z background gpu-available=false foreground=false pip=false locked=false footprint=50725832 sys-free=187 sys-wired=1921 sys-filebacked=2641 compressions=1289967 decompressions=70724
+2026-10-26T20:24:21Z background phone-unlocked footprint=50185160 sys-free=413 sys-wired=1816 sys-filebacked=3027 compressions=1430467 decompressions=790286
+2026-10-26T20:24:21Z background gpu-available=true foreground=true pip=false locked=false footprint=50234312 sys-free=329 sys-wired=1880 sys-filebacked=3006 compressions=1430467 decompressions=791958
+2026-10-26T20:24:25Z background gpu-available=false foreground=false pip=false locked=false footprint=53035976 sys-free=235 sys-wired=2032 sys-filebacked=2908 compressions=1430467 decompressions=79267
+2026-10-27T15:52:31Z background phone-unlocked footprint=52757448 sys-free=215 sys-wired=1800 sys-filebacked=2690 compressions=4309740 decompressions=2829923
+2026-10-27T15:52:31Z background gpu-available=true foreground=true pip=false locked=false footprint=53429192 sys-free=118 sys-wired=1924 sys-filebacked=2625 compressions=4309740 decompressions=2831801
+2026-10-27T15:52:40Z model-ready model=supergemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/superge
+2026-10-27T15:52:45Z turn-start footprint=156747680 sys-free=131 sys-wired=1730 sys-filebacked=2587 compressions=4314599 decompressions=2835392 thermal=nominal
+2026-10-27T15:52:45Z background pip-possible=true footprint=156780448 sys-free=131 sys-wired=1730 sys-filebacked=2587 compressions=4314599 decompressions=2835392
+2026-10-27T15:54:31Z turn-end images=0 seconds=106 turn-max=3350384656 footprint=3342733328 sys-free=74 sys-wired=5566 sys-filebacked=519 compressions=6871577 decompressions=5219025 thermal=nominal
+2026-10-27T15:54:35Z background gpu-available=false foreground=false pip=false locked=false footprint=3328118800 sys-free=79 sys-wired=1724 sys-filebacked=766 compressions=7162739 decompressions=52608
+2026-10-27T15:54:44Z background gpu-available=true foreground=true pip=false locked=false footprint=3321221136 sys-free=69 sys-wired=1979 sys-filebacked=614 compressions=7259726 decompressions=5333881
+2026-10-27T15:54:52Z background gpu-available=false foreground=false pip=false locked=false footprint=3327184912 sys-free=96 sys-wired=1814 sys-filebacked=694 compressions=7357622 decompressions=54265
+2026-10-27T22:54:35Z model-ready model=supergemma4 load-seconds=2.2 path=~/Library/Application Support/TurboFieldfare/superge
+2026-10-27T22:54:35Z turn-start footprint=186075016 sys-free=69 sys-wired=1705 sys-filebacked=2697 compressions=11150294 decompressions=8319635 thermal=nominal
+2026-10-27T22:54:35Z background pip-possible=true footprint=186107784 sys-free=65 sys-wired=1705 sys-filebacked=2699 compressions=11150294 decompressions=8319638
+2026-10-27T22:55:37Z turn-end images=0 seconds=61 turn-max=3331297224 footprint=3331297224 sys-free=83 sys-wired=5439 sys-filebacked=701 compressions=11726710 decompressions=8752830 thermal=nominal
+2026-10-27T22:55:51Z turn-start footprint=3303378888 sys-free=104 sys-wired=1600 sys-filebacked=862 compressions=11872773 decompressions=8766054 thermal=nominal
+2026-10-27T22:56:34Z turn-end images=0 seconds=42 turn-max=3337408456 footprint=3333246920 sys-free=53 sys-wired=5687 sys-filebacked=659 compressions=12098583 decompressions=9153205 thermal=nominal
+2026-10-27T22:56:55Z background gpu-available=false foreground=false pip=false locked=false footprint=3307573192 sys-free=165 sys-wired=1831 sys-filebacked=823 compressions=12374651 decompressions=916
+2026-10-27T22:56:56Z background phone-locked footprint=3307835336 sys-free=108 sys-wired=1708 sys-filebacked=900 compressions=12379413 decompressions=9171105
+2026-10-27T23:22:06Z background phone-locked footprint=32179144 sys-free=2289 sys-wired=1646 sys-filebacked=2487 compressions=12691410 decompressions=9453977
+2026-10-27T23:22:06Z background gpu-available=false foreground=true pip=false locked=true footprint=32277448 sys-free=2286 sys-wired=1646 sys-filebacked=2487 compressions=12691410 decompressions=94540
+2026-10-27T23:22:36Z background phone-unlocked footprint=32736200 sys-free=1991 sys-wired=1928 sys-filebacked=2540 compressions=12691410 decompressions=9455099
+2026-10-27T23:22:36Z background gpu-available=true foreground=true pip=false locked=false footprint=32736200 sys-free=1991 sys-wired=1928 sys-filebacked=2540 compressions=12691410 decompressions=94550
+2026-10-27T23:22:38Z background gpu-available=false foreground=false pip=false locked=false footprint=32752584 sys-free=1758 sys-wired=2176 sys-filebacked=2546 compressions=12691410 decompressions=945
+2026-10-27T23:23:00Z background gpu-available=true foreground=true pip=false locked=false footprint=32883656 sys-free=103 sys-wired=1696 sys-filebacked=2086 compressions=12701793 decompressions=946278
+2026-10-27T23:23:21Z background gpu-available=false foreground=false pip=false locked=false footprint=33162184 sys-free=701 sys-wired=1924 sys-filebacked=2025 compressions=12705304 decompressions=9463
+2026-10-28T11:54:48Z model-ready model=supergemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/superge
+2026-10-28T11:54:49Z turn-start footprint=182454128 sys-free=176 sys-wired=3524 sys-filebacked=1976 compressions=14830647 decompressions=10760462 thermal=fair
+2026-10-28T11:54:49Z background pip-possible=true footprint=182486896 sys-free=177 sys-wired=3524 sys-filebacked=1976 compressions=14830647 decompressions=10760470
+2026-10-28T11:56:08Z turn-end images=0 seconds=78 turn-max=3330330568 footprint=3321974728 sys-free=96 sys-wired=5483 sys-filebacked=639 compressions=16906977 decompressions=12691460 thermal=fair
+2026-10-28T11:56:53Z background phone-locked footprint=3301527496 sys-free=79 sys-wired=1818 sys-filebacked=846 compressions=17220075 decompressions=12763129
+2026-10-28T11:56:53Z background gpu-available=false foreground=true pip=false locked=true footprint=3301527496 sys-free=87 sys-wired=1794 sys-filebacked=858 compressions=17221723 decompressions=127639
+2026-10-28T11:57:41Z background gpu-available=false foreground=false pip=false locked=false footprint=22856648 sys-free=2824 sys-wired=2019 sys-filebacked=1946 compressions=17390993 decompressions=129
+2026-10-28T11:57:46Z background gpu-available=true foreground=true pip=false locked=false footprint=23708616 sys-free=2316 sys-wired=2116 sys-filebacked=2486 compressions=17390993 decompressions=12933
+2026-10-28T11:57:49Z background gpu-available=false foreground=false pip=false locked=false footprint=22889416 sys-free=2303 sys-wired=2069 sys-filebacked=2518 compressions=17390993 decompressions=129
+2026-10-28T12:44:50Z background phone-unlocked footprint=22496200 sys-free=198 sys-wired=2169 sys-filebacked=2761 compressions=17996370 decompressions=13330420
+2026-10-28T18:20:34Z background gpu-available=false foreground=false pip=false locked=false footprint=35259312 sys-free=154 sys-wired=2051 sys-filebacked=2275 compressions=18671695 decompressions=1384
+2026-10-28T18:20:46Z background gpu-available=true foreground=true pip=false locked=false footprint=33326000 sys-free=609 sys-wired=1914 sys-filebacked=2172 compressions=18710409 decompressions=138498
+2026-10-28T18:21:19Z background gpu-available=false foreground=false pip=false locked=false footprint=40977376 sys-free=724 sys-wired=2049 sys-filebacked=2111 compressions=18710409 decompressions=1385
+2026-10-28T18:21:46Z background phone-unlocked footprint=39027680 sys-free=314 sys-wired=2027 sys-filebacked=2045 compressions=18727360 decompressions=13870219
+2026-10-28T18:21:46Z background gpu-available=true foreground=true pip=false locked=false footprint=41534432 sys-free=315 sys-wired=2027 sys-filebacked=2049 compressions=18727360 decompressions=138702
+2026-10-28T18:22:05Z background gpu-available=false foreground=false pip=false locked=false footprint=45646816 sys-free=272 sys-wired=2154 sys-filebacked=2016 compressions=18731956 decompressions=1387
+2026-10-28T18:54:29Z model-ready model=gemma4 load-seconds=2.2 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-28T18:54:30Z turn-start footprint=154929008 sys-free=150 sys-wired=1800 sys-filebacked=2444 compressions=19121548 decompressions=14111648 thermal=nominal
+2026-10-28T18:54:30Z background pip-possible=true footprint=154929008 sys-free=150 sys-wired=1800 sys-filebacked=2445 compressions=19121548 decompressions=14111688
+2026-10-28T18:54:44Z turn-end images=0 seconds=13 turn-max=3326349232 footprint=3326349232 sys-free=75 sys-wired=5504 sys-filebacked=641 compressions=19420657 decompressions=14299409 thermal=nominal
+2026-10-28T18:54:48Z background gpu-available=false foreground=false pip=false locked=false footprint=3336032176 sys-free=112 sys-wired=1986 sys-filebacked=787 compressions=19693071 decompressions=143
+2026-10-28T18:55:21Z background gpu-available=true foreground=true pip=false locked=false footprint=3300282288 sys-free=95 sys-wired=1856 sys-filebacked=812 compressions=19768667 decompressions=143873
+2026-10-28T18:55:55Z turn-start footprint=3303280560 sys-free=95 sys-wired=1681 sys-filebacked=881 compressions=19778106 decompressions=14400308 thermal=nominal
+2026-10-28T18:55:57Z background pip-will-start footprint=3336949680 sys-free=71 sys-wired=5283 sys-filebacked=459 compressions=19914137 decompressions=14734004
+2026-10-28T18:56:01Z turn-end images=0 seconds=6 turn-max=3340308400 footprint=3339095984 sys-free=89 sys-wired=5878 sys-filebacked=594 compressions=19964045 decompressions=14828911 thermal=nominal
+2026-10-28T18:56:07Z background pip-stopped footprint=3306753992 sys-free=125 sys-wired=1802 sys-filebacked=890 compressions=20220911 decompressions=14844825
+2026-10-28T18:57:19Z background gpu-available=false foreground=false pip=false locked=false footprint=3316191176 sys-free=156 sys-wired=1931 sys-filebacked=764 compressions=20309887 decompressions=149
+2026-10-28T18:57:20Z background gpu-available=true foreground=true pip=false locked=false footprint=3316862920 sys-free=97 sys-wired=1942 sys-filebacked=757 compressions=20312376 decompressions=149058
+2026-10-28T18:57:23Z model-unloaded model=gemma4 footprint=210175520 sys-free=3955 sys-wired=1662 sys-filebacked=773 compressions=20319009 decompressions=14908907
+2026-10-28T19:16:18Z background gpu-available=false foreground=false pip=false locked=false footprint=179094952 sys-free=252 sys-wired=2011 sys-filebacked=3033 compressions=20344650 decompressions=149
+2026-10-28T22:37:15Z background gpu-available=false foreground=false pip=false locked=false footprint=21464008 sys-free=110 sys-wired=1896 sys-filebacked=2248 compressions=22215918 decompressions=1606
+2026-10-28T22:37:25Z background gpu-available=true foreground=true pip=false locked=false footprint=22217672 sys-free=165 sys-wired=2028 sys-filebacked=1921 compressions=22223502 decompressions=160718
+2026-10-28T22:37:39Z background gpu-available=false foreground=false pip=false locked=false footprint=67404816 sys-free=276 sys-wired=1763 sys-filebacked=1960 compressions=22223502 decompressions=1607
+2026-10-28T22:37:39Z background phone-locked footprint=67273744 sys-free=247 sys-wired=1784 sys-filebacked=1978 compressions=22223502 decompressions=16076054
+2026-10-28T22:38:09Z background phone-unlocked footprint=64521232 sys-free=92 sys-wired=2076 sys-filebacked=1867 compressions=22223835 decompressions=16083630
+2026-10-28T22:38:09Z background gpu-available=true foreground=true pip=false locked=false footprint=64521232 sys-free=92 sys-wired=2076 sys-filebacked=1867 compressions=22223835 decompressions=1608363
+2026-10-28T22:38:10Z background gpu-available=false foreground=false pip=false locked=false footprint=42763280 sys-free=62 sys-wired=2390 sys-filebacked=1824 compressions=22237492 decompressions=16084
+2026-10-29T15:50:59Z model-ready model=supergemma4 load-seconds=2.2 path=~/Library/Application Support/TurboFieldfare/superge
+2026-10-29T15:51:00Z turn-start footprint=187713512 sys-free=43 sys-wired=1846 sys-filebacked=2308 compressions=29460158 decompressions=20588583 thermal=nominal
+2026-10-29T15:51:00Z background pip-possible=true footprint=187746280 sys-free=42 sys-wired=1846 sys-filebacked=2309 compressions=29460158 decompressions=20588614
+2026-10-29T15:51:12Z turn-end images=0 seconds=12 turn-max=3324563544 footprint=3324563544 sys-free=81 sys-wired=3275 sys-filebacked=668 compressions=29808548 decompressions=20662211 thermal=nominal
+2026-10-29T15:51:31Z turn-start footprint=3294728280 sys-free=101 sys-wired=1689 sys-filebacked=775 compressions=30116340 decompressions=20829657 thermal=nominal
+2026-10-29T15:51:59Z turn-end images=0 seconds=27 turn-max=3336179800 footprint=3335721048 sys-free=55 sys-wired=5553 sys-filebacked=490 compressions=30841125 decompressions=21767526 thermal=nominal
+2026-10-29T15:52:13Z background gpu-available=false foreground=false pip=false locked=false footprint=3308097624 sys-free=54 sys-wired=2359 sys-filebacked=365 compressions=31296785 decompressions=2193
+2026-10-29T15:54:19Z background gpu-available=false foreground=false pip=false locked=false footprint=25478064 sys-free=214 sys-wired=2138 sys-filebacked=2259 compressions=31624987 decompressions=2220
+2026-10-30T01:52:58Z model-ready model=gemma4 load-seconds=2.6 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-30T01:52:58Z turn-start footprint=181421960 sys-free=88 sys-wired=1691 sys-filebacked=2466 compressions=36231121 decompressions=24965096 thermal=serious
+2026-10-30T01:52:58Z background pip-possible=true footprint=181471112 sys-free=88 sys-wired=1691 sys-filebacked=2468 compressions=36231121 decompressions=24965103
+2026-10-30T01:54:05Z turn-end images=0 seconds=66 turn-max=3332476872 footprint=3332476872 sys-free=69 sys-wired=5597 sys-filebacked=523 compressions=37711616 decompressions=26258670 thermal=serious
+2026-10-30T01:54:12Z turn-start footprint=3303673800 sys-free=93 sys-wired=1646 sys-filebacked=808 compressions=37987435 decompressions=26297634 thermal=serious
+2026-10-30T01:54:20Z background pip-will-start footprint=3332935624 sys-free=53 sys-wired=5243 sys-filebacked=473 compressions=38406679 decompressions=26900385
+2026-10-30T01:54:54Z background pip-stopped footprint=3334197192 sys-free=59 sys-wired=5018 sys-filebacked=397 compressions=39813840 decompressions=28253636
+2026-10-30T01:54:55Z background pip-possible=false footprint=3334246344 sys-free=56 sys-wired=5120 sys-filebacked=396 compressions=39825849 decompressions=28268878
+2026-10-30T01:54:55Z background pip-possible=true footprint=3350302664 sys-free=50 sys-wired=5133 sys-filebacked=376 compressions=39833108 decompressions=28275202
+2026-10-30T01:55:42Z turn-end images=0 seconds=89 turn-max=3350269896 footprint=3323482056 sys-free=71 sys-wired=5041 sys-filebacked=491 compressions=41465777 decompressions=29886072 thermal=serious
+2026-10-30T02:00:34Z turn-start footprint=3306196984 sys-free=59 sys-wired=1686 sys-filebacked=706 compressions=41849026 decompressions=30067086 thermal=fair
+2026-10-30T02:01:23Z turn-end images=0 seconds=49 turn-max=3340275704 footprint=3336671224 sys-free=65 sys-wired=5387 sys-filebacked=515 compressions=43287059 decompressions=31686623 thermal=fair
+2026-10-30T02:01:35Z turn-start footprint=3308818448 sys-free=63 sys-wired=1684 sys-filebacked=748 compressions=43591588 decompressions=31759836 thermal=fair
+2026-10-30T02:02:37Z turn-end images=0 seconds=61 turn-max=3342159888 footprint=3339112464 sys-free=90 sys-wired=4544 sys-filebacked=541 compressions=45181537 decompressions=33512545 thermal=fair
+2026-10-30T02:04:00Z background gpu-available=false foreground=false pip=false locked=false footprint=3311079440 sys-free=71 sys-wired=1888 sys-filebacked=642 compressions=45598919 decompressions=3371
+2026-10-30T16:21:57Z background gpu-available=false foreground=false pip=false locked=false footprint=41681888 sys-free=300 sys-wired=1781 sys-filebacked=2500 compressions=2354776 decompressions=15320
+2026-10-30T16:21:57Z background phone-locked footprint=40666080 sys-free=314 sys-wired=1773 sys-filebacked=2512 compressions=2354776 decompressions=1532240
+2026-10-30T16:22:56Z background phone-unlocked footprint=34587616 sys-free=75 sys-wired=2087 sys-filebacked=2424 compressions=2355775 decompressions=1532756
+2026-10-30T16:22:56Z background gpu-available=true foreground=true pip=false locked=false footprint=34587616 sys-free=75 sys-wired=2087 sys-filebacked=2424 compressions=2355775 decompressions=1532756
+2026-10-30T16:23:11Z background gpu-available=false foreground=false pip=false locked=false footprint=43844600 sys-free=366 sys-wired=1754 sys-filebacked=2494 compressions=2360820 decompressions=15334
+2026-10-30T16:23:11Z background phone-locked footprint=43795448 sys-free=397 sys-wired=1709 sys-filebacked=2491 compressions=2360820 decompressions=1533501
+2026-10-30T16:24:00Z background phone-unlocked footprint=42828792 sys-free=222 sys-wired=2018 sys-filebacked=2511 compressions=2360820 decompressions=1533583
+2026-10-30T16:24:00Z background gpu-available=true foreground=true pip=false locked=false footprint=42828792 sys-free=222 sys-wired=2018 sys-filebacked=2511 compressions=2360820 decompressions=1533583
+2026-10-30T16:25:25Z background gpu-available=false foreground=false pip=false locked=false footprint=44270584 sys-free=203 sys-wired=1942 sys-filebacked=2578 compressions=2361163 decompressions=15343
+2026-10-30T16:25:25Z background phone-locked footprint=44303352 sys-free=174 sys-wired=1971 sys-filebacked=2551 compressions=2361163 decompressions=1534379
+2026-10-30T16:26:04Z background phone-unlocked footprint=46056440 sys-free=619 sys-wired=2873 sys-filebacked=1832 compressions=2384647 decompressions=1546689
+2026-10-30T16:26:04Z background gpu-available=true foreground=true pip=false locked=false footprint=46056440 sys-free=619 sys-wired=2873 sys-filebacked=1832 compressions=2384647 decompressions=1546689
+2026-10-30T16:26:04Z background gpu-available=false foreground=false pip=false locked=false footprint=46056440 sys-free=621 sys-wired=2873 sys-filebacked=1832 compressions=2384647 decompressions=15467
+2026-10-30T17:12:29Z background phone-locked footprint=37290976 sys-free=410 sys-wired=1831 sys-filebacked=2380 compressions=2681505 decompressions=1748888
+2026-10-30T17:12:29Z background gpu-available=false foreground=true pip=false locked=true footprint=37389280 sys-free=410 sys-wired=1831 sys-filebacked=2380 compressions=2681505 decompressions=1748888
+2026-10-30T17:13:21Z background phone-unlocked footprint=38732768 sys-free=219 sys-wired=2117 sys-filebacked=2320 compressions=2681505 decompressions=1749697
+2026-10-30T17:13:21Z background gpu-available=true foreground=true pip=false locked=false footprint=38732768 sys-free=219 sys-wired=2117 sys-filebacked=2320 compressions=2681505 decompressions=1749697
+2026-10-30T17:13:24Z background gpu-available=false foreground=false pip=false locked=false footprint=38568928 sys-free=105 sys-wired=2005 sys-filebacked=2182 compressions=2681505 decompressions=17502
+2026-10-30T17:13:30Z background gpu-available=true foreground=true pip=false locked=false footprint=39994336 sys-free=187 sys-wired=2021 sys-filebacked=2208 compressions=2681505 decompressions=1750381
+2026-10-30T17:13:39Z background gpu-available=false foreground=false pip=false locked=false footprint=43680736 sys-free=408 sys-wired=1821 sys-filebacked=2156 compressions=2681505 decompressions=17504
+2026-10-30T17:13:39Z background phone-locked footprint=45155320 sys-free=448 sys-wired=1777 sys-filebacked=2159 compressions=2681505 decompressions=1750441
+2026-10-30T17:22:15Z background phone-unlocked footprint=43713528 sys-free=49 sys-wired=2031 sys-filebacked=2215 compressions=2681518 decompressions=1753188
+2026-10-30T17:22:15Z background gpu-available=true foreground=true pip=false locked=false footprint=43713528 sys-free=47 sys-wired=2034 sys-filebacked=2215 compressions=2681520 decompressions=1753188
+2026-10-30T17:22:15Z background gpu-available=false foreground=false pip=false locked=false footprint=43713528 sys-free=51 sys-wired=2054 sys-filebacked=2197 compressions=2682047 decompressions=175318
+2026-10-30T17:23:25Z background gpu-available=true foreground=true pip=false locked=false footprint=44205048 sys-free=200 sys-wired=2122 sys-filebacked=2007 compressions=2692080 decompressions=1760808
+2026-10-30T17:23:25Z background phone-unlocked footprint=44205048 sys-free=175 sys-wired=2140 sys-filebacked=2011 compressions=2692080 decompressions=1760811
+2026-10-30T17:23:58Z background phone-locked footprint=44663800 sys-free=564 sys-wired=1805 sys-filebacked=1966 compressions=2693030 decompressions=1760885
+2026-10-30T17:23:58Z background gpu-available=false foreground=true pip=false locked=true footprint=44680184 sys-free=564 sys-wired=1805 sys-filebacked=1966 compressions=2693030 decompressions=1760885
+2026-10-30T17:25:54Z background phone-unlocked footprint=44549112 sys-free=296 sys-wired=2120 sys-filebacked=2112 compressions=2693030 decompressions=1761480
+2026-10-30T17:25:54Z background gpu-available=true foreground=true pip=false locked=false footprint=44549112 sys-free=297 sys-wired=2120 sys-filebacked=2112 compressions=2693030 decompressions=1761480
+2026-10-30T17:25:56Z background gpu-available=false foreground=false pip=false locked=false footprint=44631032 sys-free=143 sys-wired=2033 sys-filebacked=1994 compressions=2693176 decompressions=17615
+2026-10-30T18:19:55Z background gpu-available=false foreground=false pip=false locked=false footprint=31818744 sys-free=147 sys-wired=2060 sys-filebacked=2052 compressions=3333407 decompressions=21700
+2026-10-30T18:19:59Z background gpu-available=true foreground=true pip=false locked=false footprint=33719288 sys-free=158 sys-wired=2123 sys-filebacked=2047 compressions=3333766 decompressions=2170101
+2026-10-30T18:20:18Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-30T18:20:26Z turn-start footprint=140543928 sys-free=183 sys-wired=1760 sys-filebacked=2599 compressions=3354526 decompressions=2170923 thermal=nominal
+2026-10-30T18:20:26Z background pip-possible=true footprint=140560312 sys-free=184 sys-wired=1760 sys-filebacked=2599 compressions=3354526 decompressions=2170928
+2026-10-30T18:20:47Z turn-end images=0 seconds=21 turn-max=3333050360 footprint=3333050360 sys-free=84 sys-wired=4918 sys-filebacked=590 compressions=3990819 decompressions=2599637 thermal=nominal
+2026-10-30T18:20:50Z background gpu-available=false foreground=false pip=false locked=false footprint=3307687928 sys-free=105 sys-wired=1950 sys-filebacked=737 compressions=4219880 decompressions=2641
+2026-10-30T18:20:56Z background gpu-available=false foreground=false pip=false locked=false footprint=22414232 sys-free=2995 sys-wired=1996 sys-filebacked=1517 compressions=4304778 decompressions=2736
+2026-10-30T18:22:43Z background gpu-available=true foreground=true pip=false locked=false footprint=22676376 sys-free=378 sys-wired=1878 sys-filebacked=2255 compressions=4316874 decompressions=2777855
+2026-10-30T18:22:44Z background phone-unlocked footprint=22692760 sys-free=343 sys-wired=1922 sys-filebacked=2255 compressions=4316874 decompressions=2777863
+2026-10-30T18:23:15Z background gpu-available=false foreground=false pip=false locked=false footprint=42746896 sys-free=270 sys-wired=1927 sys-filebacked=2258 compressions=4316874 decompressions=27802
+2026-10-30T18:23:15Z background gpu-available=true foreground=true pip=false locked=false footprint=43762704 sys-free=212 sys-wired=1969 sys-filebacked=2260 compressions=4316874 decompressions=2780276
+2026-10-30T18:23:19Z background gpu-available=false foreground=false pip=false locked=false footprint=39339024 sys-free=230 sys-wired=2007 sys-filebacked=2273 compressions=4316874 decompressions=27803
+2026-10-30T18:23:19Z background gpu-available=true foreground=true pip=false locked=false footprint=39601168 sys-free=285 sys-wired=1955 sys-filebacked=2271 compressions=4316874 decompressions=2780344
+2026-10-30T18:23:23Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-30T18:23:25Z turn-start footprint=166479776 sys-free=76 sys-wired=1758 sys-filebacked=3064 compressions=4340139 decompressions=2780405 thermal=nominal
+2026-10-30T18:23:25Z background pip-possible=true footprint=166496160 sys-free=77 sys-wired=1758 sys-filebacked=3065 compressions=4340139 decompressions=2780411
+2026-10-30T18:24:22Z turn-end images=0 seconds=57 turn-max=3347419152 footprint=3347419152 sys-free=97 sys-wired=5320 sys-filebacked=651 compressions=5156758 decompressions=3440550 thermal=nominal
+2026-10-30T18:24:45Z background gpu-available=false foreground=false pip=false locked=false footprint=3320369168 sys-free=121 sys-wired=2163 sys-filebacked=650 compressions=5562423 decompressions=3582
+2026-10-30T18:24:48Z background gpu-available=true foreground=true pip=false locked=false footprint=3316994064 sys-free=187 sys-wired=1884 sys-filebacked=855 compressions=5580786 decompressions=361405
+2026-10-30T18:24:50Z background gpu-available=false foreground=false pip=false locked=false footprint=3321204752 sys-free=97 sys-wired=1865 sys-filebacked=797 compressions=5604114 decompressions=36315
+2026-10-30T18:26:04Z background gpu-available=false foreground=false pip=false locked=false footprint=36291504 sys-free=3032 sys-wired=2131 sys-filebacked=1517 compressions=5713672 decompressions=3727
+2026-10-30T18:27:40Z background gpu-available=true foreground=true pip=false locked=false footprint=38470576 sys-free=2559 sys-wired=2115 sys-filebacked=2029 compressions=5713672 decompressions=374080
+2026-10-30T18:27:47Z background gpu-available=false foreground=false pip=false locked=false footprint=40829944 sys-free=2271 sys-wired=2112 sys-filebacked=2210 compressions=5713672 decompressions=3742
+2026-10-30T18:31:39Z background gpu-available=true foreground=true pip=false locked=false footprint=40059896 sys-free=1119 sys-wired=2188 sys-filebacked=2766 compressions=5713672 decompressions=375069
+2026-10-30T18:31:44Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-10-30T18:31:45Z turn-start footprint=186566560 sys-free=66 sys-wired=1877 sys-filebacked=2848 compressions=5717124 decompressions=3752091 thermal=nominal
+2026-10-30T18:31:45Z background pip-possible=true footprint=186599328 sys-free=65 sys-wired=1877 sys-filebacked=2849 compressions=5717124 decompressions=3752102
+2026-10-30T18:31:49Z background gpu-available=false foreground=false pip=false locked=false footprint=927369528 sys-free=166 sys-wired=3959 sys-filebacked=1633 compressions=5762842 decompressions=3756
+2026-10-30T18:31:49Z background pip-will-start footprint=1027672448 sys-free=192 sys-wired=3770 sys-filebacked=1682 compressions=5770613 decompressions=3757752
+2026-10-30T18:31:49Z background gpu-available=true foreground=false pip=true locked=false footprint=1027672448 sys-free=194 sys-wired=3763 sys-filebacked=1682 compressions=5770613 decompressions=37577
+2026-10-30T18:31:59Z turn-end images=0 seconds=14 turn-max=3354464248 footprint=3338801144 sys-free=45 sys-wired=5527 sys-filebacked=413 compressions=6105303 decompressions=3990223 thermal=nominal
+2026-10-30T18:32:00Z background pip-stopped footprint=3338997752 sys-free=71 sys-wired=5391 sys-filebacked=435 compressions=6110297 decompressions=3995482
+2026-10-30T18:32:01Z background gpu-available=false foreground=false pip=false locked=false footprint=3313831928 sys-free=114 sys-wired=2097 sys-filebacked=558 compressions=6285737 decompressions=4029
+2026-10-30T18:36:59Z background gpu-available=false foreground=false pip=false locked=false footprint=36144072 sys-free=519 sys-wired=2715 sys-filebacked=2349 compressions=6556537 decompressions=41838
+2026-10-30T18:43:11Z background gpu-available=true foreground=true pip=false locked=false footprint=33309640 sys-free=201 sys-wired=2315 sys-filebacked=2606 compressions=6689594 decompressions=4280963
+2026-10-30T18:43:11Z background phone-unlocked footprint=34341832 sys-free=195 sys-wired=2315 sys-filebacked=2608 compressions=6689594 decompressions=4281214
+2026-10-30T18:43:23Z background gpu-available=false foreground=false pip=false locked=false footprint=38437832 sys-free=267 sys-wired=2144 sys-filebacked=2644 compressions=6689594 decompressions=42826
+2026-10-30T18:43:24Z background gpu-available=true foreground=true pip=false locked=false footprint=38749128 sys-free=234 sys-wired=2188 sys-filebacked=2642 compressions=6689594 decompressions=4282679
+2026-10-30T18:44:05Z background gpu-available=false foreground=false pip=false locked=false footprint=41124808 sys-free=141 sys-wired=2150 sys-filebacked=2567 compressions=6689594 decompressions=42868
+2026-10-30T19:24:25Z background gpu-available=false foreground=false pip=false locked=false footprint=37340128 sys-free=372 sys-wired=3818 sys-filebacked=1510 compressions=7319928 decompressions=46105
+2026-10-30T19:31:53Z background gpu-available=false foreground=false pip=false locked=false footprint=22496200 sys-free=2166 sys-wired=1952 sys-filebacked=2635 compressions=9088658 decompressions=6083
+2026-10-30T19:40:23Z background gpu-available=true foreground=true pip=false locked=false footprint=21840840 sys-free=351 sys-wired=2125 sys-filebacked=2689 compressions=9292216 decompressions=6161522
+2026-10-30T19:40:23Z background phone-unlocked footprint=22971336 sys-free=370 sys-wired=2100 sys-filebacked=2690 compressions=9292216 decompressions=6161649
+2026-10-30T19:40:39Z background gpu-available=false foreground=false pip=false locked=false footprint=38028280 sys-free=432 sys-wired=1991 sys-filebacked=2773 compressions=9294618 decompressions=61625
+2026-10-31T02:29:22Z background gpu-available=true foreground=true pip=false locked=false footprint=36291576 sys-free=156 sys-wired=2038 sys-filebacked=3224 compressions=10860693 decompressions=716526
+2026-10-31T02:29:22Z background phone-unlocked footprint=37438456 sys-free=155 sys-wired=2038 sys-filebacked=3218 compressions=10860693 decompressions=7165586
+2026-10-31T02:29:51Z background gpu-available=false foreground=false pip=false locked=false footprint=50086904 sys-free=487 sys-wired=2826 sys-filebacked=1952 compressions=10898204 decompressions=7185
+2026-10-31T02:32:30Z background gpu-available=true foreground=true pip=false locked=false footprint=48825336 sys-free=943 sys-wired=2196 sys-filebacked=2104 compressions=10943964 decompressions=721105
+2026-10-31T02:32:44Z background gpu-available=false foreground=false pip=false locked=false footprint=53478392 sys-free=674 sys-wired=2972 sys-filebacked=1729 compressions=10945605 decompressions=7223
+2026-10-31T02:33:39Z background gpu-available=true foreground=true pip=false locked=false footprint=50070520 sys-free=1395 sys-wired=2060 sys-filebacked=2148 compressions=10956868 decompressions=72272
+2026-10-31T02:36:13Z background gpu-available=false foreground=false pip=false locked=false footprint=54215672 sys-free=1281 sys-wired=1779 sys-filebacked=2249 compressions=10956868 decompressions=722
+2026-10-31T02:36:13Z background phone-locked footprint=54215672 sys-free=1220 sys-wired=1770 sys-filebacked=2324 compressions=10956868 decompressions=7230921
+2026-10-31T03:02:16Z background phone-unlocked footprint=53658616 sys-free=654 sys-wired=2090 sys-filebacked=2627 compressions=10956880 decompressions=7248298
+2026-10-31T03:02:16Z background gpu-available=true foreground=true pip=false locked=false footprint=53658616 sys-free=654 sys-wired=2090 sys-filebacked=2627 compressions=10956880 decompressions=724829
+2026-10-31T03:02:18Z background gpu-available=false foreground=false pip=false locked=false footprint=54641656 sys-free=786 sys-wired=2232 sys-filebacked=2009 compressions=10956880 decompressions=7248
+2026-11-03T00:30:51Z background gpu-available=false foreground=false pip=false locked=false footprint=21939120 sys-free=94 sys-wired=1961 sys-filebacked=2830 compressions=984589 decompressions=526154
+2026-11-03T00:30:54Z background gpu-available=true foreground=true pip=false locked=false footprint=22774704 sys-free=190 sys-wired=1806 sys-filebacked=2872 compressions=985341 decompressions=527691
+2026-11-03T00:31:06Z model-ready model=gemma4 load-seconds=5.5 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-03T00:31:12Z turn-start footprint=143493000 sys-free=55 sys-wired=1713 sys-filebacked=3178 compressions=1038921 decompressions=531096 thermal=nominal
+2026-11-03T00:31:12Z background pip-possible=true footprint=143542152 sys-free=63 sys-wired=1713 sys-filebacked=3172 compressions=1038921 decompressions=531125
+2026-11-03T00:31:29Z turn-end images=0 seconds=17 turn-max=3307245512 footprint=3307245512 sys-free=67 sys-wired=3208 sys-filebacked=745 compressions=1338958 decompressions=558546 thermal=nominal
+2026-11-03T00:32:40Z turn-start footprint=3277443016 sys-free=98 sys-wired=1603 sys-filebacked=1162 compressions=1627670 decompressions=764683 thermal=nominal
+2026-11-03T00:33:44Z turn-end images=0 seconds=63 turn-max=3340013512 footprint=3331067848 sys-free=87 sys-wired=5409 sys-filebacked=741 compressions=3181798 decompressions=2485620 thermal=fair
+2026-11-03T01:29:42Z model-ready model=gemma4 load-seconds=2.4 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-03T02:19:24Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-03T02:19:25Z turn-start footprint=194348984 sys-free=42 sys-wired=1713 sys-filebacked=2763 compressions=4150432 decompressions=3092558 thermal=nominal
+2026-11-03T02:19:25Z background pip-possible=true footprint=194332600 sys-free=42 sys-wired=1713 sys-filebacked=2763 compressions=4150432 decompressions=3092567
+2026-11-03T02:20:23Z turn-end images=0 seconds=58 turn-max=3372453880 footprint=3334950904 sys-free=72 sys-wired=5651 sys-filebacked=774 compressions=4649527 decompressions=3468835 thermal=nominal
+2026-11-03T02:27:56Z background gpu-available=false foreground=false pip=false locked=false footprint=3308982264 sys-free=83 sys-wired=1813 sys-filebacked=798 compressions=5055175 decompressions=35760
+2026-11-03T03:11:03Z background gpu-available=false foreground=false pip=false locked=false footprint=34243576 sys-free=126 sys-wired=2087 sys-filebacked=2277 compressions=7347690 decompressions=53817
+2026-11-03T03:11:05Z background gpu-available=true foreground=true pip=false locked=false footprint=35472376 sys-free=304 sys-wired=1812 sys-filebacked=2266 compressions=7347884 decompressions=5381822
+2026-11-03T03:11:17Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-03T03:11:21Z turn-start footprint=154617760 sys-free=52 sys-wired=1611 sys-filebacked=2652 compressions=7359212 decompressions=5382276 thermal=nominal
+2026-11-03T03:11:21Z background pip-possible=true footprint=154634144 sys-free=53 sys-wired=1611 sys-filebacked=2653 compressions=7359212 decompressions=5382276
+2026-11-03T03:17:50Z turn-end images=0 seconds=389 turn-max=3342618664 footprint=3341766696 sys-free=52 sys-wired=5332 sys-filebacked=919 compressions=7838581 decompressions=5789454 thermal=fair
+2026-11-03T03:43:42Z background gpu-available=false foreground=false pip=false locked=false footprint=3324153896 sys-free=99 sys-wired=1933 sys-filebacked=791 compressions=8813946 decompressions=63811
+2026-11-03T13:14:57Z background gpu-available=false foreground=false pip=false locked=false footprint=60736456 sys-free=82 sys-wired=2055 sys-filebacked=2899 compressions=15650006 decompressions=10487
+2026-11-03T13:14:58Z background gpu-available=true foreground=true pip=false locked=false footprint=58983368 sys-free=200 sys-wired=1979 sys-filebacked=2922 compressions=15657655 decompressions=104881
+2026-11-03T13:15:02Z background gpu-available=false foreground=false pip=false locked=false footprint=36406216 sys-free=244 sys-wired=1969 sys-filebacked=2937 compressions=15658640 decompressions=1048
+2026-11-03T13:15:15Z background gpu-available=true foreground=true pip=false locked=false footprint=34079688 sys-free=101 sys-wired=2238 sys-filebacked=2492 compressions=15670763 decompressions=104941
+2026-11-03T13:28:51Z background gpu-available=false foreground=false pip=false locked=false footprint=35767240 sys-free=415 sys-wired=2031 sys-filebacked=3140 compressions=15693456 decompressions=1051
+2026-11-03T13:39:52Z background gpu-available=false foreground=false pip=false locked=false footprint=28836784 sys-free=1013 sys-wired=1943 sys-filebacked=2710 compressions=94591 decompressions=15796
+2026-11-03T13:45:36Z background phone-locked footprint=28902296 sys-free=384 sys-wired=1893 sys-filebacked=2953 compressions=273972 decompressions=95274
+2026-11-03T13:46:52Z background phone-unlocked footprint=29492144 sys-free=229 sys-wired=2281 sys-filebacked=2735 compressions=337811 decompressions=126249
+2026-11-03T13:46:52Z background phone-unlocked footprint=29459376 sys-free=230 sys-wired=2281 sys-filebacked=2737 compressions=337811 decompressions=126395
+2026-11-03T13:49:01Z model-ready model=gemma4 load-seconds=1.6 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-03T13:49:02Z turn-start footprint=230705008 sys-free=85 sys-wired=1834 sys-filebacked=2974 compressions=379293 decompressions=152344 thermal=nominal
+2026-11-03T13:49:02Z background pip-possible=true footprint=230672240 sys-free=89 sys-wired=1834 sys-filebacked=2975 compressions=379642 decompressions=152349
+2026-11-03T13:54:12Z turn-end images=0 seconds=310 turn-max=3485077544 footprint=3325071400 sys-free=66 sys-wired=5652 sys-filebacked=661 compressions=1466574 decompressions=1136194 thermal=nominal
+2026-11-03T13:57:29Z background gpu-available=false foreground=false pip=false locked=false footprint=3342880856 sys-free=104 sys-wired=1680 sys-filebacked=743 compressions=1785906 decompressions=1172
+2026-11-03T14:25:30Z background gpu-available=false foreground=false pip=false locked=false footprint=47219632 sys-free=141 sys-wired=1920 sys-filebacked=3087 compressions=1935055 decompressions=13267
+2026-11-03T14:38:31Z background gpu-available=true foreground=true pip=false locked=false footprint=47891400 sys-free=191 sys-wired=3645 sys-filebacked=2288 compressions=2014076 decompressions=1357795
+2026-11-03T14:38:31Z background phone-unlocked footprint=51594184 sys-free=194 sys-wired=3646 sys-filebacked=2289 compressions=2015178 decompressions=1358001
+2026-11-03T14:38:41Z background phone-locked footprint=46564296 sys-free=836 sys-wired=2811 sys-filebacked=2601 compressions=2027064 decompressions=1363478
+2026-11-03T14:38:41Z background gpu-available=false foreground=true pip=false locked=true footprint=46564296 sys-free=835 sys-wired=2811 sys-filebacked=2601 compressions=2027064 decompressions=1363505
+2026-11-03T15:02:05Z background phone-unlocked footprint=44139464 sys-free=686 sys-wired=1973 sys-filebacked=3139 compressions=2049403 decompressions=1389269
+2026-11-03T15:02:05Z background gpu-available=true foreground=true pip=false locked=false footprint=44205000 sys-free=589 sys-wired=2057 sys-filebacked=3145 compressions=2049403 decompressions=1390826
+2026-11-03T15:02:06Z background gpu-available=false foreground=false pip=false locked=false footprint=47236040 sys-free=391 sys-wired=1903 sys-filebacked=3201 compressions=2050160 decompressions=13943
+2026-11-03T16:54:03Z background phone-unlocked footprint=44975048 sys-free=155 sys-wired=1923 sys-filebacked=2684 compressions=2448232 decompressions=1697095
+2026-11-03T16:54:03Z background gpu-available=true foreground=true pip=false locked=false footprint=45024200 sys-free=99 sys-wired=1953 sys-filebacked=2701 compressions=2448232 decompressions=1698562
+2026-11-03T16:54:10Z background gpu-available=false foreground=false pip=false locked=false footprint=48579528 sys-free=175 sys-wired=2093 sys-filebacked=2581 compressions=2453690 decompressions=17021
+2026-11-03T17:57:54Z background phone-unlocked footprint=46023624 sys-free=337 sys-wired=2070 sys-filebacked=2372 compressions=2928667 decompressions=2026415
+2026-11-04T15:53:52Z background phone-unlocked footprint=46236616 sys-free=343 sys-wired=1769 sys-filebacked=2610 compressions=7594977 decompressions=4998113
+2026-11-04T15:53:52Z background gpu-available=true foreground=true pip=false locked=false footprint=46465992 sys-free=259 sys-wired=1852 sys-filebacked=2653 compressions=7594977 decompressions=4999129
+2026-11-04T15:53:59Z background gpu-available=false foreground=false pip=false locked=false footprint=63357920 sys-free=91 sys-wired=1985 sys-filebacked=2552 compressions=7594977 decompressions=500028
+2026-11-04T15:54:05Z background gpu-available=true foreground=true pip=false locked=false footprint=63390688 sys-free=191 sys-wired=1826 sys-filebacked=2564 compressions=7594977 decompressions=5000459
+2026-11-04T15:54:09Z background gpu-available=false foreground=false pip=false locked=false footprint=62997472 sys-free=116 sys-wired=1994 sys-filebacked=2453 compressions=7594977 decompressions=50027
+2026-11-04T16:22:28Z background gpu-available=true foreground=true pip=false locked=false footprint=50906080 sys-free=324 sys-wired=1983 sys-filebacked=1784 compressions=7734074 decompressions=5094339
+2026-11-04T16:22:28Z background phone-unlocked footprint=61047776 sys-free=253 sys-wired=2041 sys-filebacked=1789 compressions=7734074 decompressions=5094648
+2026-11-04T16:31:37Z background gpu-available=false foreground=false pip=false locked=false footprint=61539296 sys-free=54 sys-wired=1960 sys-filebacked=1797 compressions=7734074 decompressions=510191
+2026-11-04T16:32:44Z background gpu-available=true foreground=true pip=false locked=false footprint=61572064 sys-free=324 sys-wired=1898 sys-filebacked=1773 compressions=7764519 decompressions=5113808
+2026-11-04T16:32:50Z background gpu-available=false foreground=false pip=false locked=false footprint=71975904 sys-free=119 sys-wired=2122 sys-filebacked=1741 compressions=7767840 decompressions=51157
+2026-11-04T16:33:06Z background gpu-available=true foreground=true pip=false locked=false footprint=66847712 sys-free=198 sys-wired=2016 sys-filebacked=1773 compressions=7767840 decompressions=5116239
+2026-11-04T16:33:08Z background gpu-available=false foreground=false pip=false locked=false footprint=66061280 sys-free=200 sys-wired=2112 sys-filebacked=1762 compressions=7767840 decompressions=51162
+2026-11-04T16:34:37Z background gpu-available=true foreground=true pip=false locked=false footprint=54313952 sys-free=192 sys-wired=1970 sys-filebacked=1924 compressions=7811546 decompressions=5143189
+2026-11-04T16:34:37Z background phone-unlocked footprint=64127968 sys-free=168 sys-wired=2003 sys-filebacked=1893 compressions=7812956 decompressions=5143693
+2026-11-04T16:34:43Z background gpu-available=false foreground=false pip=false locked=false footprint=69698528 sys-free=133 sys-wired=2210 sys-filebacked=1843 compressions=7818101 decompressions=51448
+2026-11-04T16:34:49Z background gpu-available=true foreground=true pip=false locked=false footprint=67027936 sys-free=158 sys-wired=2004 sys-filebacked=1784 compressions=7818101 decompressions=5145177
+2026-11-04T16:35:00Z background gpu-available=false foreground=false pip=false locked=false footprint=69534688 sys-free=132 sys-wired=2130 sys-filebacked=1793 compressions=7818101 decompressions=51454
+2026-11-04T16:35:44Z background gpu-available=true foreground=true pip=false locked=false footprint=66192352 sys-free=164 sys-wired=1952 sys-filebacked=1771 compressions=7818101 decompressions=5146289
+2026-11-04T16:35:53Z background gpu-available=false foreground=false pip=false locked=false footprint=68633544 sys-free=93 sys-wired=2076 sys-filebacked=1756 compressions=7818200 decompressions=514636
+2026-11-04T16:36:35Z background gpu-available=true foreground=true pip=false locked=false footprint=65618888 sys-free=91 sys-wired=1957 sys-filebacked=1763 compressions=7818200 decompressions=5147725
+2026-11-04T16:36:38Z background gpu-available=false foreground=false pip=false locked=false footprint=67093448 sys-free=199 sys-wired=1859 sys-filebacked=1794 compressions=7819882 decompressions=51481
+2026-11-04T16:36:39Z background phone-locked footprint=67093448 sys-free=222 sys-wired=1831 sys-filebacked=1830 compressions=7819882 decompressions=5149717
+2026-11-04T16:41:46Z background phone-unlocked footprint=67453920 sys-free=71 sys-wired=2156 sys-filebacked=1850 compressions=7840317 decompressions=5165873
+2026-11-04T16:41:46Z background gpu-available=true foreground=true pip=false locked=false footprint=67453920 sys-free=71 sys-wired=2156 sys-filebacked=1850 compressions=7840541 decompressions=5165873
+2026-11-04T16:41:58Z background gpu-available=false foreground=false pip=false locked=false footprint=67748832 sys-free=443 sys-wired=1813 sys-filebacked=1915 compressions=7847990 decompressions=51673
+2026-11-04T16:41:58Z background phone-locked footprint=68109280 sys-free=469 sys-wired=1756 sys-filebacked=1905 compressions=7847990 decompressions=5167505
+2026-11-04T16:42:45Z background phone-unlocked footprint=55673824 sys-free=232 sys-wired=2060 sys-filebacked=1892 compressions=7847990 decompressions=5170085
+2026-11-04T16:42:45Z background gpu-available=true foreground=true pip=false locked=false footprint=68158432 sys-free=242 sys-wired=2046 sys-filebacked=1893 compressions=7847990 decompressions=5170086
+2026-11-04T16:42:57Z background gpu-available=false foreground=false pip=false locked=false footprint=63718368 sys-free=463 sys-wired=1819 sys-filebacked=1789 compressions=7851149 decompressions=51705
+2026-11-04T16:42:57Z background phone-locked footprint=63718368 sys-free=493 sys-wired=1755 sys-filebacked=1787 compressions=7851149 decompressions=5170553
+2026-11-04T17:40:17Z background gpu-available=false foreground=false pip=false locked=false footprint=42566552 sys-free=158 sys-wired=2083 sys-filebacked=2675 compressions=8012609 decompressions=52617
+2026-11-04T23:16:50Z background gpu-available=false foreground=false pip=false locked=false footprint=22823856 sys-free=455 sys-wired=1926 sys-filebacked=3316 compressions=27414357 decompressions=2597
+2026-11-04T23:20:48Z background gpu-available=false foreground=false pip=false locked=false footprint=21808048 sys-free=114 sys-wired=1987 sys-filebacked=3288 compressions=27415234 decompressions=2598
+2026-11-06T15:22:56Z background gpu-available=false foreground=false pip=false locked=false footprint=23741312 sys-free=39 sys-wired=2117 sys-filebacked=2631 compressions=13559552 decompressions=10399
+2026-11-06T15:23:02Z background gpu-available=true foreground=true pip=false locked=false footprint=24986496 sys-free=153 sys-wired=2141 sys-filebacked=2512 compressions=13581250 decompressions=104060
+2026-11-06T15:23:05Z background gpu-available=false foreground=false pip=false locked=false footprint=25068416 sys-free=169 sys-wired=2072 sys-filebacked=2528 compressions=13582180 decompressions=1040
+2026-11-06T15:23:19Z background gpu-available=false foreground=false pip=false locked=false footprint=42009520 sys-free=195 sys-wired=2026 sys-filebacked=2583 compressions=13582180 decompressions=1040
+2026-11-06T15:23:26Z background gpu-available=true foreground=true pip=false locked=false footprint=42877896 sys-free=124 sys-wired=2059 sys-filebacked=2524 compressions=13582180 decompressions=104085
+2026-11-06T15:23:29Z background gpu-available=false foreground=false pip=false locked=false footprint=44958664 sys-free=115 sys-wired=2036 sys-filebacked=2508 compressions=13582180 decompressions=1040
+2026-11-06T15:23:41Z background gpu-available=true foreground=true pip=false locked=false footprint=43123656 sys-free=86 sys-wired=2116 sys-filebacked=2383 compressions=13582180 decompressions=1040890
+2026-11-06T15:23:56Z background gpu-available=false foreground=false pip=false locked=false footprint=42025928 sys-free=128 sys-wired=2068 sys-filebacked=2401 compressions=13582180 decompressions=1040
+2026-11-06T15:24:18Z background gpu-available=true foreground=true pip=false locked=false footprint=41599944 sys-free=43 sys-wired=2100 sys-filebacked=2395 compressions=13582180 decompressions=1041027
+2026-11-06T15:24:21Z background gpu-available=false foreground=false pip=false locked=false footprint=41812936 sys-free=188 sys-wired=1961 sys-filebacked=2387 compressions=13582180 decompressions=1041
+2026-11-06T15:24:22Z background gpu-available=true foreground=true pip=false locked=false footprint=41649096 sys-free=95 sys-wired=1904 sys-filebacked=2451 compressions=13582180 decompressions=1041089
+2026-11-06T15:24:24Z background gpu-available=false foreground=false pip=false locked=false footprint=41862088 sys-free=130 sys-wired=1979 sys-filebacked=2427 compressions=13583410 decompressions=1041
+2026-11-06T15:24:27Z background gpu-available=true foreground=true pip=false locked=false footprint=41698248 sys-free=129 sys-wired=2071 sys-filebacked=2405 compressions=13584569 decompressions=104113
+2026-11-06T15:24:29Z background gpu-available=false foreground=false pip=false locked=false footprint=41763784 sys-free=171 sys-wired=2019 sys-filebacked=2411 compressions=13584569 decompressions=1041
+2026-11-06T15:24:31Z background gpu-available=true foreground=true pip=false locked=false footprint=41550792 sys-free=214 sys-wired=1915 sys-filebacked=2417 compressions=13584569 decompressions=104113
+2026-11-06T15:24:34Z background gpu-available=false foreground=false pip=false locked=false footprint=41731016 sys-free=208 sys-wired=1959 sys-filebacked=2430 compressions=13584569 decompressions=1041
+2026-11-06T15:27:01Z background gpu-available=true foreground=true pip=false locked=false footprint=39650248 sys-free=289 sys-wired=1862 sys-filebacked=2530 compressions=13598399 decompressions=104256
+2026-11-06T15:27:04Z background gpu-available=false foreground=false pip=false locked=false footprint=43549640 sys-free=249 sys-wired=1781 sys-filebacked=2616 compressions=13598399 decompressions=1042
+2026-11-06T15:27:04Z background phone-locked footprint=43746248 sys-free=215 sys-wired=1766 sys-filebacked=2670 compressions=13598399 decompressions=10430465
+2026-11-06T15:27:18Z background phone-unlocked footprint=43451336 sys-free=197 sys-wired=2145 sys-filebacked=2731 compressions=13641076 decompressions=10447934
+2026-11-06T15:27:18Z background gpu-available=true foreground=true pip=false locked=false footprint=43451336 sys-free=214 sys-wired=2145 sys-filebacked=2713 compressions=13641076 decompressions=104479
+2026-11-06T15:43:06Z background gpu-available=false foreground=false pip=false locked=false footprint=48530376 sys-free=111 sys-wired=2066 sys-filebacked=2123 compressions=13677875 decompressions=1049
+2026-11-06T19:14:20Z background phone-locked footprint=28378032 sys-free=424 sys-wired=1670 sys-filebacked=2681 compressions=15403563 decompressions=11741602
+2026-11-06T19:14:20Z background gpu-available=false foreground=true pip=false locked=true footprint=28476336 sys-free=424 sys-wired=1670 sys-filebacked=2681 compressions=15403563 decompressions=117416
+2026-11-06T19:20:02Z background phone-unlocked footprint=27624368 sys-free=424 sys-wired=1749 sys-filebacked=2637 compressions=15407836 decompressions=11747326
+2026-11-06T19:36:55Z background gpu-available=true foreground=true pip=false locked=false footprint=27706288 sys-free=181 sys-wired=2241 sys-filebacked=2835 compressions=15470309 decompressions=117785
+2026-11-06T19:36:55Z background phone-unlocked footprint=28722096 sys-free=157 sys-wired=2291 sys-filebacked=2818 compressions=15470975 decompressions=11779339
+2026-11-06T19:36:57Z background gpu-available=false foreground=false pip=false locked=false footprint=28705712 sys-free=216 sys-wired=2270 sys-filebacked=2722 compressions=15479732 decompressions=1178
+2026-11-06T21:15:55Z background phone-locked footprint=28574640 sys-free=144 sys-wired=2224 sys-filebacked=2628 compressions=15514096 decompressions=11810748
+2026-11-07T17:25:19Z background gpu-available=false foreground=false pip=false locked=false footprint=35849160 sys-free=258 sys-wired=2044 sys-filebacked=2179 compressions=18742341 decompressions=1393
+2026-11-07T17:25:39Z background gpu-available=true foreground=true pip=false locked=false footprint=37241800 sys-free=257 sys-wired=2121 sys-filebacked=2210 compressions=18757660 decompressions=139410
+2026-11-07T17:25:58Z background gpu-available=false foreground=false pip=false locked=false footprint=39683208 sys-free=203 sys-wired=2046 sys-filebacked=2248 compressions=18757660 decompressions=1394
+2026-11-07T23:23:24Z background gpu-available=false foreground=false pip=false locked=false footprint=32818048 sys-free=1995 sys-wired=1735 sys-filebacked=2001 compressions=22034847 decompressions=160
+2026-11-07T23:23:24Z background phone-locked footprint=32867200 sys-free=1999 sys-wired=1721 sys-filebacked=2010 compressions=22034847 decompressions=16018630
+2026-11-07T23:39:13Z background phone-unlocked footprint=32932736 sys-free=449 sys-wired=2068 sys-filebacked=3245 compressions=22043959 decompressions=16041676
+2026-11-07T23:39:13Z background gpu-available=true foreground=true pip=false locked=false footprint=32932736 sys-free=449 sys-wired=2068 sys-filebacked=3245 compressions=22043959 decompressions=160416
+2026-11-07T23:39:15Z background gpu-available=false foreground=false pip=false locked=false footprint=32998272 sys-free=679 sys-wired=2011 sys-filebacked=2756 compressions=22043959 decompressions=1604
+2026-11-07T23:40:28Z background gpu-available=true foreground=true pip=false locked=false footprint=32981888 sys-free=971 sys-wired=1977 sys-filebacked=2550 compressions=22068873 decompressions=160527
+2026-11-07T23:40:28Z background phone-unlocked footprint=33964928 sys-free=915 sys-wired=2029 sys-filebacked=2554 compressions=22068873 decompressions=16052739
+2026-11-07T23:41:06Z background gpu-available=false foreground=false pip=false locked=false footprint=35472256 sys-free=1005 sys-wired=1991 sys-filebacked=2599 compressions=22068873 decompressions=160
+2026-11-07T23:42:14Z background gpu-available=true foreground=true pip=false locked=false footprint=34554752 sys-free=108 sys-wired=2022 sys-filebacked=2428 compressions=22098866 decompressions=160597
+2026-11-07T23:42:42Z model-ready model=gemma4 load-seconds=1.8 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-07T23:42:44Z turn-start footprint=184010584 sys-free=40 sys-wired=1686 sys-filebacked=3092 compressions=22099009 decompressions=16060803 thermal=nominal
+2026-11-07T23:42:44Z background pip-possible=true footprint=184059736 sys-free=45 sys-wired=1713 sys-filebacked=3084 compressions=22099009 decompressions=16060811
+2026-11-07T23:43:05Z turn-end images=0 seconds=20 turn-max=3439726536 footprint=3343617992 sys-free=101 sys-wired=5405 sys-filebacked=760 compressions=22403143 decompressions=16271064 thermal=nominal
+2026-11-07T23:43:58Z turn-start footprint=3309719520 sys-free=99 sys-wired=1610 sys-filebacked=940 compressions=22697040 decompressions=16311031 thermal=nominal
+2026-11-07T23:44:18Z background gpu-available=false foreground=false pip=false locked=false footprint=3689893856 sys-free=55 sys-wired=3571 sys-filebacked=595 compressions=22825123 decompressions=1652
+2026-11-07T23:44:19Z background phone-locked footprint=3686092768 sys-free=77 sys-wired=3554 sys-filebacked=602 compressions=22835427 decompressions=16528299
+2026-11-07T23:45:14Z model-ready model=gemma4 load-seconds=1.7 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-07T23:45:15Z turn-start footprint=192464752 sys-free=999 sys-wired=1571 sys-filebacked=3996 compressions=23018871 decompressions=16611007 thermal=nominal
+2026-11-07T23:45:15Z background pip-possible=true footprint=192513904 sys-free=993 sys-wired=1630 sys-filebacked=3994 compressions=23018871 decompressions=16611081
+2026-11-07T23:45:34Z background phone-locked footprint=2214431776 sys-free=110 sys-wired=3588 sys-filebacked=1476 compressions=23132804 decompressions=16618181
+2026-11-07T23:45:34Z background gpu-available=false foreground=true pip=false locked=true footprint=2214448160 sys-free=115 sys-wired=3588 sys-filebacked=1479 compressions=23132804 decompressions=1661
+2026-11-07T23:45:49Z background phone-unlocked footprint=2217430096 sys-free=132 sys-wired=3418 sys-filebacked=1174 compressions=23164086 decompressions=16637126
+2026-11-07T23:45:49Z background gpu-available=true foreground=true pip=false locked=false footprint=2217430096 sys-free=133 sys-wired=3418 sys-filebacked=1174 compressions=23164086 decompressions=1663
+2026-11-07T23:45:53Z background gpu-available=false foreground=false pip=false locked=false footprint=2630503744 sys-free=137 sys-wired=3608 sys-filebacked=1096 compressions=23201914 decompressions=16
+2026-11-07T23:45:53Z background phone-locked footprint=2629553472 sys-free=128 sys-wired=3573 sys-filebacked=1137 compressions=23203233 decompressions=16652763
+2026-11-07T23:46:25Z background phone-unlocked footprint=2613726528 sys-free=147 sys-wired=2540 sys-filebacked=887 compressions=23242897 decompressions=16666508
+2026-11-07T23:46:25Z background gpu-available=true foreground=true pip=false locked=false footprint=2609417536 sys-free=148 sys-wired=2589 sys-filebacked=887 compressions=23242897 decompressions=16666
+2026-11-07T23:46:30Z background phone-locked footprint=3128413864 sys-free=95 sys-wired=3592 sys-filebacked=788 compressions=23306678 decompressions=16709971
+2026-11-07T23:46:30Z background gpu-available=false foreground=true pip=false locked=true footprint=3128413864 sys-free=97 sys-wired=3594 sys-filebacked=784 compressions=23306678 decompressions=167101
+2026-11-07T23:48:04Z background phone-unlocked footprint=3038662384 sys-free=75 sys-wired=2399 sys-filebacked=644 compressions=23465655 decompressions=16770702
+2026-11-07T23:48:04Z background gpu-available=true foreground=true pip=false locked=false footprint=3034353392 sys-free=77 sys-wired=2403 sys-filebacked=644 compressions=23465655 decompressions=167708
+2026-11-07T23:49:53Z turn-end images=0 seconds=277 turn-max=3536015328 footprint=3301118016 sys-free=89 sys-wired=4690 sys-filebacked=698 compressions=23575068 decompressions=17093806 thermal=nominal
+2026-11-07T23:50:01Z turn-start footprint=3256717376 sys-free=186 sys-wired=1529 sys-filebacked=789 compressions=23787895 decompressions=17099648 thermal=nominal
+2026-11-07T23:50:06Z background phone-locked footprint=3627225176 sys-free=147 sys-wired=3423 sys-filebacked=613 compressions=23888126 decompressions=17227689
+2026-11-07T23:50:06Z background gpu-available=false foreground=true pip=false locked=true footprint=3627225176 sys-free=144 sys-wired=3423 sys-filebacked=617 compressions=23888126 decompressions=17228
+2026-11-07T23:50:35Z model-ready model=gemma4 load-seconds=1.7 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-07T23:50:41Z turn-start footprint=154797912 sys-free=1053 sys-wired=1646 sys-filebacked=4064 compressions=24100340 decompressions=17335621 thermal=nominal
+2026-11-07T23:50:41Z background pip-possible=true footprint=154847064 sys-free=1054 sys-wired=1646 sys-filebacked=4065 compressions=24100340 decompressions=17335628
+2026-11-07T23:50:47Z background gpu-available=false foreground=false pip=false locked=false footprint=1126140192 sys-free=89 sys-wired=3588 sys-filebacked=2217 compressions=24114054 decompressions=173
+2026-11-07T23:50:47Z background phone-locked footprint=1126222112 sys-free=184 sys-wired=3537 sys-filebacked=2251 compressions=24117772 decompressions=17338707
+2026-11-07T23:51:36Z background phone-unlocked footprint=1094961512 sys-free=116 sys-wired=2001 sys-filebacked=1927 compressions=24246938 decompressions=17353925
+2026-11-07T23:51:36Z background gpu-available=true foreground=true pip=false locked=false footprint=1090652520 sys-free=114 sys-wired=2001 sys-filebacked=1928 compressions=24246938 decompressions=1735
+2026-11-07T23:51:45Z turn-end images=0 seconds=64 turn-max=1826654976 footprint=1744767816 sys-free=253 sys-wired=3439 sys-filebacked=1549 compressions=24266478 decompressions=17444047 thermal=nominal
+2026-11-07T23:51:56Z turn-start footprint=1539672904 sys-free=296 sys-wired=1655 sys-filebacked=1652 compressions=24266478 decompressions=17444915 thermal=nominal
+2026-11-07T23:52:00Z background phone-locked footprint=1906936648 sys-free=84 sys-wired=3591 sys-filebacked=1499 compressions=24268504 decompressions=17465455
+2026-11-07T23:52:00Z background gpu-available=false foreground=true pip=false locked=true footprint=1906953032 sys-free=84 sys-wired=3591 sys-filebacked=1499 compressions=24268504 decompressions=17465
+2026-11-07T23:53:02Z background phone-unlocked footprint=1891486536 sys-free=245 sys-wired=1884 sys-filebacked=1375 compressions=24412697 decompressions=17480238
+2026-11-07T23:53:02Z background gpu-available=true foreground=true pip=false locked=false footprint=1891486536 sys-free=244 sys-wired=1886 sys-filebacked=1375 compressions=24412697 decompressions=1748
+2026-11-07T23:53:06Z turn-end images=0 seconds=69 turn-max=1907444552 footprint=1743965000 sys-free=460 sys-wired=3403 sys-filebacked=1143 compressions=24423679 decompressions=17579989 thermal=nominal
+2026-11-07T23:53:32Z turn-start footprint=1545194312 sys-free=595 sys-wired=1605 sys-filebacked=1210 compressions=24423679 decompressions=17580788 thermal=nominal
+2026-11-07T23:53:35Z background gpu-available=false foreground=false pip=false locked=false footprint=1910655840 sys-free=321 sys-wired=3595 sys-filebacked=1212 compressions=24423679 decompressions=17
+2026-11-07T23:53:35Z background phone-locked footprint=1910655840 sys-free=315 sys-wired=3566 sys-filebacked=1215 compressions=24423679 decompressions=17593783
+2026-11-07T23:56:11Z background phone-unlocked footprint=1754565472 sys-free=105 sys-wired=1936 sys-filebacked=1151 compressions=24423679 decompressions=17594295
+2026-11-07T23:56:11Z background gpu-available=true foreground=true pip=false locked=false footprint=1743162208 sys-free=105 sys-wired=1936 sys-filebacked=1151 compressions=24423679 decompressions=1759
+2026-11-07T23:56:17Z turn-end images=0 seconds=165 turn-max=1910950752 footprint=1910754144 sys-free=385 sys-wired=3533 sys-filebacked=1129 compressions=24429339 decompressions=17605922 thermal=nomina
+2026-11-08T00:00:18Z background gpu-available=false foreground=false pip=false locked=false footprint=1543686984 sys-free=192 sys-wired=1972 sys-filebacked=1491 compressions=24627754 decompressions=17
+2026-11-08T02:02:36Z background gpu-available=false foreground=false pip=false locked=false footprint=39912320 sys-free=150 sys-wired=1896 sys-filebacked=1894 compressions=25272398 decompressions=1805
+2026-11-08T02:02:37Z background phone-locked footprint=42140544 sys-free=168 sys-wired=1847 sys-filebacked=1909 compressions=25272398 decompressions=18056810
+2026-11-08T02:02:38Z background phone-unlocked footprint=41370496 sys-free=76 sys-wired=2239 sys-filebacked=1887 compressions=25292393 decompressions=18058061
+2026-11-08T02:02:38Z background gpu-available=true foreground=true pip=false locked=false footprint=41370496 sys-free=77 sys-wired=2239 sys-filebacked=1887 compressions=25292393 decompressions=1805806
+2026-11-08T02:02:44Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-08T02:02:55Z turn-start footprint=143378264 sys-free=206 sys-wired=1814 sys-filebacked=2197 compressions=25306844 decompressions=18060369 thermal=nominal
+2026-11-08T02:02:55Z background pip-possible=true footprint=143476568 sys-free=207 sys-wired=1835 sys-filebacked=2200 compressions=25306844 decompressions=18060406
+2026-11-08T02:03:13Z background gpu-available=false foreground=false pip=false locked=false footprint=2991623824 sys-free=101 sys-wired=3693 sys-filebacked=740 compressions=25597249 decompressions=181
+2026-11-08T02:03:16Z background background-without-window stopping-turn footprint=3097726680 sys-free=71 sys-wired=3320 sys-filebacked=664 compressions=25657441 decompressions=18164339
+2026-11-08T02:03:16Z background gpu-available=true foreground=true pip=false locked=false footprint=2969308936 sys-free=255 sys-wired=1933 sys-filebacked=717 compressions=25673797 decompressions=18170
+2026-11-08T02:03:16Z turn-end images=0 seconds=21 turn-max=3098037976 footprint=2981908232 sys-free=186 sys-wired=2041 sys-filebacked=728 compressions=25673797 decompressions=18172400 thermal=nominal
+2026-11-08T02:03:24Z turn-start footprint=2978483976 sys-free=348 sys-wired=1638 sys-filebacked=813 compressions=25700215 decompressions=18178860 thermal=nominal
+2026-11-08T02:03:34Z background pip-will-start footprint=3162558216 sys-free=197 sys-wired=3721 sys-filebacked=650 compressions=25792566 decompressions=18308152
+2026-11-08T02:03:37Z background pip-stopped footprint=3154775840 sys-free=169 sys-wired=3537 sys-filebacked=738 compressions=25792594 decompressions=18339150
+2026-11-08T02:03:37Z background gpu-available=false foreground=false pip=false locked=false footprint=3154775840 sys-free=169 sys-wired=3537 sys-filebacked=738 compressions=25792594 decompressions=183
+2026-11-08T02:03:38Z background gpu-available=true foreground=true pip=false locked=false footprint=3063516936 sys-free=132 sys-wired=3369 sys-filebacked=746 compressions=25802730 decompressions=18347
+2026-11-08T02:03:41Z background gpu-available=false foreground=false pip=false locked=false footprint=3165409032 sys-free=116 sys-wired=3671 sys-filebacked=663 compressions=25827783 decompressions=183
+2026-11-08T11:23:19Z model-ready model=gemma4 load-seconds=1.6 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-08T11:23:20Z turn-start footprint=192415648 sys-free=45 sys-wired=1735 sys-filebacked=3309 compressions=20883662 decompressions=19720501 thermal=nominal
+2026-11-08T11:23:20Z background pip-possible=true footprint=192415648 sys-free=46 sys-wired=1736 sys-filebacked=3309 compressions=20883662 decompressions=19720502
+2026-11-08T11:23:33Z turn-end images=0 seconds=13 turn-max=3331559416 footprint=3331559416 sys-free=105 sys-wired=5529 sys-filebacked=646 compressions=21130301 decompressions=19878745 thermal=nominal
+2026-11-08T11:24:04Z turn-start footprint=3307835432 sys-free=72 sys-wired=1656 sys-filebacked=731 compressions=21250128 decompressions=19886722 thermal=nominal
+2026-11-08T11:26:09Z turn-end images=0 seconds=125 turn-max=3351236648 footprint=3349057576 sys-free=42 sys-wired=5761 sys-filebacked=654 compressions=21646415 decompressions=20371577 thermal=nominal
+2026-11-08T11:27:24Z background gpu-available=false foreground=false pip=false locked=false footprint=3327512616 sys-free=203 sys-wired=1822 sys-filebacked=836 compressions=21948804 decompressions=204
+2026-11-08T11:28:48Z background gpu-available=false foreground=false pip=false locked=false footprint=44843976 sys-free=2153 sys-wired=1978 sys-filebacked=2987 compressions=22073383 decompressions=205
+2026-11-08T11:28:51Z background gpu-available=true foreground=true pip=false locked=false footprint=44483552 sys-free=2123 sys-wired=1967 sys-filebacked=2998 compressions=22073383 decompressions=20508
+2026-11-08T11:28:58Z background gpu-available=false foreground=false pip=false locked=false footprint=46253024 sys-free=2150 sys-wired=1942 sys-filebacked=3013 compressions=22073383 decompressions=205
+2026-11-08T11:29:00Z background gpu-available=true foreground=true pip=false locked=false footprint=43533280 sys-free=2181 sys-wired=1902 sys-filebacked=3018 compressions=22073383 decompressions=20508
+2026-11-08T11:29:08Z background gpu-available=false foreground=false pip=false locked=false footprint=46580704 sys-free=2024 sys-wired=1959 sys-filebacked=3139 compressions=22073383 decompressions=205
+2026-11-08T11:29:10Z background gpu-available=true foreground=true pip=false locked=false footprint=44925920 sys-free=1989 sys-wired=2012 sys-filebacked=3144 compressions=22073383 decompressions=20510
+2026-11-08T11:29:22Z background gpu-available=false foreground=false pip=false locked=false footprint=53707744 sys-free=1991 sys-wired=1949 sys-filebacked=3212 compressions=22073383 decompressions=205
+2026-11-08T11:30:28Z background gpu-available=true foreground=true pip=false locked=false footprint=50856928 sys-free=1827 sys-wired=1930 sys-filebacked=3396 compressions=22073384 decompressions=20514
+2026-11-08T11:34:44Z model-ready model=gemma4 load-seconds=1.6 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-08T11:34:46Z turn-start footprint=185223096 sys-free=90 sys-wired=1591 sys-filebacked=3811 compressions=22073384 decompressions=20520684 thermal=nominal
+2026-11-08T11:34:46Z background pip-possible=true footprint=185288632 sys-free=91 sys-wired=1591 sys-filebacked=3812 compressions=22073384 decompressions=20520691
+2026-11-08T11:35:08Z turn-end images=0 seconds=22 turn-max=3356872720 footprint=3353071632 sys-free=119 sys-wired=5561 sys-filebacked=705 compressions=22312833 decompressions=20698167 thermal=nominal
+2026-11-08T11:35:27Z model-ready model=gemma4 load-seconds=0.9 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-08T11:35:27Z turn-start footprint=237766848 sys-free=2945 sys-wired=1588 sys-filebacked=2230 compressions=22499663 decompressions=20706791 thermal=nominal
+2026-11-08T11:36:23Z turn-end images=0 seconds=55 turn-max=3355873272 footprint=3343257592 sys-free=96 sys-wired=5326 sys-filebacked=823 compressions=22698031 decompressions=20888587 thermal=nominal
+2026-11-08T11:36:54Z turn-start footprint=3312062456 sys-free=58 sys-wired=1581 sys-filebacked=806 compressions=22701300 decompressions=20892857 thermal=nominal
+2026-11-08T11:37:42Z turn-end images=0 seconds=48 turn-max=3356430328 footprint=3356381176 sys-free=79 sys-wired=5170 sys-filebacked=826 compressions=22978197 decompressions=21161713 thermal=nominal
+2026-11-08T11:38:02Z model-ready model=gemma4 load-seconds=1.2 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-08T11:38:02Z turn-start footprint=247679048 sys-free=2506 sys-wired=1623 sys-filebacked=2660 compressions=23136986 decompressions=21171140 thermal=nominal
+2026-11-08T11:39:41Z turn-end images=0 seconds=98 turn-max=3392393208 footprint=3353399288 sys-free=102 sys-wired=5698 sys-filebacked=853 compressions=24004742 decompressions=21991800 thermal=fair
+2026-11-08T11:39:53Z background gpu-available=false foreground=false pip=false locked=false footprint=3334033400 sys-free=129 sys-wired=1855 sys-filebacked=797 compressions=24378508 decompressions=221
+2026-11-08T12:19:59Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-08T12:20:01Z turn-start footprint=173737984 sys-free=59 sys-wired=1746 sys-filebacked=3179 compressions=24519723 decompressions=22213182 thermal=nominal
+2026-11-08T12:20:01Z background pip-possible=true footprint=173770752 sys-free=53 sys-wired=1768 sys-filebacked=3180 compressions=24519723 decompressions=22213212
+2026-11-08T12:22:13Z turn-end images=0 seconds=132 turn-max=3352563752 footprint=3351367720 sys-free=82 sys-wired=5528 sys-filebacked=815 compressions=24830656 decompressions=22423448 thermal=nominal
+2026-11-08T12:23:39Z turn-start footprint=3335622696 sys-free=74 sys-wired=1561 sys-filebacked=853 compressions=24942984 decompressions=22428231 thermal=nominal
+2026-11-08T12:25:46Z turn-end images=0 seconds=127 turn-max=3379974208 footprint=3379761216 sys-free=83 sys-wired=5459 sys-filebacked=805 compressions=25170186 decompressions=22769060 thermal=nominal
+2026-11-08T13:27:56Z background gpu-available=false foreground=false pip=false locked=false footprint=3343814720 sys-free=73 sys-wired=1723 sys-filebacked=796 compressions=25657819 decompressions=2291
+2026-11-09T16:31:57Z background phone-locked footprint=42894304 sys-free=180 sys-wired=1870 sys-filebacked=2561 compressions=33373939 decompressions=27869793
+2026-11-09T16:31:57Z background gpu-available=false foreground=true pip=false locked=true footprint=42943456 sys-free=177 sys-wired=1870 sys-filebacked=2562 compressions=33373939 decompressions=278697
+2026-11-09T16:37:58Z background phone-unlocked footprint=43074528 sys-free=190 sys-wired=2182 sys-filebacked=2383 compressions=33407174 decompressions=27885999
+2026-11-09T16:37:58Z background gpu-available=true foreground=true pip=false locked=false footprint=43074528 sys-free=190 sys-wired=2182 sys-filebacked=2383 compressions=33407174 decompressions=278860
+2026-11-09T16:38:00Z background gpu-available=false foreground=false pip=false locked=false footprint=44631008 sys-free=157 sys-wired=2199 sys-filebacked=2378 compressions=33409330 decompressions=2788
+2026-11-10T12:51:36Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T12:51:37Z turn-start footprint=195053544 sys-free=134 sys-wired=1736 sys-filebacked=2661 compressions=36546530 decompressions=29956195 thermal=nominal
+2026-11-10T12:51:37Z background pip-possible=true footprint=195102696 sys-free=136 sys-wired=1760 sys-filebacked=2664 compressions=36546530 decompressions=29956259
+2026-11-10T12:52:21Z turn-end images=0 seconds=43 turn-max=3356119104 footprint=3355398208 sys-free=69 sys-wired=5307 sys-filebacked=558 compressions=37471914 decompressions=30724087 thermal=nominal
+2026-11-10T12:52:35Z model-ready model=gemma4 load-seconds=1.5 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T12:52:36Z turn-start footprint=245270864 sys-free=1671 sys-wired=1805 sys-filebacked=2944 compressions=37745935 decompressions=30786077 thermal=nominal
+2026-11-10T12:53:31Z turn-end images=0 seconds=55 turn-max=3362689112 footprint=3362328664 sys-free=69 sys-wired=5468 sys-filebacked=523 compressions=38909415 decompressions=31873583 thermal=nominal
+2026-11-10T12:53:33Z background gpu-available=false foreground=false pip=false locked=false footprint=3338244184 sys-free=208 sys-wired=1975 sys-filebacked=609 compressions=39114471 decompressions=319
+2026-11-10T12:53:34Z background phone-locked footprint=3338571864 sys-free=97 sys-wired=1898 sys-filebacked=639 compressions=39156317 decompressions=31922404
+2026-11-10T13:33:28Z background gpu-available=false foreground=false pip=false locked=false footprint=21775304 sys-free=212 sys-wired=2186 sys-filebacked=2611 compressions=39428726 decompressions=3212
+2026-11-10T13:33:33Z background gpu-available=true foreground=true pip=false locked=false footprint=22676424 sys-free=286 sys-wired=2129 sys-filebacked=2435 compressions=39436380 decompressions=321267
+2026-11-10T13:33:44Z background phone-locked footprint=38831096 sys-free=509 sys-wired=1777 sys-filebacked=2490 compressions=39436380 decompressions=32127485
+2026-11-10T13:33:44Z background gpu-available=false foreground=true pip=false locked=true footprint=38831096 sys-free=509 sys-wired=1777 sys-filebacked=2490 compressions=39436380 decompressions=321274
+2026-11-10T14:00:15Z background phone-unlocked footprint=37061624 sys-free=91 sys-wired=2036 sys-filebacked=2835 compressions=39467317 decompressions=32156299
+2026-11-10T14:00:15Z background gpu-available=true foreground=true pip=false locked=false footprint=37274616 sys-free=72 sys-wired=2040 sys-filebacked=2839 compressions=39467317 decompressions=3215761
+2026-11-10T14:01:37Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T14:01:38Z turn-start footprint=197232616 sys-free=63 sys-wired=1759 sys-filebacked=3016 compressions=39495758 decompressions=32174730 thermal=nominal
+2026-11-10T14:01:38Z background pip-possible=true footprint=197265384 sys-free=63 sys-wired=1759 sys-filebacked=3018 compressions=39495758 decompressions=32174735
+2026-11-10T14:02:02Z turn-end images=0 seconds=23 turn-max=2534411632 footprint=2532478320 sys-free=109 sys-wired=5050 sys-filebacked=1051 compressions=39732415 decompressions=32317012 thermal=nominal
+2026-11-10T14:02:49Z model-ready model=gemma4 load-seconds=1.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T14:02:50Z turn-start footprint=241273096 sys-free=1440 sys-wired=1640 sys-filebacked=3068 compressions=39833478 decompressions=32335280 thermal=nominal
+2026-11-10T14:03:21Z turn-end images=0 seconds=31 turn-max=4160082680 footprint=4159738616 sys-free=94 sys-wired=3696 sys-filebacked=421 compressions=41381048 decompressions=33663234 thermal=nominal
+2026-11-10T14:03:23Z background gpu-available=false foreground=false pip=false locked=false footprint=4135949048 sys-free=78 sys-wired=1744 sys-filebacked=753 compressions=41524758 decompressions=3367
+2026-11-10T14:04:33Z background gpu-available=false foreground=false pip=false locked=false footprint=44401656 sys-free=506 sys-wired=2130 sys-filebacked=3019 compressions=41614716 decompressions=3372
+2026-11-10T14:05:10Z background gpu-available=true foreground=true pip=false locked=false footprint=43992056 sys-free=281 sys-wired=2072 sys-filebacked=2682 compressions=41617821 decompressions=337312
+2026-11-10T14:05:27Z background gpu-available=false foreground=false pip=false locked=false footprint=48841720 sys-free=746 sys-wired=2360 sys-filebacked=2806 compressions=41675020 decompressions=3373
+2026-11-10T14:07:40Z background gpu-available=true foreground=true pip=false locked=false footprint=45007864 sys-free=1319 sys-wired=2062 sys-filebacked=2514 compressions=41693635 decompressions=33753
+2026-11-10T14:07:55Z model-ready model=gemma4 load-seconds=1.9 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T14:07:55Z turn-start footprint=200460264 sys-free=72 sys-wired=1704 sys-filebacked=3440 compressions=41693726 decompressions=33754763 thermal=nominal
+2026-11-10T14:07:55Z background pip-possible=true footprint=200525800 sys-free=72 sys-wired=1704 sys-filebacked=3441 compressions=41693726 decompressions=33754776
+2026-11-10T14:08:15Z turn-end images=0 seconds=20 turn-max=4150907688 footprint=4149187368 sys-free=40 sys-wired=5430 sys-filebacked=305 compressions=42595733 decompressions=34454875 thermal=nominal
+2026-11-10T14:08:29Z model-ready model=gemma4 load-seconds=1.9 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T14:08:31Z turn-start footprint=233195544 sys-free=2101 sys-wired=1646 sys-filebacked=3156 compressions=42964540 decompressions=34603208 thermal=nominal
+2026-11-10T14:09:08Z turn-end images=0 seconds=37 turn-max=3350614080 footprint=3349450840 sys-free=100 sys-wired=5535 sys-filebacked=782 compressions=43424689 decompressions=35007187 thermal=nominal
+2026-11-10T14:09:12Z background gpu-available=false foreground=false pip=false locked=false footprint=3324465240 sys-free=156 sys-wired=1733 sys-filebacked=919 compressions=43592073 decompressions=350
+2026-11-10T14:09:12Z background phone-locked footprint=3325136984 sys-free=191 sys-wired=1730 sys-filebacked=993 compressions=43605483 decompressions=35029361
+2026-11-10T14:09:29Z background phone-unlocked footprint=3317272664 sys-free=84 sys-wired=1868 sys-filebacked=1136 compressions=43773560 decompressions=35115061
+2026-11-10T14:24:06Z background phone-unlocked footprint=3317141592 sys-free=101 sys-wired=1900 sys-filebacked=878 compressions=43892270 decompressions=35208033
+2026-11-10T14:24:06Z background gpu-available=true foreground=true pip=false locked=false footprint=3317174360 sys-free=53 sys-wired=2077 sys-filebacked=734 compressions=43897723 decompressions=352116
+2026-11-10T14:24:07Z background gpu-available=false foreground=false pip=false locked=false footprint=3322597464 sys-free=92 sys-wired=2054 sys-filebacked=750 compressions=43918888 decompressions=3522
+2026-11-10T14:24:45Z background gpu-available=true foreground=true pip=false locked=false footprint=3317747800 sys-free=102 sys-wired=1883 sys-filebacked=731 compressions=43996346 decompressions=35285
+2026-11-10T14:24:45Z background phone-unlocked footprint=3322237016 sys-free=104 sys-wired=1882 sys-filebacked=733 compressions=43997548 decompressions=35285494
+2026-11-10T14:24:51Z turn-start footprint=3317764184 sys-free=213 sys-wired=1635 sys-filebacked=814 compressions=44005711 decompressions=35293984 thermal=nominal
+2026-11-10T14:25:07Z background pip-will-start footprint=3349024856 sys-free=76 sys-wired=5604 sys-filebacked=625 compressions=44318839 decompressions=35821586
+2026-11-10T14:25:15Z background pip-stopped footprint=3351842904 sys-free=162 sys-wired=5661 sys-filebacked=641 compressions=44415096 decompressions=35935359
+2026-11-10T14:27:16Z turn-end images=0 seconds=144 turn-max=3359756376 footprint=3355742296 sys-free=47 sys-wired=5676 sys-filebacked=730 compressions=44727135 decompressions=36243199 thermal=nominal
+2026-11-10T15:01:06Z background gpu-available=false foreground=false pip=false locked=false footprint=3335360600 sys-free=149 sys-wired=1799 sys-filebacked=961 compressions=45256828 decompressions=364
+2026-11-10T16:54:11Z background gpu-available=false foreground=false pip=false locked=false footprint=43287496 sys-free=199 sys-wired=2180 sys-filebacked=2796 compressions=46249511 decompressions=3714
+2026-11-10T16:54:12Z background phone-locked footprint=46072776 sys-free=406 sys-wired=1969 sys-filebacked=2810 compressions=46249511 decompressions=37143492
+2026-11-10T16:56:30Z background phone-unlocked footprint=46089160 sys-free=201 sys-wired=2026 sys-filebacked=2754 compressions=46249511 decompressions=37143681
+2026-11-10T16:56:30Z background gpu-available=true foreground=true pip=false locked=false footprint=46089160 sys-free=201 sys-wired=2026 sys-filebacked=2754 compressions=46249511 decompressions=371436
+2026-11-10T16:56:46Z background phone-locked footprint=50463688 sys-free=443 sys-wired=1866 sys-filebacked=2591 compressions=46250395 decompressions=37143754
+2026-11-10T16:56:46Z background gpu-available=false foreground=true pip=false locked=true footprint=50463688 sys-free=443 sys-wired=1866 sys-filebacked=2591 compressions=46250395 decompressions=371437
+2026-11-10T16:58:05Z background phone-unlocked footprint=49316808 sys-free=267 sys-wired=2077 sys-filebacked=2726 compressions=46250395 decompressions=37144287
+2026-11-10T16:58:05Z background gpu-available=true foreground=true pip=false locked=false footprint=49316808 sys-free=267 sys-wired=2077 sys-filebacked=2726 compressions=46250395 decompressions=371442
+2026-11-10T16:58:09Z background gpu-available=false foreground=false pip=false locked=false footprint=48432072 sys-free=235 sys-wired=2031 sys-filebacked=2638 compressions=46251846 decompressions=3714
+2026-11-10T16:58:09Z background gpu-available=true foreground=true pip=false locked=false footprint=48432072 sys-free=264 sys-wired=2006 sys-filebacked=2638 compressions=46251846 decompressions=371443
+2026-11-10T16:58:25Z background gpu-available=false foreground=false pip=false locked=false footprint=53478344 sys-free=205 sys-wired=2103 sys-filebacked=2648 compressions=46258637 decompressions=3715
+2026-11-10T17:47:32Z background gpu-available=false foreground=false pip=false locked=false footprint=184386960 sys-free=172 sys-wired=3553 sys-filebacked=1711 compressions=48540656 decompressions=389
+2026-11-10T18:09:49Z background gpu-available=false foreground=false pip=false locked=false footprint=32719864 sys-free=60 sys-wired=1986 sys-filebacked=2414 compressions=49062548 decompressions=39194
+2026-11-10T18:09:49Z background phone-locked footprint=31048696 sys-free=147 sys-wired=1871 sys-filebacked=2442 compressions=49062548 decompressions=39195887
+2026-11-10T18:22:57Z background gpu-available=false foreground=false pip=false locked=false footprint=48825312 sys-free=99 sys-wired=2026 sys-filebacked=2164 compressions=49125819 decompressions=39240
+2026-11-10T18:23:16Z background gpu-available=true foreground=true pip=false locked=false footprint=49644536 sys-free=34 sys-wired=2078 sys-filebacked=2147 compressions=49125819 decompressions=3924055
+2026-11-10T18:23:25Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-10T18:23:26Z turn-start footprint=194725792 sys-free=113 sys-wired=1723 sys-filebacked=2489 compressions=49138567 decompressions=39242637 thermal=nominal
+2026-11-10T18:23:26Z background pip-possible=true footprint=194725792 sys-free=112 sys-wired=1723 sys-filebacked=2491 compressions=49138567 decompressions=39242651
+2026-11-10T18:23:52Z turn-end images=0 seconds=26 turn-max=3377893392 footprint=3350843408 sys-free=71 sys-wired=5918 sys-filebacked=606 compressions=49606188 decompressions=39617084 thermal=nominal
+2026-11-10T18:23:54Z background gpu-available=false foreground=false pip=false locked=false footprint=3322302480 sys-free=177 sys-wired=1838 sys-filebacked=881 compressions=49781932 decompressions=396
+2026-11-12T13:45:05Z background phone-locked footprint=44762128 sys-free=328 sys-wired=1788 sys-filebacked=2367 compressions=56476801 decompressions=44004941
+2026-11-12T13:45:05Z background gpu-available=false foreground=true pip=false locked=true footprint=44876816 sys-free=329 sys-wired=1788 sys-filebacked=2367 compressions=56476801 decompressions=440049
+2026-11-12T14:26:09Z background phone-unlocked footprint=42910736 sys-free=609 sys-wired=1868 sys-filebacked=2526 compressions=56639272 decompressions=44126902
+2026-11-12T14:26:09Z background gpu-available=true foreground=true pip=false locked=false footprint=42550288 sys-free=548 sys-wired=1904 sys-filebacked=2567 compressions=56639272 decompressions=441293
+2026-11-12T14:26:09Z background gpu-available=false foreground=false pip=false locked=false footprint=44483600 sys-free=377 sys-wired=2140 sys-filebacked=2608 compressions=56639272 decompressions=4412
+2026-11-12T14:33:10Z model-ready model=gemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T14:33:12Z turn-start footprint=172099536 sys-free=136 sys-wired=1715 sys-filebacked=2949 compressions=56732787 decompressions=44203971 thermal=nominal
+2026-11-12T14:33:12Z background pip-possible=true footprint=172132304 sys-free=135 sys-wired=1715 sys-filebacked=2949 compressions=56732787 decompressions=44203987
+2026-11-12T14:34:25Z model-ready model=gemma4 load-seconds=2.8 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T14:34:26Z turn-start footprint=227461096 sys-free=246 sys-wired=1764 sys-filebacked=3522 compressions=58608097 decompressions=45928264 thermal=nominal
+2026-11-12T14:34:26Z background pip-possible=true footprint=227526632 sys-free=245 sys-wired=1767 sys-filebacked=3521 compressions=58608097 decompressions=45928279
+2026-11-12T14:35:35Z turn-end images=0 seconds=68 turn-max=3363082328 footprint=3351875672 sys-free=92 sys-wired=4511 sys-filebacked=666 compressions=60701110 decompressions=47795183 thermal=fair
+2026-11-12T14:35:54Z model-ready model=gemma4 load-seconds=1.7 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T14:35:55Z turn-start footprint=234293560 sys-free=1878 sys-wired=1745 sys-filebacked=3025 compressions=60940119 decompressions=47844549 thermal=fair
+2026-11-12T14:37:14Z turn-end images=0 seconds=79 turn-max=2568277576 footprint=2534280776 sys-free=88 sys-wired=5242 sys-filebacked=946 compressions=61101851 decompressions=47998400 thermal=fair
+2026-11-12T14:37:30Z model-ready model=gemma4 load-seconds=1.2 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T14:37:31Z turn-start footprint=241273120 sys-free=1777 sys-wired=1787 sys-filebacked=3037 compressions=61142028 decompressions=48006749 thermal=fair
+2026-11-12T14:37:58Z turn-end images=0 seconds=27 turn-max=3356446784 footprint=3353874496 sys-free=102 sys-wired=5773 sys-filebacked=682 compressions=61388141 decompressions=48220528 thermal=fair
+2026-11-12T14:38:11Z turn-start footprint=3322564648 sys-free=238 sys-wired=1623 sys-filebacked=937 compressions=61589702 decompressions=48236900 thermal=fair
+2026-11-12T14:38:43Z background pip-will-start footprint=3355906088 sys-free=86 sys-wired=6047 sys-filebacked=612 compressions=61860460 decompressions=48677531
+2026-11-12T14:39:06Z background pip-stopped footprint=3357839400 sys-free=106 sys-wired=5090 sys-filebacked=623 compressions=62342592 decompressions=49079176
+2026-11-12T14:39:11Z turn-end images=0 seconds=59 turn-max=3358560296 footprint=3358019624 sys-free=101 sys-wired=5274 sys-filebacked=708 compressions=62464747 decompressions=49218724 thermal=fair
+2026-11-12T14:39:29Z turn-start footprint=3324596264 sys-free=105 sys-wired=1726 sys-filebacked=997 compressions=62739152 decompressions=49252449 thermal=fair
+2026-11-12T14:43:19Z turn-end images=0 seconds=229 turn-max=3366621248 footprint=3361951808 sys-free=65 sys-wired=5533 sys-filebacked=705 compressions=63407684 decompressions=50169041 thermal=serious
+2026-11-12T14:44:07Z turn-start footprint=3327823960 sys-free=107 sys-wired=1584 sys-filebacked=863 compressions=63585889 decompressions=50176367 thermal=serious
+2026-11-12T14:48:10Z turn-end images=0 seconds=242 turn-max=3367440448 footprint=3360084056 sys-free=51 sys-wired=5279 sys-filebacked=722 compressions=63846613 decompressions=50608508 thermal=serious
+2026-11-12T14:51:20Z model-ready model=gemma4 load-seconds=1.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T14:51:23Z turn-start footprint=247122352 sys-free=2205 sys-wired=1533 sys-filebacked=2795 compressions=64138896 decompressions=50637134 thermal=fair
+2026-11-12T14:57:03Z turn-end images=0 seconds=339 turn-max=3372306568 footprint=3372306568 sys-free=43 sys-wired=5288 sys-filebacked=679 compressions=64436689 decompressions=50910601 thermal=serious
+2026-11-12T14:58:06Z model-ready model=gemma4 load-seconds=1.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T14:58:11Z turn-start footprint=257362304 sys-free=2344 sys-wired=1573 sys-filebacked=2846 compressions=65026340 decompressions=51200878 thermal=serious
+2026-11-12T15:03:07Z turn-end images=0 seconds=296 turn-max=3386839152 footprint=3383185520 sys-free=40 sys-wired=5550 sys-filebacked=748 compressions=65444907 decompressions=51594330 thermal=serious
+2026-11-12T15:04:32Z model-ready model=gemma4 load-seconds=1.3 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T15:05:23Z background gpu-available=false foreground=false pip=false locked=false footprint=246172056 sys-free=506 sys-wired=2873 sys-filebacked=3372 compressions=65724378 decompressions=516
+2026-11-12T15:19:36Z model-ready model=gemma4 load-seconds=2.7 path=~/Library/Application Support/TurboFieldfare/gemma4.gturb
+2026-11-12T15:19:37Z turn-start footprint=196003768 sys-free=87 sys-wired=3041 sys-filebacked=2514 compressions=65835380 decompressions=51688815 thermal=nominal
+2026-11-12T15:19:37Z background pip-possible=true footprint=196003768 sys-free=89 sys-wired=3042 sys-filebacked=2517 compressions=65835380 decompressions=51688854
+2026-11-12T15:20:20Z background pip-will-start footprint=3341389816 sys-free=63 sys-wired=5721 sys-filebacked=430 compressions=66804475 decompressions=52510760
+2026-11-12T15:20:34Z background pip-stopped footprint=3344011256 sys-free=70 sys-wired=5545 sys-filebacked=730 compressions=67479578 decompressions=53190958
+2026-11-12T15:20:34Z background gpu-available=false foreground=false pip=false locked=false footprint=3344011256 sys-free=64 sys-wired=5544 sys-filebacked=724 compressions=67479578 decompressions=5319
+2026-11-12T15:20:36Z background gpu-available=true foreground=true pip=false locked=false footprint=3344355320 sys-free=113 sys-wired=4831 sys-filebacked=831 compressions=67578809 decompressions=53257
+2026-11-12T15:20:41Z background pip-possible=false footprint=3343355896 sys-free=63 sys-wired=5342 sys-filebacked=707 compressions=67767498 decompressions=53434041
+2026-11-12T15:20:41Z background pip-possible=true footprint=3343355896 sys-free=87 sys-wired=5395 sys-filebacked=712 compressions=67773834 decompressions=53441431
+2026-11-12T15:21:05Z background pip-will-start footprint=3340210192 sys-free=82 sys-wired=5660 sys-filebacked=475 compressions=68658743 decompressions=54291803
+2026-11-12T15:22:11Z turn-end images=0 seconds=153 turn-max=3363622904 footprint=3334180880 sys-free=61 sys-wired=5221 sys-filebacked=628 compressions=70519335 decompressions=56125896 thermal=fair
+2026-11-12T15:22:14Z background pip-stopped footprint=3323908112 sys-free=164 sys-wired=1782 sys-filebacked=730 compressions=70701786 decompressions=56159583
+2026-11-12T15:24:13Z background gpu-available=false foreground=false pip=false locked=false footprint=3324055568 sys-free=109 sys-wired=1787 sys-filebacked=875 compressions=70849062 decompressions=562
+2026-11-12T16:14:18Z background phone-locked footprint=40174560 sys-free=593 sys-wired=1717 sys-filebacked=3136 compressions=71143998 decompressions=56491577
+2026-11-12T16:14:18Z background gpu-available=false foreground=true pip=false locked=true footprint=40240096 sys-free=591 sys-wired=1717 sys-filebacked=3136 compressions=71143998 decompressions=564915
+2026-11-12T16:14:26Z background phone-unlocked footprint=41141216 sys-free=66 sys-wired=3734 sys-filebacked=2035 compressions=71159051 decompressions=56501853
+2026-11-12T16:14:26Z background gpu-available=true foreground=true pip=false locked=false footprint=41141216 sys-free=66 sys-wired=3734 sys-filebacked=2035 compressions=71159051 decompressions=5650185
+2026-11-12T16:14:27Z background gpu-available=false foreground=false pip=false locked=false footprint=41534432 sys-free=331 sys-wired=3395 sys-filebacked=1946 compressions=71161607 decompressions=5650
+2026-11-12T16:14:28Z background phone-locked footprint=41911264 sys-free=373 sys-wired=3360 sys-filebacked=1945 compressions=71161607 decompressions=56502304
+2026-11-12T16:14:30Z background phone-unlocked footprint=41681888 sys-free=220 sys-wired=3674 sys-filebacked=1983 compressions=71161607 decompressions=56502664
+2026-11-12T16:14:30Z background gpu-available=true foreground=true pip=false locked=false footprint=41681888 sys-free=220 sys-wired=3674 sys-filebacked=1983 compressions=71161607 decompressions=565026
+2026-11-12T16:14:32Z background phone-locked footprint=41288672 sys-free=314 sys-wired=3430 sys-filebacked=1908 compressions=71161773 decompressions=56502721
+2026-11-12T16:14:32Z background gpu-available=false foreground=true pip=false locked=true footprint=41288672 sys-free=314 sys-wired=3430 sys-filebacked=1908 compressions=71161773 decompressions=565027
+2026-11-12T16:14:57Z background phone-unlocked footprint=41583584 sys-free=809 sys-wired=2025 sys-filebacked=2994 compressions=71161773 decompressions=56503530
+2026-11-12T16:14:57Z background gpu-available=true foreground=true pip=false locked=false footprint=41583584 sys-free=809 sys-wired=2025 sys-filebacked=2994 compressions=71161773 decompressions=565035
+2026-11-12T16:15:05Z background phone-locked footprint=41321440 sys-free=911 sys-wired=1698 sys-filebacked=3095 compressions=71161773 decompressions=56503893
+2026-11-12T16:15:05Z background gpu-available=false foreground=true pip=false locked=true footprint=41288672 sys-free=911 sys-wired=1698 sys-filebacked=3095 compressions=71161773 decompressions=565038
+2026-11-12T16:19:39Z background phone-unlocked footprint=37864416 sys-free=577 sys-wired=1969 sys-filebacked=3394 compressions=71163738 decompressions=56505019
+2026-11-12T16:19:39Z background gpu-available=true foreground=true pip=false locked=false footprint=37995488 sys-free=469 sys-wired=2072 sys-filebacked=3354 compressions=71163738 decompressions=565064
+2026-11-12T16:19:41Z background gpu-available=false foreground=false pip=false locked=false footprint=42140640 sys-free=245 sys-wired=2289 sys-filebacked=3115 compressions=71163738 decompressions=5650
+2026-11-12T22:45:38Z background phone-unlocked footprint=39748576 sys-free=128 sys-wired=2485 sys-filebacked=2268 compressions=72557034 decompressions=57389953
+2026-11-12T22:45:38Z background phone-unlocked footprint=39764960 sys-free=142 sys-wired=2485 sys-filebacked=2243 compressions=72557034 decompressions=57390577
+2026-11-12T22:45:38Z background phone-unlocked footprint=39764960 sys-free=139 sys-wired=2485 sys-filebacked=2243 compressions=72557034 decompressions=57390648
+2026-11-13T12:08:07Z background phone-unlocked footprint=40109048 sys-free=164 sys-wired=2313 sys-filebacked=2523 compressions=74582462 decompressions=58676064
+2026-11-13T12:08:07Z background phone-unlocked footprint=40190968 sys-free=237 sys-wired=2322 sys-filebacked=2596 compressions=74592920 decompressions=58677173
+2026-11-13T12:08:07Z background phone-unlocked footprint=40190968 sys-free=234 sys-wired=2321 sys-filebacked=2595 compressions=74592920 decompressions=58677272
+2026-11-18T20:15:34Z model-ready model=supergemma4 load-seconds=2.2 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-18T20:15:40Z turn-start footprint=135923616 sys-free=141 sys-wired=1770 sys-filebacked=2819 compressions=22721606 decompressions=14349184 thermal=nominal
+2026-11-18T20:15:40Z background pip-possible=true footprint=135989152 sys-free=140 sys-wired=1770 sys-filebacked=2819 compressions=22721606 decompressions=14349190
+2026-11-18T20:15:52Z background pip-will-start footprint=3130035976 sys-free=66 sys-wired=3608 sys-filebacked=622 compressions=23059157 decompressions=14437587
+2026-11-18T20:16:28Z model-ready model=supergemma4 load-seconds=2.5 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-18T20:16:33Z turn-start footprint=146769800 sys-free=256 sys-wired=2793 sys-filebacked=3251 compressions=23747249 decompressions=15054157 thermal=nominal
+2026-11-18T20:16:33Z background pip-possible=true footprint=146835336 sys-free=256 sys-wired=2793 sys-filebacked=3254 compressions=23747249 decompressions=15054170
+2026-11-18T20:16:39Z background pip-will-start footprint=1404848728 sys-free=172 sys-wired=4235 sys-filebacked=1662 compressions=23830632 decompressions=15071231
+2026-11-18T20:17:14Z background pip-stopped footprint=3333689288 sys-free=68 sys-wired=5752 sys-filebacked=575 compressions=25131658 decompressions=16301647
+2026-11-18T20:18:49Z turn-end images=0 seconds=136 turn-max=3357790176 footprint=3348729824 sys-free=116 sys-wired=5651 sys-filebacked=635 compressions=26074905 decompressions=17237696 thermal=fair
+2026-11-18T20:18:53Z background gpu-available=false foreground=false pip=false locked=false footprint=3326283744 sys-free=169 sys-wired=1988 sys-filebacked=708 compressions=26313331 decompressions=172
+2026-11-18T20:19:08Z background gpu-available=true foreground=true pip=false locked=false footprint=3316469728 sys-free=86 sys-wired=1948 sys-filebacked=790 compressions=26410345 decompressions=172953
+2026-11-18T20:19:28Z turn-start footprint=3326955488 sys-free=49 sys-wired=1757 sys-filebacked=833 compressions=26423277 decompressions=17313893 thermal=fair
+2026-11-18T20:21:05Z turn-end images=0 seconds=97 turn-max=3365736416 footprint=3352989664 sys-free=65 sys-wired=5701 sys-filebacked=711 compressions=26762009 decompressions=17902028 thermal=fair
+2026-11-18T20:21:35Z turn-start footprint=3332034528 sys-free=129 sys-wired=1682 sys-filebacked=880 compressions=27016579 decompressions=17910853 thermal=fair
+2026-11-18T20:22:07Z turn-end images=0 seconds=31 turn-max=3364016096 footprint=3359363040 sys-free=42 sys-wired=5199 sys-filebacked=671 compressions=27170660 decompressions=18311616 thermal=fair
+2026-11-18T20:22:10Z background gpu-available=false foreground=false pip=false locked=false footprint=3334705120 sys-free=133 sys-wired=1693 sys-filebacked=941 compressions=27450398 decompressions=183
+2026-11-19T20:17:19Z model-ready model=supergemma4 load-seconds=2.6 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-19T20:17:25Z background gpu-available=false foreground=false pip=false locked=false footprint=156763992 sys-free=328 sys-wired=1945 sys-filebacked=2902 compressions=34493273 decompressions=232
+2026-11-19T20:17:30Z model-ready model=supergemma4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-19T20:17:32Z turn-start footprint=163497792 sys-free=161 sys-wired=1685 sys-filebacked=3599 compressions=34493273 decompressions=23210632 thermal=nominal
+2026-11-19T20:17:32Z background pip-possible=true footprint=163596096 sys-free=160 sys-wired=1685 sys-filebacked=3600 compressions=34493273 decompressions=23210636
+2026-11-19T20:18:36Z turn-end images=0 seconds=64 turn-max=3332001640 footprint=3331264360 sys-free=106 sys-wired=5475 sys-filebacked=740 compressions=35162345 decompressions=23778372 thermal=nominal
+2026-11-19T20:19:11Z background gpu-available=false foreground=false pip=false locked=false footprint=3312979864 sys-free=166 sys-wired=1674 sys-filebacked=912 compressions=35333285 decompressions=237
+2026-11-19T20:19:11Z background phone-locked footprint=3312504728 sys-free=189 sys-wired=1686 sys-filebacked=984 compressions=35347555 decompressions=23800389
+2026-11-19T21:01:30Z background phone-locked footprint=3299659672 sys-free=114 sys-wired=1946 sys-filebacked=660 compressions=35570005 decompressions=23911220
+2026-11-19T21:01:36Z background phone-unlocked footprint=3304312728 sys-free=84 sys-wired=1951 sys-filebacked=743 compressions=35606824 decompressions=23948871
+2026-11-19T21:01:36Z background gpu-available=true foreground=true pip=false locked=false footprint=3304312728 sys-free=85 sys-wired=1951 sys-filebacked=743 compressions=35606824 decompressions=239488
+2026-11-19T21:01:40Z background gpu-available=false foreground=false pip=false locked=false footprint=3304968088 sys-free=82 sys-wired=1947 sys-filebacked=762 compressions=35643388 decompressions=2398
+2026-11-19T22:00:29Z model-ready model=supergemma4 load-seconds=3.6 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-19T22:00:32Z turn-start footprint=136431424 sys-free=66 sys-wired=1653 sys-filebacked=3399 compressions=35994987 decompressions=24316946 thermal=nominal
+2026-11-19T22:00:32Z background pip-possible=true footprint=136480576 sys-free=66 sys-wired=1653 sys-filebacked=3400 compressions=35994987 decompressions=24316966
+2026-11-19T22:00:43Z background pip-will-start footprint=2640743816 sys-free=119 sys-wired=3633 sys-filebacked=1060 compressions=36165996 decompressions=24337257
+2026-11-19T22:00:51Z turn-end images=0 seconds=19 turn-max=3335688088 footprint=3332067224 sys-free=119 sys-wired=5528 sys-filebacked=673 compressions=36289739 decompressions=24532270 thermal=nominal
+2026-11-19T22:01:02Z background pip-stopped footprint=3301429144 sys-free=246 sys-wired=1800 sys-filebacked=881 compressions=36460869 decompressions=24546596
+2026-11-19T22:01:04Z background gpu-available=false foreground=false pip=false locked=false footprint=3304460184 sys-free=187 sys-wired=1965 sys-filebacked=880 compressions=36584965 decompressions=245
+2026-11-26T09:17:39Z model-ready model=supergemma4 load-seconds=2.6 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-26T09:17:59Z turn-start footprint=158254984 sys-free=79 sys-wired=1711 sys-filebacked=2469 compressions=46082330 decompressions=29547523 thermal=nominal
+2026-11-26T09:17:59Z background pip-possible=true footprint=158304136 sys-free=78 sys-wired=1711 sys-filebacked=2469 compressions=46082330 decompressions=29547523
+2026-11-26T09:18:39Z turn-end images=0 seconds=40 turn-max=3339456504 footprint=3338702840 sys-free=60 sys-wired=5137 sys-filebacked=402 compressions=47135708 decompressions=30425640 thermal=nominal
+2026-11-26T09:19:34Z background phone-locked footprint=3309146104 sys-free=99 sys-wired=1719 sys-filebacked=642 compressions=47458049 decompressions=30541981
+2026-11-26T09:19:34Z background gpu-available=false foreground=true pip=false locked=true footprint=3309146104 sys-free=85 sys-wired=1720 sys-filebacked=640 compressions=47458068 decompressions=305425
+2026-11-26T09:21:10Z background phone-locked footprint=34014152 sys-free=374 sys-wired=1714 sys-filebacked=2546 compressions=47542267 decompressions=30646657
+2026-11-26T09:21:10Z background gpu-available=false foreground=true pip=false locked=true footprint=34112456 sys-free=374 sys-wired=1714 sys-filebacked=2546 compressions=47542267 decompressions=306466
+2026-11-26T09:21:32Z background phone-unlocked footprint=39814088 sys-free=958 sys-wired=2021 sys-filebacked=2461 compressions=47573558 decompressions=30660940
+2026-11-26T09:21:32Z background gpu-available=true foreground=true pip=false locked=false footprint=35505096 sys-free=959 sys-wired=2021 sys-filebacked=2462 compressions=47573558 decompressions=306609
+2026-11-26T09:22:25Z model-ready model=supergemma4 load-seconds=2.6 path=~/Library/Application Support/TurboFieldfare/superge
+2026-11-26T09:22:29Z turn-start footprint=149161888 sys-free=107 sys-wired=1913 sys-filebacked=2788 compressions=47573558 decompressions=30663215 thermal=nominal
+2026-11-26T09:22:29Z background pip-possible=true footprint=149161888 sys-free=108 sys-wired=1913 sys-filebacked=2789 compressions=47573558 decompressions=30663221
+2026-11-26T09:24:02Z turn-end images=0 seconds=92 turn-max=3367096336 footprint=3336163344 sys-free=73 sys-wired=5571 sys-filebacked=440 compressions=50196242 decompressions=33086469 thermal=nominal
+2026-11-26T09:24:53Z turn-start footprint=3321630736 sys-free=76 sys-wired=1646 sys-filebacked=657 compressions=50637720 decompressions=33280318 thermal=nominal
+2026-11-26T09:25:57Z turn-end images=0 seconds=64 turn-max=3356954640 footprint=3347386384 sys-free=70 sys-wired=5758 sys-filebacked=456 compressions=52054067 decompressions=34910775 thermal=fair
+2026-11-26T09:29:25Z background gpu-available=false foreground=false pip=false locked=false footprint=3321712656 sys-free=70 sys-wired=1890 sys-filebacked=532 compressions=52619364 decompressions=3518
+2026-12-04T23:19:27Z model-ready model=qwen4 load-seconds=0.3 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-04T23:19:37Z turn-start footprint=115754192 sys-free=126 sys-wired=1749 sys-filebacked=3368 compressions=29300602 decompressions=20230853 thermal=nominal
+2026-12-04T23:19:37Z background pip-possible=true footprint=115836112 sys-free=117 sys-wired=1749 sys-filebacked=3353 compressions=29300602 decompressions=20230918
+2026-12-04T23:19:58Z turn-end images=0 seconds=20 turn-max=2098319304 footprint=2098319304 sys-free=49 sys-wired=5868 sys-filebacked=365 compressions=29861398 decompressions=20641150 thermal=nominal
+2026-12-04T23:21:12Z turn-start footprint=2077462472 sys-free=68 sys-wired=1694 sys-filebacked=418 compressions=30683393 decompressions=21162664 thermal=nominal
+2026-12-04T23:21:48Z turn-end images=0 seconds=35 turn-max=2105085896 footprint=2105085896 sys-free=47 sys-wired=5613 sys-filebacked=409 compressions=32062815 decompressions=22751188 thermal=nominal
+2026-12-04T23:22:04Z background gpu-available=false foreground=false pip=false locked=false footprint=22004656 sys-free=3651 sys-wired=1957 sys-filebacked=1659 compressions=32538415 decompressions=229
+2026-12-04T23:22:05Z background gpu-available=true foreground=true pip=false locked=false footprint=23069616 sys-free=3231 sys-wired=2094 sys-filebacked=1841 compressions=32538415 decompressions=22983
+2026-12-04T23:22:25Z model-ready model=qwen4 load-seconds=0.5 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-04T23:22:26Z turn-start footprint=142673104 sys-free=1680 sys-wired=1923 sys-filebacked=3127 compressions=32539061 decompressions=22996058 thermal=nominal
+2026-12-04T23:22:26Z background pip-possible=true footprint=142607568 sys-free=1677 sys-wired=1923 sys-filebacked=3128 compressions=32539061 decompressions=22996066
+2026-12-04T23:23:21Z turn-end images=0 seconds=54 turn-max=2107707432 footprint=2099777576 sys-free=52 sys-wired=5782 sys-filebacked=338 compressions=34251010 decompressions=24470665 thermal=fair
+2026-12-04T23:24:27Z background gpu-available=false foreground=false pip=false locked=false footprint=2096566360 sys-free=60 sys-wired=1877 sys-filebacked=418 compressions=35437686 decompressions=2536
+2026-12-04T23:45:17Z model-ready model=qwen4 load-seconds=0.4 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-04T23:45:19Z turn-start footprint=137430152 sys-free=47 sys-wired=1713 sys-filebacked=2878 compressions=35457682 decompressions=25394013 thermal=nominal
+2026-12-04T23:45:19Z background pip-possible=true footprint=137446536 sys-free=46 sys-wired=1713 sys-filebacked=2879 compressions=35457682 decompressions=25394023
+2026-12-04T23:45:45Z turn-end images=0 seconds=26 turn-max=2104905696 footprint=2095615968 sys-free=60 sys-wired=6048 sys-filebacked=424 compressions=35997021 decompressions=25781038 thermal=nominal
+2026-12-05T00:33:01Z background gpu-available=false foreground=false pip=false locked=false footprint=30475208 sys-free=1514 sys-wired=1909 sys-filebacked=3650 compressions=378821 decompressions=96569
+2026-12-05T20:59:49Z model-ready model=qwen4 load-seconds=1.8 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-05T20:59:50Z turn-start footprint=138871872 sys-free=50 sys-wired=1658 sys-filebacked=3697 compressions=3404827 decompressions=2763550 thermal=nominal
+2026-12-05T20:59:50Z background pip-possible=true footprint=138888256 sys-free=51 sys-wired=1658 sys-filebacked=3698 compressions=3404827 decompressions=2763552
+2026-12-05T21:00:28Z turn-end images=0 seconds=38 turn-max=1706560544 footprint=1706560544 sys-free=70 sys-wired=5399 sys-filebacked=1314 compressions=3629205 decompressions=2904933 thermal=nominal
+2026-12-05T21:00:54Z turn-start footprint=1678527568 sys-free=374 sys-wired=1571 sys-filebacked=1240 compressions=3930239 decompressions=2966642 thermal=nominal
+2026-12-05T21:01:50Z turn-end images=0 seconds=56 turn-max=1718078568 footprint=1718078568 sys-free=75 sys-wired=5264 sys-filebacked=1073 compressions=3932910 decompressions=3222153 thermal=nominal
+2026-12-05T21:02:11Z turn-start footprint=1687129192 sys-free=72 sys-wired=1560 sys-filebacked=1054 compressions=3932910 decompressions=3222456 thermal=nominal
+2026-12-05T21:02:56Z turn-end images=0 seconds=45 turn-max=1707494528 footprint=1705987200 sys-free=89 sys-wired=5379 sys-filebacked=1109 compressions=3934131 decompressions=3222810 thermal=nominal
+2026-12-05T21:03:07Z turn-start footprint=1685638296 sys-free=93 sys-wired=1553 sys-filebacked=1098 compressions=3934131 decompressions=3222845 thermal=nominal
+2026-12-05T21:03:58Z turn-end images=0 seconds=50 turn-max=1704365208 footprint=1704086680 sys-free=72 sys-wired=5376 sys-filebacked=1100 compressions=3934131 decompressions=3223054 thermal=nominal
+2026-12-05T21:04:17Z turn-start footprint=1703677080 sys-free=75 sys-wired=1550 sys-filebacked=1124 compressions=3951788 decompressions=3224222 thermal=nominal
+2026-12-05T21:06:00Z turn-end images=0 seconds=102 turn-max=1740180632 footprint=1740180632 sys-free=133 sys-wired=5374 sys-filebacked=1200 compressions=4607820 decompressions=3852344 thermal=nominal
+2026-12-05T21:06:20Z turn-start footprint=1688669336 sys-free=49 sys-wired=1569 sys-filebacked=1106 compressions=4686597 decompressions=3865170 thermal=nominal
+2026-12-05T21:06:39Z background pip-will-start footprint=1713786008 sys-free=87 sys-wired=5656 sys-filebacked=991 compressions=4695883 decompressions=3937632
+2026-12-05T21:06:59Z background pip-stopped footprint=1723321496 sys-free=107 sys-wired=5660 sys-filebacked=816 compressions=4907131 decompressions=4100820
+2026-12-05T21:09:19Z turn-end images=0 seconds=179 turn-max=1778863280 footprint=1778863280 sys-free=111 sys-wired=5532 sys-filebacked=955 compressions=5938095 decompressions=5078976 thermal=fair
+2026-12-05T21:10:30Z turn-start footprint=1703562416 sys-free=97 sys-wired=1565 sys-filebacked=1509 compressions=6241812 decompressions=5122712 thermal=fair
+2026-12-05T21:11:11Z turn-end images=0 seconds=41 turn-max=1735445680 footprint=1735445680 sys-free=123 sys-wired=5282 sys-filebacked=1071 compressions=6241812 decompressions=5382269 thermal=nominal
+2026-12-05T21:12:04Z turn-start footprint=1720585392 sys-free=219 sys-wired=1575 sys-filebacked=1201 compressions=6343539 decompressions=5387224 thermal=nominal
+2026-12-05T21:14:11Z turn-end images=0 seconds=127 turn-max=1768950960 footprint=1768950960 sys-free=78 sys-wired=5729 sys-filebacked=1051 compressions=7133115 decompressions=6206949 thermal=fair
+2026-12-05T21:14:15Z turn-start footprint=1713720496 sys-free=233 sys-wired=1876 sys-filebacked=900 compressions=7186964 decompressions=6224625 thermal=fair
+2026-12-05T21:15:42Z turn-end images=0 seconds=87 turn-max=1760513200 footprint=1760513200 sys-free=163 sys-wired=5309 sys-filebacked=986 compressions=7325559 decompressions=6413020 thermal=fair
+2026-12-06T12:08:31Z model-ready model=supergemma4 load-seconds=2.6 path=~/Library/Application Support/TurboFieldfare/superge
+2026-12-06T12:08:32Z turn-start footprint=158893984 sys-free=55 sys-wired=1815 sys-filebacked=2594 compressions=10225814 decompressions=8092303 thermal=nominal
+2026-12-06T12:08:32Z background pip-possible=true footprint=158959520 sys-free=57 sys-wired=1815 sys-filebacked=2595 compressions=10225814 decompressions=8092307
+2026-12-06T12:09:12Z turn-end images=0 seconds=39 turn-max=3334213600 footprint=3310047272 sys-free=86 sys-wired=1846 sys-filebacked=804 compressions=11976873 decompressions=9422850 thermal=nominal
+2026-12-06T12:09:29Z background gpu-available=false foreground=false pip=false locked=false footprint=3314061352 sys-free=60 sys-wired=2100 sys-filebacked=605 compressions=12364038 decompressions=9788
+2026-12-06T12:09:37Z model-ready model=supergemma4 load-seconds=2.8 path=~/Library/Application Support/TurboFieldfare/superge
+2026-12-06T12:09:37Z turn-start footprint=185665368 sys-free=325 sys-wired=1784 sys-filebacked=3421 compressions=12367648 decompressions=9816215 thermal=nominal
+2026-12-06T12:09:37Z background pip-possible=true footprint=185763672 sys-free=324 sys-wired=1785 sys-filebacked=3423 compressions=12367648 decompressions=9816256
+2026-12-06T12:10:24Z turn-end images=0 seconds=46 turn-max=3336638384 footprint=3334295472 sys-free=93 sys-wired=5696 sys-filebacked=734 compressions=13198793 decompressions=10556591 thermal=nominal
+2026-12-06T12:11:09Z turn-start footprint=3305951152 sys-free=88 sys-wired=1784 sys-filebacked=916 compressions=13424100 decompressions=10596789 thermal=nominal
+2026-12-06T12:11:59Z turn-end images=0 seconds=50 turn-max=3343454128 footprint=3340177328 sys-free=119 sys-wired=5743 sys-filebacked=754 compressions=13627977 decompressions=10996760 thermal=nominal
+2026-12-06T12:12:35Z background gpu-available=false foreground=false pip=false locked=false footprint=3317583792 sys-free=135 sys-wired=1666 sys-filebacked=926 compressions=13770196 decompressions=110
+2026-12-06T12:12:35Z background phone-locked footprint=3314552752 sys-free=130 sys-wired=1664 sys-filebacked=978 compressions=13852708 decompressions=11011448
+2026-12-06T12:16:48Z background phone-unlocked footprint=3309096880 sys-free=91 sys-wired=2045 sys-filebacked=788 compressions=14017874 decompressions=11096773
+2026-12-06T12:16:48Z background gpu-available=true foreground=true pip=false locked=false footprint=3309096880 sys-free=89 sys-wired=2045 sys-filebacked=789 compressions=14017874 decompressions=110968
+2026-12-06T12:16:48Z background gpu-available=false foreground=false pip=false locked=false footprint=3314995120 sys-free=64 sys-wired=2019 sys-filebacked=782 compressions=14019051 decompressions=1110
+2026-12-06T13:26:04Z background gpu-available=false foreground=false pip=false locked=false footprint=57590728 sys-free=220 sys-wired=1992 sys-filebacked=2968 compressions=14399860 decompressions=1135
+2026-12-06T13:26:17Z background gpu-available=false foreground=false pip=false locked=false footprint=52052912 sys-free=472 sys-wired=1944 sys-filebacked=3035 compressions=14413056 decompressions=1135
+2026-12-06T13:26:44Z model-ready model=qwen4 load-seconds=1.9 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-06T13:27:12Z background gpu-available=false foreground=false pip=false locked=false footprint=144459008 sys-free=623 sys-wired=2612 sys-filebacked=2454 compressions=14452119 decompressions=113
+2026-12-06T13:27:47Z background gpu-available=true foreground=true pip=false locked=false footprint=136135936 sys-free=332 sys-wired=2036 sys-filebacked=2579 compressions=14505333 decompressions=11386
+2026-12-06T13:27:57Z background gpu-available=false foreground=false pip=false locked=false footprint=146507008 sys-free=434 sys-wired=2691 sys-filebacked=2334 compressions=14542128 decompressions=114
+2026-12-06T13:28:14Z background gpu-available=false foreground=false pip=false locked=false footprint=44155824 sys-free=533 sys-wired=2806 sys-filebacked=2196 compressions=14552319 decompressions=1140
+2026-12-06T13:34:28Z background phone-locked footprint=38142896 sys-free=156 sys-wired=1998 sys-filebacked=2810 compressions=14623419 decompressions=11471326
+2026-12-06T15:00:43Z background gpu-available=false foreground=false pip=false locked=false footprint=52265904 sys-free=258 sys-wired=1989 sys-filebacked=2903 compressions=14977731 decompressions=1170
+2026-12-07T10:06:50Z background gpu-available=false foreground=false pip=false locked=false footprint=38699928 sys-free=96 sys-wired=2247 sys-filebacked=2254 compressions=19529497 decompressions=14574
+2026-12-07T10:07:01Z background gpu-available=true foreground=true pip=false locked=false footprint=39158680 sys-free=40 sys-wired=2209 sys-filebacked=2176 compressions=19537767 decompressions=1457539
+2026-12-07T10:07:10Z model-ready model=qwen4 load-seconds=1.8 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-07T10:07:11Z turn-start footprint=142017624 sys-free=55 sys-wired=1832 sys-filebacked=2871 compressions=19540725 decompressions=14576098 thermal=nominal
+2026-12-07T10:07:11Z background pip-possible=true footprint=142066776 sys-free=54 sys-wired=1783 sys-filebacked=2874 compressions=19540725 decompressions=14576110
+2026-12-07T10:07:27Z turn-end images=0 seconds=15 turn-max=1711180904 footprint=1710410856 sys-free=92 sys-wired=5374 sys-filebacked=608 compressions=19842558 decompressions=14762031 thermal=nominal
+2026-12-07T10:07:30Z background gpu-available=false foreground=false pip=false locked=false footprint=1693633640 sys-free=52 sys-wired=2040 sys-filebacked=586 compressions=20144633 decompressions=1483
+2026-12-11T10:38:52Z background gpu-available=false foreground=false pip=false locked=false footprint=102384920 sys-free=71 sys-wired=1955 sys-filebacked=2951 compressions=47005060 decompressions=3320
+2026-12-11T10:38:54Z background gpu-available=true foreground=true pip=false locked=false footprint=106972440 sys-free=214 sys-wired=2095 sys-filebacked=2861 compressions=47024458 decompressions=33207
+2026-12-11T11:30:55Z background gpu-available=false foreground=false pip=false locked=false footprint=22119272 sys-free=91 sys-wired=3201 sys-filebacked=2265 compressions=47226747 decompressions=33369
+2026-12-13T17:34:51Z model-ready model=qwen4 load-seconds=1.9 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-13T17:34:52Z turn-start footprint=137364664 sys-free=49 sys-wired=1788 sys-filebacked=3327 compressions=2044911 decompressions=1147994 thermal=nominal
+2026-12-13T17:34:52Z background pip-possible=true footprint=137397432 sys-free=48 sys-wired=1788 sys-filebacked=3330 compressions=2044911 decompressions=1148066
+2026-12-13T17:35:21Z turn-end images=0 seconds=28 turn-max=1695289552 footprint=1695289552 sys-free=66 sys-wired=5536 sys-filebacked=942 compressions=2162929 decompressions=1204393 thermal=nominal
+2026-12-13T17:37:06Z background gpu-available=false foreground=false pip=false locked=false footprint=1673744592 sys-free=97 sys-wired=2018 sys-filebacked=874 compressions=2343199 decompressions=12213
+2026-12-13T17:37:20Z background gpu-available=true foreground=true pip=false locked=false footprint=1669877968 sys-free=125 sys-wired=1901 sys-filebacked=902 compressions=2459591 decompressions=124496
+2026-12-14T12:11:09Z model-ready model=qwen4 load-seconds=1.8 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-14T12:11:15Z turn-start footprint=122061888 sys-free=66 sys-wired=1631 sys-filebacked=4102 compressions=1629573 decompressions=1081477 thermal=nominal
+2026-12-14T12:11:15Z background pip-possible=true footprint=122094656 sys-free=67 sys-wired=1631 sys-filebacked=4104 compressions=1629573 decompressions=1081667
+2026-12-14T12:12:45Z turn-end images=0 seconds=90 turn-max=1756942472 footprint=1723404424 sys-free=54 sys-wired=5531 sys-filebacked=970 compressions=1732773 decompressions=1144195 thermal=fair
+2026-12-14T12:13:12Z turn-start footprint=1685688528 sys-free=204 sys-wired=1619 sys-filebacked=998 compressions=1758465 decompressions=1149005 thermal=fair
+2026-12-14T12:13:33Z turn-end images=0 seconds=21 turn-max=1716539600 footprint=1716539600 sys-free=157 sys-wired=5430 sys-filebacked=980 compressions=1758465 decompressions=1175667 thermal=fair
+2026-12-14T12:33:18Z background gpu-available=false foreground=false pip=false locked=false footprint=1682002128 sys-free=240 sys-wired=1844 sys-filebacked=998 compressions=2219716 decompressions=1324
+2026-12-14T19:21:25Z model-ready model=qwen4 load-seconds=2.0 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-14T19:21:26Z turn-start footprint=140592288 sys-free=79 sys-wired=1650 sys-filebacked=3556 compressions=7404218 decompressions=5307244 thermal=nominal
+2026-12-14T19:21:26Z background pip-possible=true footprint=140608672 sys-free=78 sys-wired=1654 sys-filebacked=3555 compressions=7404218 decompressions=5307273
+2026-12-14T19:23:02Z turn-end images=0 seconds=95 turn-max=1768706256 footprint=1734054096 sys-free=63 sys-wired=5506 sys-filebacked=799 compressions=7604236 decompressions=5442222 thermal=nominal
+2026-12-14T20:54:36Z background gpu-available=false foreground=false pip=false locked=false footprint=1685295312 sys-free=173 sys-wired=1834 sys-filebacked=978 compressions=8507510 decompressions=5936
+2026-12-17T23:13:48Z model-ready model=qwen4 load-seconds=2.2 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-17T23:13:48Z turn-start footprint=127730824 sys-free=288 sys-wired=1581 sys-filebacked=4318 compressions=12387451 decompressions=11033169 thermal=nominal
+2026-12-17T23:13:48Z background pip-possible=true footprint=127747208 sys-free=295 sys-wired=1581 sys-filebacked=4311 compressions=12387491 decompressions=11033192
+2026-12-17T23:16:04Z turn-end images=0 seconds=136 turn-max=1950175464 footprint=1850085608 sys-free=80 sys-wired=5715 sys-filebacked=806 compressions=12490362 decompressions=11102948 thermal=nominal
+2026-12-17T23:16:07Z turn-start footprint=1831948520 sys-free=107 sys-wired=1458 sys-filebacked=806 compressions=12490365 decompressions=11103218 thermal=nominal
+2026-12-17T23:18:17Z turn-end images=0 seconds=129 turn-max=1879331072 footprint=1878479104 sys-free=64 sys-wired=5702 sys-filebacked=804 compressions=12490626 decompressions=11103967 thermal=fair
+2026-12-17T23:18:20Z turn-start footprint=1847939328 sys-free=78 sys-wired=1450 sys-filebacked=774 compressions=12490659 decompressions=11103970 thermal=fair
+2026-12-17T23:20:50Z turn-end images=0 seconds=150 turn-max=1955402032 footprint=1955402032 sys-free=80 sys-wired=5734 sys-filebacked=882 compressions=12491570 decompressions=11107104 thermal=fair
+2026-12-17T23:34:05Z background gpu-available=false foreground=false pip=false locked=false footprint=1840271664 sys-free=98 sys-wired=1852 sys-filebacked=1026 compressions=13033110 decompressions=113
+2026-12-18T19:05:38Z background gpu-available=false foreground=false pip=false locked=false footprint=36127664 sys-free=1040 sys-wired=1980 sys-filebacked=2763 compressions=19009976 decompressions=151
+2026-12-18T19:05:47Z model-ready model=qwen4 load-seconds=2.1 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-18T19:05:58Z turn-start footprint=130237768 sys-free=298 sys-wired=2032 sys-filebacked=3615 compressions=19014354 decompressions=15154100 thermal=nominal
+2026-12-18T19:05:58Z background pip-possible=true footprint=130303304 sys-free=298 sys-wired=2033 sys-filebacked=3615 compressions=19014354 decompressions=15154107
+2026-12-18T19:07:15Z turn-end images=0 seconds=76 turn-max=1926254896 footprint=1890963760 sys-free=89 sys-wired=5791 sys-filebacked=753 compressions=19218040 decompressions=15287193 thermal=nominal
+2026-12-18T19:08:07Z turn-start footprint=1833914672 sys-free=199 sys-wired=1604 sys-filebacked=1377 compressions=19552547 decompressions=15366613 thermal=nominal
+2026-12-18T19:08:51Z turn-end images=0 seconds=44 turn-max=1907167584 footprint=1906479456 sys-free=53 sys-wired=5708 sys-filebacked=802 compressions=19553028 decompressions=15630898 thermal=nominal
+2026-12-18T19:09:15Z turn-start footprint=1858736672 sys-free=97 sys-wired=1625 sys-filebacked=852 compressions=19554660 decompressions=15631933 thermal=nominal
+2026-12-18T19:09:25Z turn-end images=0 seconds=10 turn-max=1879003704 footprint=1879003704 sys-free=61 sys-wired=5731 sys-filebacked=820 compressions=19554660 decompressions=15632193 thermal=nominal
+2026-12-18T19:09:46Z turn-start footprint=1856213608 sys-free=211 sys-wired=1643 sys-filebacked=891 compressions=19576803 decompressions=15634231 thermal=nominal
+2026-12-18T19:09:57Z turn-end images=0 seconds=11 turn-max=1877430888 footprint=1873515112 sys-free=128 sys-wired=5724 sys-filebacked=820 compressions=19622922 decompressions=15697213 thermal=nominal
+2026-12-18T19:10:12Z turn-start footprint=1855394408 sys-free=126 sys-wired=1680 sys-filebacked=787 compressions=19622922 decompressions=15698508 thermal=nominal
+2026-12-18T19:10:23Z turn-end images=0 seconds=11 turn-max=1875235432 footprint=1875235432 sys-free=96 sys-wired=5755 sys-filebacked=790 compressions=19622922 decompressions=15699038 thermal=nominal
+2026-12-18T19:10:41Z turn-start footprint=1858032232 sys-free=136 sys-wired=1648 sys-filebacked=798 compressions=19622922 decompressions=15699135 thermal=nominal
+2026-12-18T19:10:50Z turn-end images=0 seconds=9 turn-max=1876890216 footprint=1875448424 sys-free=106 sys-wired=5751 sys-filebacked=802 compressions=19622922 decompressions=15699202 thermal=nominal
+2026-12-18T19:11:03Z background gpu-available=false foreground=false pip=false locked=false footprint=1887867496 sys-free=146 sys-wired=2012 sys-filebacked=784 compressions=19744102 decompressions=157
+2026-12-18T19:11:04Z background phone-locked footprint=1887801960 sys-free=202 sys-wired=1847 sys-filebacked=970 compressions=19790010 decompressions=15710146
+2026-12-18T19:47:07Z background phone-locked footprint=36750280 sys-free=425 sys-wired=1686 sys-filebacked=2901 compressions=20154166 decompressions=15891275
+2026-12-18T19:47:07Z background gpu-available=false foreground=true pip=false locked=true footprint=36799432 sys-free=424 sys-wired=1686 sys-filebacked=2902 compressions=20154166 decompressions=158913
+2026-12-18T19:48:29Z background phone-unlocked footprint=36078536 sys-free=191 sys-wired=1829 sys-filebacked=2906 compressions=20154166 decompressions=15891711
+2026-12-18T19:48:29Z background gpu-available=true foreground=true pip=false locked=false footprint=36078536 sys-free=191 sys-wired=1829 sys-filebacked=2906 compressions=20154166 decompressions=158917
+2026-12-18T19:48:31Z background gpu-available=false foreground=false pip=false locked=false footprint=36094920 sys-free=231 sys-wired=1876 sys-filebacked=2806 compressions=20159261 decompressions=1589
+2026-12-19T21:11:59Z model-ready model=qwen4 load-seconds=1.7 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-19T21:11:59Z model-unloaded model=qwen4 footprint=109266056 sys-free=55 sys-wired=1814 sys-filebacked=3315 compressions=33662726 decompressions=26725890
+2026-12-20T08:00:33Z background gpu-available=false foreground=false pip=false locked=false footprint=22496200 sys-free=106 sys-wired=2097 sys-filebacked=2924 compressions=36413505 decompressions=2910
+2026-12-20T08:00:37Z background gpu-available=true foreground=true pip=false locked=false footprint=23823304 sys-free=181 sys-wired=2023 sys-filebacked=2965 compressions=36416480 decompressions=291013
+2026-12-20T08:00:46Z background gpu-available=false foreground=false pip=false locked=false footprint=23380936 sys-free=147 sys-wired=2104 sys-filebacked=3014 compressions=36418170 decompressions=2910
+2026-12-20T08:48:58Z background phone-unlocked footprint=22922184 sys-free=43 sys-wired=2226 sys-filebacked=2329 compressions=36589468 decompressions=29223331
+2026-12-20T08:48:58Z background gpu-available=true foreground=true pip=false locked=false footprint=23053256 sys-free=81 sys-wired=2184 sys-filebacked=2333 compressions=36589468 decompressions=2922345
+2026-12-20T08:49:32Z background gpu-available=false foreground=false pip=false locked=false footprint=24036296 sys-free=272 sys-wired=2129 sys-filebacked=2371 compressions=36594412 decompressions=2922
+2026-12-20T12:37:46Z model-ready model=qwen4 load-seconds=1.8 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-20T12:37:47Z turn-start footprint=136955136 sys-free=40 sys-wired=1771 sys-filebacked=3530 compressions=37870134 decompressions=30089886 thermal=nominal
+2026-12-20T12:37:47Z background pip-possible=true footprint=137037056 sys-free=36 sys-wired=1779 sys-filebacked=3529 compressions=37870134 decompressions=30089897
+2026-12-20T12:37:54Z turn-end images=0 seconds=6 turn-max=2410944136 footprint=2410944136 sys-free=74 sys-wired=5259 sys-filebacked=713 compressions=38028964 decompressions=30161124 thermal=nominal
+2026-12-20T12:39:45Z turn-start footprint=2404652728 sys-free=210 sys-wired=1741 sys-filebacked=997 compressions=38214093 decompressions=30177203 thermal=nominal
+2026-12-20T12:39:49Z background pip-will-start footprint=2427508408 sys-free=90 sys-wired=5411 sys-filebacked=619 compressions=38282644 decompressions=30387622
+2026-12-20T12:40:47Z background pip-stopped footprint=2486015696 sys-free=81 sys-wired=5410 sys-filebacked=700 compressions=39555272 decompressions=31596548
+2026-12-20T12:40:56Z turn-end images=0 seconds=71 turn-max=2494781160 footprint=2461079272 sys-free=87 sys-wired=5386 sys-filebacked=713 compressions=39693612 decompressions=31727079 thermal=nominal
+2026-12-20T12:41:25Z turn-start footprint=2445711080 sys-free=101 sys-wired=1680 sys-filebacked=882 compressions=39815990 decompressions=31755294 thermal=nominal
+2026-12-20T12:41:36Z background gpu-available=false foreground=false pip=false locked=false footprint=2451838696 sys-free=67 sys-wired=5649 sys-filebacked=660 compressions=39894718 decompressions=3193
+2026-12-20T12:41:36Z background phone-locked footprint=2451052264 sys-free=107 sys-wired=5143 sys-filebacked=629 compressions=39919912 decompressions=31951577
+2026-12-20T12:42:10Z background phone-unlocked footprint=2445563624 sys-free=91 sys-wired=3231 sys-filebacked=706 compressions=40215214 decompressions=32079639
+2026-12-20T12:42:10Z background gpu-available=true foreground=true pip=false locked=false footprint=2445563624 sys-free=90 sys-wired=3237 sys-filebacked=707 compressions=40215214 decompressions=320799
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T13:55:15Z model-ready model=qwen4 load-seconds=2.3 path=~/Library/Application Support/TurboFieldfare/qwen4.gturbo 
+2026-12-20T13:55:17Z turn-start footprint=128353536 sys-free=88 sys-wired=2654 sys-filebacked=3273 compressions=564439 decompressions=356063 thermal=fair battery=60%/charging low-power=off
+2026-12-20T13:55:17Z background pip-possible=true footprint=128386304 sys-free=87 sys-wired=2706 sys-filebacked=3273 compressions=564439 decompressions=356103 battery=60%/charging low-power=off
+2026-12-20T13:55:17Z generate-start model=qwen4 ctx=0/8192 slots=25 footprint=129926400 sys-free=87 sys-wired=2706 thermal=fair battery=60%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T13:55:35Z background gpu-available=false foreground=false pip=false locked=false footprint=1846481128 sys-free=72 sys-wired=5234 sys-filebacked=1139 compressions=710227 decompressions=46627
+2026-12-20T13:55:36Z background phone-locked footprint=1845580008 sys-free=87 sys-wired=5199 sys-filebacked=1026 compressions=716906 decompressions=471397 battery=60%/charging low-power=off
+2026-12-20T13:55:54Z background phone-unlocked footprint=1839550696 sys-free=164 sys-wired=3142 sys-filebacked=975 compressions=1005752 decompressions=591137 battery=60%/charging low-power=off
+2026-12-20T13:55:54Z background gpu-available=true foreground=true pip=false locked=false footprint=1839550696 sys-free=152 sys-wired=3165 sys-filebacked=976 compressions=1005752 decompressions=591749
+2026-12-20T13:55:57Z generate model=qwen4 ctx=173/8192 slots=25 generated=128 footprint=1841762536 sys-free=124 sys-wired=5071 thermal=fair battery=60%/charging low-power=false
+2026-12-20T13:56:13Z generate model=qwen4 ctx=301/8192 slots=25 generated=256 footprint=1843843304 sys-free=107 sys-wired=5037 thermal=fair battery=60%/charging low-power=false
+2026-12-20T13:56:29Z generate model=qwen4 ctx=429/8192 slots=25 generated=384 footprint=1845711080 sys-free=113 sys-wired=4995 thermal=serious battery=60%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T13:56:36Z background pip-will-start footprint=1847021800 sys-free=56 sys-wired=5358 sys-filebacked=863 compressions=1056769 decompressions=786541 battery=60%/charging low-power=off
+2026-12-20T13:56:53Z generate model=qwen4 ctx=557/8192 slots=25 generated=512 footprint=1846055144 sys-free=124 sys-wired=4939 thermal=serious battery=60%/charging low-power=false
+2026-12-20T13:57:05Z background pip-stopped footprint=1853280488 sys-free=140 sys-wired=5161 sys-filebacked=956 compressions=1262094 decompressions=950034 battery=65%/charging low-power=off
+2026-12-20T13:57:12Z generate model=qwen4 ctx=685/8192 slots=25 generated=640 footprint=1852166376 sys-free=137 sys-wired=5071 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:57:29Z generate model=qwen4 ctx=813/8192 slots=25 generated=768 footprint=1854460136 sys-free=196 sys-wired=5051 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T13:57:46Z generate model=qwen4 ctx=941/8192 slots=25 generated=896 footprint=1856245992 sys-free=140 sys-wired=5055 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:58:04Z generate model=qwen4 ctx=1069/8192 slots=25 generated=1024 footprint=1857851624 sys-free=91 sys-wired=5859 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:58:21Z generate model=qwen4 ctx=1197/8192 slots=25 generated=1152 footprint=1859244264 sys-free=636 sys-wired=4668 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:58:41Z generate model=qwen4 ctx=1325/8192 slots=25 generated=1280 footprint=1861734632 sys-free=113 sys-wired=5539 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T13:58:59Z generate model=qwen4 ctx=1453/8192 slots=25 generated=1408 footprint=1862471912 sys-free=59 sys-wired=6003 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:59:16Z generate model=qwen4 ctx=1581/8192 slots=25 generated=1536 footprint=1865912552 sys-free=288 sys-wired=5009 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:59:34Z generate model=qwen4 ctx=1709/8192 slots=25 generated=1664 footprint=1868058856 sys-free=76 sys-wired=4978 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:59:43Z generate-end model=qwen4 ctx=1783/8192 slots=25 generated=1737 footprint=1870156008 sys-free=61 sys-wired=4998 thermal=serious battery=65%/charging low-power=false
+2026-12-20T13:59:43Z turn-end images=0 seconds=266 turn-max=1870336232 footprint=1870336232 sys-free=59 sys-wired=4956 sys-filebacked=1571 compressions=1773731 decompressions=1420419 thermal=serious b
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T14:00:32Z turn-start footprint=1853460712 sys-free=194 sys-wired=1559 sys-filebacked=1784 compressions=1913019 decompressions=1432336 thermal=serious battery=65%/charging low-power=off
+2026-12-20T14:00:32Z generate-start model=qwen4 ctx=1783/8192 slots=25 footprint=1856082152 sys-free=190 sys-wired=1559 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:00:50Z generate model=qwen4 ctx=1937/8192 slots=25 generated=128 footprint=1877233896 sys-free=117 sys-wired=5097 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T14:01:06Z generate model=qwen4 ctx=2065/8192 slots=25 generated=256 footprint=1867141352 sys-free=96 sys-wired=5051 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:01:22Z generate model=qwen4 ctx=2193/8192 slots=25 generated=384 footprint=1867501800 sys-free=116 sys-wired=5026 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:01:38Z generate model=qwen4 ctx=2321/8192 slots=25 generated=512 footprint=1869238504 sys-free=117 sys-wired=4957 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:01:55Z generate model=qwen4 ctx=2449/8192 slots=25 generated=640 footprint=1871139048 sys-free=110 sys-wired=5027 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T14:02:11Z generate model=qwen4 ctx=2577/8192 slots=25 generated=768 footprint=1872597224 sys-free=106 sys-wired=5035 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:02:28Z generate model=qwen4 ctx=2705/8192 slots=25 generated=896 footprint=1873268968 sys-free=106 sys-wired=5018 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:02:48Z generate model=qwen4 ctx=2833/8192 slots=25 generated=1024 footprint=1875071208 sys-free=101 sys-wired=4817 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T14:03:06Z generate model=qwen4 ctx=2961/8192 slots=25 generated=1152 footprint=1877692648 sys-free=77 sys-wired=4979 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:03:24Z generate model=qwen4 ctx=3089/8192 slots=25 generated=1280 footprint=1879658728 sys-free=63 sys-wired=4940 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:03:43Z generate model=qwen4 ctx=3217/8192 slots=25 generated=1408 footprint=1881723112 sys-free=63 sys-wired=4874 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:04:06Z generate model=qwen4 ctx=3345/8192 slots=25 generated=1536 footprint=1883820264 sys-free=81 sys-wired=6030 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6048 MB, free 32 MB
+2026-12-20T14:04:28Z generate model=qwen4 ctx=3473/8192 slots=25 generated=1664 footprint=1885524200 sys-free=79 sys-wired=6212 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:04:52Z generate model=qwen4 ctx=3601/8192 slots=25 generated=1792 footprint=1883967720 sys-free=80 sys-wired=5913 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:05:15Z generate model=qwen4 ctx=3729/8192 slots=25 generated=1920 footprint=1885540584 sys-free=136 sys-wired=5433 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:05:24Z generate-end model=qwen4 ctx=3790/8192 slots=25 generated=1980 footprint=1886277864 sys-free=182 sys-wired=4891 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:05:24Z turn-end images=0 seconds=292 turn-max=1887146216 footprint=1886343400 sys-free=156 sys-wired=4820 sys-filebacked=1485 compressions=2812230 decompressions=2404388 thermal=serious 
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:06:41Z turn-start footprint=1870958824 sys-free=111 sys-wired=1555 sys-filebacked=1428 compressions=2823337 decompressions=2412928 thermal=serious battery=65%/charging low-power=off
+2026-12-20T14:06:41Z generate-start model=qwen4 ctx=3790/8192 slots=25 footprint=1873842408 sys-free=117 sys-wired=1552 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:06:59Z generate model=qwen4 ctx=3944/8192 slots=25 generated=128 footprint=1889751272 sys-free=123 sys-wired=4828 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:07:17Z generate model=qwen4 ctx=4072/8192 slots=25 generated=256 footprint=1891127528 sys-free=121 sys-wired=4894 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:07:34Z generate model=qwen4 ctx=4200/8192 slots=25 generated=384 footprint=1873334504 sys-free=126 sys-wired=4994 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:07:50Z generate model=qwen4 ctx=4328/8192 slots=25 generated=512 footprint=1873678568 sys-free=144 sys-wired=4912 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:08:07Z generate model=qwen4 ctx=4456/8192 slots=25 generated=640 footprint=1875120360 sys-free=138 sys-wired=4962 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:08:27Z generate model=qwen4 ctx=4584/8192 slots=25 generated=768 footprint=1876529384 sys-free=104 sys-wired=5080 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:08:44Z generate model=qwen4 ctx=4712/8192 slots=25 generated=896 footprint=1877987560 sys-free=102 sys-wired=4912 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:09:01Z generate model=qwen4 ctx=4840/8192 slots=25 generated=1024 footprint=1880215784 sys-free=107 sys-wired=4990 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:09:21Z generate model=qwen4 ctx=4968/8192 slots=25 generated=1152 footprint=1880854760 sys-free=78 sys-wired=4976 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:09:38Z generate model=qwen4 ctx=5096/8192 slots=25 generated=1280 footprint=1882935528 sys-free=86 sys-wired=4976 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:09:57Z generate model=qwen4 ctx=5224/8192 slots=25 generated=1408 footprint=1883771112 sys-free=85 sys-wired=4834 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:10:17Z generate model=qwen4 ctx=5352/8192 slots=25 generated=1536 footprint=1887703272 sys-free=72 sys-wired=4933 thermal=serious battery=65%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:10:37Z generate model=qwen4 ctx=5480/8192 slots=25 generated=1664 footprint=1891258600 sys-free=223 sys-wired=4899 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:10:55Z generate model=qwen4 ctx=5608/8192 slots=25 generated=1792 footprint=1891504360 sys-free=220 sys-wired=4934 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:11:12Z generate-end model=qwen4 ctx=5730/8192 slots=25 generated=1913 footprint=1893077224 sys-free=217 sys-wired=5002 thermal=serious battery=65%/charging low-power=false
+2026-12-20T14:11:12Z turn-end images=0 seconds=271 turn-max=1893535976 footprint=1893241064 sys-free=216 sys-wired=5002 sys-filebacked=1606 compressions=2843539 decompressions=2433853 thermal=serious 
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:12:25Z turn-start footprint=1877676264 sys-free=220 sys-wired=1516 sys-filebacked=1533 compressions=2843539 decompressions=2434313 thermal=serious battery=70%/charging low-power=off
+2026-12-20T14:12:25Z generate-start model=qwen4 ctx=5730/8192 slots=25 footprint=1879871744 sys-free=216 sys-wired=1513 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:12:44Z generate model=qwen4 ctx=5884/8192 slots=25 generated=128 footprint=1872630016 sys-free=191 sys-wired=4971 thermal=serious battery=70%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:13:01Z generate model=qwen4 ctx=6012/8192 slots=25 generated=256 footprint=1872646400 sys-free=208 sys-wired=4978 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:13:20Z generate model=qwen4 ctx=6140/8192 slots=25 generated=384 footprint=1872679168 sys-free=218 sys-wired=4798 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:13:39Z generate model=qwen4 ctx=6268/8192 slots=25 generated=512 footprint=1872777472 sys-free=217 sys-wired=4957 thermal=serious battery=70%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:14:00Z generate model=qwen4 ctx=6396/8192 slots=25 generated=640 footprint=1880101120 sys-free=184 sys-wired=4906 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:14:18Z generate model=qwen4 ctx=6524/8192 slots=25 generated=768 footprint=1881772288 sys-free=181 sys-wired=4961 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:14:36Z generate model=qwen4 ctx=6652/8192 slots=25 generated=896 footprint=1883181312 sys-free=179 sys-wired=4876 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:14:53Z generate model=qwen4 ctx=6780/8192 slots=25 generated=1024 footprint=1884754176 sys-free=176 sys-wired=4814 thermal=serious battery=70%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:15:09Z generate model=qwen4 ctx=6908/8192 slots=25 generated=1152 footprint=1886179584 sys-free=159 sys-wired=4978 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:15:26Z generate model=qwen4 ctx=7036/8192 slots=25 generated=1280 footprint=1887588608 sys-free=154 sys-wired=4958 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:15:45Z generate model=qwen4 ctx=7164/8192 slots=25 generated=1408 footprint=1889194240 sys-free=155 sys-wired=4906 thermal=serious battery=70%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:16:03Z generate model=qwen4 ctx=7292/8192 slots=25 generated=1536 footprint=1890685184 sys-free=148 sys-wired=4910 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:16:21Z generate model=qwen4 ctx=7420/8192 slots=25 generated=1664 footprint=1895420160 sys-free=144 sys-wired=4968 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:16:39Z generate model=qwen4 ctx=7548/8192 slots=25 generated=1792 footprint=1896599808 sys-free=147 sys-wired=4928 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:16:55Z generate model=qwen4 ctx=7676/8192 slots=25 generated=1920 footprint=1897976064 sys-free=142 sys-wired=4953 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:17:00Z generate-end model=qwen4 ctx=7712/8192 slots=25 generated=1955 footprint=1898303744 sys-free=142 sys-wired=4763 thermal=serious battery=70%/charging low-power=false
+2026-12-20T14:17:00Z turn-end images=0 seconds=275 turn-max=1899008256 footprint=1898549504 sys-free=140 sys-wired=4763 sys-filebacked=1591 compressions=2843539 decompressions=2435544 thermal=serious 
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:25:17Z turn-start footprint=1878167808 sys-free=149 sys-wired=1611 sys-filebacked=1323 compressions=3158551 decompressions=2496992 thermal=fair battery=75%/charging low-power=off
+2026-12-20T14:25:18Z generate-start model=qwen4 ctx=7712/8192 slots=25 footprint=1881526528 sys-free=146 sys-wired=1610 thermal=fair battery=75%/charging low-power=false
+2026-12-20T14:25:36Z generate model=qwen4 ctx=7866/8192 slots=25 generated=128 footprint=1877250304 sys-free=88 sys-wired=5996 thermal=fair battery=75%/charging low-power=false
+worst so far: wired 6212 MB, free 32 MB
+2026-12-20T14:25:53Z generate model=qwen4 ctx=7994/8192 slots=25 generated=256 footprint=1899827456 sys-free=87 sys-wired=6275 thermal=fair battery=75%/charging low-power=false
+2026-12-20T14:26:09Z generate model=qwen4 ctx=8122/8192 slots=25 generated=384 footprint=1901580544 sys-free=63 sys-wired=6238 thermal=serious battery=75%/charging low-power=false
+2026-12-20T14:26:18Z generate-end model=qwen4 ctx=8191/8192 slots=25 generated=453 footprint=1902579968 sys-free=116 sys-wired=5336 thermal=serious battery=75%/charging low-power=false
+2026-12-20T14:26:18Z turn-end images=0 seconds=60 turn-max=1902907648 footprint=1902907648 sys-free=95 sys-wired=5308 sys-filebacked=1477 compressions=3704991 decompressions=3189677 thermal=serious ba
+worst so far: wired 6275 MB, free 32 MB
+2026-12-20T14:30:51Z turn-start footprint=1862242560 sys-free=194 sys-wired=1549 sys-filebacked=1542 compressions=3952703 decompressions=3245971 thermal=nominal battery=80%/charging low-power=off
+2026-12-20T14:30:51Z generate-start model=qwen4 ctx=8191/8192 slots=25 footprint=1867469056 sys-free=185 sys-wired=1549 thermal=nominal battery=80%/charging low-power=false
+2026-12-20T14:30:51Z generate-failed model=qwen4 generated=0 footprint=1867469056 sys-free=185 sys-wired=1549 thermal=nominal battery=80%/charging low-power=false
+2026-12-20T14:30:51Z turn-end images=0 seconds=0 turn-max=1883377920 footprint=1883377920 sys-free=157 sys-wired=1560 sys-filebacked=1548 compressions=3952703 decompressions=3246305 thermal=nominal ba
+worst so far: wired 6275 MB, free 32 MB
+2026-12-20T14:56:28Z background gpu-available=false foreground=false pip=false locked=false footprint=1883197696 sys-free=294 sys-wired=1776 sys-filebacked=1340 compressions=4261716 decompressions=347
+worst so far: wired 6275 MB, free 32 MB
