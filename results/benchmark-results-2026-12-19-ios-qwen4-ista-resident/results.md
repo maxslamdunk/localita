@@ -116,3 +116,19 @@ began with only 42 MB free and was still fast (n=1).
 So the −37% in the A/B is a real effect of 2.0's smaller resident set on a
 loaded phone, rather than 1.x being slow in general. On a phone with plenty of
 free memory, short prefill is about the same on both.
+
+## Correction (2026-12-20): the slots conclusion is likely wrong
+
+"What this means" above says the memory saving "does not create room for
+more expert slots", because the app's footprint did not move. That treats
+the footprint as the limit. The earlier Qwen4 kills say otherwise:
+
+- they came at 1.7–2.9 GB of footprint;
+- they were for `vm-pageshortage` or `proc-thrashing`;
+- phone-wide wired was near 6.3 GB at each one
+  (`../benchmark-results-2026-12-05-ios-qwen4-slots16/results.md`).
+
+The binding limit is phone-wide wired and free memory, which 2.0 cut by
+about 0.67 GB. That is room for roughly 12–14 more i-quant slots. A slot
+sweep on 2.0 tests this:
+[`../benchmark-results-2026-12-20-ios-qwen4-slots-v2/`](../benchmark-results-2026-12-20-ios-qwen4-slots-v2/).
