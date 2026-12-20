@@ -51,6 +51,25 @@ final class Qwen4SessionState: @unchecked Sendable {
             ? requested : min(requested, smallPhoneSlotCap)
     }
 
+    /// The `-Qwen4IQSlots N` launch argument: i-quant slots per layer, taken
+    /// literally as the harness's `--slots` is, to try a slot count in the
+    /// app itself. It lives only in the launch's argument domain, so nothing
+    /// is saved: a launch from the Home Screen goes back to the setting.
+    static let iqSlotsArgument = "Qwen4IQSlots"
+
+    /// The override in `arguments` (the argument domain), or nil. Values
+    /// below 8 or above 256, the experts in a layer, are ignored.
+    static func iqSlotsOverride(arguments: [String: Any]) -> Int? {
+        let value = arguments[iqSlotsArgument]
+        guard let n = (value as? NSNumber)?.intValue ?? (value as? String).flatMap({ Int($0) }),
+              (8...256).contains(n) else { return nil }
+        return n
+    }
+
+    static var iqSlotsOverride: Int? {
+        iqSlotsOverride(arguments: UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain))
+    }
+
     static func slots(for key: SessionLoadKey) -> Int {
         slots(requested: key.options.expertCacheSlots,
               physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
@@ -85,11 +104,14 @@ extension RealInferenceSession {
             let context = try sharedMetalContext()
             onState(.loading(.preparingRunner))
             // The slot setting counts the memory of the former affine slots:
-            // 16 of those hold 25 of today's experts.
+            // 16 of those hold 25 of today's experts. A `-Qwen4IQSlots` launch
+            // argument replaces it with i-quant slots, taken literally.
+            let override = Qwen4SessionState.iqSlotsOverride
             let engine = try Qwen4Engine(modelDirectory: key.directory, context: context,
-                                         slots: Qwen4SessionState.slots(for: key),
+                                         slots: override ?? Qwen4SessionState.slots(for: key),
                                          maxContext: Qwen4SessionState.context(for: key),
-                                         slotsAsAffineMemory: true)
+                                         slotsAsAffineMemory: override == nil)
+            if let override { print("qwen4-app-slots iq=\(override) (launch argument)") }
             // Off unless the user picked a threshold: it changes the output.
             try engine.setExpertSkip(missThreshold: configuration.expertSkipMissThreshold)
             try Task.checkCancellation()

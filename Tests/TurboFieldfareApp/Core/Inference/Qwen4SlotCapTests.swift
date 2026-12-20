@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import TurboFieldfareAppCore
 
@@ -18,5 +19,17 @@ import Testing
     @Test func twelveGBPhonesKeepTheSetting() {
         #expect(Qwen4SessionState.slots(requested: 24, physicalMemoryBytes: twelveGB) == 24)
         #expect(Qwen4SessionState.slots(requested: 32, physicalMemoryBytes: twelveGB) == 32)
+    }
+
+    @Test func theLaunchArgumentOverridesInIQSlots() {
+        #expect(Qwen4SessionState.iqSlotsOverride(arguments: ["Qwen4IQSlots": "33"]) == 33)
+        #expect(Qwen4SessionState.iqSlotsOverride(arguments: ["Qwen4IQSlots": NSNumber(value: 29)]) == 29)
+    }
+
+    @Test func noOrOutOfRangeArgumentMeansTheSetting() {
+        #expect(Qwen4SessionState.iqSlotsOverride(arguments: [:]) == nil)
+        #expect(Qwen4SessionState.iqSlotsOverride(arguments: ["Qwen4IQSlots": "7"]) == nil)
+        #expect(Qwen4SessionState.iqSlotsOverride(arguments: ["Qwen4IQSlots": "257"]) == nil)
+        #expect(Qwen4SessionState.iqSlotsOverride(arguments: ["Qwen4IQSlots": "many"]) == nil)
     }
 }
