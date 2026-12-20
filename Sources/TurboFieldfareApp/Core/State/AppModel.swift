@@ -421,7 +421,7 @@ public final class AppModel {
     /// before it allocates, so leaving the stored value in place would open
     /// the app on a setting whose every load fails.
     /// A Qwen4 model's context is one of its own
-    /// (`AppModelSettingsProfile.qwen4ContextOptions`), whose memory Settings
+    /// (`AppModelSettingsProfile.qwen4ContextRange`), whose memory Settings
     /// warns about, so it is admitted as it is; the arithmetic below is Gemma's.
     nonisolated static func admittedContext(
         _ tokens: Int,

@@ -705,10 +705,10 @@ final class Harness: ObservableObject {
             topP: settings.topP,
             seed: settings.seed)
         // The same trap as the chunk size above.
-        guard RuntimeConfiguration.allowedExpertCacheSlots
+        guard RuntimeConfiguration.expertCacheSlotBounds
             .contains(settings.expertCacheSlots) else {
             throw HarnessError.badSetting("slots \(settings.expertCacheSlots) not in "
-                + "\(RuntimeConfiguration.allowedExpertCacheSlots)")
+                + "\(RuntimeConfiguration.expertCacheSlotBounds)")
         }
         // One per case: only the prefill config differs, and the runner
         // sizes nothing from the chunk (the KV ring follows the static cap).

@@ -429,7 +429,10 @@ hand.
   changing these surfaces.
 - Defaults that differ by platform:
   - expert-cache slots: 16 on macOS, 24 on iOS; the iOS app uses 32 on
-    12 GB iPhones (since 2026-11-12, `AppRuntimeOptions.defaultExpertCacheSlots`);
+    12 GB iPhones (since 2026-11-12, `AppRuntimeOptions.defaultExpertCacheSlots`).
+    Since 2026-12-20 the runtime takes any count from 8 to 64, and the iOS
+    app's Settings offers any count from 16 to 32 (to 48 on 12 GB), with a
+    warning above the default (`AppModelSettingsProfile.gemmaSlotRange`);
   - prefill chunk cap: 256 on macOS, 1024 on iOS;
   - expert skipping: off on macOS, `miss:0.10` on iOS (since 2026-11-12;
     `miss:0.08` from 2026-11-08). It
@@ -442,9 +445,9 @@ hand.
     in Settings since 2026-12-20 (`AppModelSettingsProfile.qwen4SlotRange`);
     24 in the harness unless `--slots` says otherwise;
   - Qwen4's context: 8,192 by default in the app since 2026-12-18
-    (`AppModelSettingsProfile.qwen4ContextTokens`, 2,048 before); 16K and
-    32K in Settings since 2026-12-20, with a warning when slots and context
-    together pass the tested memory; 2,048 in the harness unless
+    (`AppModelSettingsProfile.qwen4ContextTokens`, 2,048 before); any size
+    from 2K to 32K in Settings since 2026-12-20, with a warning when slots
+    and context together pass the tested memory; 2,048 in the harness unless
     `--qwen4-context` says otherwise (to 32,768). The Mac app does not run
     Qwen4.
 

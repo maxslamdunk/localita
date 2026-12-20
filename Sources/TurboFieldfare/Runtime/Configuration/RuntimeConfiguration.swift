@@ -20,7 +20,14 @@ public enum RuntimeExpertCachePolicy: String, Codable, Sendable {
 }
 
 public struct RuntimeConfiguration: Sendable, Equatable {
+    /// The slot counts the Mac tools (CLI, server, the Mac app's inspector)
+    /// offer. The runtime itself takes any count in `expertCacheSlotBounds`.
     public static let allowedExpertCacheSlots = [8, 16, 24, 32]
+    /// Any slot count the runtime takes: nothing in the expert cache or the
+    /// prefill tiles is sized by a fixed count. 8 is the experts one token
+    /// routes to; 64 is above every app's cap (48, a 12 GB iPhone). Since
+    /// 2026-12-20, when the iOS app's slots became a stepper.
+    public static let expertCacheSlotBounds = 8...64
     public static let allowedPrefillChunkTokens = PrefillRuntimeConfig.allowedChunkTokens
     /// The `miss:<t>` thresholds the apps offer besides off.
     public static let allowedExpertSkipMissThresholds = [0.08, 0.10]
@@ -151,7 +158,7 @@ public struct RuntimeConfiguration: Sendable, Equatable {
                 earlyExpertReadsPerLayer: Int = 1,
                 expertReadsBypassFileCache: Bool = PreadExpertStreamer.readsBypassFileCacheByDefault,
                 expertSkipMissThreshold: Double? = RuntimeConfiguration.productionExpertSkipMissThreshold) {
-        precondition(Self.allowedExpertCacheSlots.contains(expertCacheSlots),
+        precondition(Self.expertCacheSlotBounds.contains(expertCacheSlots),
                      "unsupported expert-cache slot count")
         precondition(Self.allowedPrefillChunkTokens.contains(prefillChunkTokens),
                      "unsupported prefill chunk size")

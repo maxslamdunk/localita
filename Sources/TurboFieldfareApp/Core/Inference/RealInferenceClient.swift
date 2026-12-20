@@ -484,7 +484,16 @@ actor RealInferenceSession {
             try Task.checkCancellation()
 
             onState(.loading(.verifyingWeights))
-            let runtimeConfiguration = try key.options.resolvedRuntimeConfiguration(
+            var options = key.options
+            #if os(iOS)
+            // Gemma's slots are any number in the phone's range since
+            // 2026-12-20: a value saved on another phone never loads above
+            // this one's cap. The Mac keeps its inspector's counts.
+            options.expertCacheSlots = AppModelSettingsProfile
+                .gemmaSlotRange(physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+                .clamped(options.expertCacheSlots)
+            #endif
+            let runtimeConfiguration = try options.resolvedRuntimeConfiguration(
                 forceLogitsHead: key.forceLogitsHead)
             let context: MetalContext
             if let ctx {

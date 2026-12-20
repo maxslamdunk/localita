@@ -237,13 +237,13 @@ struct MacAppSettings: Codable, Equatable, Sendable {
         let entries = (try? container.decodeIfPresent(
             [String: AppModelGenerationSettings].self,
             forKey: .modelSettings)) ?? nil
-        // A Qwen4 entry stored with a context this build does not offer
-        // (2,048 before 2026-12-18) moves to the default rather than being
-        // dropped with the rest of its settings.
+        // A Qwen4 entry stored with a context this build does not take
+        // moves to the default rather than being dropped with the rest of
+        // its settings.
         modelSettings = (entries ?? [:]).reduce(into: [:]) { kept, item in
             var entry = item.value
             let profile = AppModelSettingsProfile.forModelKey(item.key)
-            if let offered = profile.contextTokenOptions, !offered.contains(entry.contextTokens) {
+            if let range = profile.contextTokenRange, !range.contains(entry.contextTokens) {
                 entry.contextTokens = AppModelSettingsProfile.qwen4ContextTokens
             }
             if profile.isValid(entry) { kept[item.key] = entry }
@@ -330,7 +330,7 @@ struct MacAppSettings: Codable, Equatable, Sendable {
 
     func isValid() -> Bool {
         AppContextLengthOption.allCases.contains { $0.tokens == contextTokens }
-            && AppRuntimeOptions.allowedSlotCounts.contains(expertCacheSlots)
+            && AppRuntimeOptions.gemmaSlotBounds.contains(expertCacheSlots)
             && AppRuntimeOptions.allowedEarlyExpertReads.contains(earlyExpertReads)
             && AppRuntimeOptions.allowedExpertSkipThresholds.contains(expertSkipThreshold)
             && temperature.isFinite && (0...2).contains(temperature)

@@ -51,6 +51,11 @@ public enum AppModelVerification: String, CaseIterable, Sendable, Identifiable {
 
 public struct AppRuntimeOptions: Equatable, Sendable {
     public static let allowedSlotCounts = RuntimeConfiguration.allowedExpertCacheSlots
+    /// Any Gemma slot count a request or a stored setting may hold: the
+    /// runtime's bounds. The iOS app clamps it to the phone's range at load
+    /// (`AppModelSettingsProfile.gemmaSlotRange`); the Mac's inspector offers
+    /// `allowedSlotCounts`.
+    public static let gemmaSlotBounds = RuntimeConfiguration.expertCacheSlotBounds
     public static let allowedPrefillChunkTokens = RuntimeConfiguration.allowedPrefillChunkTokens
     /// Early expert reads per layer the app offers: off, one (the default) or
     /// two. Two measured slower on the iPhone 17 and faster on the M1; it is
@@ -142,9 +147,9 @@ public struct AppRuntimeOptions: Equatable, Sendable {
                     "expert cache slots must be in \(AppModelSettingsProfile.qwen4SlotBounds)")
             }
         } else {
-            guard Self.allowedSlotCounts.contains(expertCacheSlots) else {
+            guard Self.gemmaSlotBounds.contains(expertCacheSlots) else {
                 throw AppInferenceError.invalidRequest(
-                    "expert cache slots must be one of \(Self.allowedSlotCounts)")
+                    "expert cache slots must be in \(Self.gemmaSlotBounds)")
             }
         }
         guard Self.allowedPrefillChunkTokens.contains(prefillChunkTokens) else {

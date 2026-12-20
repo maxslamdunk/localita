@@ -56,47 +56,110 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
     /// `results/benchmark-results-2026-12-17-ios-qwen4-grouped-attention/`).
     public static let qwen4ContextTokens = 8_192
 
-    /// The Qwen4 contexts Settings offers on every phone, since 2026-12-20,
-    /// the user's decision: 8K (the default), 16K and 32K, up to
-    /// `Qwen4Engine.maxContextLimit`. Above 8K the app warns when slots and
+    /// The Qwen4 contexts the app takes, on every phone: any number of tokens
+    /// from 2K to 32K (`Qwen4Engine.maxContextLimit`), the user's decision of
+    /// 2026-12-20 (8K, 16K or 32K earlier that day). The runtime takes any
+    /// length in that range: the indexer counts only whole 4-token blocks,
+    /// and nothing else is sized by a multiple. The app warns when slots and
     /// context together pass the memory shown to hold (`qwen4MemoryWarning`).
-    public static let qwen4ContextOptions = [8_192, 16_384, 32_768]
+    public static let qwen4ContextRange = 2_048...32_768
 
-    /// The contexts this model offers, where the model rather than the
-    /// platform sets them: Qwen4's. Nil for Gemma, whose choices are the
-    /// platform's list.
-    public var contextTokenOptions: [Int]? { self == .qwen4 ? Self.qwen4ContextOptions : nil }
+    /// The step Settings moves Qwen4's context by: 1K, the unit its labels
+    /// count in. A stored value between steps is still valid.
+    public static let qwen4ContextStep = 1_024
+
+    /// The contexts this model takes, where the model rather than the
+    /// platform sets them: Qwen4's range. Nil for Gemma, whose choices are
+    /// the platform's list.
+    public var contextTokenRange: ClosedRange<Int>? { self == .qwen4 ? Self.qwen4ContextRange : nil }
 
     /// The most context this model can be given, where the model sets it:
     /// Qwen4's 32,768. Nil for Gemma.
-    public var largestContextTokens: Int? { contextTokenOptions?.max() }
+    public var largestContextTokens: Int? { contextTokenRange?.upperBound }
 
     /// Whether early reads and the file-cache bypass are this model's to
     /// set (and context, through the platform's list).
     public var offersRuntimeControls: Bool { self == .gemma }
 
-    /// The slot counts a picker offers on a phone with this much memory:
-    /// Gemma's. Qwen4's slots are a number in a range instead
-    /// (`qwen4SlotRange`), so this is empty for it.
-    public func slotOptions(physicalMemoryBytes: UInt64) -> [Int] {
-        switch self {
-        case .gemma:
-            return [16, 24] + (BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes) ? [32] : [])
-        case .qwen4:
-            return []
-        }
-    }
-
-    /// The Qwen4 slot counts the app takes: its i-quant experts per layer,
-    /// each slot about 47.6 MB over the 40 layers. Since 2026-12-20 the user
-    /// picks any number in `minimum...maximum`; above `safeMaximum` the app
-    /// warns (`qwen4SlotWarning`).
-    public struct Qwen4SlotRange: Equatable, Sendable {
+    /// The slot counts Settings offers a model on one phone. Since
+    /// 2026-12-20 the user picks any number in `minimum...maximum`, for
+    /// Gemma as for Qwen4; above `safeMaximum` the app warns
+    /// (`slotWarning`, `qwen4MemoryWarning`).
+    public struct SlotRange: Equatable, Sendable {
         public var minimum: Int
         /// The default, and the most shown to hold up in everyday use.
         public var standard: Int
         public var safeMaximum: Int
         public var maximum: Int
+
+        public init(minimum: Int, standard: Int, safeMaximum: Int, maximum: Int) {
+            self.minimum = minimum
+            self.standard = standard
+            self.safeMaximum = safeMaximum
+            self.maximum = maximum
+        }
+
+        /// `slots` brought into the range.
+        public func clamped(_ slots: Int) -> Int { min(max(slots, minimum), maximum) }
+    }
+
+    public typealias Qwen4SlotRange = SlotRange
+
+    /// This model's slot range on a phone with this much memory.
+    public func slotRange(physicalMemoryBytes: UInt64) -> SlotRange {
+        switch self {
+        case .gemma: return Self.gemmaSlotRange(physicalMemoryBytes: physicalMemoryBytes)
+        case .qwen4: return Self.qwen4SlotRange(physicalMemoryBytes: physicalMemoryBytes)
+        }
+    }
+
+    /// Memory one slot of this model takes over all its layers: Gemma's 30
+    /// layers of 3,358,720 B experts, Qwen4's 40 i-quant experts of about 1.19 MB.
+    public var bytesPerSlot: UInt64 {
+        self == .qwen4 ? Self.qwen4BytesPerSlot : Self.gemmaBytesPerSlot
+    }
+
+    /// Gemma's slots on the phone, any number in the range since 2026-12-20
+    /// (16, 24 or 32 before), the user's decision. Below 12 GB: 24 by default
+    /// and the most shown to hold; at 32 the iPhone 17 had no room left for
+    /// the system photo picker (`results/benchmark-results-2026-09-24-ios-vision-memory/`),
+    /// so 32 is the cap. 12 GB phones: 32 by default since 2026-11-12, and up
+    /// to 48, untested. 16 is the floor: chunked prefill needs it
+    /// (`RuntimeConfiguration.minimumExpertCacheSlotsForChunkedPrefill`).
+    public static func gemmaSlotRange(physicalMemoryBytes: UInt64) -> SlotRange {
+        BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
+            ? SlotRange(minimum: 16, standard: 32, safeMaximum: 32, maximum: 48)
+            : SlotRange(minimum: 16, standard: 24, safeMaximum: 24, maximum: 32)
+    }
+
+    /// Memory one Gemma slot takes over its 30 layers: one 3,358,720 B expert
+    /// per layer.
+    public static let gemmaBytesPerSlot: UInt64 = 30 * 3_358_720
+
+    /// The warning for a Gemma slot count above what this phone has shown to
+    /// hold, or nil. Facts only: no speeds.
+    public static func gemmaSlotWarning(slots: Int, physicalMemoryBytes: UInt64) -> String? {
+        let range = gemmaSlotRange(physicalMemoryBytes: physicalMemoryBytes)
+        guard slots > range.safeMaximum else { return nil }
+        if BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes) {
+            return "Above \(range.safeMaximum) is untested on iPhones with this much memory. "
+                + "iOS may close the app, or other apps, while a reply is written."
+        }
+        return "Above \(range.safeMaximum) is untested in everyday use. At 32, an iPhone 17 had "
+            + "no memory left to open the photo picker. "
+            + "iOS may close the app, or other apps, while a reply is written."
+    }
+
+    /// The warning Settings shows under this model's slots, or nil: Qwen4's
+    /// covers slots and context together, Gemma's the slots alone.
+    public func memoryWarning(slots: Int, contextTokens: Int, physicalMemoryBytes: UInt64) -> String? {
+        switch self {
+        case .gemma:
+            return Self.gemmaSlotWarning(slots: slots, physicalMemoryBytes: physicalMemoryBytes)
+        case .qwen4:
+            return Self.qwen4MemoryWarning(slots: slots, contextTokens: contextTokens,
+                                           physicalMemoryBytes: physicalMemoryBytes)
+        }
     }
 
     /// Below 12 GB: 25 by default, the most that survived real use on the
@@ -153,19 +216,27 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         let tested = qwen4SettingBytes(slots: range.safeMaximum, contextTokens: qwen4ContextTokens)
         let asked = qwen4SettingBytes(slots: slots, contextTokens: contextTokens)
         guard asked > tested else { return nil }
-        guard contextTokens > qwen4ContextTokens else {
+        guard contextTokens != qwen4ContextTokens else {
             return qwen4SlotWarning(slots: slots, physicalMemoryBytes: physicalMemoryBytes)
         }
         let twelve = BenchmarkSweep.isOffered(physicalMemoryBytes: physicalMemoryBytes)
         let extra = String(format: "%.1f", Double(asked - tested) / 1e9)
         let fits = Int((tested - qwen4SettingBytes(slots: 0, contextTokens: contextTokens)) / qwen4BytesPerSlot)
-        var text = "\(slots) slots with a \(contextTokens / 1_024)K context take about \(extra) GB more "
+        let size = contextLabel(contextTokens)
+        var text = "\(slots) slots with a \(size) context take about \(extra) GB more "
             + "memory than \(range.safeMaximum) slots at 8K, "
             + (twelve ? "this iPhone's default. " : "the most that held up in everyday use on an iPhone 17. ")
         if fits >= range.minimum {
-            text += "At \(contextTokens / 1_024)K, \(fits) slots or fewer stay within that. "
+            text += "At \(size), \(fits) slots or fewer stay within that. "
         }
         return text + "iOS may close the app, or other apps, while a reply is written."
+    }
+
+    /// A context size in the K its settings count in: "8K", or "8.5K"
+    /// for a value between whole K.
+    public static func contextLabel(_ tokens: Int) -> String {
+        tokens % 1_024 == 0 ? "\(tokens / 1_024)K"
+            : String(format: "%.1fK", Double(tokens) / 1_024)
     }
 
     /// The warning for a Qwen4 slot count above the range this phone has
@@ -227,11 +298,11 @@ public enum AppModelSettingsProfile: Sendable, Equatable {
         let context: Bool
         switch self {
         case .gemma: context = AppContextLengthOption.allCases.contains { $0.tokens == settings.contextTokens }
-        case .qwen4: context = Self.qwen4ContextOptions.contains(settings.contextTokens)
+        case .qwen4: context = Self.qwen4ContextRange.contains(settings.contextTokens)
         }
         let slots = self == .qwen4
             ? Self.qwen4SlotBounds.contains(settings.expertCacheSlots)
-            : AppRuntimeOptions.allowedSlotCounts.contains(settings.expertCacheSlots)
+            : AppRuntimeOptions.gemmaSlotBounds.contains(settings.expertCacheSlots)
         return context && slots
             && AppRuntimeOptions.allowedEarlyExpertReads.contains(settings.earlyExpertReads)
             && AppRuntimeOptions.allowedExpertSkipThresholds.contains(settings.expertSkipThreshold)

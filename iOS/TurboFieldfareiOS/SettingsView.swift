@@ -63,23 +63,6 @@ struct SettingsView: View {
     /// Context sizes this phone may offer. See the type comment.
     static let contextOptions: [AppContextLengthOption] = [.fourK, .eightK]
 
-    /// Slot counts this phone offers a model, with what each costs in memory
-    /// against the model's default here. No speeds: on the iPhone 17, 32 slots
-    /// with the early read was slower than 24 (unmeasured). Gemma: 32 is
-    /// offered only on 12 GB phones (`DeviceMemory`), and is their default
-    /// since 2026-11-12. Qwen4 has a stepper instead (`qwen4SlotStepper`).
-    static func slotOptions(_ profile: AppModelSettingsProfile) -> [(slots: Int, label: String)] {
-        let standard = profile.defaults(physicalMemoryBytes: DeviceMemory.bytes).expertCacheSlots
-        // Per 8 slots in every layer: Gemma's 30 layers of 3.36 MB experts,
-        // about 0.8 GB.
-        let gigabytesPerEight = 0.8
-        return profile.slotOptions(physicalMemoryBytes: DeviceMemory.bytes).map { count in
-            let steps = (count - standard) / 8
-            let label = steps == 0 ? "\(count) · default"
-                : "\(count) · \(steps > 0 ? "+" : "−")\(String(format: "%.1f", gigabytesPerEight * Double(abs(steps)))) GB"
-            return (count, label)
-        }
-    }
 
     // MARK: - The picked model
 
@@ -361,18 +344,18 @@ struct SettingsView: View {
                     .accessibilityIdentifier(.inspectorContext)
                 }
             case .qwen4:
-                // 8K, 16K or 32K on every phone since 2026-12-20; the memory
-                // warning under the slots covers both settings.
-                let offered = pickedProfile.contextTokenOptions ?? [picked.contextTokens]
+                // Any size from 2K to 32K on every phone since 2026-12-20, in
+                // 1K steps; the memory warning under the slots covers both
+                // settings.
+                let range = AppModelSettingsProfile.qwen4ContextRange
                 described("The most one chat can hold: your messages and the replies "
                           + "together, in tokens of about ¾ of a word. Larger lets a "
                           + "chat run longer before it is full and you start a new "
                           + "one. \(pickedName) sets aside the memory for the whole "
                           + "context when it loads: about 0.2 GB per 8K.") {
-                    Picker("Context", selection: setting(\.contextTokens)) {
-                        ForEach(offered, id: \.self) { tokens in
-                            Text(Self.qwen4ContextLabel(tokens)).tag(tokens)
-                        }
+                    Stepper(value: setting(\.contextTokens), in: range,
+                            step: AppModelSettingsProfile.qwen4ContextStep) {
+                        LabeledContent("Context", value: Self.qwen4ContextLabel(picked.contextTokens))
                     }
                     .accessibilityIdentifier(.inspectorContext)
                 }
@@ -382,27 +365,7 @@ struct SettingsView: View {
                       + "memory. More slots mean fewer reads from storage, so "
                       + "faster replies, but more RAM, which can make the rest of "
                       + "the phone sluggish while a reply is written.") {
-                let options = Self.slotOptions(pickedProfile)
-                if pickedProfile == .qwen4 {
-                    qwen4SlotStepper
-                } else if options.count == 1, options[0].slots == picked.expertCacheSlots {
-                    LabeledContent("Expert slots", value: "\(picked.expertCacheSlots)")
-                        .accessibilityIdentifier(.inspectorSlots)
-                } else {
-                    // Through `setExpertCacheSlots` for the model the app is
-                    // on, so the context is clamped to what the slots leave
-                    // room for.
-                    Picker("Expert slots", selection: setting(\.expertCacheSlots)) {
-                        ForEach(options, id: \.slots) { option in
-                            Text(option.label).tag(option.slots)
-                        }
-                        if !options.map(\.slots).contains(picked.expertCacheSlots) {
-                            Text("\(picked.expertCacheSlots) · not offered here")
-                                .tag(picked.expertCacheSlots)
-                        }
-                    }
-                    .accessibilityIdentifier(.inspectorSlots)
-                }
+                slotStepper
             }
 
         } header: {
@@ -413,20 +376,25 @@ struct SettingsView: View {
         .disabled(model.isRunning || model.loadState.isLoading)
     }
 
-    /// Qwen4's slots: any number in this phone's range, with what it costs
-    /// in memory against the default, and one warning when slots and context
-    /// together pass the memory shown to hold
-    /// (`AppModelSettingsProfile.qwen4MemoryWarning`). No speeds.
-    @ViewBuilder private var qwen4SlotStepper: some View {
-        let range = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: DeviceMemory.bytes)
+    /// A model's slots: any number in this phone's range since 2026-12-20,
+    /// with what it costs in memory against the default, and one warning
+    /// above what the phone has shown to hold (for Qwen4, slots and context
+    /// together: `AppModelSettingsProfile.memoryWarning`). No speeds: on the
+    /// iPhone 17, Gemma at 32 slots with the early read was slower than 24
+    /// (unmeasured). For the model the app is on, the setting goes through
+    /// `setExpertCacheSlots`, so Gemma's context is clamped to what the
+    /// slots leave room for.
+    @ViewBuilder private var slotStepper: some View {
+        let profile = pickedProfile
+        let range = profile.slotRange(physicalMemoryBytes: DeviceMemory.bytes)
         let slots = picked.expertCacheSlots
         Stepper(value: setting(\.expertCacheSlots), in: range.minimum...range.maximum) {
-            LabeledContent("Expert slots", value: Self.qwen4SlotLabel(slots, range: range))
+            LabeledContent("Expert slots", value: Self.slotLabel(slots, range: range,
+                                                                 bytesPerSlot: profile.bytesPerSlot))
         }
         .accessibilityIdentifier(.inspectorSlots)
-        if let warning = AppModelSettingsProfile.qwen4MemoryWarning(slots: slots,
-                                                                    contextTokens: picked.contextTokens,
-                                                                    physicalMemoryBytes: DeviceMemory.bytes) {
+        if let warning = profile.memoryWarning(slots: slots, contextTokens: picked.contextTokens,
+                                               physicalMemoryBytes: DeviceMemory.bytes) {
             Label(warning, systemImage: "exclamationmark.triangle")
                 .font(.footnote)
                 .foregroundStyle(.orange)
@@ -437,16 +405,18 @@ struct SettingsView: View {
     /// "8K · default", or the size with its memory against 8K.
     static func qwen4ContextLabel(_ tokens: Int) -> String {
         let base = AppModelSettingsProfile.qwen4ContextTokens
-        guard tokens != base else { return "\(tokens / 1_024)K · default" }
-        let bytes = Double(tokens - base) * Double(AppModelSettingsProfile.qwen4BytesPerContextToken)
-        return "\(tokens / 1_024)K · +\(String(format: "%.1f", bytes / 1e9)) GB"
+        let size = AppModelSettingsProfile.contextLabel(tokens)
+        guard tokens != base else { return "\(size) · default" }
+        let bytes = Double(abs(tokens - base)) * Double(AppModelSettingsProfile.qwen4BytesPerContextToken)
+        return "\(size) · \(tokens > base ? "+" : "−")\(String(format: "%.1f", bytes / 1e9)) GB"
     }
 
-    /// "25 · default", or the count with its memory against the default.
-    static func qwen4SlotLabel(_ slots: Int, range: AppModelSettingsProfile.Qwen4SlotRange) -> String {
+    /// "24 · default", or the count with its memory against the default.
+    static func slotLabel(_ slots: Int, range: AppModelSettingsProfile.SlotRange,
+                          bytesPerSlot: UInt64) -> String {
         let delta = slots - range.standard
         guard delta != 0 else { return "\(slots) · default" }
-        let gigabytes = Double(abs(delta)) * Double(AppModelSettingsProfile.qwen4BytesPerSlot) / 1e9
+        let gigabytes = Double(abs(delta)) * Double(bytesPerSlot) / 1e9
         return "\(slots) · \(delta > 0 ? "+" : "−")\(String(format: "%.1f", gigabytes)) GB"
     }
 

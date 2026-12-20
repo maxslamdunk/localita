@@ -24,6 +24,21 @@ import Testing
         #expect(runtime.headPath == .fusedRows)
     }
 
+    /// Any slot count in the bounds, not only the Mac tools' list, since
+    /// 2026-12-20; the list stays inside the bounds, and the prefill tiles
+    /// fit the smallest count chunked prefill allows.
+    @Test(arguments: [8, 17, 28, 40, 48, 64])
+    func anySlotCountInTheBoundsIsTaken(slots: Int) {
+        #expect(RuntimeConfiguration(expertCacheSlots: slots).expertCacheSlots == slots)
+    }
+
+    @Test func theMacListSitsInsideTheBounds() {
+        #expect(RuntimeConfiguration.allowedExpertCacheSlots.allSatisfy {
+            RuntimeConfiguration.expertCacheSlotBounds.contains($0)
+        })
+        #expect(RuntimeConfiguration.expertCacheSlotBounds == 8...64)
+    }
+
     @Test func retainedControlsReachTypedRuntime() {
         let runtime = RuntimeConfiguration(
             expertCacheSlots: 32,

@@ -24,14 +24,44 @@ import Testing
                 == MacAppSettings().generation)
     }
 
-    @Test func gemmaOffersSlotCountsAndQwen4ARange() {
-        #expect(AppModelSettingsProfile.qwen4.slotOptions(physicalMemoryBytes: eightGB).isEmpty)
-        #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: eightGB) == [16, 24])
-        #expect(AppModelSettingsProfile.gemma.slotOptions(physicalMemoryBytes: twelveGB) == [16, 24, 32])
+    @Test func eachModelOffersASlotRange() {
+        #expect(AppModelSettingsProfile.gemma.slotRange(physicalMemoryBytes: eightGB)
+                == .init(minimum: 16, standard: 24, safeMaximum: 24, maximum: 32))
+        #expect(AppModelSettingsProfile.gemma.slotRange(physicalMemoryBytes: twelveGB)
+                == .init(minimum: 16, standard: 32, safeMaximum: 32, maximum: 48))
+        for memory in [eightGB, twelveGB] {
+            let range = AppModelSettingsProfile.gemma.slotRange(physicalMemoryBytes: memory)
+            #expect(range.clamped(64) == range.maximum && range.clamped(8) == 16 && range.clamped(28) == 28)
+            #expect(AppRuntimeOptions.gemmaSlotBounds.contains(range.maximum))
+        }
+        // The app's own default on a 12 GB iPhone is the range's.
+        #expect(AppRuntimeOptions.defaultExpertCacheSlots(physicalMemoryBytes: twelveGB, onIOS: true) == 32)
+        #expect(AppModelSettingsProfile.qwen4.slotRange(physicalMemoryBytes: eightGB)
+                == AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: eightGB))
+        #expect(AppModelSettingsProfile.gemma.bytesPerSlot == 100_761_600)
         let small = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: eightGB)
         #expect(small == .init(minimum: 16, standard: 25, safeMaximum: 25, maximum: 48))
         let large = AppModelSettingsProfile.qwen4SlotRange(physicalMemoryBytes: twelveGB)
         #expect(large == .init(minimum: 16, standard: 38, safeMaximum: 38, maximum: 64))
+    }
+
+    /// Gemma warns above 24 slots below 12 GB and above 32 on 12 GB phones.
+    @Test func gemmaWarnsAboveTheSafeRange() throws {
+        let warn = AppModelSettingsProfile.gemmaSlotWarning
+        #expect(warn(24, eightGB) == nil && warn(16, eightGB) == nil && warn(32, twelveGB) == nil)
+        let small = try #require(warn(25, eightGB))
+        #expect(small.contains("Above 24") && small.contains("photo picker"))
+        let large = try #require(warn(33, twelveGB))
+        #expect(large.contains("Above 32") && !large.contains("photo picker"))
+        for text in [small, large] {
+            #expect(!text.contains("tok/s") && !text.lowercased().contains("faster"))
+        }
+        #expect(AppModelSettingsProfile.gemma.memoryWarning(slots: 25, contextTokens: 8_192,
+                                                            physicalMemoryBytes: eightGB) == small)
+        #expect(AppModelSettingsProfile.qwen4.memoryWarning(slots: 25, contextTokens: 16_384,
+                                                            physicalMemoryBytes: eightGB)
+                == AppModelSettingsProfile.qwen4MemoryWarning(slots: 25, contextTokens: 16_384,
+                                                              physicalMemoryBytes: eightGB))
     }
 
     /// Above the range shown to hold, a plain warning; none at or below it.
@@ -63,14 +93,20 @@ import Testing
         #expect(warn(24, 32_768, twelveGB) == nil)
         let large = try #require(warn(38, 32_768, twelveGB))
         #expect(large.contains("this iPhone's default") && large.contains("24 slots or fewer"))
-        for text in [sixteen, thirtyTwo, large] {
+        // Below 8K, the same rule: 27 slots at 4K stay under 25 at 8K, 30 do not.
+        #expect(warn(27, 4_096, eightGB) == nil)
+        let small = try #require(warn(30, 4_096, eightGB))
+        #expect(small.contains("30 slots with a 4K context") && small.contains("27 slots or fewer"))
+        let between = try #require(warn(25, 12_800, eightGB))
+        #expect(between.contains("12.5K context"))
+        for text in [sixteen, thirtyTwo, large, small] {
             #expect(!text.contains("tok/s") && !text.lowercased().contains("faster"))
         }
         #expect(AppModelSettingsProfile.qwen4SettingBytes(slots: 25, contextTokens: 8_192)
             == 25 * 47_628_288 + 8_192 * 25_344)
     }
 
-    /// Qwen4 entries take any slot count in the bounds; Gemma's only its own.
+    /// Qwen4 entries take any slot count in its bounds; Gemma's any in the runtime's.
     @Test func qwen4TakesAnySlotCountInItsBounds() {
         var qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
         for slots in [8, 25, 33, 256] {
@@ -82,12 +118,19 @@ import Testing
             #expect(!AppModelSettingsProfile.qwen4.isValid(qwen4), "\(slots)")
         }
         var gemma = MacAppSettings().generation
-        gemma.expertCacheSlots = 25
-        #expect(!AppModelSettingsProfile.gemma.isValid(gemma))
+        for slots in [8, 25, 40, 64] {
+            gemma.expertCacheSlots = slots
+            #expect(AppModelSettingsProfile.gemma.isValid(gemma), "Gemma at \(slots)")
+        }
+        for slots in [7, 65] {
+            gemma.expertCacheSlots = slots
+            #expect(!AppModelSettingsProfile.gemma.isValid(gemma), "Gemma at \(slots)")
+        }
     }
 
     @Test func requestValidationTakesQwen4SlotsOnlyWhenAsked() throws {
-        let options = AppRuntimeOptions(expertCacheSlots: 25)
+        try AppRuntimeOptions(expertCacheSlots: 25).validate()
+        let options = AppRuntimeOptions(expertCacheSlots: 65)
         #expect(throws: AppInferenceError.self) { try options.validate() }
         try options.validate(qwen4ExpertSlots: true)
         #expect(throws: AppInferenceError.self) {
@@ -103,25 +146,26 @@ import Testing
         #expect(AppModelSettingsProfile.gemma.offersRuntimeControls)
     }
 
-    /// Qwen4 runs 8K, 16K and 32K; Gemma only its listed options.
+    /// Qwen4 runs any context from 2K to 32K; Gemma only its listed options.
     @Test func eachProfileRefusesAContextItDoesNotRun() {
         let qwen4 = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
         #expect(AppModelSettingsProfile.qwen4.isValid(qwen4))
-        for offered in [8_192, 16_384, 32_768] {
+        for taken in [2_048, 4_096, 8_192, 12_800, 16_384, 20_000, 32_768] {
             var entry = qwen4
-            entry.contextTokens = offered
-            #expect(AppModelSettingsProfile.qwen4.isValid(entry), "Qwen4 at \(offered)")
+            entry.contextTokens = taken
+            #expect(AppModelSettingsProfile.qwen4.isValid(entry), "Qwen4 at \(taken)")
         }
-        #expect(AppModelSettingsProfile.qwen4.contextTokenOptions == [8_192, 16_384, 32_768])
-        #expect(AppModelSettingsProfile.gemma.contextTokenOptions == nil)
-        for other in [2_048, 4_096, 65_536] {
+        #expect(AppModelSettingsProfile.qwen4.contextTokenRange == 2_048...32_768)
+        #expect(AppModelSettingsProfile.gemma.contextTokenRange == nil)
+        #expect(AppModelSettingsProfile.qwen4ContextStep == 1_024)
+        for other in [1_024, 2_047, 32_769, 65_536] {
             var entry = qwen4
             entry.contextTokens = other
             #expect(!AppModelSettingsProfile.qwen4.isValid(entry), "Qwen4 at \(other)")
         }
         var oldQwen4 = qwen4
-        oldQwen4.contextTokens = 2_048
-        #expect(!AppModelSettingsProfile.gemma.isValid(oldQwen4), "2,048 is not a Gemma option")
+        oldQwen4.contextTokens = 12_800
+        #expect(!AppModelSettingsProfile.gemma.isValid(oldQwen4), "12,800 is not a Gemma option")
         var gemmaSlots = qwen4
         gemmaSlots.expertCacheSlots = 16
         #expect(AppModelSettingsProfile.gemma.isValid(gemmaSlots), "8,192 is a Gemma option")
@@ -178,12 +222,12 @@ import Testing
         #expect(decoded.temperature == 0.45)
     }
 
-    /// An entry saved at 2,048, before the app moved to 8,192 on 2026-12-18,
-    /// loads at the default 8,192 with its other settings kept, rather than
-    /// being dropped. One at an offered size keeps it.
-    @Test func aQwen4EntryFromThe2048BuildMovesTo8192() throws {
+    /// An entry with a context this build does not take loads at the default
+    /// 8,192 with its other settings kept, rather than being dropped. One in
+    /// the range keeps it.
+    @Test func aQwen4EntryOutsideTheContextRangeMovesTo8192() throws {
         var older = AppModelSettingsProfile.qwen4.defaults(physicalMemoryBytes: eightGB)
-        older.contextTokens = 2_048
+        older.contextTokens = 65_536
         older.temperature = 0.9
         older.topK = 40
         var file = MacAppSettings()
@@ -265,7 +309,8 @@ import Testing
 
     @MainActor
     /// The app's own request check takes Qwen4's slot counts on Qwen4 (25 is
-    /// none of Gemma's) and its 32K context, and still refuses 25 on Gemma.
+    /// none of Gemma's former counts) and its 32K context, and still refuses
+    /// 65 on Gemma, past the runtime's bounds.
     @Test func aQwen4RequestTakesItsOwnSlotsAndContext() throws {
         let root = try makeTemporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -288,9 +333,12 @@ import Testing
 
         model.selectModel(.default, at: gemma)
         #expect(model.settingsModelKey == "gemma4")
-        model.runtimeOptions.expertCacheSlots = 25
+        model.runtimeOptions.expertCacheSlots = 65
         model.promptText = "go"
         #expect(throws: AppInferenceError.self) { try model.makeRequest() }
+        model.runtimeOptions.expertCacheSlots = 28
+        #expect(try model.makeRequest().runtimeOptions.expertCacheSlots == 28,
+                "Gemma takes any count in the runtime's bounds")
     }
 
     @MainActor
@@ -347,7 +395,7 @@ import Testing
         let model = AppModel(modelDirectory: FileManager.default.temporaryDirectory
             .appendingPathComponent("gemma4-\(UUID().uuidString).gturbo", isDirectory: true))
         let before = model.generationSettings(forModelKey: "qwen4")
-        model.updateGenerationSettings(forModelKey: "qwen4") { $0.contextTokens = 4_096 }
+        model.updateGenerationSettings(forModelKey: "qwen4") { $0.contextTokens = 1_024 }
         #expect(model.generationSettings(forModelKey: "qwen4") == before)
     }
 

@@ -252,7 +252,8 @@ import TurboFieldfareValidationSupport
     }
 
     /// A context past the cap (32,768 since 2026-12-20) is a thrown error,
-    /// not a trap; the cap itself allocates.
+    /// not a trap; the cap itself allocates, and so does a size between
+    /// indexer blocks.
     @Test func aContextPastTheCapThrows() throws {
         #expect(Qwen4Engine.maxContextLimit == 32_768)
         let f = try Fixture.make()
@@ -269,6 +270,10 @@ import TurboFieldfareValidationSupport
         }
         let runner = try Qwen4ForwardRunner(model: model, context: context, maxContext: 32_768, maxChunk: 16)
         #expect(runner.maxContext == 32_768)
+        // Settings takes any size since 2026-12-20; one that is not a whole
+        // number of 4-token indexer blocks allocates too.
+        let odd = try Qwen4ForwardRunner(model: model, context: context, maxContext: 12_801, maxChunk: 16)
+        #expect(odd.maxContext == 12_801)
     }
 
     /// Prefill of 5 tokens (the matrix units), then 2 decode steps (the
