@@ -520,7 +520,7 @@ enum Qwen4Harness {
             log.write("prompt-ids file=\(file) length=\(length)")
         }
         log.write("prompt tokens=\(prompt.count) thinking=\(thinking) max-new=\(maxNew)"
-            + " thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery())")
+            + " thermal=\(DeviceState.thermal()) battery=\(DeviceState.battery()) low-power=\(DeviceState.lowPower())")
         let engine = try load(context: context, log: log)
         let profiling = LaunchArguments.all.contains("--qwen4-gpu-profile")
         engine.gpuProfiling = profiling
