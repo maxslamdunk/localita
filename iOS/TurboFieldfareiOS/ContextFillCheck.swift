@@ -2,8 +2,8 @@ import Foundation
 import TurboFieldfareAppCore
 
 /// `--context-fill-check`: grows one chat through the chat's own `AppModel`
-/// until it holds more than `target` tokens (default 2,300; `--fill-target N`)
-/// or a message is refused, then logs where it stopped. A smoke test that the
+/// until it holds more than `target` tokens (default 2,300; `--fill-target N`),
+/// a message is refused, or `maxTurns` have run, then logs where it stopped. A smoke test that the
 /// app's context reaches past 2,048 for the model the app is on, with the
 /// app's own settings. Writes `Documents/decode-context-fill-<stamp>.log`.
 ///
@@ -23,6 +23,11 @@ enum ContextFillCheck {
         "In one paragraph: what was the first thing I asked you to write about?",
         "Then about 500 words on bicycle safety equipment.",
     ]
+    /// Sent after `prompts` run out, so `--fill-target 8000` can fill an 8K
+    /// chat the way a person does (results/validation-results-2026-12-20-ios-qwen4-realuse-25/).
+    private static let continuation =
+        "Continue with another 1,500 words on a different aspect of bicycles."
+    private static let maxTurns = 14
 
     static func run(_ model: AppModel) async {
         let log = RunLog(label: "context-fill")
@@ -41,10 +46,8 @@ enum ContextFillCheck {
             + "effective=\(model.effectiveMaxContextTokens) target=\(target)")
 
         model.newChat()
-        var turn = 0
-        for prompt in prompts {
-            turn += 1
-            model.promptText = prompt
+        for turn in 1...maxTurns {
+            model.promptText = turn <= prompts.count ? prompts[turn - 1] : continuation
             guard model.canRun else {
                 emit("refused", "turn=\(turn) kv=\(kv().map(String.init) ?? "nil") canRun=false")
                 break
