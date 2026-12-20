@@ -264,6 +264,36 @@ import Testing
     // MARK: - The app
 
     @MainActor
+    /// The app's own request check takes Qwen4's slot counts on Qwen4 (25 is
+    /// none of Gemma's) and its 32K context, and still refuses 25 on Gemma.
+    @Test func aQwen4RequestTakesItsOwnSlotsAndContext() throws {
+        let root = try makeTemporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let gemma = root.appendingPathComponent("gemma4.gturbo", isDirectory: true)
+        let qwen4 = root.appendingPathComponent("qwen4.gturbo", isDirectory: true)
+        try FileManager.default.createDirectory(at: qwen4, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: gemma, withIntermediateDirectories: true)
+        let model = AppModel(modelDirectory: gemma, settingsPersistenceEnabled: false)
+        model.selectModel(.qwen4, at: qwen4)
+        model.updateGenerationSettings(forModelKey: "qwen4") {
+            $0.expertCacheSlots = 25
+            $0.contextTokens = 32_768
+        }
+        #expect(model.runtimeOptions.expertCacheSlots == 25)
+        #expect(model.maxContextTokens == 32_768)
+        model.promptText = "go"
+        let request = try model.makeRequest()
+        #expect(request.runtimeOptions.expertCacheSlots == 25)
+        #expect(request.maxContextTokens == 32_768)
+
+        model.selectModel(.default, at: gemma)
+        #expect(model.settingsModelKey == "gemma4")
+        model.runtimeOptions.expertCacheSlots = 25
+        model.promptText = "go"
+        #expect(throws: AppInferenceError.self) { try model.makeRequest() }
+    }
+
+    @MainActor
     @Test func switchingModelsSwitchesSettingsAndBack() throws {
         let root = try makeTemporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }

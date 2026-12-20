@@ -3250,7 +3250,10 @@ public final class AppModel {
             conversationTokens: conversation.kvTokens ?? effective.maxContextTokens,
             conversationEpoch: ticket?.epoch,
             turnIndex: ticket?.index)
-        try request.validate(requireModelDirectory: true)
+        // Qwen4's slots are its own count (`AppModelSettingsProfile.qwen4SlotRange`),
+        // not one of Gemma's.
+        try request.validate(requireModelDirectory: true,
+                             qwen4ExpertSlots: AppModelSettingsProfile.forModelKey(settingsModelKey) == .qwen4)
         return request
     }
 
