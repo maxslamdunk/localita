@@ -57,3 +57,26 @@ throughout. tok/s 8.332 is from one run and not an A/B.
   the ~24.7 GB the update announces.
 - **A fresh install of 2.0 on a phone without Qwen4,** which Phase 9's
   checks include.
+
+## After Phase 8 (2026-12-20)
+
+Main at `b856cce` (the 1.x runtime and the unsloth install removed), plus
+`d368f18`, a hook fix, built Release and installed over the same app:
+
+- **The updated model still reads as installed.** Phase 8 changed Qwen4's
+  descriptor to name ISTA's source, and the updated folder's manifest
+  carries that same source hash. The hook logged `status=complete
+  upgrade=none` (`logs/model-update-after-phase8.log`), so nothing is
+  re-downloaded. That run timed out waiting for an install readiness that is
+  never computed when nothing is owed; `d368f18` makes the hook stop at
+  "nothing-to-do" instead.
+- **Same text with 1.x removed.** short-explanation, same arguments:
+  `model-format=2.0`, warm bytes 1,873,690,624, text SHA
+  **`613c43db67b4f6fe`**, 533 tokens, hit rate 0.7208. That is
+  byte-identical to the runs above and to Phase 7's 2.0 runs
+  (`logs/short-after-phase8.log`). Battery 100%/full, thermal `nominal`;
+  8.688 tok/s from one run.
+- **Device kernel suites on the iPhone 17:** **266 tests in 74 suites
+  passed** (`logs/device-kernel-suites-phase8.log`). There were 284 in 76
+  before Phase 8; the difference is the 1.x-only kernel tests deleted with
+  their kernels. The Release build was reinstalled afterwards.

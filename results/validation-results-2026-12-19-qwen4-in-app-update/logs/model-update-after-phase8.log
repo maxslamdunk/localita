@@ -1,0 +1,3 @@
+1, 8, launch, footprint=9995088 peak=9995088 available=6432455856 sys-free=206 sys-wired=2151 sys-compressor=585 sys-filebacked=2970 compressions=34031402 decompressions=26983223, model=qwen4 status=complete upgrade=none readiness=checking load=notLoaded free=24925048996
+2, 60138, fail, footprint=22283208 peak=23430088 available=6420167736 sys-free=831 sys-wired=1717 sys-compressor=504 sys-filebacked=2767 compressions=34031407 decompressions=26987707, timed out after 60 s
+3, 60139, done, footprint=22283208 peak=23430088 available=6420167736 sys-free=831 sys-wired=1717 sys-compressor=504 sys-filebacked=2767 compressions=34031407 decompressions=26987707, model=qwen4

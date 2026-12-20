@@ -1,0 +1,30 @@
+start 2026-12-19T23:56:38Z short-after-phase8: --case short-explanation --qwen4-context 8192 --slots 25 --max-new 1024
+end 2026-12-19T23:57:51Z log=qwen4-generate-2026-12-19T235639Z.log
+[    0.31] case=short-explanation sha256=c57da2677143657be55e03797c1aabe8e012d61c1a71bf9345acdd575117d1e1
+[    0.32] prompt tokens=74 thinking=false max-new=1024 thermal=nominal battery=100%/full
+[    0.65] model-loaded slots=25 chunk=1024 context=8192 seconds=0.34 footprint=121521240
+[    0.65] model-format=2.0 source=sha256:c6cae00e0cb7e9beeebf26ef4a2594c0a865d6f9049b4c458a2c7b61900a0645 folder=TurboFieldfare
+[    0.65] iq-experts source=ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF@44ffdcf7 Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS slot-bytes-all-layers=47628288
+[    0.65] prefill-tensorops-attention=true
+[    0.65] sparse-attention=true grouped-decode-attention=true
+[    0.65] prefill-overlap=true
+[    0.65] gpu-keepalive=on
+[    0.65] early-read per-layer=2
+[    0.65] early-guess=qwen4-35b-a3b.bin sha256=86b5de62daa6d21e9d6617c6100607c30fce0ab710c90cd3065db55ab0d4cd41
+[    0.65] expert-skip=off
+[    1.72] warm mode=read bytes=1873690624 seconds=1.07
+[    1.72] mem footprint=118506584 peak=128041904 available=6323944360 sys-free=64 sys-wired=1836 sys-compressor=509 sys-filebacked=3184 compressions=34040977 decompressions=26994924
+[   23.30] mem tokens=128 footprint=1823117352 peak=1823117352 available=4619333592 sys-free=89 sys-wired=5089 sys-compressor=588 sys-filebacked=1238 compressions=34162207 decompressions=27051190
+[   37.65] mem tokens=256 footprint=1837240360 peak=1837240360 available=4605210584 sys-free=107 sys-wired=5148 sys-compressor=557 sys-filebacked=1133 compressions=34162207 decompressions=27055869
+[   52.22] mem tokens=384 footprint=1850904640 peak=1850904640 available=4591546304 sys-free=86 sys-wired=5189 sys-compressor=513 sys-filebacked=1060 compressions=34162207 decompressions=27060091
+[   67.91] mem tokens=512 footprint=1865158720 peak=1865158720 available=4577292224 sys-free=134 sys-wired=5070 sys-compressor=472 sys-filebacked=1015 compressions=34162325 decompressions=27060968
+[   70.21] done prompt=74 prefill_s=7.13 generated=533 decode_s=61.35 tok_s=8.688 io_s=25.28 cb1wait_s=24.55 hit=0.7208 peak=1869008960 thermal=nominal
+[   70.21] mem end footprint=1869008960 peak=1869008960 available=4573441984 sys-free=131 sys-wired=5196 sys-compressor=472 sys-filebacked=1022 compressions=34162325 decompressions=27060974
+[   70.21] prefill io_s=3.97 gpu_wait_s=2.91 experts=4599 missed=4599
+[   70.21] expert-io decode_bytes_per_token_mib=138.80 prefill_mib=5196.6 early_reads=41574 used=22635 precision=0.544
+[   70.21] storage reads=66551 read_s=82.37 busy_s=53.68 busy_share=0.875 mean_read_ms=1.238
+[   70.21] gpu-keepalive windows=21320 links=49229 last_ran_out=5274 gated_tokens=0
+JetsamEvent-2026-12-17-154552.ips                                    Writable, Readable              126 KB      17-12-2026, 15:45
+JetsamEvent-2026-12-19-020736.ips                                    Writable, Readable              134 KB      19-12-2026, 02:07
+JetsamEvent-2026-12-19-161230.ips                                    Writable, Readable              306 KB      19-12-2026, 16:12
+JetsamEvent-2026-12-19-201104.ips                                    Writable, Readable              110 KB      19-12-2026, 20:11
