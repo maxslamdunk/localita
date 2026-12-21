@@ -16,6 +16,10 @@
 	     generating in a PiP window, and BackgroundProbe measured why that
 	     works. It does not keep the app running by itself; only playing audio
 	     or PiP would. -->
+	<!-- The Files app lists Documents (app-memory.log, logs, Benchmarks) only
+	     with this key; Xcode ignores INFOPLIST_KEY_UIFileSharingEnabled. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
