@@ -14,6 +14,7 @@ struct CompletedTurnPersistence: Sendable {
     let userText: String
     let assistantText: String
     let diagnostics: AppDiagnostics?
+    let metrics: AppReplyMetrics?
     let sampling: ConversationSampling
     let boundary: ConversationBoundary
     let imageWrite: Task<TurnImageWriteOutcome, Never>?

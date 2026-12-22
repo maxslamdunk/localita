@@ -61,6 +61,10 @@ public final class AppModel {
     /// opens the conversation again before it sends anything.
     var serviceEpoch: UUID?
     public var outputText: String = ""
+    /// The figures of the reply in `outputText`, once it has ended with at
+    /// least one token. A stopped or failed reply that stays on screen has
+    /// them too, though it is not stored.
+    public internal(set) var outputMetrics: AppReplyMetrics?
     public var runState: RunState = .idle
     public var runtimeOptions = AppRuntimeOptions()
     /// The model whose settings `runtimeOptions`, `maxContextTokens` and the
@@ -155,6 +159,8 @@ public final class AppModel {
     public internal(set) var phase: AppGenerationPhase = .idle
     public private(set) var liveTokenCount: Int = 0
     public private(set) var liveElapsedDecodeSeconds: Double = 0
+    /// Started when a message is sent; the run's first token stops it.
+    @ObservationIgnored private var firstTokenTimer: FirstTokenTimer?
     public internal(set) var livePrefillDone: Int = 0
     public internal(set) var livePrefillTotal: Int = 0
     public private(set) var liveMemoryBytes: UInt64?
@@ -2762,6 +2768,7 @@ public final class AppModel {
         conversation.startNew()
         outputPromptText = ""
         outputText = ""
+        outputMetrics = nil
         thinkingText = ""
         generationTranscriptMailbox?.reset()
         diagnostics = nil
@@ -2788,7 +2795,8 @@ public final class AppModel {
         if carried.isEmpty, !outputPromptText.isEmpty {
             carried = [(user: AppChatTurn(role: .user, text: outputPromptText,
                                           images: outputImageAttachments),
-                        assistant: AppChatTurn(role: .assistant, text: outputText))]
+                        assistant: AppChatTurn(role: .assistant, text: outputText,
+                                               metrics: outputMetrics))]
         }
         // The read-only copy of a chat that was merely being looked at is not
         // part of the live conversation's history, and it cannot be mistaken
@@ -2814,6 +2822,7 @@ public final class AppModel {
         if !carried.isEmpty {
             outputPromptText = ""
             outputText = ""
+            outputMetrics = nil
             thinkingText = ""
             outputImageAttachments = []
             generationTranscriptMailbox?.reset()
@@ -2873,6 +2882,7 @@ public final class AppModel {
         recheckVisionPackAtCurrentLocation()
         guard canRun else { return }
         let turn = takeComposer()
+        firstTokenTimer = FirstTokenTimer(gate: gpuWorkGate)
         sendTask = Task { [weak self] in
             guard let self else { return }
             await deliver(turn)
@@ -2944,6 +2954,7 @@ public final class AppModel {
             outputPromptText = turn.prompt
             outputImageAttachments = turn.images.map(ChatImage.staged)
             outputText = ""
+            outputMetrics = nil
             thinkingText = ""
             isDrawnAsTheLiveTurn = true
             if await !replayIntoKV(id: replayID, turn: turn) {
@@ -3018,6 +3029,7 @@ public final class AppModel {
         conversation.attachImagesToPendingTurn(retained)
         outputImageAttachments = retained.map(ChatImage.staged)
         outputText = ""
+        outputMetrics = nil
         thinkingText = ""
         diagnostics = nil
         error = nil
@@ -3122,6 +3134,7 @@ public final class AppModel {
         if withdrawingFromTranscript {
             outputPromptText = ""
             outputText = ""
+            outputMetrics = nil
             thinkingText = ""
             generationTranscriptMailbox?.reset()
         }
@@ -3269,6 +3282,7 @@ public final class AppModel {
             sampleLiveMemory()
         case .token(let token):
             phase = .decode
+            firstTokenTimer?.token(gate: gpuWorkGate)
             liveTokenCount = token.index + 1
             liveElapsedDecodeSeconds = token.elapsedDecodeSeconds
             sampleLiveMemory()
@@ -3301,8 +3315,10 @@ public final class AppModel {
         self.diagnostics = diagnostics
         let userText = outputPromptText
         let assistantText = outputText
+        let metrics = liveReplyMetrics
         conversation.completeTurn(text: outputText, diagnostics: diagnostics,
-                                  modelID: answeringModelID)
+                                  modelID: answeringModelID,
+                                  metrics: metrics)
         // Written here and nowhere else: this is the one path that commits a
         // turn to the KV, so it is the one path where the transcript on disk
         // and the model's context can be made to say the same thing. A turn
@@ -3310,7 +3326,7 @@ public final class AppModel {
         // which writes nothing.
         enqueueCompletedTurnPersistence(
             userText: userText, assistantText: assistantText,
-            diagnostics: diagnostics)
+            diagnostics: diagnostics, metrics: metrics)
         finishTerminalRun()
     }
 
@@ -3397,7 +3413,16 @@ public final class AppModel {
         finishWithError(appError)
     }
 
+    /// The run's figures as the live counter last had them, so the line under
+    /// the reply cannot disagree with the speed that was just on screen.
+    private var liveReplyMetrics: AppReplyMetrics? {
+        AppReplyMetrics(tokens: liveTokenCount,
+                        tokensPerSecond: liveTokensPerSecond,
+                        secondsToFirstToken: firstTokenTimer?.seconds)
+    }
+
     private func finishTerminalRun() {
+        outputMetrics = liveReplyMetrics
         phase = .idle
         runState = .idle
         isCancellationPending = false

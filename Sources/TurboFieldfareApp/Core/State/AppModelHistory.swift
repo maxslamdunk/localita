@@ -395,7 +395,8 @@ extension AppModel {
     /// turn that threw is written nowhere, because the runtime rewound it.
     func enqueueCompletedTurnPersistence(userText: String,
                                          assistantText: String,
-                                         diagnostics: AppDiagnostics?) {
+                                         diagnostics: AppDiagnostics?,
+                                         metrics: AppReplyMetrics?) {
         guard let binding = conversationBinding,
               let id = storedConversationID else { return }
         let operation = CompletedTurnPersistence(
@@ -407,6 +408,7 @@ extension AppModel {
             userText: userText,
             assistantText: assistantText,
             diagnostics: diagnostics,
+            metrics: metrics,
             sampling: currentSampling(),
             boundary: ConversationBoundary(
                 tokens: conversation.boundaryTokenIDs,
@@ -476,7 +478,8 @@ extension AppModel {
                         String(describing: $0.stopReason)
                     },
                     boundary: operation.boundary,
-                    identity: operation.identity)),
+                    identity: operation.identity,
+                    metrics: operation.metrics)),
             ], to: id)
             // The runtime's count and the record's are two answers to one
             // question, and they used to be reconciled by preferring the
@@ -971,6 +974,7 @@ extension AppModel {
         serviceEpoch = nil
         outputPromptText = ""
         outputText = ""
+        outputMetrics = nil
         outputImageAttachments = []
         generationTranscriptMailbox?.reset()
     }

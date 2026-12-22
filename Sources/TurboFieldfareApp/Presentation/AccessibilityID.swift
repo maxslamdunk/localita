@@ -66,6 +66,8 @@ public enum AccessibilityID: String, CaseIterable, Sendable {
     /// iOS only: the name of the model that wrote an answer, beside its copy
     /// button.
     case transcriptAnswerModel = "transcript.answerModel"
+    /// iOS only: speed, first-token wait and length under a finished answer.
+    case transcriptAnswerMetrics = "transcript.answerMetrics"
     case transcriptLoad = "transcript.load"
     case transcriptReload = "transcript.reload"
 

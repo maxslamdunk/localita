@@ -26,6 +26,38 @@ import TurboFieldfare
         #expect(model.maxNewTokensOverride == nil)
     }
 
+    /// The line under an answer: there when it ends, kept as it moves into the
+    /// history, read back from disk, and never carried over to the next run.
+    @MainActor
+    @Test func theFiguresOfAReplyStayWithItsMessage() async throws {
+        let (model, root) = try await readyModel(FakeInferenceClient(eventDelay: .milliseconds(5)))
+        defer { try? FileManager.default.removeItem(at: root) }
+        model.promptText = "first message"
+        model.send()
+        await SendWaiting.generationStarts(model)
+        #expect(model.outputMetrics == nil)
+        try await finish(model)
+        let first = try #require(model.outputMetrics)
+        #expect(first.tokens == model.liveTokenCount)
+        #expect(first.tokensPerSecond == model.liveTokensPerSecond)
+        #expect(first.secondsToFirstToken != nil)
+
+        model.promptText = "second"
+        model.send()
+        await SendWaiting.generationStarts(model)
+        #expect(model.outputMetrics == nil)
+        #expect(model.transcriptHistory.last?.assistant.metrics == first)
+        try await finish(model)
+        let second = try #require(model.outputMetrics)
+
+        let id = try #require(model.storedConversationID)
+        model.newChat()
+        #expect(model.outputMetrics == nil)
+        model.openConversation(id: id)
+        try await waitUntil { await model.screen.document?.id == id }
+        #expect(model.transcriptHistory.map(\.assistant.metrics) == [first, second])
+    }
+
     @MainActor
     @Test func queuedSendKeepsTheCompletedAnswerTerminal() async throws {
         let client = FakeInferenceClient(eventDelay: .milliseconds(1))

@@ -24,12 +24,16 @@ public struct AppChatTurn: Identifiable, Equatable, Sendable {
     /// move between models that share a tokenizer, so each answer names its
     /// own. Nil on user turns, and where nothing recorded it.
     public var modelID: String?
+    /// Speed, first-token wait and length of this answer. Nil on user turns,
+    /// and on answers written before it was recorded.
+    public var metrics: AppReplyMetrics?
 
     public init(id: UUID = UUID(), role: Role, text: String,
                 images: [ChatImage] = [],
                 promptTokens: Int? = nil, cachedTokens: Int? = nil,
                 generatedTokens: Int? = nil, stopReason: AppStopReason? = nil,
-                tokenIDs: [Int32]? = nil, modelID: String? = nil) {
+                tokenIDs: [Int32]? = nil, modelID: String? = nil,
+                metrics: AppReplyMetrics? = nil) {
         self.id = id
         self.role = role
         self.text = text
@@ -40,6 +44,7 @@ public struct AppChatTurn: Identifiable, Equatable, Sendable {
         self.stopReason = stopReason
         self.tokenIDs = tokenIDs
         self.modelID = modelID
+        self.metrics = metrics
     }
 }
 
@@ -241,7 +246,8 @@ public struct AppConversation: Equatable, Sendable {
     /// including a turn the user stopped: that one ends at a token boundary
     /// with its partial reply committed to the KV.
     public mutating func completeTurn(text: String, diagnostics: AppDiagnostics?,
-                                      modelID: String? = nil) {
+                                      modelID: String? = nil,
+                                      metrics: AppReplyMetrics? = nil) {
         guard let pendingUserTurnID,
               let userIndex = turns.firstIndex(where: { $0.id == pendingUserTurnID }) else {
             return
@@ -254,7 +260,8 @@ public struct AppConversation: Equatable, Sendable {
             generatedTokens: diagnostics?.generatedTokens,
             stopReason: diagnostics?.stopReason,
             tokenIDs: diagnostics?.generatedTokenIDs,
-            modelID: modelID))
+            modelID: modelID,
+            metrics: metrics))
         committedTurns += 1
         boundaryTokenIDs = diagnostics?.boundaryTokenIDs ?? []
         boundaryNeedsReplay = diagnostics?.boundaryNeedsReplay ?? false

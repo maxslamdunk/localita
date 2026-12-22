@@ -19,6 +19,7 @@ public final class GPUWorkGate: Sendable {
     private struct State {
         var available = true
         var waiting = false
+        var interruptions = 0
         var waitingObserver: (@Sendable () -> Void)?
     }
 
@@ -33,7 +34,17 @@ public final class GPUWorkGate: Sendable {
     }
 
     public func setAvailable(_ available: Bool) {
-        state.withLock { $0.available = available }
+        state.withLock {
+            if $0.available, !available { $0.interruptions += 1 }
+            $0.available = available
+        }
+    }
+
+    /// How many times the GPU has been taken away: the gate closing, or a turn
+    /// starting to wait on a refusal. Two equal readings mean the GPU was there
+    /// throughout, if the gate was open at the first.
+    var interruptionCount: Int {
+        state.withLock { $0.interruptions }
     }
 
     /// A turn is paused on a refusal and has not produced anything since.
@@ -55,6 +66,7 @@ public final class GPUWorkGate: Sendable {
         let observer: (@Sendable () -> Void)? = state.withLock {
             guard $0.waiting != waiting else { return nil }
             $0.waiting = waiting
+            if waiting { $0.interruptions += 1 }
             return $0.waitingObserver
         }
         observer?()

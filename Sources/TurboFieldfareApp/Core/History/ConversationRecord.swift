@@ -235,6 +235,9 @@ public struct ConversationTurnRecord: Codable, Equatable, Sendable {
     /// all written by the header's model: a build that wrote no identity here
     /// refused to continue a chat with any other.
     public var identity: ConversationIdentity?
+    /// Speed, first-token wait and length of the answer, for display. On the
+    /// assistant half. Absent on turns written before it was recorded.
+    public var metrics: AppReplyMetrics?
 
     public init(id: UUID = UUID(), role: Role, at: Date, text: String,
                 images: [ConversationImageRecord] = [],
@@ -244,7 +247,8 @@ public struct ConversationTurnRecord: Codable, Equatable, Sendable {
                 sampling: ConversationSampling? = nil,
                 boundary: ConversationBoundary? = nil,
                 imageWriteFailed: Bool? = nil,
-                identity: ConversationIdentity? = nil) {
+                identity: ConversationIdentity? = nil,
+                metrics: AppReplyMetrics? = nil) {
         self.id = id
         self.role = role
         self.at = at
@@ -260,6 +264,7 @@ public struct ConversationTurnRecord: Codable, Equatable, Sendable {
         self.boundary = boundary
         self.imageWriteFailed = imageWriteFailed
         self.identity = identity
+        self.metrics = metrics
     }
 }
 
