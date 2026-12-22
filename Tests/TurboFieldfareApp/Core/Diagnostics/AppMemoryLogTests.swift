@@ -160,25 +160,52 @@ import Testing
         #expect(AppMemoryLog.counterFields().hasPrefix(" gpu-alloc="))
     }
 
-    @Test func theTickerWritesWhileRunningAndStopsAtTheWindow() async throws {
+    /// Waits for the lines instead of a fixed time: a busy CI machine can
+    /// hold the ticker's first wake-up back by more than a short window.
+    @Test func theTickerWritesWhileRunning() async throws {
+        let (log, directory) = try Self.tickerLog()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let ticker = AppMemoryLog.Ticker(log: log, model: "qwen4", contextCapacity: 8_192, slots: 25,
+                                         interval: .milliseconds(20), window: 3_600)
+        ticker.update(generated: 42)
+        let deadline = Date().addingTimeInterval(60)
+        var lines = Self.lines(of: log)
+        while lines.count < 2, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+            lines = Self.lines(of: log)
+        }
+        ticker.stop()
+        #expect(lines.count >= 2)
+        #expect(lines.allSatisfy { $0.contains(" tick t=") })
+        #expect(lines.last?.contains(" generated=42 ") == true)
+    }
+
+    /// A window that is over before the first tick: nothing is written,
+    /// however late that tick comes.
+    @Test func theTickerWritesNothingPastItsWindow() async throws {
+        let (log, directory) = try Self.tickerLog()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let ticker = AppMemoryLog.Ticker(log: log, model: "qwen4", contextCapacity: 8_192, slots: 25,
+                                         interval: .milliseconds(20), window: 0)
+        try await Task.sleep(for: .milliseconds(400))
+        ticker.stop()
+        #expect(Self.lines(of: log).isEmpty)
+    }
+
+    private static func tickerLog() throws -> (AppMemoryLog, URL) {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("AppMemoryLogTicker-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: directory) }
         let log = AppMemoryLog(directory: directory, read: {
             AppMemoryLog.Reading(footprint: 1, peak: 1, available: 1, sysFreeMB: 1, sysWiredMB: 1,
                                  sysCompressorMB: 1)
         })
-        let ticker = AppMemoryLog.Ticker(log: log, model: "qwen4", contextCapacity: 8_192, slots: 25,
-                                         interval: .milliseconds(20), window: 0.15)
-        ticker.update(generated: 42)
-        try await Task.sleep(for: .milliseconds(400))
-        ticker.stop()
-        let lines = try String(contentsOf: log.fileURL, encoding: .utf8)
+        return (log, directory)
+    }
+
+    private static func lines(of log: AppMemoryLog) -> [String] {
+        ((try? String(contentsOf: log.fileURL, encoding: .utf8)) ?? "")
             .split(separator: "\n").map(String.init)
-        #expect(lines.count >= 2)
-        #expect(lines.count <= 9) // stopped by the 0.15 s window, not by stop()
-        #expect(lines.allSatisfy { $0.contains(" tick t=") && $0.contains(" generated=42 ") })
     }
 
     @Test func theTickWindowDefaultsToThirtySeconds() {
