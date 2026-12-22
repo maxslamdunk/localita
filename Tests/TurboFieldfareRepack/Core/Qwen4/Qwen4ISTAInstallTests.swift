@@ -174,7 +174,10 @@ import Testing
         let jobs = Qwen4ISTAPlan.jobs(for: output, splits: ["a", "b"], windowBytes: 4096)
         #expect(jobs.allSatisfy { $0.sourceBytes <= 4096 })
         #expect(jobs.reduce(0) { $0 + $1.sourceBytes } == 11_000)
-        #expect(jobs.reduce(0) { $0 + $1.destinationBytes } == 10 + 5000 + 3 + 3000)
+        // Apart from `#expect`: Xcode 26.3 cannot type-check them as one expression.
+        let destinationBytes = jobs.reduce(UInt64(0)) { $0 + $1.destinationBytes }
+        let expectedBytes: UInt64 = 10 + 5000 + 3 + 3000
+        #expect(destinationBytes == expectedBytes)
         var start: UInt64 = 0
         for job in jobs {
             #expect(job.destinationStart == start)
