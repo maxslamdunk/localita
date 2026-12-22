@@ -7,7 +7,7 @@
 // The app's display name, as `INFOPLIST_KEY_CFBundleDisplayName` sets it.
 export const APP_NAME = "Localita";
 
-export const PRIVACY_EFFECTIVE = "10 November 2026";
+export const PRIVACY_EFFECTIVE = "22 December 2026";
 
 export const PRIVACY_HTML = `<!doctype html>
 <html lang="en">
@@ -44,6 +44,12 @@ cases in which anything leaves the phone, and who to contact.</p>
   <li>Your chats, the images you attach to them, and your settings. The model runs
   on the phone, and nothing you type or attach is sent anywhere.</li>
   <li>Benchmark runs and their log files, until you delete them or the app.</li>
+  <li>Two diagnostic logs, which you can see in the Files app. One records memory use
+  with the time, the model and its settings, the length of each reply and how many
+  images a message had, battery and temperature state, and when the app was in the
+  background or the iPhone was locked. The other records the progress of model
+  downloads, the type of network and any errors. Neither holds chat text, and both
+  stay on your iPhone unless you share them.</li>
 </ul>
 <p>The app has no accounts, ads, analytics or tracking, and contains no
 third-party code that collects data. Like other app data, your chats and settings
