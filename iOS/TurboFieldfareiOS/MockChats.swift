@@ -68,9 +68,19 @@ enum MockChats {
                 .turn(ConversationTurnRecord(role: .assistant,
                                              at: at.addingTimeInterval(20),
                                              text: chat.answer,
-                                             stopReason: "endOfTurn")),
+                                             stopReason: "endOfTurn",
+                                             metrics: metrics(index, answer: chat.answer))),
             ], to: id(index))
         }
+    }
+
+    /// Made-up figures for the line under each answer. Every fourth chat has
+    /// none, as a chat from before they were recorded.
+    private static func metrics(_ index: Int, answer: String) -> AppReplyMetrics? {
+        guard index % 4 != 3 else { return nil }
+        return AppReplyMetrics(tokens: answer.count / 4,
+                               tokensPerSecond: 5.8 + Double(index % 7) * 0.6,
+                               secondsToFirstToken: 1.9 + Double(index % 5) * 1.3)
     }
 
     /// Fixed, and recognisable on disk by their all-zero first part.

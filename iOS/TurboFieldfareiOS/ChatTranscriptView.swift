@@ -52,7 +52,8 @@ struct ChatTranscriptView: View {
                              response: pair.assistant.text,
                              responseSplit: nil,
                              modelName: pair.assistant.modelID.map(
-                                model.modelName(forModelID:)))
+                                model.modelName(forModelID:)),
+                             metrics: pair.assistant.metrics)
                     }
 
                     if model.showsLiveTurn, model.hasOutputTranscript {
@@ -137,6 +138,7 @@ struct ChatTranscriptView: View {
              // ends the live conversation and reopens it as a stored copy.
              modelName: AppModelInstallDescriptor.shortName(
                 forModelID: model.answeringModelID),
+             metrics: model.outputMetrics,
              // The finalize the Mac does in `closeTail`, which this port was
              // missing entirely. Once nothing more is arriving the trailing
              // block stops being an open block: its math is typeset and its
@@ -156,6 +158,7 @@ struct ChatTranscriptView: View {
                       thinkingSplit: ResponseBlockSplitter.Split? = nil,
                       thinkingStreaming: StreamingBlocks? = nil,
                       modelName: String? = nil,
+                      metrics: AppReplyMetrics? = nil,
                       isTerminal: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             // Above the prompt, on the user's side, in the order attached.
@@ -211,11 +214,36 @@ struct ChatTranscriptView: View {
             }
             .environment(\.quotingModel, model)
 
-            // Once the answer is complete: a half-streamed answer copied now
-            // would be missing its end without saying so.
-            // Beside it, the model that wrote this answer. A chat can move
-            // between models, so each answer names its own.
-            if isTerminal, !response.isEmpty {
+            // Invisible until the answer is complete, because a half-streamed
+            // answer copied now would be missing its end without saying so,
+            // but it takes its space from the first word: appearing only at the
+            // end, it was hidden behind the composer, or moved the text to
+            // make room. A reply stopped while still reasoning has no answer
+            // to copy, and still has its figures.
+            if !response.isEmpty || (isTerminal && metrics != nil) {
+                answerFooter(response: response, modelName: modelName,
+                             metrics: metrics, isReserved: !isTerminal)
+                    .opacity(isTerminal ? 1 : 0)
+                    .allowsHitTesting(isTerminal)
+                    .accessibilityHidden(!isTerminal)
+            }
+
+            if model.isTranscriptTurnInFlight, response.isEmpty {
+                prefillNotice
+            }
+        }
+    }
+
+    /// The copy button, and beside it the model that wrote this answer: a chat
+    /// can move between models, so each answer names its own. Under both, the
+    /// reply's speed, first-token wait and length. `isReserved` keeps that
+    /// line's height while the figures are not known yet.
+    private func answerFooter(response: String,
+                              modelName: String?,
+                              metrics: AppReplyMetrics?,
+                              isReserved: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !response.isEmpty {
                 HStack(spacing: 2) {
                     CopyResponseButton(markdown: response)
                     if let modelName {
@@ -228,9 +256,13 @@ struct ChatTranscriptView: View {
                     }
                 }
             }
-
-            if model.isTranscriptTurnInFlight, response.isEmpty {
-                prefillNotice
+            if isReserved || metrics != nil {
+                Text(metrics.map(ReplyMetricsFormat.line) ?? " ")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(metrics.map(ReplyMetricsFormat.spoken) ?? "")
+                    .accessibilityIdentifier(.transcriptAnswerMetrics)
             }
         }
     }
