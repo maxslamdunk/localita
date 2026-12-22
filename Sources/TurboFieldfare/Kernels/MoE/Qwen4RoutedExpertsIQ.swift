@@ -160,10 +160,17 @@ final class Qwen4RoutedExpertsIQ {
         }
         let missing = names.filter { !context.library.functionNames.contains($0) }
         if missing.isEmpty {
+            // A device can have the functions and still not build them: a
+            // virtual machine's GPU compiler refuses tensor ops at this step.
             var built: [String: MTLComputePipelineState] = [:]
-            for name in names { built[name] = try context.pipeline(name) }
-            prefillPipelines = built
-            prefillUnavailableReason = nil
+            var failure: String?
+            for name in names where failure == nil {
+                do { built[name] = try context.pipeline(name) } catch { failure = "\(name): \(error)" }
+            }
+            prefillPipelines = failure == nil ? built : [:]
+            prefillUnavailableReason = failure.map {
+                "\(context.device.name) cannot build the MSL 4 tensor ops pipelines (\($0))"
+            }
         } else {
             prefillPipelines = [:]
             prefillUnavailableReason = "\(context.device.name) has no MSL 4 tensor ops "

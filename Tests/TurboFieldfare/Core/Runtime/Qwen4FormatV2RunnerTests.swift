@@ -6,6 +6,17 @@ import Testing
 @testable import TurboFieldfareFormat
 import TurboFieldfareValidationSupport
 
+/// False only on a device that cannot build the matrix-unit pipelines and is
+/// not one that must (CI's virtual GPU): there a Qwen4 load refuses, so the
+/// tests that load a model have nothing to run. On an Apple silicon Mac or
+/// the phone this is always true, so a broken pipeline still fails them.
+private let canLoadQwen4: Bool = {
+    guard let context = try? MetalContext() else { return true }
+    if Qwen4IQPrefillMPPTests.mustHaveMatrixUnits(context.device) { return true }
+    guard let linear = try? Qwen4GGUFLinear(context: context) else { return true }
+    return linear.mppUnavailableReason == nil
+}()
+
 /// Format 2.0 (ISTA's GGUF) through `Qwen4ForwardRunner` (ISTA migration
 /// Phase 5): which pipeline each projection takes, and a forward over a
 /// synthetic 2.0 folder against a CPU forward, block by block.
@@ -54,7 +65,8 @@ import TurboFieldfareValidationSupport
 
     /// One token takes the GEMV (`gemv16` below 512 columns), more than one
     /// the matrix units, and the device has every one of those pipelines.
-    @Test func everyISTAShapeHasItsPipelineAtOneAndManyTokens() throws {
+    @Test(.enabled(if: canLoadQwen4, "Qwen4 needs the matrix units to load"))
+    func everyISTAShapeHasItsPipelineAtOneAndManyTokens() throws {
         let gguf = try Qwen4GGUFLinear(context: MetalContext())
         for (name, type, m, n) in Self.istaProjections {
             let one = try Qwen4GGUFLinear.kernel(t: 1, m: m, n: n, type: type)
@@ -96,7 +108,8 @@ import TurboFieldfareValidationSupport
 
     /// The load lists every projection of a 2.0 model with the token counts
     /// it runs at, and refuses a model whose tensor list it does not use up.
-    @Test func loadChecksEveryProjectionAndUsesEveryTensor() throws {
+    @Test(.enabled(if: canLoadQwen4, "Qwen4 needs the matrix units to load"))
+    func loadChecksEveryProjectionAndUsesEveryTensor() throws {
         let fixture = try Fixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let context = try MetalContext()
@@ -254,7 +267,8 @@ import TurboFieldfareValidationSupport
     /// A context past the cap (32,768 since 2026-12-20) is a thrown error,
     /// not a trap; the cap itself allocates, and so does a size between
     /// indexer blocks.
-    @Test func aContextPastTheCapThrows() throws {
+    @Test(.enabled(if: canLoadQwen4, "Qwen4 needs the matrix units to load"))
+    func aContextPastTheCapThrows() throws {
         #expect(Qwen4Engine.maxContextLimit == 32_768)
         let f = try Fixture.make()
         defer { try? FileManager.default.removeItem(at: f.directory) }
@@ -280,7 +294,8 @@ import TurboFieldfareValidationSupport
     /// GEMVs), on a synthetic 2.0 folder. Each block's GPU output matches the
     /// CPU's from the same input within `bound`; DeltaNet read in 1.x's
     /// grouped order does not.
-    @Test func forwardMatchesCPUBlockByBlock() throws {
+    @Test(.enabled(if: canLoadQwen4, "Qwen4 needs the matrix units to load"))
+    func forwardMatchesCPUBlockByBlock() throws {
         let f = try Fixture.make()
         defer { try? FileManager.default.removeItem(at: f.directory) }
         let context = try MetalContext()

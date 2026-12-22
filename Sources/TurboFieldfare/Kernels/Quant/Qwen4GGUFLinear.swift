@@ -98,14 +98,20 @@ final class Qwen4GGUFLinear {
     init(context: MetalContext) throws {
         var p: [String: MTLComputePipelineState] = [:]
         var missingMPP: [String] = []
+        var buildFailure: String?
         for type in Qwen4GGUFTensorType.allCases {
             for kernel in [Kernel.gemv, .gemv16] {
                 let name = Self.kernelName(kernel, type)
                 p[name] = try context.pipeline(name)
             }
             let name = Self.kernelName(.mpp, type)
+            // A device can have the function and still not build it: a virtual
+            // machine's GPU compiler refuses tensor ops at this step.
             if context.library.functionNames.contains(name) {
-                p[name] = try context.pipeline(name)
+                do { p[name] = try context.pipeline(name) } catch {
+                    missingMPP.append(name)
+                    buildFailure = buildFailure ?? "\(name): \(error)"
+                }
             } else {
                 missingMPP.append(name)
             }
@@ -113,6 +119,7 @@ final class Qwen4GGUFLinear {
         pipelines = p
         mppUnavailableReason = missingMPP.isEmpty ? nil
             : "\(context.device.name) has no MSL 4 tensor ops (missing \(missingMPP.joined(separator: ", ")))"
+                + (buildFailure.map { "; \($0)" } ?? "")
     }
 
     static func kernelName(_ kernel: Kernel, _ type: Qwen4GGUFTensorType) -> String {
