@@ -67,7 +67,7 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > If the app closes by itself, please say what you were doing and which
 > iPhone you have.
 
-**What to Test** (build 11)
+**What to Test** (build 12)
 
 > This build changes how Qwen4's files are stored.
 >
@@ -84,6 +84,8 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > - In Settings you can now pick any number, within the range shown, for
 >   Qwen4's expert slots and context and for Gemma 4's expert slots. High
 >   values can make iOS close the app.
+> - Each finished reply now shows its speed, time to first token (TTFT) and
+>   token count.
 > - The speed shown while a reply is written no longer counts the time the
 >   iPhone was locked or the app was in the background.
 >
@@ -109,7 +111,7 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > If the app closes by itself, please say what you were doing and which
 > iPhone you have.
 
-Build 11's Qwen4 figures: the fresh install is 36,864,293,142 B: the three
+Build 12's Qwen4 figures: the fresh install is 36,864,293,142 B: the three
 weight files (24,651,296,768 B) and five small files (20,154,646 B) in
 `Qwen4ISTASource.pinned`, plus the i-quant experts (12,192,841,728 B) in
 `Qwen4IQExpertTable`. The app asks for that plus 128 MiB of range staging
