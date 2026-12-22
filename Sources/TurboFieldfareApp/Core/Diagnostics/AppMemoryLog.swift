@@ -2,6 +2,7 @@ import Darwin
 import Darwin.Mach
 import Foundation
 import Metal
+import TurboFieldfare
 
 /// The app's own memory log: the harness's `mem` lines, written while people
 /// use the app, so a kill or a panic in real use can be read against
@@ -281,9 +282,9 @@ public final class AppMemoryLog: @unchecked Sendable {
         return s
     }
 
-    /// This process's Metal device, which `MTLCreateSystemDefaultDevice`
-    /// returns as the same object the runtime uses.
-    nonisolated(unsafe) static let metalDevice: MTLDevice? = MTLCreateSystemDefaultDevice()
+    /// This process's Metal device, the same object the runtime uses. Made
+    /// through `MetalContext`, as every device in the app must be.
+    nonisolated(unsafe) static let metalDevice: MTLDevice? = MetalContext.makeSystemDefaultDevice()
 
     /// Every how many generated tokens a turn writes a line.
     public static let tokenInterval = 128
