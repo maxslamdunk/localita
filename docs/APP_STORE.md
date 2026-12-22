@@ -39,8 +39,7 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > about 16 GB of free storage for a one-time download of about 15 GB.
 >
 > It can also run Alibaba's Qwen4 35B-A3B, an optional second model of about
-> 27 GB. Qwen4 reads text only, and one chat holds about 2,000 tokens, about
-> three long answers.
+> 37 GB. Qwen4 reads text only, and one chat holds about 8,000 tokens.
 
 **Feedback Email:** maximvoronin8@gmail.com
 
@@ -68,7 +67,34 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > If the app closes by itself, please say what you were doing and which
 > iPhone you have.
 
-**What to Test** (the Qwen4 build)
+**What to Test** (build 11)
+
+> This build changes how Qwen4's files are stored.
+>
+> - If Qwen4 is already on your iPhone, it needs a one-time update before it
+>   can be used again. In Settings → Models, Qwen4's row reads "Update
+>   needed"; tap its download button. It downloads about 24.7 GB, about 33
+>   minutes at 100 Mbit/s, and needs about 26.2 GB free. Until it finishes,
+>   Qwen4 cannot be used; Gemma 4 works as before. You can leave the app and
+>   come back; it resumes.
+> - A new download of Qwen4 is about 37 GB, about 50 minutes at
+>   100 Mbit/s, and needs about 38 GB free.
+> - Qwen4 chats now hold about 8,000 tokens, four times as much as before.
+>   Please try a long chat.
+> - In Settings you can now pick any number, within the range shown, for
+>   Qwen4's expert slots and context and for Gemma 4's expert slots. High
+>   values can make iOS close the app.
+> - The speed shown while a reply is written no longer counts the time the
+>   iPhone was locked or the app was in the background.
+>
+> If the app closes by itself, please say what you were doing and which
+> iPhone you have. If you can, also send the file app-memory.log from the
+> Files app (On My iPhone → Localita). It records times,
+> the model and its settings, reply lengths, memory, battery and temperature
+> state, and when the app was in the background or the iPhone was locked. It
+> holds no chat text.
+
+**What to Test** (build 9, the first Qwen4 build; its figures are that build's)
 
 > This build adds a second model, Alibaba's Qwen4 35B-A3B. Please try:
 >
@@ -82,6 +108,18 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 >
 > If the app closes by itself, please say what you were doing and which
 > iPhone you have.
+
+Build 11's Qwen4 figures: the fresh install is 36,864,293,142 B: the three
+weight files (24,651,296,768 B) and five small files (20,154,646 B) in
+`Qwen4ISTASource.pinned`, plus the i-quant experts (12,192,841,728 B) in
+`Qwen4IQExpertTable`. The app asks for that plus 128 MiB of range staging
+and a 1 GiB reserve, 38.07 GB. The update downloads the weight and small
+files, 24,671,451,414 B, and hard-links the experts it already has; on the
+iPhone 17 it asked for 26,236,447,798 B free and
+fetched 24.43 GB in 2,410 s
+(`results/validation-results-2026-12-19-qwen4-in-app-update/results.md`).
+The context is 8,192 tokens (`AppModelSettingsProfile.qwen4ContextTokens`).
+Minutes at 100 Mbit/s are bytes × 8 / 10⁸.
 
 **Notes for the reviewer** (Beta App Review Information, and later App Review)
 
@@ -100,7 +138,7 @@ limit. Build 1.0 (2) passed Beta App Review by 2026-10-30.
 > an optional benchmark result (speed and memory figures, no chat text), sent
 > only when the user taps Send after seeing it.
 >
-> An optional second model, Qwen4 35B-A3B (about 27 GB, text only), can be
+> An optional second model, Qwen4 35B-A3B (about 37 GB, text only), can be
 > downloaded from Settings → Models. It is not needed to review the app.
 >
 > The model weights are data read by the app's own Metal code. The app does
